@@ -294,7 +294,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           <Logo size="sm" />
         </div>
         <div className="relative">
-          <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[200px] w-full object-cover object-[66%_50%] md:object-[72%_50%]" />
+          <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full object-cover object-[66%_50%] md:object-[72%_50%]" />
           <div className="absolute inset-x-3 bottom-0 z-10 flex translate-y-[62%] items-center md:inset-x-auto md:bottom-auto md:left-[2.5%] md:top-[23%] md:translate-y-0">
             <button onClick={tikla(() => go({ name: 'avatar' }))} aria-label="Kaşifimi düzenle" className="relative z-10 grid shrink-0 place-items-start overflow-hidden rounded-full border-[5px] border-white bg-[#dcf1ff] shadow-[0_6px_16px_rgba(60,60,90,0.18)]" style={{ width: avatarBoy, height: avatarBoy }}>
               <Avatar config={st.avatar} bust size={avatarBoy} />
@@ -360,8 +360,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
           {sekme === 'oyunlar' && <OyunlarSekmesi />}
 
+          {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
           {sekme === 'ana' && (
-            <div className="grid gap-[clamp(10px,1.3vw,20px)] lg:grid-cols-[1.05fr_1.2fr_0.95fr]">
+            <div className="hidden gap-[clamp(10px,1.3vw,20px)] md:grid lg:grid-cols-[1.05fr_1.2fr_0.95fr]">
               {gorevPaneli}
               {yolculukPaneli}
               {rozetPaneli}
