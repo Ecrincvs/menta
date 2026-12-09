@@ -27,20 +27,39 @@ const RakipCtx = createContext<{ ad: string; avatar: string | null }>({ ad: 'Fı
 export function MolaScreen({ oyun, rakip }: { oyun: MolaOyun; rakip?: string }) {
   // Kızma Birader'de birden çok arkadaş çağrılabilir (virgülle ayrılmış adlar); sohbet ilk arkadaşla
   const k = KARAKTERLER.find((x) => x.ad === (rakip ?? '').split(',')[0])
+  // dar ekranda kurallar ve mesajlar alttan açılan panelde; geniş ekranda yanda sabit
+  const [panel, setPanel] = useState<'kural' | 'sohbet' | null>(null)
+  const panelDugme = 'mk-display grid h-11 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white px-3 text-[14px] shadow-[0_4px_10px_rgba(70,50,140,0.12)]'
   return (
     <RakipCtx.Provider value={k ? { ad: k.ad, avatar: k.avatar } : { ad: 'Fındık', avatar: null }}>
     <div className="absolute inset-0 overflow-y-auto bg-[linear-gradient(180deg,#e4dcfa_0%,#d8e5fb_100%)]" style={{ color: INK }}>
-      <header className="flex items-start gap-3 p-3 sm:p-4">
+      <header className="flex items-start gap-2 px-3 pb-1 pt-2 sm:gap-3 sm:p-4">
         <BackButton />
-        <div className="mt-1">
+        <div className="mt-1 min-w-0">
           <WoodSign icon={oyun === 'xox' ? 'puzzle' : oyun === 'sos' ? 'abc' : oyun === 'solo' ? 'target' : oyun === 'satranc' ? 'trophy' : oyun === 'kizma' ? 'puzzle' : 'abacus'}>{MOLA[oyun].ad}</WoodSign>
         </div>
+        <div className="ml-auto mt-1 flex shrink-0 gap-1.5 lg:hidden">
+          <button onClick={() => setPanel('kural')} aria-label="Kurallar" className={panelDugme}>
+            ?
+          </button>
+          <button onClick={() => setPanel('sohbet')} aria-label="Mesajlar" className={panelDugme}>
+            💬
+          </button>
+        </div>
       </header>
-      <div className="mx-auto flex w-[min(1220px,98vw)] flex-col items-center gap-4 px-2 pb-8 lg:flex-row lg:items-start lg:justify-center">
-        <div className="flex w-[min(880px,96vw)] min-w-0 flex-col items-center gap-4 lg:w-auto lg:flex-1">{oyun === 'xox' ? <Xox /> : oyun === 'sos' ? <Sos /> : oyun === 'solo' ? <SoloTest /> : oyun === 'kizma' ? <KizmaBirader rakipler={kizmaRakipleri(rakip)} /> : oyun === 'satranc' ? <Satranc rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} /> : <SayiBirlestir rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} />}</div>
-        <div className="flex shrink-0 flex-col items-center gap-3">
-          <Kurallar key={`k-${oyun}`} oyun={oyun} />
+      <div className="mx-auto flex w-[min(1220px,98vw)] flex-col items-center gap-2.5 px-2 pb-3 sm:gap-4 sm:pb-8 lg:flex-row lg:items-start lg:justify-center">
+        <div className="flex w-[min(880px,96vw)] min-w-0 flex-col items-center gap-2 sm:gap-4 lg:w-auto lg:flex-1">{oyun === 'xox' ? <Xox /> : oyun === 'sos' ? <Sos /> : oyun === 'solo' ? <SoloTest /> : oyun === 'kizma' ? <KizmaBirader rakipler={kizmaRakipleri(rakip)} /> : oyun === 'satranc' ? <Satranc rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} /> : <SayiBirlestir rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} />}</div>
+        {panel && <div className="fixed inset-0 z-30 bg-[#1f1a4d]/35 lg:hidden" onClick={() => setPanel(null)} />}
+        <div className={`${panel ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[80dvh] flex-col items-center gap-3 overflow-y-auto rounded-t-[28px] bg-[#f3effd] p-4 pb-6 shadow-[0_-12px_40px_rgba(40,25,110,0.3)]' : 'hidden'} lg:static lg:z-auto lg:flex lg:max-h-none lg:shrink-0 lg:flex-col lg:items-center lg:gap-3 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}>
+          <button onClick={() => setPanel(null)} className="mk-display self-end rounded-full bg-white px-4 py-1.5 text-[14px] shadow lg:hidden" style={{ color: INK }}>
+            Kapat ×
+          </button>
+          <div className={panel === 'sohbet' ? 'hidden lg:block' : ''}>
+            <Kurallar key={`k-${oyun}`} oyun={oyun} zorla={panel === 'kural'} />
+          </div>
+          <div className={panel === 'kural' ? 'hidden lg:block' : ''}>
           <HazirSohbet key={oyun} rakipAd={k?.ad ?? 'Fındık'} rakipResim={k ? <Rozet avatar={k.avatar} size={36} /> : <Mascot pose="idle" size={34} />} />
+          </div>
         </div>
       </div>
     </div>
@@ -165,7 +184,7 @@ function Xox() {
         })}
       </div>
       {bitti && <Dugme onClick={yeniEl}>Yeni El</Dugme>}
-      <p className="max-w-[520px] text-center text-[14px] font-bold opacity-70">Üç işareti yatay, dikey ya da çapraz yan yana ilk dizen kazanır. Sen X’sin, {rakip.ad} O.</p>
+      <p className="hidden max-w-[520px] text-center text-[14px] font-bold opacity-70 sm:block">Üç işareti yatay, dikey ya da çapraz yan yana ilk dizen kazanır. Sen X’sin, {rakip.ad} O.</p>
     </>
   )
 }
@@ -287,7 +306,7 @@ function Sos() {
         </div>
       </div>
       {bitti && <Dugme onClick={yeni}>Yeni Oyun</Dugme>}
-      <p className="max-w-[560px] text-center text-[14px] font-bold opacity-70">Her hamlede S ya da O koy. Yatay, dikey ya da çapraz “S-O-S” yaparsan 1 puan alır ve bir kez daha oynarsın. Tahta dolunca çok puanı olan kazanır.</p>
+      <p className="hidden max-w-[560px] text-center text-[14px] font-bold opacity-70 sm:block">Her hamlede S ya da O koy. Yatay, dikey ya da çapraz “S-O-S” yaparsan 1 puan alır ve bir kez daha oynarsın. Tahta dolunca çok puanı olan kazanır.</p>
     </>
   )
 }

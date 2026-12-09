@@ -190,7 +190,7 @@ export function Satranc({ rakip }: { rakip?: { ad: string; avatar: string } }) {
           Yeni oyun
         </button>
       </div>
-      <p className="max-w-[600px] text-center text-[14px] font-bold opacity-70">Bir taşına dokun: gidebileceği kareler yeşil görünür. Amaç rakibin şahını kaçamayacağı biçimde sıkıştırmak (şah mat). Son sıraya ulaşan piyon vezir olur.</p>
+      <p className="hidden max-w-[600px] text-center text-[14px] font-bold opacity-70 sm:block">Bir taşına dokun: gidebileceği kareler yeşil görünür. Amaç rakibin şahını kaçamayacağı biçimde sıkıştırmak (şah mat). Son sıraya ulaşan piyon vezir olur.</p>
     </>
   )
 }

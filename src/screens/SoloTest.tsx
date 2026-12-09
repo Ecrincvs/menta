@@ -160,7 +160,7 @@ export function SoloTest() {
           Baştan başla
         </button>
       </div>
-      <p className="max-w-[560px] text-center text-[14px] font-bold opacity-70">Bir taş, yanındaki taşın üstünden atlayıp boş deliğe konur; üstünden atlanan taş tahtadan kalkar. Çapraz atlanmaz. Amaç: en az taşla bitirmek.</p>
+      <p className="hidden max-w-[560px] text-center text-[14px] font-bold opacity-70 sm:block">Bir taş, yanındaki taşın üstünden atlayıp boş deliğe konur; üstünden atlanan taş tahtadan kalkar. Çapraz atlanmaz. Amaç: en az taşla bitirmek.</p>
     </>
   )
 }

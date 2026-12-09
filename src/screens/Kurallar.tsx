@@ -16,8 +16,9 @@ const KURAL: Record<MolaOyun, string[]> = {
   kizma: ['Sırayla zar atılır. Yuvadaki piyonu yola çıkarmak için 6 atmalısın.', '6 atan bir kez daha atar.', 'Yolda hiç piyonun yoksa üç kez deneme hakkın vardır.', 'Piyonun rakibin piyonunun üstüne gelirse rakip piyon yuvasına döner.', 'Kendi piyonunun üstüne gelemezsin.', 'Piyonlar yolu dolaşıp kendi renklerindeki eve girer; eve tam sayıyla girilir.', 'Bütün piyonlarını eve ilk sokan kazanır.'],
 }
 
-export function Kurallar({ oyun }: { oyun: MolaOyun }) {
-  const [acik, setAcik] = useState(false)
+export function Kurallar({ oyun, zorla = false }: { oyun: MolaOyun; /** alt panelde: hep açık */ zorla?: boolean }) {
+  const [acikD, setAcik] = useState(false)
+  const acik = zorla || acikD
   return (
     <section className="w-[min(248px,94vw)] shrink-0 rounded-[22px] border-2 border-[#b9a8ee] bg-white shadow-[0_10px_24px_rgba(70,50,140,0.14)]" style={{ color: INK }}>
       <button

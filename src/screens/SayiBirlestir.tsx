@@ -229,7 +229,7 @@ export function SayiBirlestir({ rakip }: { rakip?: { ad: string; avatar: string 
           Baştan başla
         </button>
       </div>
-      <p className="max-w-[560px] text-center text-[14px] font-bold opacity-70">Ok tuşlarıyla ya da parmağınla kaydır. Aynı iki sayı çarpışınca toplanır: 2 + 2 = 4, 4 + 4 = 8, 8 + 8 = 16…</p>
+      <p className="hidden max-w-[560px] text-center text-[14px] font-bold opacity-70 sm:block">Ok tuşlarıyla ya da parmağınla kaydır. Aynı iki sayı çarpışınca toplanır: 2 + 2 = 4, 4 + 4 = 8, 8 + 8 = 16…</p>
     </>
   )
 }
