@@ -42,31 +42,24 @@ export function CandyButton({
   )
 }
 
-/** Sol üstteki turuncu yuvarlak geri butonu — her ekranda aynı yerde */
+/** Sol üstteki beyaz yuvarlak geri butonu (mor ok) — her ekranda aynı yerde */
 export function BackButton({ onClick, label = 'Geri' }: { onClick?: () => void; label?: string }) {
   const back = useGame((s) => s.back)
   return (
     <motion.button
       aria-label={label}
-      whileHover={{ scale: 1.08, rotate: -4 }}
+      whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.92 }}
       onClick={() => {
         sfx('tap')
         ;(onClick ?? back)()
       }}
-      className="mk-candy !p-0 shrink-0"
-      style={{
-        ['--c' as string]: 'var(--mk-orange)',
-        ['--c-dark' as string]: 'var(--mk-orange-dark)',
-        width: 'clamp(60px, 7vw, 76px)',
-        height: 'clamp(60px, 7vw, 76px)',
-        minHeight: 0,
-        borderRadius: '50%',
-      }}
+      className="grid shrink-0 place-items-center rounded-full border-2 border-white bg-[#f3eefe] shadow-[0_8px_20px_rgba(90,70,160,0.16)]"
+      style={{ width: 'clamp(54px, 6vw, 68px)', height: 'clamp(54px, 6vw, 68px)' }}
     >
-      <svg viewBox="0 0 40 40" width="58%" height="58%" aria-hidden>
-        <path d="M24 9 L 12 20 L 24 31" stroke="#fff" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M13 20 L 31 20" stroke="#fff" strokeWidth="6" strokeLinecap="round" />
+      <svg viewBox="0 0 40 40" width="56%" height="56%" aria-hidden>
+        <path d="M22 10 L 12 20 L 22 30" stroke="#6a45e0" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M13 20 L 30 20" stroke="#6a45e0" strokeWidth="5" strokeLinecap="round" />
       </svg>
     </motion.button>
   )
@@ -97,36 +90,26 @@ export function RoundIconButton({
         sfx('tap')
         onClick()
       }}
-      className="mk-candy !p-0 shrink-0"
-      style={{ ['--c' as string]: c, ['--c-dark' as string]: d, width: size, height: size, minHeight: 0, borderRadius: '50%' }}
+      className="grid shrink-0 place-items-center rounded-full border-2 border-white bg-[var(--mk-cream)] shadow-[0_8px_20px_rgba(60,60,90,0.12)]"
+      data-renk={c && d ? color : undefined}
+      style={{ width: size, height: size }}
     >
       {children}
     </motion.button>
   )
 }
 
-/** Ahşap tabela başlık + kurdele uçları */
+/** Ekran başlığı plakası: beyaz hap içinde ikon + lacivert başlık (eski ahşap tabelanın yerine) */
 export function WoodSign({ children, icon, color }: { children: ReactNode; icon?: string; color?: string }) {
   return (
-    <motion.div
-      initial={{ y: -80, rotate: -4, opacity: 0 }}
-      animate={{ y: 0, rotate: 0, opacity: 1 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 14, delay: 0.1 }}
-      className="relative flex items-center"
-    >
-      {/* asma ipleri */}
-      <div className="absolute -top-6 left-[18%] h-8 w-1.5 rounded bg-[#7a4a22]" />
-      <div className="absolute -top-6 right-[18%] h-8 w-1.5 rounded bg-[#7a4a22]" />
-      {/* kurdele uçları */}
-      {color && (
-        <>
-          <div className="absolute -left-7 top-4 h-12 w-14 rounded-l-lg" style={{ background: color, clipPath: 'polygon(0 0,100% 0,100% 100%,0 100%,22% 50%)', filter: 'brightness(0.85)' }} />
-          <div className="absolute -right-7 top-4 h-12 w-14 rounded-r-lg" style={{ background: color, clipPath: 'polygon(0 0,100% 0,78% 50%,100% 100%,0 100%)', filter: 'brightness(0.85)' }} />
-        </>
-      )}
-      <div className="mk-wood relative flex items-center gap-2 rounded-[22px] px-6 py-1.5 sm:px-8">
-        {icon && <Obj name={icon} size={44} />}
-        <h1 className="mk-title whitespace-nowrap text-[clamp(24px,3.4vw,42px)]">{children}</h1>
+    <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }} className="relative flex items-center">
+      <div className="mk-wood relative flex items-center gap-2.5 rounded-full py-1.5 pl-3 pr-6 sm:pr-8">
+        {icon && (
+          <span className="grid h-[clamp(40px,4.4vw,54px)] w-[clamp(40px,4.4vw,54px)] shrink-0 place-items-center rounded-full" style={{ background: color ? `color-mix(in oklab, ${color} 22%, white)` : 'var(--mk-lilac)' }}>
+            <Obj name={icon} size={'68%'} shadow={false} />
+          </span>
+        )}
+        <h1 className="mk-title whitespace-nowrap text-[clamp(22px,3vw,38px)]">{children}</h1>
       </div>
     </motion.div>
   )

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Backdrop } from '../components/Backdrop'
 import { BackButton, WoodSign } from '../components/ui/Controls'
 import { SpeechBubble } from '../components/ui/SpeechBubble'
-import { Avatar } from '../characters/Avatar'
+import { Obj } from '../components/ui/Obj'
 import { Mascot } from '../characters/Mascot'
 import { GRADES } from '../content/grades'
 import type { Grade } from '../content/types'
@@ -23,7 +23,7 @@ export function GradeSelectScreen() {
     setGrade(g)
     const meta = GRADES.find((x) => x.grade === g)!
     speak(`Harika! ${g}. sınıf, ${meta.world} seni bekliyor!`)
-    setTimeout(() => go({ name: 'world' }), 1500)
+    setTimeout(() => go({ name: 'panel' }), 1500)
   }
 
   return (
@@ -43,32 +43,30 @@ export function GradeSelectScreen() {
               <motion.button
                 key={g.grade}
                 aria-label={`${g.label}, ${g.world}`}
-                initial={{ y: 80, opacity: 0, rotate: i % 2 ? 4 : -4 }}
+                initial={{ y: 40, opacity: 0 }}
                 animate={
                   picked && !isPicked
                     ? { opacity: 0.35, scale: 0.92, y: 0, rotate: 0 }
                     : { y: isPicked ? -18 : 0, opacity: 1, rotate: 0, scale: isPicked ? 1.08 : 1 }
                 }
                 transition={{ type: 'spring', stiffness: 220, damping: 16, delay: picked ? 0 : 0.15 + i * 0.08 }}
-                whileHover={picked ? {} : { y: -12, rotate: i % 2 ? 1.5 : -1.5 }}
+                whileHover={picked ? {} : { y: -8 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => choose(g.grade)}
                 className="relative flex aspect-[3/4] flex-col items-center justify-end overflow-hidden rounded-[28px] p-3"
                 style={{
-                  background: `linear-gradient(180deg, color-mix(in oklab, ${g.color} 55%, white) 0%, ${g.color} 70%)`,
-                  border: `5px solid ${isPicked || isCurrent ? '#fff' : g.colorDark}`,
-                  boxShadow: `inset 0 4px 0 rgba(255,255,255,0.5), 0 8px 0 ${g.colorDark}, 0 18px 30px rgba(0,0,0,0.25)${isPicked || isCurrent ? `, 0 0 0 6px ${g.color}, 0 0 40px 10px rgba(255,240,150,0.8)` : ''}`,
+                  background: `color-mix(in oklab, ${g.color} 24%, white)`,
+                  border: '3px solid #fff',
+                  boxShadow: `0 12px 26px color-mix(in oklab, ${g.color} 24%, transparent)${isPicked || isCurrent ? `, 0 0 0 5px color-mix(in oklab, ${g.color} 55%, white)` : ''}`,
                 }}
               >
-                {/* parlama */}
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-[24px] bg-gradient-to-b from-white/30 to-transparent" />
                 <span className="mk-display absolute left-3 top-2 rounded-full bg-white/85 px-2.5 py-0.5 text-[13px]" style={{ color: g.colorDark }}>
                   {g.world}
                 </span>
                 <div className="flex min-h-0 w-full flex-1 items-end justify-center pt-6">
-                  <Avatar artId={`sinif${g.grade}` as const} config={g.avatar} pose={isPicked ? 'cheer' : 'idle'} size={150} style={{ width: 'auto', height: '100%', maxWidth: '100%', objectFit: 'contain', objectPosition: 'bottom' }} />
+                  <span className="grid aspect-square h-[78%] max-h-[190px] place-items-center self-center rounded-full bg-white/75 shadow-[0_8px_18px_rgba(90,80,120,0.12)]"><Obj name={g.icon} size={'62%'} shadow={false} /></span>
                 </div>
-                <span className="mk-title relative z-10 -mt-3 text-[clamp(28px,3.4vw,44px)]">{g.label}</span>
+                <span className="mk-title relative z-10 mt-1 text-[clamp(24px,3vw,38px)]">{g.label}</span>
                 {isPicked && <StarBurst x="50%" y="40%" count={16} />}
               </motion.button>
             )

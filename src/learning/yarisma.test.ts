@@ -5,7 +5,7 @@ import { kategorilerFor, soruSeti, KATEGORILER } from '../yarisma/sorular'
 import { OdaYonetici, SURE } from '../yarisma/oda'
 import { makeRng } from './rng'
 
-const yeni = (id: string, extra: Partial<Oyuncu> = {}): Oyuncu => ({ id, ad: id, avatar: 'kasif-pembe', puan: 0, seri: 0, dogru: 0, cevaplar: {}, ...extra })
+const yeni = (id: string, extra: Partial<Oyuncu> = {}): Oyuncu => ({ id, ad: id, avatar: 'kasif-merakli', puan: 0, seri: 0, dogru: 0, cevaplar: {}, ...extra })
 const soru: YSoru = { prompt: '2 + 2 = ?', options: [{ label: '3' }, { label: '4' }, { label: '5' }, { label: '6' }], answer: 1, explain: '2 + 2 = 4', konu: 'Toplama' }
 
 describe('Yarışma — puanlama', () => {

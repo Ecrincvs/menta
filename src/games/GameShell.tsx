@@ -26,7 +26,7 @@ export function ProgressDots({ index, total }: { index: number; total: number })
           className="block h-3.5 rounded-full"
           animate={{
             width: i === index ? 28 : 14,
-            background: i < index ? '#5bc236' : i === index ? '#ff9a2e' : '#e3d2ae',
+            background: i < index ? '#5bc236' : i === index ? '#ff9a2e' : '#d9d4e4',
           }}
         />
       ))}

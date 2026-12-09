@@ -10,7 +10,6 @@ import { Mascot } from '../characters/Mascot'
 import { Robo } from '../characters/Robo'
 import { gamesFor, themeFor } from '../content/games'
 import { subjectById } from '../content/subjects'
-import { GRADES } from '../content/grades'
 import type { GameMeta, Grade, SubjectId } from '../content/types'
 import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
@@ -30,13 +29,12 @@ const WELCOME: Record<SubjectId, string> = {
   tarih: 'Zaman Makinesi Kalesi’ne hoş geldin! Haritalar ve tarih seni bekliyor.',
 }
 
-export function SubjectScreen({ subject }: { subject: SubjectId }) {
-  const { grade, go, home, gameResults, skills } = useGame()
+export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId; serbest?: boolean }) {
+  const { grade, go, home, back, gameResults, skills, avatar } = useGame()
   const s = subjectById(subject)
   const g = (grade ?? 1) as Grade
   const games = gamesFor(subject, g)
-  const gm = GRADES.find((x) => x.grade === g)!
-  const [msg, setMsg] = useState(WELCOME[subject])
+  const [msg, setMsg] = useState(serbest ? 'Serbest oyunlar burada! İstediğin oyuna dokun ve oyna.' : WELCOME[subject])
   const letterIdx = useGame((st) => st.letterIdx)
   const lockedBy = (game: GameMeta) => (g === 1 && game.minLetter && LETTER_ORDER.indexOf(game.minLetter) > letterIdx ? game.minLetter : null)
 
@@ -71,10 +69,10 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
       <Backdrop kind={SUBJECT_BG[subject]} />
 
       <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
-        <BackButton onClick={home} label="Dünyaya dön" />
+        <BackButton onClick={serbest ? back : home} label={serbest ? 'Yola dön' : 'Ana sayfaya dön'} />
         <div className="mt-3 hidden md:block">
           <WoodSign icon={s.icon} color={s.accent}>
-            {s.name}
+            {serbest ? `${s.short} · Serbest Oyunlar` : s.name}
           </WoodSign>
         </div>
         <Hud />
@@ -98,7 +96,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
         {subject === 'matematik' ? (
           <Robo pose="wave" size={190} />
         ) : subject === 'turkce' || subject === 'hayat' ? (
-          <Avatar artId={`sinif${g}` as const} config={gm.avatar} pose="wave" size={180} />
+          <Avatar config={avatar} pose="wave" size={180} />
         ) : (
           <Mascot pose="wave" size={190} />
         )}
@@ -107,7 +105,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
       {/* tema grupları + oyun kartları */}
       <div className="absolute inset-x-0 bottom-0 top-[150px] z-10 overflow-y-auto px-4 pb-6 sm:left-[230px] sm:right-4 md:top-[112px] lg:left-[260px]">
         <div className="mx-auto flex max-w-[1080px] flex-col gap-4 pt-2">
-          {g === 1 && subject === 'turkce' && (
+          {!serbest && g === 1 && subject === 'turkce' && (
             <motion.button
               onClick={() => {
                 sfx('whoosh')
@@ -115,7 +113,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
               }}
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.97 }}
-              className="flex items-center gap-4 rounded-[28px] border-4 border-[#e8463c] bg-[linear-gradient(135deg,#fff3d1,#ffd9c7)] p-4 text-left shadow-[0_8px_0_#b8302c,0_16px_28px_rgba(0,0,0,0.25)]"
+              className="flex items-center gap-4 rounded-[28px] border-[3px] border-white bg-[#fddbdd] p-4 text-left shadow-[0_16px_28px_rgba(90,80,120,0.14)]"
               aria-label="Okuma Yazma Yolu"
             >
               <Obj name="abc" size={84} />
@@ -126,7 +124,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
               <span className="mk-candy !min-h-[56px] !px-6 !text-[20px]" style={{ ['--c' as string]: 'var(--mk-red)', ['--c-dark' as string]: 'var(--mk-red-dark)' }}>Başla</span>
             </motion.button>
           )}
-          {g === 1 && subject === 'matematik' && (
+          {!serbest && g === 1 && subject === 'matematik' && (
             <motion.button
               onClick={() => {
                 sfx('whoosh')
@@ -136,7 +134,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
               animate={{ y: 0, opacity: 1 }}
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.97 }}
-              className="flex items-center gap-4 rounded-[28px] border-4 border-[#9b6ef3] bg-[linear-gradient(135deg,#f3ecff,#dcd0ff)] p-4 text-left shadow-[0_8px_0_#6b43c4,0_16px_28px_rgba(0,0,0,0.25)]"
+              className="flex items-center gap-4 rounded-[28px] border-[3px] border-white bg-[#eddfff] p-4 text-left shadow-[0_16px_28px_rgba(90,80,120,0.14)]"
               aria-label="Matematik Yolu"
             >
               <Obj name="abacus" size={84} />
@@ -147,7 +145,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
               <span className="mk-candy !min-h-[56px] !px-6 !text-[20px]" style={{ ['--c' as string]: 'var(--mk-purple)', ['--c-dark' as string]: 'var(--mk-purple-dark)' }}>Başla</span>
             </motion.button>
           )}
-          {g === 1 && subject === 'hayat' && (
+          {!serbest && g === 1 && subject === 'hayat' && (
             <motion.button
               onClick={() => {
                 sfx('whoosh')
@@ -157,7 +155,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
               animate={{ y: 0, opacity: 1 }}
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.97 }}
-              className="flex items-center gap-4 rounded-[28px] border-4 border-[#f08a24] bg-[linear-gradient(135deg,#fff4dc,#ffdcb8)] p-4 text-left shadow-[0_8px_0_#b85f0c,0_16px_28px_rgba(0,0,0,0.25)]"
+              className="flex items-center gap-4 rounded-[28px] border-[3px] border-white bg-[#fbf3dc] p-4 text-left shadow-[0_16px_28px_rgba(90,80,120,0.14)]"
               aria-label="Hayat Bilgisi Yolu"
             >
               <Obj name="housegarden" size={84} />
@@ -170,7 +168,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
           )}
           {(() => {
             const y = yolFor(subject, g)
-            return y ? <YolBandi y={y} /> : null
+            return y && !serbest ? <YolBandi y={y} /> : null
           })()}
           {g === 1 && subject === 'turkce' && <HarfYolu />}
           {groups.map(([theme, list]) => (
@@ -198,12 +196,12 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
                       aria-label={game.title}
                       className="relative flex aspect-[5/4] flex-col items-center justify-center gap-1 rounded-[26px] p-3 pb-6 text-center"
                       style={{
-                        background: `linear-gradient(180deg, rgba(255,253,246,0.97) 0%, ${game.tint} 100%)`,
-                        border: `4px solid ${s.accent}`,
-                        boxShadow: `inset 0 3px 0 #fff, 0 7px 0 ${s.accentDark}, 0 16px 28px rgba(0,0,0,0.25)`,
+                        background: game.tint,
+                        border: '3px solid #fff',
+                        boxShadow: `0 10px 22px color-mix(in oklab, ${s.accent} 18%, transparent)`,
                       }}
                     >
-                      <div className="mk-float">
+                      <div>
                         <Obj name={game.icon} size={'clamp(52px, 6.5vw, 80px)'} />
                       </div>
                       <span className="mk-display text-[clamp(17px,1.9vw,23px)] leading-[1.05] text-ink">{game.title}</span>
@@ -211,7 +209,7 @@ export function SubjectScreen({ subject }: { subject: SubjectId }) {
                       <div className="mt-0.5 flex gap-0.5" aria-label={`En iyi: ${best} yıldız`}>
                         {[1, 2, 3].map((k) => (
                           <svg key={k} viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-                            <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={k <= best ? '#ffd23f' : '#eadcc0'} stroke={k <= best ? '#e8a40c' : '#d6c39e'} strokeWidth="1.5" />
+                            <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={k <= best ? '#ffd23f' : '#e4def0'} stroke={k <= best ? '#e8a40c' : '#d3cbe6'} strokeWidth="1.5" />
                           </svg>
                         ))}
                       </div>
@@ -259,8 +257,8 @@ function YolBandi({ y }: { y: Yol }) {
       animate={{ y: 0, opacity: 1 }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.97 }}
-      className="flex items-center gap-4 rounded-[28px] border-4 p-4 text-left"
-      style={{ borderColor: y.renk, background: `linear-gradient(135deg,#fffaf0,${y.renk}33)`, boxShadow: `0 8px 0 ${y.koyu},0 16px 28px rgba(0,0,0,0.25)` }}
+      className="flex items-center gap-4 rounded-[28px] border-[3px] p-4 text-left"
+      style={{ borderColor: '#fff', background: `color-mix(in oklab, ${y.renk} 20%, white)`, boxShadow: `0 10px 22px color-mix(in oklab, ${y.renk} 22%, transparent)` }}
       aria-label={y.baslik}
     >
       <Obj name={y.icon} size={84} />

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
+import { GirisScreen } from './screens/GirisScreen'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
@@ -15,6 +16,8 @@ import { AlanScreen, HayatYoluScreen } from './screens/HayatYoluScreen'
 import { YarismaScreen } from './screens/yarisma/YarismaScreen'
 import { KitapAdaScreen, KitapYoluScreen } from './screens/KitapYoluScreen'
 import { TreasureScreen } from './screens/TreasureScreen'
+import { PanelScreen } from './screens/PanelScreen'
+import { MolaScreen } from './screens/MolaScreen'
 import { BadgeToast } from './components/BadgeToast'
 import { ScreenTimeGuard } from './components/ScreenTimeGuard'
 import { GameHost } from './games/GameHost'
@@ -27,13 +30,14 @@ const WorldScene = lazy(() => import('./world/WorldScene'))
 const PaintedWorld = lazy(() => import('./world/PaintedWorld'))
 
 function screenKey(s: Screen) {
-  if (s.name === 'subject') return `subject-${s.subject}`
+  if (s.name === 'subject') return `subject-${s.subject}${s.serbest ? '-serbest' : ''}`
   if (s.name === 'game') return `game-${s.gameId}`
   if (s.name === 'harf') return `harf-${s.letter}`
   if (s.name === 'tema') return `tema-${s.tema}`
   if (s.name === 'hb-alan') return `hb-alan-${s.alan}`
   if (s.name === 'yol') return `yol-${s.yol}`
   if (s.name === 'ada') return `ada-${s.yol}-${s.ada}`
+  if (s.name === 'mola') return `mola-${s.oyun}-${s.rakip ?? ''}`
   return s.name
 }
 
@@ -48,7 +52,7 @@ export default function App() {
   setLearnedIdx(letterIdx ?? 11)
   const select = (s: SubjectId) => window.dispatchEvent(new CustomEvent('mk-select', { detail: s }))
   const worldVisible = screen.name === 'welcome' || screen.name === 'world'
-  const stepIn = screen.name === 'subject' && !!useGame.getState().veil
+  const stepIn = ['subject', 'yol', 'matematik-yolu', 'hayat-yolu'].includes(screen.name) && !!useGame.getState().veil
 
   // ilk açılış: önceki ilerlemeden hak edilmiş rozetleri sessizce ver (eski kayıtlar için)
   useEffect(() => {
@@ -107,9 +111,11 @@ export default function App() {
             {/* dünya ekranında katman tıklamaları 3D sahneye geçirir; etkileşimli öğeler kendileri 'auto' alır */}
             <div className="absolute inset-0" style={{ pointerEvents: screen.name === 'world' ? 'none' : 'auto' }} data-screen={screen.name}>
               {screen.name === 'welcome' && <WelcomeScreen />}
+              {screen.name === 'giris' && <GirisScreen />}
               {screen.name === 'grade' && <GradeSelectScreen />}
+              {screen.name === 'panel' && <PanelScreen sekme={screen.sekme} />}
               {screen.name === 'world' && <WorldOverlay focus={focus} setFocus={setFocus} />}
-              {screen.name === 'subject' && <SubjectScreen subject={screen.subject} />}
+              {screen.name === 'subject' && <SubjectScreen subject={screen.subject} serbest={screen.serbest} />}
               {screen.name === 'game' && <GameHost gameId={screen.gameId} />}
               {screen.name === 'avatar' && <AvatarScreen />}
               {screen.name === 'parent' && <ParentScreen />}
@@ -119,10 +125,11 @@ export default function App() {
               {screen.name === 'tema' && <TemaScreen temaId={screen.tema} />}
               {screen.name === 'hayat-yolu' && <HayatYoluScreen />}
               {screen.name === 'hb-alan' && <AlanScreen alanId={screen.alan} />}
-              {screen.name === 'yarisma' && <YarismaScreen kod={screen.kod} />}
+              {screen.name === 'yarisma' && <YarismaScreen kod={screen.kod} arkadas={screen.arkadas} />}
               {screen.name === 'yol' && <KitapYoluScreen yolId={screen.yol} />}
               {screen.name === 'ada' && <KitapAdaScreen yolId={screen.yol} adaId={screen.ada} />}
               {screen.name === 'hazine' && <TreasureScreen initialTab={screen.tab} />}
+              {screen.name === 'mola' && <MolaScreen oyun={screen.oyun} rakip={screen.rakip} />}
             </div>
           </motion.div>
         </AnimatePresence>

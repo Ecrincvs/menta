@@ -1,0 +1,1086 @@
+{
+ "ses": "fM0UmX0B08tG6kSsMe7F",
+ "harcanan": 7455,
+ "dosyalar": {
+  "691e67c17381e444": {
+   "m": "Kaçıncı sınıftasın? Kartına dokun!",
+   "k": 34
+  },
+  "f2da54d75fe119d4": {
+   "m": "Masal Ormanı’na hoş geldin! Bir okuma ya da kelime macerası seç.",
+   "k": 64
+  },
+  "9188f8f27b890386": {
+   "m": "Sıradaki durağımız “ü” sesi! Öğrendiğin harfleri de istediğin zaman tekrar edebilirsin.",
+   "k": 87
+  },
+  "5c500f7abde0ea90": {
+   "m": "“a” harf adasına hoş geldin! Önce sesini dinleyelim.",
+   "k": 52
+  },
+  "036b4f81bc6acc7a": {
+   "m": "Sıradaki durağımız “n” sesi! Öğrendiğin harfleri de istediğin zaman tekrar edebilirsin.",
+   "k": 87
+  },
+  "cfdffc08a8056102": {
+   "m": "Bugün “n” sesini öğreniyoruz. Ağzını aç ve söyle: ne! Bu sesle okuyacağımız kelimeler: ana, an.",
+   "k": 95
+  },
+  "a94bf8c782bc858c": {
+   "m": "Merhaba! Ben Robo. Önerdiğim sıradaki ada: 1. Tema, Nesnelerin Geometrisi. İstediğin adaya da gidebilirsin.",
+   "k": 107
+  },
+  "74a4e1b68c8f2ffb": {
+   "m": "“e” harf adasına hoş geldin!",
+   "k": 28
+  },
+  "cfda91579fba1866": {
+   "m": "Önce sesini dinleyelim.",
+   "k": 23
+  },
+  "ab8d4c6ca2231b68": {
+   "m": "“t” harf adasına hoş geldin!",
+   "k": 28
+  },
+  "e4064a86e579e58f": {
+   "m": "“n” harf adasına hoş geldin!",
+   "k": 28
+  },
+  "bd176f1767f64691": {
+   "m": "Adında ne sesi olan resmi bul!",
+   "k": 30
+  },
+  "62e7b84009d1230d": {
+   "m": "Resimlerin adını içinden söyle.",
+   "k": 31
+  },
+  "8158174141621f45": {
+   "m": "Dikkat!",
+   "k": 7
+  },
+  "6d4b25a1334056ff": {
+   "m": "Hangisinin adında ne sesi yok?",
+   "k": 30
+  },
+  "117ff7e4e1af1be4": {
+   "m": "Görevi tamamladın!",
+   "k": 18
+  },
+  "fa957ef7e59a6dae": {
+   "m": "Çok iyi gidiyorsun!",
+   "k": 19
+  },
+  "7b223c1c0d23800a": {
+   "m": "Bir dahakine üç yıldız senin!",
+   "k": 29
+  },
+  "fe14f7a3319a366d": {
+   "m": "Bir ses kelimenin başında, ortasında ya da sonunda olabilir.",
+   "k": 60
+  },
+  "dd8808fc2587ecf4": {
+   "m": "Kelimeyi yavaşça söyle ve “n” sesini dinle.",
+   "k": 43
+  },
+  "70881f06f4f0ad67": {
+   "m": "ana.",
+   "k": 4
+  },
+  "fd7381855f533321": {
+   "m": "Bu kelimede ne sesi nerede?",
+   "k": 27
+  },
+  "136b5c32f846f146": {
+   "m": "Başında mı, ortasında mı, sonunda mı?",
+   "k": 37
+  },
+  "69d0b780aa4896e2": {
+   "m": "an.",
+   "k": 3
+  },
+  "b1c3a7c9497956d2": {
+   "m": "Kelimeleri yavaşça söyleyince içlerindeki sesleri duyarız.",
+   "k": 58
+  },
+  "68f9e743022bf9c6": {
+   "m": "Ses kelimenin başında, ortasında ya da sonunda olabilir.",
+   "k": 56
+  },
+  "83337c7473e4ed00": {
+   "m": "Adında ı sesi olan resmi bul!",
+   "k": 29
+  },
+  "04c1580dad8bbf65": {
+   "m": "Adında o sesi olan resmi bul!",
+   "k": 29
+  },
+  "76ebdfb21edacf06": {
+   "m": "Adında i sesi olan resmi bul!",
+   "k": 29
+  },
+  "a1a456bcd987ecc2": {
+   "m": "Adında me sesi olan resmi bul!",
+   "k": 30
+  },
+  "b53dcdc849745899": {
+   "m": "Adında re sesi olan resmi bul!",
+   "k": 30
+  },
+  "29adcf83aeee29b7": {
+   "m": "Her harfin küçük ve büyük hâli vardır.",
+   "k": 38
+  },
+  "0e0a6ec1201f4315": {
+   "m": "Adlar ve cümlenin ilk harfi büyük yazılır.",
+   "k": 42
+  },
+  "53a004c01f71c53d": {
+   "m": "ke harfinin büyük hâli hangisi?",
+   "k": 31
+  },
+  "4e286cd76f15e975": {
+   "m": "me harfinin büyük hâli hangisi?",
+   "k": 31
+  },
+  "1849ba598e6bf400": {
+   "m": "Küçük harfleri büyük hâlleriyle eşleştir!",
+   "k": 41
+  },
+  "48591228d55f1bd2": {
+   "m": "Muhteşem!",
+   "k": 9
+  },
+  "283748ba4dbf743a": {
+   "m": "Üç yıldızın hepsini topladın!",
+   "k": 29
+  },
+  "086c7e9f05d3129b": {
+   "m": "“n” harfinin küçük ve büyük biçimini tanıyalım.",
+   "k": 47
+  },
+  "dd1e3f42b16d929f": {
+   "m": "Cümleler ve özel isimler büyük harfle başlar.",
+   "k": 45
+  },
+  "5b93174af99e68ec": {
+   "m": "Küçük ne harfini yakala!",
+   "k": 24
+  },
+  "132b197887b0206f": {
+   "m": "Büyük ne harfini yakala!",
+   "k": 24
+  },
+  "1cf14e27a77f9aa1": {
+   "m": "Metni dikkatle dinle.",
+   "k": 21
+  },
+  "f14bb25f31881fdf": {
+   "m": "Ne yapıyorlar?",
+   "k": 14
+  },
+  "614b9276db71061b": {
+   "m": "Metin ne anlatıyor?",
+   "k": 19
+  },
+  "b19b262fa7898c56": {
+   "m": "Rüzgârlı Gün.",
+   "k": 13
+  },
+  "da1e49b1ae6934b2": {
+   "m": "Rüzgârlı bir gündü.",
+   "k": 19
+  },
+  "1e26262c8e772e57": {
+   "m": "Ayşe ile kardeşi tepeye çıktı.",
+   "k": 30
+  },
+  "044c88892bad5f2a": {
+   "m": "Kırmızı uçurtmalarını rüzgâra bıraktılar.",
+   "k": 41
+  },
+  "602ebf08a5583d28": {
+   "m": "Uçurtma kuşlar gibi yükseldi.",
+   "k": 29
+  },
+  "540d10fa616cbbf5": {
+   "m": "İkisi de sevinçle el salladı.",
+   "k": 29
+  },
+  "f5f4532f4592b53a": {
+   "m": "Şimdi soruyu dinle.",
+   "k": 19
+  },
+  "5f54f9ea6983cb5e": {
+   "m": "Uçurtma ne renkti?",
+   "k": 18
+  },
+  "98af4d9c6f99226e": {
+   "m": "Kimler var?",
+   "k": 11
+  },
+  "bfcff459b10a0a8c": {
+   "m": "Ayşe ile kardeşi nereye çıktı?",
+   "k": 30
+  },
+  "b1c129b299ee1c93": {
+   "m": "Bahçede Oyun Saati.",
+   "k": 19
+  },
+  "faab42fe326ca438": {
+   "m": "Teneffüs zili çaldı.",
+   "k": 20
+  },
+  "a55f73ab5d95af4b": {
+   "m": "Çocuklar bahçeye koştu.",
+   "k": 23
+  },
+  "25b83f92b5713229": {
+   "m": "Ece ile Mert seksek oynadı.",
+   "k": 27
+  },
+  "4dc7cbc6831a6071": {
+   "m": "Elif ip atladı.",
+   "k": 15
+  },
+  "a6464a55e28934c6": {
+   "m": "Sonra hep birlikte saklambaç oynadılar.",
+   "k": 39
+  },
+  "18c981d5ffb6bd64": {
+   "m": "Herkes çok eğlendi.",
+   "k": 19
+  },
+  "9155714a58c6ae94": {
+   "m": "Çocuklar nereye koştu?",
+   "k": 22
+  },
+  "69daeb6862de55d0": {
+   "m": "Elif ne yaptı?",
+   "k": 14
+  },
+  "b59f56354e18d231": {
+   "m": "Uçurtma neler gibi yükseldi?",
+   "k": 28
+  },
+  "bb86d6d335c2f138": {
+   "m": "Bu metin ne anlatıyor?",
+   "k": 22
+  },
+  "575ed08cda1cb80d": {
+   "m": "Fındık sahneye çıkıyor!",
+   "k": 23
+  },
+  "c3da6ddfc1dd9ecb": {
+   "m": "Her soruda bir yıldız kazan, alkışları topla.",
+   "k": 45
+  },
+  "8a338911ffa0dc82": {
+   "m": "Herkesin Bir Yeteneği Var.",
+   "k": 26
+  },
+  "ab12697a39313158": {
+   "m": "Sınıfta herkes farklıdır.",
+   "k": 25
+  },
+  "3b7fe92fa1cfb2a1": {
+   "m": "Ali güzel resim yapar.",
+   "k": 22
+  },
+  "42d9d12376604ab6": {
+   "m": "Ela şarkı söyler.",
+   "k": 17
+  },
+  "14f53573eb1a04f2": {
+   "m": "Can hızlı koşar.",
+   "k": 16
+  },
+  "0cdd1fe6d543c153": {
+   "m": "Zeynep bilmece bilir.",
+   "k": 21
+  },
+  "5174935a9a01ba2e": {
+   "m": "Her çocuk bir şeyi iyi yapar.",
+   "k": 29
+  },
+  "519000cd3a1dcbb6": {
+   "m": "Ayşe gökyüzüne ___ uçurdu.",
+   "k": 26
+  },
+  "8250fe2aab4bbbe6": {
+   "m": "lale.",
+   "k": 5
+  },
+  "c2eaff9c150093ae": {
+   "m": "Eksik harfi yaz.",
+   "k": 16
+  },
+  "8057645442ed85f5": {
+   "m": "l",
+   "k": 1
+  },
+  "501c2ba782c97901": {
+   "m": "a",
+   "k": 1
+  },
+  "85913733adceffec": {
+   "m": "Resme bak, hece vagonlarını doğru sıraya diz!",
+   "k": 45
+  },
+  "6b6faa867c914de3": {
+   "m": "Hangi cümle ANLAMSIZ?",
+   "k": 21
+  },
+  "5f51aff509c88e45": {
+   "m": "“elma” kelimesinde kaç HARF var?",
+   "k": 32
+  },
+  "1d87b1a3f9141133": {
+   "m": "“Okuldaresimyaptık.”",
+   "k": 20
+  },
+  "d04fbefb21aca510": {
+   "m": "Kelimeleri doğru ayıran hangisi?",
+   "k": 32
+  },
+  "81b992f61a0891eb": {
+   "m": "elma.",
+   "k": 5
+  },
+  "def71f98db9b44ba": {
+   "m": "Heceleri sırayla diz.",
+   "k": 21
+  },
+  "a1028e89ca8ea332": {
+   "m": "Seviye atladın!",
+   "k": 15
+  },
+  "6e25d9b28b75c02d": {
+   "m": "Balonları patlat, kartları eşleştir!",
+   "k": 36
+  },
+  "d810595687b8fe60": {
+   "m": "Harfleri sırala.",
+   "k": 16
+  },
+  "452b73364c517e95": {
+   "m": "“Annembanakitapaldı.”",
+   "k": 21
+  },
+  "a4f01fbc98536edd": {
+   "m": "Atalarımızın oyunlarından biri: cirit.",
+   "k": 38
+  },
+  "60a7a98bff2958e1": {
+   "m": "Dinle, metnin konusunu bul.",
+   "k": 27
+  },
+  "312a24c8c4cdf934": {
+   "m": "Atlı Oyun.",
+   "k": 10
+  },
+  "b6f3bb2139c8339c": {
+   "m": "Köyde bayram şenliği vardı.",
+   "k": 27
+  },
+  "38324c787b926ce7": {
+   "m": "Atlılar meydanda cirit oynadı.",
+   "k": 30
+  },
+  "73bcfca31e3ad238": {
+   "m": "Cirit, at üstünde oynanan eski bir oyundur.",
+   "k": 43
+  },
+  "fd6f02326d6fb518": {
+   "m": "Bir atlı yere düştü.",
+   "k": 20
+  },
+  "38eb4876b1ce3c05": {
+   "m": "Rakibi atından inip ona yardım etti.",
+   "k": 36
+  },
+  "051a3c2602bc3220": {
+   "m": "Herkes onu alkışladı.",
+   "k": 21
+  },
+  "844feb08ffddad28": {
+   "m": "Dinlediğin metnin konusu ne?",
+   "k": 28
+  },
+  "f4236246d5b65b7e": {
+   "m": "j harfine kadar öğrendim!",
+   "k": 25
+  },
+  "da255d707af25d2e": {
+   "m": "h harfine kadar öğrendim!",
+   "k": 25
+  },
+  "b99b1e323926d388": {
+   "m": "Bugün “h” sesini öğreniyoruz.",
+   "k": 29
+  },
+  "bc8240154aed6321": {
+   "m": "Ağzını aç ve söyle: he!",
+   "k": 23
+  },
+  "226473c8571a92d4": {
+   "m": "Bu sesle okuyacağımız kelimeler: halı, hala, hırka, Hülya.",
+   "k": 58
+  },
+  "f5870427a069bf87": {
+   "m": "Adında he sesi olan resmi bul!",
+   "k": 30
+  },
+  "1caaa19b362c8150": {
+   "m": "Hangisinin adında he sesi yok?",
+   "k": 30
+  },
+  "8d594a63ec37a5be": {
+   "m": "Kelimeyi yavaşça söyle ve “h” sesini dinle.",
+   "k": 43
+  },
+  "15cfc8d956f1d50f": {
+   "m": "Hakan.",
+   "k": 6
+  },
+  "2490e5de691e56df": {
+   "m": "Bu kelimede he sesi nerede?",
+   "k": 27
+  },
+  "e04d83d21a9b2da0": {
+   "m": "Hülya.",
+   "k": 6
+  },
+  "1db1941d3431275f": {
+   "m": "hap.",
+   "k": 4
+  },
+  "fa9163bf0f2b0ad8": {
+   "m": "ahtapot.",
+   "k": 8
+  },
+  "e6c018bf7fadd111": {
+   "m": "helikopter.",
+   "k": 11
+  },
+  "da7de42096c86029": {
+   "m": "“h” harfinin küçük ve büyük biçimini tanıyalım.",
+   "k": 47
+  },
+  "6c7ee1fa46043a04": {
+   "m": "Küçük he harfini yakala!",
+   "k": 24
+  },
+  "e0a40fdf2498abef": {
+   "m": "Büyük he harfini yakala!",
+   "k": 24
+  },
+  "cc58764ffabd5f24": {
+   "m": "Her küçük harfi büyük harfiyle eşleştir.",
+   "k": 40
+  },
+  "ef7f27ca4bfee25b": {
+   "m": "Şimdi “h” harfini yazma zamanı!",
+   "k": 31
+  },
+  "47275cf8a6c6ae44": {
+   "m": "Parmağınla çizginin üstünden geç.",
+   "k": 33
+  },
+  "c63d8249c0faf547": {
+   "m": "Yukarıdan başla, acele etme.",
+   "k": 28
+  },
+  "e4ab27d0a87997c7": {
+   "m": "Küçük he harfini parmağınla yaz.",
+   "k": 32
+  },
+  "fa3595686fa4dd78": {
+   "m": "Yukarıdan başla.",
+   "k": 16
+  },
+  "ae6bcb2d251d0d72": {
+   "m": "Büyük he harfini parmağınla yaz.",
+   "k": 32
+  },
+  "7a004cb037f59faf": {
+   "m": "İki ses birleşince hece olur.",
+   "k": 29
+  },
+  "42b861737ebdc9a2": {
+   "m": "Sesleri sırayla söyle, sonra birleştir.",
+   "k": 39
+  },
+  "dbed961fcb1579d3": {
+   "m": "o ile h birleşince hangi hece olur?",
+   "k": 35
+  },
+  "e2fedcbc742c44d9": {
+   "m": "a ile h birleşince hangi hece olur?",
+   "k": 35
+  },
+  "4b237e1f67ab7e4e": {
+   "m": "e ile h birleşince hangi hece olur?",
+   "k": 35
+  },
+  "be08fb366063b21f": {
+   "m": "h ile a birleşince hangi hece olur?",
+   "k": 35
+  },
+  "1b6bc4b90d617dea": {
+   "m": "h ile ö birleşince hangi hece olur?",
+   "k": 35
+  },
+  "43e9a57756c2123a": {
+   "m": "h ile ı birleşince hangi hece olur?",
+   "k": 35
+  },
+  "8ec02e979d43a476": {
+   "m": "Heceyi dinle ve doğru yazılışını bul.",
+   "k": 37
+  },
+  "4d3e0ca63d62d77a": {
+   "m": "Yeni hecelerimiz: ha, he, hi, ho.",
+   "k": 33
+  },
+  "8bea3502fcdaa825": {
+   "m": "ıh.",
+   "k": 3
+  },
+  "18d45db641269f3d": {
+   "m": "Duyduğun heceyi bul: ıh",
+   "k": 23
+  },
+  "b56097f79b001ca4": {
+   "m": "ho.",
+   "k": 3
+  },
+  "ff43638545cf04e8": {
+   "m": "Duyduğun heceyi bul: ho",
+   "k": 23
+  },
+  "5698ff4e4e02d8ac": {
+   "m": "ah.",
+   "k": 3
+  },
+  "246b3572bf463186": {
+   "m": "Duyduğun heceyi bul: ah",
+   "k": 23
+  },
+  "ab4fdeac8f1b0c9c": {
+   "m": "hü.",
+   "k": 3
+  },
+  "5241b771c6647f02": {
+   "m": "Duyduğun heceyi bul: hü",
+   "k": 23
+  },
+  "d2db99e96a07a03c": {
+   "m": "hu.",
+   "k": 3
+  },
+  "9bf725593f2fee3b": {
+   "m": "Duyduğun heceyi bul: hu",
+   "k": 23
+  },
+  "b994354722735029": {
+   "m": "oh.",
+   "k": 3
+  },
+  "206535bda5acf33c": {
+   "m": "Duyduğun heceyi bul: oh",
+   "k": 23
+  },
+  "2f8360701515b474": {
+   "m": "Kelimeler hecelerden oluşur.",
+   "k": 28
+  },
+  "01fedaf65eac1795": {
+   "m": "Heceleri sırayla dizersek kelimeyi okuruz.",
+   "k": 42
+  },
+  "a76feb16eacb305e": {
+   "m": "bahçe.",
+   "k": 6
+  },
+  "89db230237bbb50a": {
+   "m": "hediye.",
+   "k": 7
+  },
+  "91322ca0417e6e5f": {
+   "m": "Hüseyin.",
+   "k": 8
+  },
+  "94b0105afccd9492": {
+   "m": "Kelimeyi heceleyerek oku, sonra resmini bul.",
+   "k": 44
+  },
+  "a11e09eb1f13c03f": {
+   "m": "Okuduğunu anlamak çok önemli!",
+   "k": 29
+  },
+  "a5cd430fa662d55b": {
+   "m": "Resme bak.",
+   "k": 10
+  },
+  "909bc23e7bafcbd3": {
+   "m": "Adı hangi kelime?",
+   "k": 17
+  },
+  "6580807c6fff47af": {
+   "m": "Oku ve bul.",
+   "k": 11
+  },
+  "47027f035a8cce35": {
+   "m": "Her kelimeyi oku ve resmiyle eşleştir.",
+   "k": 38
+  },
+  "c79b95127f787310": {
+   "m": "Kelimede bir harf kaybolmuş!",
+   "k": 28
+  },
+  "5720c5fe5eaa4748": {
+   "m": "Kelimeyi söyle, eksik sesi bul.",
+   "k": 31
+  },
+  "de182410b9ad6b5e": {
+   "m": "İpucu: genellikle “h” sesi saklanıyor.",
+   "k": 38
+  },
+  "9665b8256a97ce7e": {
+   "m": "hasta.",
+   "k": 6
+  },
+  "0ebfc1863fb3e1df": {
+   "m": "Kayıp harfi bul.",
+   "k": 16
+  },
+  "dfc5b6080e8773db": {
+   "m": "hala.",
+   "k": 5
+  },
+  "fb1182a98ccfdb86": {
+   "m": "halı.",
+   "k": 5
+  },
+  "6db8b4a683539c01": {
+   "m": "hoş.",
+   "k": 4
+  },
+  "0fcfcf9638e00247": {
+   "m": "Duyduğun heceyi ya da kelimeyi yavaşça kendin de söyle.",
+   "k": 55
+  },
+  "fc5f719a2042f965": {
+   "m": "Her sesi sırayla harf olarak yaz.",
+   "k": 33
+  },
+  "ad56e2a0c4c1a86b": {
+   "m": "hamak.",
+   "k": 6
+  },
+  "6a23d4d51c012fa9": {
+   "m": "Duyduğunu harflerle yaz: hamak",
+   "k": 30
+  },
+  "ad6e3010419001f6": {
+   "m": "h",
+   "k": 1
+  },
+  "fcde5ec69e41378b": {
+   "m": "m",
+   "k": 1
+  },
+  "53cdecbdc73cd9fc": {
+   "m": "k",
+   "k": 1
+  },
+  "ebb31eed09567219": {
+   "m": "hız.",
+   "k": 4
+  },
+  "6fb80216b756410d": {
+   "m": "Duyduğunu harflerle yaz: hız",
+   "k": 28
+  },
+  "98c0f2a2ab6fac5d": {
+   "m": "ı",
+   "k": 1
+  },
+  "4720dd7d5f431306": {
+   "m": "z",
+   "k": 1
+  },
+  "1618365862aeab3b": {
+   "m": "öh.",
+   "k": 3
+  },
+  "3c4310bdb57b53d6": {
+   "m": "Duyduğunu harflerle yaz: öh",
+   "k": 27
+  },
+  "9f1bf6b6bc93539d": {
+   "m": "u",
+   "k": 1
+  },
+  "c830d9df75b18651": {
+   "m": "eh.",
+   "k": 3
+  },
+  "3431fcf9bb64ca53": {
+   "m": "Duyduğunu harflerle yaz: eh",
+   "k": 27
+  },
+  "bf8dad3f3365ed2b": {
+   "m": "e",
+   "k": 1
+  },
+  "60fde18e5389730d": {
+   "m": "hi.",
+   "k": 3
+  },
+  "f1d0f6f3453d0fa6": {
+   "m": "Duyduğunu harflerle yaz: hi",
+   "k": 27
+  },
+  "0f1dc1ec174684ce": {
+   "m": "i",
+   "k": 1
+  },
+  "14948dc99f4b35cf": {
+   "m": "Kelimeleri doğru sıraya dizersek cümle olur.",
+   "k": 44
+  },
+  "7f876dd4f11c3519": {
+   "m": "Cümle büyük harfle başlar, nokta ile biter.",
+   "k": 43
+  },
+  "431555d6f6974836": {
+   "m": "Tuna, kutu al.",
+   "k": 14
+  },
+  "3de0b201e8608fe3": {
+   "m": "Kenan, kalk!",
+   "k": 12
+  },
+  "d546ac6f16edaa4e": {
+   "m": "Kaan, kekik al.",
+   "k": 15
+  },
+  "5ffa1512690861ec": {
+   "m": "Tuna, kukla al.",
+   "k": 15
+  },
+  "a3953b0d5093279d": {
+   "m": "Zeki üzüm ye.",
+   "k": 13
+  },
+  "e3089cef49e1740c": {
+   "m": "Tebrikler, “h” harfinin bütün çalışmalarını bitirdin!",
+   "k": 53
+  },
+  "5f232289fe41945f": {
+   "m": "Şimdi ödül oyunu: Balon Patlat!",
+   "k": 31
+  },
+  "ea2c6ea7e33bc703": {
+   "m": "Küçük he harfi olan balonları patlat!",
+   "k": 37
+  },
+  "a5e3204b0feaeed8": {
+   "m": "Büyük he harfi olan balonları patlat!",
+   "k": 37
+  },
+  "72868c9ee909cc46": {
+   "m": "İçinde he sesi olan heceleri patlat!",
+   "k": 36
+  },
+  "60b3bed58a1823b9": {
+   "m": "Birlikte bir örneğe bakalım: At: at.",
+   "k": 36
+  },
+  "b85c7777bfbc7d19": {
+   "m": "Bu kelimede “a” sesi var.",
+   "k": 25
+  },
+  "7a6c3d007ae8a144": {
+   "m": "Bugün “a” sesini öğreniyoruz.",
+   "k": 29
+  },
+  "e24def671d544c81": {
+   "m": "Ağzını aç ve söyle: a!",
+   "k": 22
+  },
+  "2daef2c3742cde74": {
+   "m": "Bu sesi kelimelerin içinde duyabilir misin?",
+   "k": 43
+  },
+  "7de2da69912d220f": {
+   "m": "Adında a sesi olan resmi bul!",
+   "k": 29
+  },
+  "c922752767dba2eb": {
+   "m": "Hangisinin adında a sesi yok?",
+   "k": 29
+  },
+  "9a559146d8edbde1": {
+   "m": "“a” harfinin küçük ve büyük biçimini tanıyalım.",
+   "k": 47
+  },
+  "217617fb05fa2a7d": {
+   "m": "Büyük a harfini bul!",
+   "k": 20
+  },
+  "6f3a3fe84db18391": {
+   "m": "Tebrikler, “a” harfinin bütün çalışmalarını bitirdin!",
+   "k": 53
+  },
+  "14d448adc07fc0a8": {
+   "m": "Küçük a harfi olan balonları patlat!",
+   "k": 36
+  },
+  "7b2fb20ab5d0ef5b": {
+   "m": "Dinlerken renklere, büyüklüğe ve ağırlığa dikkat et.",
+   "k": 52
+  },
+  "7fedcddad6151e98": {
+   "m": "Nesneleri özelliklerine göre ayırabilir misin?",
+   "k": 46
+  },
+  "50550f2015e33556": {
+   "m": "Taş Kutusu.",
+   "k": 11
+  },
+  "c4fec95ad364a072": {
+   "m": "Zeynep dere kenarında taş topladı.",
+   "k": 34
+  },
+  "601d4ed028a2e5f0": {
+   "m": "Bazı taşlar büyük ve ağırdı.",
+   "k": 28
+  },
+  "c7c14e8bc2eca207": {
+   "m": "Bazıları küçük ve hafifti.",
+   "k": 26
+  },
+  "35f5626510a72307": {
+   "m": "Beyaz taşları bir kutuya koydu.",
+   "k": 31
+  },
+  "fa929c112b57a234": {
+   "m": "Gri taşları başka bir kutuya koydu.",
+   "k": 35
+  },
+  "a854890da61b5ff4": {
+   "m": "Zeynep taşları nerede topladı?",
+   "k": 30
+  },
+  "e6ab7ba910d2f64d": {
+   "m": "Bisiklet Şenliği.",
+   "k": 17
+  },
+  "f315d9124121370b": {
+   "m": "Parkta bisiklet şenliği vardı.",
+   "k": 30
+  },
+  "f4ee5d905dac3b65": {
+   "m": "Arda’nın bisikleti tek tekerlekliydi.",
+   "k": 37
+  },
+  "346b37fc7e7ffd5f": {
+   "m": "Selin’in bisikleti kırmızı ve büyüktü.",
+   "k": 38
+  },
+  "6f62e6471752e4c0": {
+   "m": "Efe’nin bisikleti küçük ve maviydi.",
+   "k": 35
+  },
+  "6b107ef3c1e8ddcb": {
+   "m": "Hepsi sırayla yarıştı.",
+   "k": 22
+  },
+  "a49ae34c8b6deccb": {
+   "m": "Kimin bisikleti tek tekerlekliydi?",
+   "k": 34
+  },
+  "6e90ec7c2e10faa6": {
+   "m": "Selin’in bisikleti ne renkti?",
+   "k": 29
+  },
+  "a5e6fd2af40b1e41": {
+   "m": "Küçük taşlar nasıldı?",
+   "k": 21
+  },
+  "021e1921447263fa": {
+   "m": "Hangi bisiklet küçüktü?",
+   "k": 23
+  },
+  "cf8373aaa10d862d": {
+   "m": "Büyük ve kırmızı bisiklet kimindi?",
+   "k": 34
+  },
+  "d71f9f86c46e3884": {
+   "m": "Büyük taşlar nasıldı?",
+   "k": 21
+  },
+  "7041687cf2f228d1": {
+   "m": "Efe’nin bisikleti ne renkti?",
+   "k": 28
+  },
+  "2f9ffbd47f6b88e9": {
+   "m": "Tekrar oynarsan daha da güçleneceksin!",
+   "k": 38
+  },
+  "cfd0f07a7931fb0b": {
+   "m": "Birlikte bir örneğe bakalım: Ece ile abisi büyüteçle böcek ve yaprak inceledi.",
+   "k": 78
+  },
+  "bec5310e9bd59e67": {
+   "m": "Gökyüzü Gecesi.",
+   "k": 15
+  },
+  "15fa9893ce1edc3d": {
+   "m": "Akşam olunca aile bahçeye çıktı.",
+   "k": 32
+  },
+  "ad108fa7a27608ce": {
+   "m": "Babası teleskobu kurdu.",
+   "k": 23
+  },
+  "c0560cdbc4052c04": {
+   "m": "Ay kocaman ve parlaktı.",
+   "k": 23
+  },
+  "8095b81f740a9bce": {
+   "m": "Çocuklar yıldızları saydı.",
+   "k": 26
+  },
+  "6353543dfee3c086": {
+   "m": "Gökyüzünü izlemek çok güzeldi.",
+   "k": 30
+  },
+  "644568565e0b2eef": {
+   "m": "Ay nasıldı?",
+   "k": 11
+  },
+  "a68e4e6b643d41c2": {
+   "m": "Büyüteçle Bahçede.",
+   "k": 18
+  },
+  "247b266b532bc3d5": {
+   "m": "Ece ile abisi bahçeye çıktı.",
+   "k": 28
+  },
+  "f6602cd27bc6b02f": {
+   "m": "Ellerinde bir büyüteç vardı.",
+   "k": 28
+  },
+  "da4a749713cd1095": {
+   "m": "Önce bir uğur böceğine baktılar.",
+   "k": 32
+  },
+  "a522ad9afaefe4bd": {
+   "m": "Sonra bir yaprağı incelediler.",
+   "k": 30
+  },
+  "a6b45c5bc0b632e0": {
+   "m": "Büyüteçle her şey kocaman göründü.",
+   "k": 34
+  },
+  "776e83c2c085e860": {
+   "m": "Büyüteçle her şey nasıl göründü?",
+   "k": 32
+  },
+  "023c79e9f947ef48": {
+   "m": "Önce neye baktılar?",
+   "k": 19
+  },
+  "157d9207da026d26": {
+   "m": "Ellerinde ne vardı?",
+   "k": 19
+  },
+  "2d0b6e7b9809b627": {
+   "m": "Birlikte bir örneğe bakalım: Dokunduğumuzda yumuşak ya da sert olan nesneler.",
+   "k": 77
+  },
+  "3edd1a7c1b1ccfe8": {
+   "m": "Nesneleri anlatırken özelliklerini söyleriz: Oyuncak ayı yumuşaktır.",
+   "k": 68
+  },
+  "abcf638a8bf80a88": {
+   "m": "Taş serttir.",
+   "k": 12
+  },
+  "12a95edbb70993ff": {
+   "m": "Nesneleri sepetlere ayır.",
+   "k": 25
+  },
+  "4858e1e646cacea9": {
+   "m": "Dinlemeden önce resme bak.",
+   "k": 26
+  },
+  "c15dc79d9affc212": {
+   "m": "Metin ne anlatıyor olabilir?",
+   "k": 28
+  },
+  "db59e685269ffec5": {
+   "m": "Resme iyi bak.",
+   "k": 14
+  },
+  "80919994b7b4fbbb": {
+   "m": "Sence bu metinde ne anlatılacak?",
+   "k": 32
+  },
+  "defe29a2eb2d0861": {
+   "m": "Fındık roketle uzaya gidiyor!",
+   "k": 29
+  },
+  "eae029cf60e412cb": {
+   "m": "Her doğru cevap roketi bir yıldıza taşır.",
+   "k": 41
+  },
+  "8f35668293203662": {
+   "m": "Kâşif çantanı hazırla: kartları eşleştir, sözcükleri bul!",
+   "k": 57
+  },
+  "b3ec1e2ffe9ea936": {
+   "m": "“Bulutlar pamuk şeker gibiydi.”",
+   "k": 31
+  },
+  "34ffae463f12d789": {
+   "m": "Burada neye benzetme yapılmış?",
+   "k": 30
+  },
+  "10621c243145b804": {
+   "m": "Dinlerken hayvanların özelliklerine dikkat et: kaç ayaklı, kanatlı mı, tüyleri nasıl?",
+   "k": 85
+  },
+  "5d14cb66a8201351": {
+   "m": "Kayıp Tavuklar.",
+   "k": 15
+  },
+  "9be933206c67de86": {
+   "m": "Bilge’nin üç tavuğu kaybolmuştu.",
+   "k": 32
+  },
+  "30aa580cd7dc6afa": {
+   "m": "Biri beyaz, biri kahverengi, biri benekliydi.",
+   "k": 45
+  },
+  "d3d5aad1a95358fe": {
+   "m": "Bilge yerde tüyler buldu.",
+   "k": 25
+  },
+  "3c82721d4ea20d8b": {
+   "m": "Tüyleri izleyip samanlığa gitti.",
+   "k": 32
+  },
+  "3b539dda838d8afb": {
+   "m": "Tavuklar orada yumurtluyordu!",
+   "k": 29
+  },
+  "15d44078aa7f9da3": {
+   "m": "Tavuklar samanlıkta ne yapıyordu?",
+   "k": 33
+  }
+ }
+}

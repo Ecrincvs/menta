@@ -472,18 +472,212 @@ const VERI_SORT: Parameters<typeof srt>[3] = [
   { label: 'Salıncağa binmek', img: 'ball', bin: 'degil' },
 ]
 
+/* ================================================================ AYRIŞTIRILAN ETKİNLİKLER (aynı içeriği tekrar etmesin diye) */
+/** Nesne ve Cisim: cisim adı sorulmaz; cisme benzeyen NESNE seçilir */
+const NESNE2: { s: SolidKind; n: [string, string][] }[] = [
+  { s: 'kure', n: [['Futbol topu', 'ball'], ['Portakal', 'orange'], ['Dünya maketi', 'globe'], ['Karpuz', 'watermelon']] },
+  { s: 'silindir', n: [['Konserve kutusu', 'can'], ['Pil', 'battery'], ['Davul', 'drum'], ['Mum', 'candle']] },
+  { s: 'kup', n: [['Zar', 'puzzle'], ['Buz küpü', 'ice']] },
+  { s: 'dikdortgen-prizma', n: [['Süt kutusu', 'milk'], ['Kitap', 'book'], ['Telefon', 'phone']] },
+  { s: 'ucgen-prizma', n: [['Çadır', 'camping'], ['Peynir dilimi', 'cheese']] },
+]
+const nesneCisim: Gen = (rng) => {
+  const it = pick(rng, NESNE2)
+  const [ad, im] = pick(rng, it.n)
+  const wrong: Option[] = shuffle(rng, NESNE2.filter((x) => x.s !== it.s)).map((x) => pick(rng, x.n)).map(([label, i]) => ({ label, img: i }))
+  const cisim = SOLID_AD[it.s].toLocaleLowerCase('tr-TR')
+  const gorsel = rng() < 0.5
+  return choice(rng, { prompt: gorsel ? 'Bu geometrik cisme benzeyen nesne hangisi?' : `Hangi nesne ${cisim} biçimindedir?`, visual: gorsel ? { kind: 'solid', solid: it.s } : undefined, correct: { label: ad, img: im }, wrong, explain: `${ad} ${cisim} biçimindedir.`, max: 3, layout: 'tiles' })
+}
+/** Cisim Doğruları: yapılar ve maketlerdeki cisimler */
+const YAPI_TF: TF[] = [
+  ['Caminin kubbesi yarım bir topa benzer.', true, 'Kubbe, küreye benzeyen yuvarlak bir yapı parçasıdır.'],
+  ['Minare ince uzun bir silindire benzer.', true, 'Minarenin gövdesi silindir biçimindedir.'],
+  ['Toplar üst üste kolayca dizilir.', false, 'Küre yuvarlanır; üst üste durmaz.'],
+  ['Küp bloklarla üst üste kule yapabiliriz.', true, 'Küpün düz yüzleri üst üste durur.'],
+  ['Binaların sütunları küpe benzer.', false, 'Sütunlar silindire benzer.'],
+  ['Tuğla dikdörtgen prizmaya benzer.', true, 'Tuğlanın düz yüzleri ve köşeleri vardır.'],
+  ['Silindir yan yatırılınca yuvarlanır.', true, 'Silindirin eğri yüzü yuvarlanmasını sağlar.'],
+  ['Apartmanlar küreye benzer.', false, 'Apartmanlar çoğunlukla dikdörtgen prizmaya benzer.'],
+  ['Çadır üçgen prizmaya benzer.', true, 'Çadırın ön ve arka yüzü üçgendir.'],
+  ['Oyuncak trenin tekerlekleri küp olursa tren rahat gider.', false, 'Küp yuvarlanmaz; tekerlek yuvarlak olmalıdır.'],
+]
+const YAPI_Q: Q[] = [
+  { q: 'Kulenin en üstüne top koyduk. Top neden yere düştü?', a: 'Yuvarlandığı için', w: ['Köşeli olduğu için', 'Düz yüzü olduğu için'], ex: 'Topun düz yüzü yoktur, yuvarlanır.', img: 'ball' },
+  { q: 'Hangisiyle üst üste kule yapmak en kolaydır?', a: 'Küp bloklar', w: ['Toplar', 'Bilyeler'], ex: 'Düz yüzlü cisimler üst üste durur.', img: 'construction' },
+  { q: 'Maket arabanın tekerleği için hangisini kullanırız?', a: 'Şişe kapağı', w: ['Kibrit kutusu', 'Zar'], ex: 'Kapak silindir gibidir, yuvarlanır.', img: 'car' },
+  { q: 'Maket binanın gövdesi için hangisi uygundur?', a: 'Ayakkabı kutusu', w: ['Top', 'Portakal'], ex: 'Kutu dikdörtgen prizmadır; düz durur.', img: 'cityscape' },
+  { q: 'Hangi yapı parçası topa benzer?', a: 'Kubbe', w: ['Duvar', 'Merdiven'], ex: 'Kubbe yuvarlaktır, küreye benzer.', img: 'mosque' },
+  { q: 'Hangisi yokuştan aşağı yuvarlanmaz?', a: 'Tuğla', w: ['Bilye', 'Top'], ex: 'Tuğla köşelidir; yuvarlanmaz, kayar.', img: 'mountain' },
+  { q: 'Maket kalenin kuleleri için hangisi uygundur?', a: 'Kâğıt havlu rulosu', w: ['Top', 'Zar'], ex: 'Rulo silindir biçimindedir, kuleye benzer.', img: 'castle' },
+]
+/** Biçim Değişmez: şekle bir işlem yapılır; ne değişti, ne değişmedi? */
+const BICIM_ISLEM: [string, string][] = [['büyütüldü', 'Büyüklüğü'], ['küçültüldü', 'Büyüklüğü'], ['döndürüldü', 'Yönü'], ['başka bir yere taşındı', 'Yeri']]
+const bicimDegis: Gen = (rng) => {
+  const [s, k] = pick(rng, [['ucgen', 3], ['kare', 4], ['dikdortgen', 4]] as [ShapeKind, number][])
+  const ad = SHAPE_AD[s]!.toLocaleLowerCase('tr-TR')
+  const [islem, cevap] = pick(rng, BICIM_ISLEM)
+  const visual: Visual = { kind: 'shape', shape: s, scale: islem === 'küçültüldü' ? 0.6 : 1, color: pick(rng, ['#ff7aa8', '#5aa8ff', '#5bc236', '#ffb020']) }
+  if (rng() < 0.5) return choice(rng, { prompt: `Bir ${ad} ${islem}. Ne değişti?`, visual, correct: cevap, wrong: ['Biçimi', 'Köşe sayısı', 'Adı'], explain: `${cevap} değişti. Biçimi değişmedi; şekil yine ${ad}.`, max: 3 })
+  return numChoice(rng, { prompt: `Bir ${ad} ${islem}. Şimdi kaç köşesi var?`, answer: k, visual, explain: `Biçim değişmez: ${ad} yine ${k} köşelidir.`, near: [k - 1, k + 1, k + 2] })
+}
+/** İleri ve Geri Say: sırala, sıradakini bul, kuralı söyle */
+const ritmikGeri: Gen = (rng) => {
+  const r = pick(rng, RITIM)
+  const ad = { 2: 'ikişer', 3: 'üçer', 4: 'dörder', 5: 'beşer', 10: 'onar' }[r.adim as 2]
+  const geri = rng() < 0.6
+  const bas = randInt(rng, 0, Math.floor((r.ust - r.adim * 3) / r.adim)) * r.adim
+  const artan = Array.from({ length: 4 }, (_, i) => bas + i * r.adim)
+  const sira = geri ? [...artan].reverse() : artan
+  const yon = geri ? 'Geriye' : 'İleriye'
+  const v = randInt(rng, 0, 2)
+  if (v === 0) return order({ prompt: `Başlangıç ${sira[0]}. ${yon} doğru ${ad} sayarak kartları sırala.`, pieces: sira.map(String), joiner: ' ', explain: sira.join(', '), style: 'chain' })
+  if (v === 1) return inp(`${sira.slice(0, 3).join(', ')}… Sayma böyle sürüyor. Sıradaki sayı kaçtır?`, sira[3], `${yon} doğru ${ad} sayıyoruz: ${sira.join(', ')}`)
+  const baska = pick(rng, RITIM.filter((x) => x.adim !== r.adim)).adim
+  const baskaAd = { 2: 'ikişer', 3: 'üçer', 4: 'dörder', 5: 'beşer', 10: 'onar' }[baska as 2]
+  return choice(rng, { prompt: `${sira.join(', ')} Bu saymanın kuralı nedir?`, correct: `${yon} doğru ${ad}`, wrong: [`${geri ? 'İleriye' : 'Geriye'} doğru ${ad}`, `${yon} doğru ${baskaAd}`], explain: `Sayılar her adımda ${r.adim} ${geri ? 'azalıyor' : 'artıyor'}: ${yon.toLocaleLowerCase('tr-TR')} doğru ${ad} sayma.`, max: 3 })
+}
+/** Çarpım Tablosu: tablo dizisi, eksik çarpan, çarpma–sonuç eşleştirme */
+const tabloDizi: Gen = (rng) => {
+  const k = randInt(rng, 2, 5)
+  const g = randInt(rng, 1, 5)
+  const dizi = Array.from({ length: 6 }, (_, i) => k * (i + 1))
+  return inp(`Çarpım tablosunda ${k} ile çarpıyoruz. Boş kutuya hangi sayı gelir?`, dizi[g], `${k} × ${g + 1} = ${dizi[g]}. Tablo: ${dizi.join(', ')}`, { kind: 'sequence', items: dizi.map((x, i) => (i === g ? '?' : x)) })
+}
+const tabloEksik: Gen = (rng) => {
+  const k = randInt(rng, 2, 5), n = randInt(rng, 1, 10)
+  return numChoice(rng, { prompt: `${k} × □ = ${k * n}. Kutuya hangi sayı gelir?`, answer: n, visual: { kind: 'equation', text: `${k} × □ = ${k * n}` }, explain: `${k} × ${n} = ${k * n}`, near: [n - 1, n + 1, n + 2].filter((x) => x >= 0) })
+}
+const tabloEsle: Gen = (rng, _g, l) => {
+  const k = randInt(rng, 2, 5)
+  const ns = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).slice(0, 4)
+  return mt('Çarpım tablosu: grubu sonucuyla eşleştir.', `${k} ile çarpım tablosu: ${ns.map((n) => `${k} × ${n} = ${k * n}`).join(', ')}`, ns.map((n): P => [`${n} tane ${k}`, String(k * n)]), 4)(rng, 2, l, [])
+}
+/** Lira ve Kuruş: madenî paraları kuruş olarak topla (toplam ≤ 100 kr) */
+const kurusSay: Gen = (rng) => {
+  const items = pick(rng, [[0.25, 0.25], [0.5, 0.25], [0.25, 0.25, 0.25], [0.5, 0.25, 0.25], [0.5, 0.5], [0.25, 0.25, 0.25, 0.25]])
+  const kr = items.map((x) => Math.round(x * 100))
+  const t = kr.reduce((s, x) => s + x, 0)
+  const ex = `${kr.join(' + ')} = ${t} kr${t === 100 ? ' = 1 TL' : ''}`
+  return rng() < 0.5
+    ? inp('Kumbaradan çıkan madenî paralar toplam kaç kuruş eder?', t, ex, { kind: 'money', items }, 'kr')
+    : numChoice(rng, { prompt: 'Bu madenî paraları sayalım. Toplam kaç kuruş var?', answer: t, visual: { kind: 'money', items }, explain: ex, near: [t - 25, t + 25, t - 50, t + 50].filter((x) => x > 0 && x <= 100) })
+}
+/** Takvim Dedektifi: aylar */
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+const takvimAy: Gen = (rng) => {
+  const i = randInt(rng, 0, 11)
+  const v = randInt(rng, 0, 2)
+  if (v === 2) return numChoice(rng, { prompt: `${AYLAR[i]} yılın kaçıncı ayıdır?`, answer: i + 1, visual: img('calendar'), explain: `${AYLAR.slice(0, i + 1).join(', ')}: ${i + 1}. ay.`, near: [i, i + 2, i + 3].filter((x) => x >= 1 && x <= 12) })
+  const c = AYLAR[(i + (v === 0 ? 1 : 11)) % 12]
+  return choice(rng, { prompt: v === 0 ? `Takvimde ${AYLAR[i]} ayından sonra hangi ay gelir?` : `Takvimde ${AYLAR[i]} ayından önce hangi ay vardır?`, visual: img('calendar'), correct: c, wrong: AYLAR.filter((x) => x !== c && x !== AYLAR[i]), explain: v === 0 ? `${AYLAR[i]} → ${c}` : `${c} → ${AYLAR[i]}`, max: 3 })
+}
+/** Ne Kadar Sürer?: süreleri karşılaştır ve sırala (kısadan uzuna) */
+const SURELER: [string, string][] = [['Göz kırpmak', 'eye'], ['El yıkamak', 'soap'], ['Teneffüs', 'bell'], ['Bir ders', 'school'], ['Gece uykusu', 'bed'], ['Bir hafta', 'calendar'], ['Yaz tatili', 'sun']]
+const sureKarsilastir: Gen = (rng) => {
+  const sec = shuffle(rng, SURELER.map((_, i) => i)).slice(0, 4).sort((a, b) => a - b)
+  if (rng() < 0.5) return order({ prompt: 'En kısa sürenden en uzun sürene doğru sırala.', pieces: sec.map((i) => SURELER[i][0]), joiner: ' ', explain: sec.map((i) => SURELER[i][0]).join(' → '), style: 'chain' })
+  const uc = sec.slice(0, 3)
+  const uzun = rng() < 0.5
+  const c = uzun ? uc[2] : uc[0]
+  const o = (i: number): Option => ({ label: SURELER[i][0], img: SURELER[i][1] })
+  return choice(rng, { prompt: uzun ? 'Bunlardan hangisi en uzun sürer?' : 'Bunlardan hangisi en kısa sürer?', correct: o(c), wrong: uc.filter((i) => i !== c).map(o), explain: `Kısadan uzuna: ${uc.map((i) => SURELER[i][0]).join(' → ')}`, max: 3, layout: 'tiles' })
+}
+/** Kilogram ve Gram: yalnız kütle soruları */
+const KUTLE_Q: Q[] = [
+  { q: 'Hangisi 1 kilogramdan hafiftir?', a: 'Bir dilim ekmek', w: ['Bir kasa domates', 'Dolu okul çantası'], ex: 'Bir dilim ekmek çok hafiftir; gramla ölçülür.', img: 'bread' },
+  { q: 'Hangisi 1 kilogramdan ağırdır?', a: 'Bisiklet', w: ['Kalem', 'Yumurta'], ex: 'Bisiklet birkaç kilogram gelir.', img: 'bicycle' },
+  { q: '“kg” hangi birimin kısaltmasıdır?', a: 'Kilogram', w: ['Gram', 'Santimetre'], ex: 'kg = kilogram, g = gram.', img: 'scale' },
+  { q: 'Bir paket şeker 1 kg, bir paket un 2 kg. Hangisi daha ağırdır?', a: 'Un', w: ['Şeker', 'İkisi eşit'], ex: '2 kg, 1 kg’dan ağırdır.', img: 'wheat' },
+  { q: 'Terazinin bir kefesi aşağı indi. O kefedeki nesne nasıldır?', a: 'Daha ağır', w: ['Daha hafif', 'Aynı ağırlıkta'], ex: 'Ağır olan kefe aşağı iner.', img: 'balance' },
+  { q: 'Kuyumcu yüzüğü hangi birimle tartar?', a: 'Gram', w: ['Kilogram', 'Metre'], ex: 'Yüzük çok hafiftir; gramla tartılır.', img: 'gem' },
+  { q: 'Pazarda patates hangi birimle tartılır?', a: 'Kilogram', w: ['Santimetre', 'Metre'], ex: 'Patates kilogramla satılır.', img: 'basket' },
+  { q: 'Bir kedi yaklaşık ne kadar gelir?', a: '4 kg', w: ['4 g', '90 kg'], ex: 'Kedi yaklaşık 4 kilogramdır.', img: 'cat' },
+]
+/** Simetri Çizgisi: katlama ve yansıma ifadeleri */
+const CIZGI_TF: TF[] = [
+  ['Simetri çizgisi boyunca katlayınca iki yan üst üste gelir.', true, 'İki yan eş olduğu için tam çakışır.'],
+  ['Simetri çizgisinin bir yanı büyük, öbür yanı küçük olabilir.', false, 'İki yan eş olmalıdır.'],
+  ['Aynada gördüğümüz görüntü bir yansımadır.', true, 'Ayna, karşısındakini yansıtır.'],
+  ['Uğur böceğinin iki kanadı birbirinin yansımasıdır.', true, 'Ortasından geçen çizgi simetri çizgisidir.'],
+  ['Simetri çizgisini kâğıdı katlayarak bulabiliriz.', true, 'Kat izi, simetri çizgisini gösterir.'],
+  ['Salyangozun kabuğu ortadan katlanınca iki eş parça olur.', false, 'Kabuk sarmaldır; iki yanı eş değildir.'],
+  ['Simetri çizgisi şeklin tam kenarından geçer.', false, 'Simetri çizgisi şekli ortadan ikiye ayırır.'],
+  ['Yarısı çizilmiş kalbi, simetri çizgisine göre tamamlayabiliriz.', true, 'Öbür yarısı, çizilen yarının yansımasıdır.'],
+]
+/** Veriyle Karar Ver: oylama/satış tablosundan karar çıkar */
+const KARAR2 = [
+  { konu: 'Sınıf gezisi oylaması', karar: 'Oylamaya göre sınıf geziye nereye gitmeli?', items: [['Müze', 'castle'], ['Çiftlik', 'tractor'], ['Piknik alanı', 'basket']] },
+  { konu: 'Kantinde bugün satılanlar', karar: 'Kantinci yarın en çok hangisinden hazırlamalı?', items: [['Simit', 'donut'], ['Tost', 'sandwich'], ['Süt', 'milk']] },
+  { konu: 'Kitaplıktan alınan kitaplar', karar: 'Kitaplığa en çok hangi türden yeni kitap alınmalı?', items: [['Masal', 'openbook'], ['Bilmece', 'thinking'], ['Şiir', 'scroll']] },
+  { konu: 'Oyun saati oylaması', karar: 'Oylamaya göre oyun saatinde ne oynanmalı?', items: [['Yakan top', 'ball'], ['İp atlama', 'running'], ['Köşe kapmaca', 'house']] },
+]
+const kararVer2: Gen = (rng) => {
+  const k = pick(rng, KARAR2)
+  const sayilar = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  const rows = k.items.map(([label, im], i) => ({ label, img: im, count: sayilar[i] }))
+  const sirali = [...rows].sort((a, b) => b.count - a.count)
+  const cok = sirali[0], az = sirali[2]
+  const visual: Visual = { kind: 'tally', rows }
+  const v = randInt(rng, 0, 2)
+  if (v === 0) return choice(rng, { prompt: `“${k.konu}” tablosu. ${k.karar}`, visual, correct: cok.label, wrong: rows.filter((r) => r !== cok).map((r) => r.label), explain: `${cok.label} ${cok.count} ile en çok tercih edilen; karar buna göre verilir.`, max: 3 })
+  if (v === 1) return choice(rng, { prompt: `“${k.konu}” tablosuna göre en az tercih edilen hangisi?`, visual, correct: az.label, wrong: rows.filter((r) => r !== az).map((r) => r.label), explain: `${az.label} ${az.count} ile en az tercih edilen.`, max: 3 })
+  return inp(`“${k.konu}” tablosunda en çok ve en az tercih edilen arasındaki fark kaçtır?`, cok.count - az.count, `${cok.label} ${cok.count}, ${az.label} ${az.count}: ${cok.count} − ${az.count} = ${cok.count - az.count}`, visual)
+}
+/** Grafik Oku: şekilleri say, satırları karşılaştır */
+const GRAFIK2 = [
+  { konu: 'Bahçedeki çiçekler', items: [['Papatya', 'flower'], ['Gül', 'rose'], ['Lale', 'tulip']] },
+  { konu: 'Çiftlikteki hayvanlar', items: [['İnek', 'cow'], ['Koyun', 'sheep'], ['Tavuk', 'chicken']] },
+  { konu: 'Sepetteki sebzeler', items: [['Havuç', 'carrot'], ['Domates', 'tomato'], ['Brokoli', 'broccoli']] },
+  { konu: 'Kalemlikteki kalemler', items: [['Boya kalemi', 'crayon'], ['Kurşun kalem', 'pencil'], ['Fırça', 'paint']] },
+]
+const grafikOku2: Gen = (rng) => {
+  const k = pick(rng, GRAFIK2)
+  const sayilar = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  const rows = k.items.map(([label, im], i) => ({ label, img: im, count: sayilar[i] }))
+  const visual: Visual = { kind: 'pictograph', rows }
+  const [a, b] = shuffle(rng, rows)
+  const v = randInt(rng, 0, 3)
+  if (v === 0) return inp(`“${k.konu}” grafiğinde her şekil 1 taneyi gösteriyor. ${a.label} satırında kaç şekil var?`, a.count, `${a.label} satırını sayarız: ${a.count}`, visual)
+  if (v === 1) { const top = rows.reduce((s, r) => s + r.count, 0); return inp(`“${k.konu}” grafiğindeki bütün şekilleri sayarsak toplam kaç eder?`, top, `${rows.map((r) => r.count).join(' + ')} = ${top}`, visual) }
+  if (v === 2) { const uzun = a.count > b.count ? a : b; return choice(rng, { prompt: `“${k.konu}” grafiğinde hangisinin satırı daha uzun: ${a.label} mi, ${b.label} mi?`, visual, correct: uzun.label, wrong: [(uzun === a ? b : a).label, 'İkisi de aynı'], explain: `${a.label} ${a.count}, ${b.label} ${b.count}. Çok olanın satırı daha uzundur.`, max: 3 }) }
+  return numChoice(rng, { prompt: `“${k.konu}” grafiğinde ${a.label} satırına 1 şekil daha eklersek satırda kaç şekil olur?`, answer: a.count + 1, visual, explain: `${a.count} + 1 = ${a.count + 1}`, near: [a.count, a.count + 2, a.count - 1].filter((x) => x > 0) })
+}
+
 /* ================================================================ ADALAR */
 const T = 6
 const OYUN = 8
+/** Kroki Oku: "Nerede?" etkinliğinden farklı sorular (kısa kroki tarifleri) */
+const KROKI_OKU_Q: Q[] = [
+  { q: 'Krokide okulun sağında park, solunda fırın var. Okulun solunda ne var?', a: 'Fırın', w: ['Park', 'Hastane', 'Market'], ex: 'Tarife göre okulun solunda fırın bulunur.', img: 'map' },
+  { q: 'Krokide ev ile okulun arasında köprü var. Evden okula giderken nereden geçeriz?', a: 'Köprüden', w: ['Ormandan', 'Denizden', 'Tünelden'], ex: 'Ev ile okulun arasında köprü olduğu için köprüden geçeriz.', img: 'map' },
+  { q: 'Krokide park, marketin karşısında. Markette duran biri karşıya bakınca neyi görür?', a: 'Parkı', w: ['Okulu', 'Hastaneyi', 'İstasyonu'], ex: 'Karşısında park olduğu için parkı görür.', img: 'map' },
+  { q: 'Krokide çeşme, parkın tam ortasında. Çeşme parkın neresindedir?', a: 'İçinde', w: ['Dışında', 'Arkasında', 'Uzağında'], ex: 'Ortasında olan şey, o yerin içindedir.', img: 'map' },
+  { q: 'Krokide kütüphane okula 2 adım, hastane 9 adım uzakta. Okula hangisi daha yakın?', a: 'Kütüphane', w: ['Hastane', 'İkisi de aynı', 'Hiçbiri'], ex: '2 adım, 9 adımdan daha kısadır; kütüphane daha yakındır.', img: 'map' },
+  { q: 'Krokide ağaçlar meydanın çevresine dizilmiş. Ağaçlar meydanın neresindedir?', a: 'Etrafında', w: ['İçinde', 'Altında', 'Üstünde'], ex: 'Çevresine dizilenler etrafındadır.', img: 'map' },
+  { q: 'Kroki çizerken yerleri nasıl gösteririz?', a: 'Basit şekillerle', w: ['Fotoğraflarla', 'Uzun yazılarla', 'Sayılarla'], ex: 'Kroki, yerlerin basit şekillerle çizilmiş hâlidir.', img: 'pencil' },
+  { q: 'Krokide durak, okulun önünde. Otobüsten inen çocuk okula gitmek için ne yapar?', a: 'Birkaç adım yürür', w: ['Köprüden geçer', 'Parkın içinden dolaşır', 'Geri döner'], ex: 'Durak okulun önünde olduğu için birkaç adım yeter.', img: 'map' },
+  { q: 'Krokide fırın, ev ile market arasında. Evden markete giderken önce nereye varırız?', a: 'Fırına', w: ['Markete', 'Okula', 'Parka'], ex: 'Arada olan yere önce varırız: fırın.', img: 'map' },
+  { q: 'Krokide bank ağacın altında. Bank nerededir?', a: 'Ağacın altında', w: ['Ağacın üstünde', 'Ağacın içinde', 'Ağaçtan uzakta'], ex: 'Tarifte bank ağacın altında gösterilmiştir.', img: 'map' },
+]
+const KROKI_OKU_TF: TF[] = [
+  ['Kroki, bir yerin kuş bakışı basit çizimidir.', true, 'Krokiyi yukarıdan bakıyormuş gibi, basit şekillerle çizeriz.'],
+  ['Krokide yerlerin birbirine göre konumu gösterilir.', true, 'Kroki, bir yerin neyin yanında ya da karşısında olduğunu gösterir.'],
+  ['Kroki çizmek için mutlaka fotoğraf makinesi gerekir.', false, 'Kroki kalem ve kâğıtla çizilir.'],
+  ['Krokide “sağında, solunda, karşısında” gibi sözler kullanırız.', true, 'Konum bildiren sözler krokiyi anlatmamıza yardım eder.'],
+  ['Krokide her şey gerçek büyüklüğünde çizilir.', false, 'Krokide yerler küçültülerek, basitçe çizilir.'],
+  ['Sınıfımızın krokisini çizebiliriz.', true, 'Sıralar, tahta ve kapı basit şekillerle gösterilir.'],
+]
+
 export const MAT2_ADALAR: Alan[] = [
   {
     id: 't1', no: 1, title: 'Nesnelerin Geometrisi 1', color: '#2ec4c9', dark: '#149aa0', icon: 'puzzle',
     acts: [
       { kind: 'koseli-yuvarlak', title: 'Köşeli mi, Yuvarlak mı?', icon: 'package', total: 4, meb: 'MAT.2.3.1', gen: srt('Köşeli mi, yuvarlak mı? Sepetlere ayır.', 'Köşesi olmayan cisimler yuvarlak, köşesi olanlar köşelidir.', [{ id: 'koseli', label: 'Köşeli', img: 'package', color: '#3b82f6' }, { id: 'yuvarlak', label: 'Yuvarlak', img: 'ball', color: '#f59e0b' }], KOSELI), ders: 'Köşesi olmayan nesneler yuvarlak cisimlerdir. Köşesi olan nesneler köşeli cisimlerdir.', visual: img('package') },
       { kind: 'cisim-adi', title: 'Cismin Adı', icon: 'puzzle', total: T, meb: 'MAT.2.3.1', gen: cisimAdi, ders: 'Küp, kare prizma, dikdörtgen prizma, üçgen prizma, silindir ve küre geometrik cisimlerdir.', points: ['Top → küre', 'Konserve → silindir', 'Süt kutusu → dikdörtgen prizma'], visual: { kind: 'solid', solid: 'silindir' } },
-      { kind: 'nesne-cisim', title: 'Nesne ve Cisim', icon: 'can', total: T, meb: 'MAT.2.3.1', gen: rot(mt('Nesneyi benzediği cisimle eşleştir.', 'Çevremizdeki nesneler geometrik cisimlere benzer.', NESNE_CISIM), mem('Nesne–cisim kartlarını eşleştir!', 'Nesne ve benzediği cisim.', NESNE_CISIM)), ders: 'Futbol topu küreye, zar küpe, konserve silindire benzer.', visual: img('can') },
+      { kind: 'nesne-cisim', title: 'Nesne ve Cisim', icon: 'can', total: T, meb: 'MAT.2.3.1', gen: nesneCisim, ders: 'Futbol topu küreye, zar küpe, konserve silindire benzer.', visual: img('can') },
       { kind: 'sekil-adi', title: 'Şekiller', icon: 'star', total: T, meb: 'MAT.2.3.3', gen: rot(sekilAdi, kacSekil), ders: 'Kare, dikdörtgen, üçgen, çember ve daire geometrik şekillerdir. Çemberin içini boyayınca daire olur.', visual: { kind: 'shape', shape: 'daire', color: '#ffb020' } },
-      { kind: 'bicim', title: 'Biçim Değişmez', icon: 'sparkles', total: T, meb: 'MAT.2.3.4', gen: rot(tf(GEO1_TF, 'puzzle'), sekilAdi), ders: 'Geometrik şekil ve cisimlerin yeri, yönü ya da büyüklüğü değişse de biçimleri değişmez.', visual: img('sparkles') },
+      { kind: 'bicim', title: 'Biçim Değişmez', icon: 'sparkles', total: T, meb: 'MAT.2.3.4', gen: rot(tf(GEO1_TF, 'puzzle'), bicimDegis), ders: 'Geometrik şekil ve cisimlerin yeri, yönü ya da büyüklüğü değişse de biçimleri değişmez.', visual: img('sparkles') },
       { kind: 'sivi', title: 'Sıvıyı Tahmin Et', icon: 'droplet', total: T, meb: 'MAT.2.3.5', gen: ch(SIVI_Q), ders: 'Sıvıları bardak, kaşık, şişe, kova gibi araçlarla ölçebiliriz. Küçük araçla daha çok sayıda doldururuz.', points: ['Büyük kap daha çok sıvı alır', 'Tahmin et, ölç, karşılaştır'], visual: img('droplet') },
       { kind: 'oyun-mimar', title: 'Mimar Robo', icon: 'trophy', total: OYUN, meb: 'MAT.2.3.1', oyun: true, gen: karma(cisimAdi, sekilAdi, mt('Nesneyi cisimle eşleştir.', 'Nesneler ve cisimler.', NESNE_CISIM), ch(SIVI_Q)), ders: 'Cisimleri ve şekilleri tanı, Robo’nun yapısını tamamla!', visual: img('trophy') },
       { kind: 'oyun-avi', title: 'Gizli Şekil Avı', icon: 'magnifier', total: 4, meb: 'MAT.2.3.3', oyun: true, gen: rot(mem('Nesne–cisim kartlarını eşleştir!', 'Nesneler ve cisimler.', NESNE_CISIM), srt('Köşeli mi, yuvarlak mı?', 'Köşe var mı?', [{ id: 'koseli', label: 'Köşeli', img: 'package', color: '#3b82f6' }, { id: 'yuvarlak', label: 'Yuvarlak', img: 'ball', color: '#f59e0b' }], KOSELI)), ders: 'Kartları çevir, eşleri bul!', visual: img('magnifier') },
@@ -528,9 +722,9 @@ export const MAT2_ADALAR: Alan[] = [
       { kind: 'para-topla', title: 'Paralarımız', icon: 'banknote', total: T, meb: 'MAT.2.1.8', gen: rot(paraTopla, paraSirala), ders: 'Kâğıt paralarımız 5, 10, 20, 50, 100, 200 TL; madenî paralarımız 25 kr, 50 kr, 1 TL, 5 TL.', visual: { kind: 'money', items: [20, 10, 5] } },
       { kind: 'para-ode', title: 'Fiyat Kadar Öde', icon: 'cart', total: T, meb: 'MAT.2.1.8', gen: rot(paraOde, mt('Eşit değerleri eşleştir.', '1 TL = 100 kuruş: 2 × 50 kr = 1 TL, 4 × 25 kr = 1 TL.', PARA_P)), ders: 'Para üstü almadan, fiyat kadar parayı seçeriz. 1 TL = 2 tane 50 kr = 4 tane 25 kr.', visual: { kind: 'money', items: [0.5, 0.25, 0.25] } },
       { kind: 'saat', title: 'Saat Kaç?', icon: 'clock', total: T, meb: 'MAT.2.1.9', gen: saat2, ders: 'Kısa kol akrep saati, uzun kol yelkovan dakikayı gösterir. Yelkovan 12’de tam, 6’da buçuk, 3’te çeyrek geçiyor, 9’da çeyrek var.', points: ['8.30 → sekiz buçuk', '9.15 → dokuzu çeyrek geçiyor', '5.45 → altıya çeyrek var'], visual: { kind: 'clock', h: 9, m: 15 } },
-      { kind: 'takvim', title: 'Takvim Dedektifi', icon: 'calendar', total: T, meb: 'MAT.2.1.9', gen: rot(takvim, mem('Zaman kartlarını eşleştir!', '1 saat = 60 dakika, 1 hafta = 7 gün…', ZAMAN_P), ch(SURE_Q)), ders: '1 hafta 7 gün, 1 yıl 12 ay, 1 gün 24 saat, 1 saat 60 dakikadır.', visual: img('calendar') },
+      { kind: 'takvim', title: 'Takvim Dedektifi', icon: 'calendar', total: T, meb: 'MAT.2.1.9', gen: rot(takvim, takvimAy), ders: '1 hafta 7 gün, 1 yıl 12 aydır. Takvimde günler ve aylar hep aynı sırayla gelir.', visual: img('calendar') },
       { kind: 'uzunluk', title: 'Metre ve Santimetre', icon: 'ruler', total: T, meb: 'MAT.2.1.10', gen: rot(srt('cm ile mi, m ile mi ölçülür?', 'Kısa uzunlukları cm, uzun uzunlukları m ile ölçeriz.', [{ id: 'cm', label: 'cm', img: 'ruler', color: '#3b82f6' }, { id: 'm', label: 'm', img: 'school', color: '#f59e0b' }], BIRIM_SORT), uzunlukOlc), ders: 'Uzunluk birimi metredir (m). 1 m’den kısalar için santimetre (cm) kullanırız. 1 m = 100 cm.', visual: { kind: 'lengths', items: [{ color: '#5aa8ff', len: 10, label: '10 cm' }] } },
-      { kind: 'kutle', title: 'Kilogram ve Gram', icon: 'scale', total: T, meb: 'MAT.2.1.10', gen: rot(srt('g ile mi, kg ile mi ölçülür?', 'Hafif nesneler gram, ağır nesneler kilogramla ölçülür.', [{ id: 'g', label: 'g', img: 'strawberry', color: '#22c55e' }, { id: 'kg', label: 'kg', img: 'watermelon', color: '#ef4444' }], KUTLE_SORT), ch(OLCU_Q)), ders: 'Kütle birimi kilogramdır (kg). 1 kg’dan hafif nesneler için gram (g) kullanırız.', visual: img('scale') },
+      { kind: 'kutle', title: 'Kilogram ve Gram', icon: 'scale', total: T, meb: 'MAT.2.1.10', gen: rot(srt('g ile mi, kg ile mi ölçülür?', 'Hafif nesneler gram, ağır nesneler kilogramla ölçülür.', [{ id: 'g', label: 'g', img: 'strawberry', color: '#22c55e' }, { id: 'kg', label: 'kg', img: 'watermelon', color: '#ef4444' }], KUTLE_SORT), ch(KUTLE_Q)), ders: 'Kütle birimi kilogramdır (kg). 1 kg’dan hafif nesneler için gram (g) kullanırız.', visual: img('scale') },
       { kind: 'olcu-tahmin', title: 'Ölçmede Tahmin', icon: 'ruler', total: T, meb: 'MAT.2.1.11', gen: ch(OLCU_Q), ders: 'Bildiğimiz bir nesneyle karşılaştırarak tahmin ederiz: ataş yaklaşık 5 cm, cetvel 30 cm.', visual: img('ruler') },
       { kind: 'oyun-pazar', title: 'Robo’nun Pazar Günü', icon: 'store', total: OYUN, meb: 'MAT.2.1.8', oyun: true, gen: karma(paraTopla, paraOde, saat2, ch(OLCU_Q), kesir), ders: 'Pazarda alışveriş yap, saate yetiş, doğru birimi seç!', visual: img('store') },
       { kind: 'oyun-sofra', title: 'Lahmacun Sofrası', icon: 'pizza', total: 4, meb: 'MAT.2.1.7', oyun: true, gen: rot(kesir, mem('Zaman kartlarını eşleştir!', 'Zaman birimleri.', ZAMAN_P), mt('Eşit değerleri eşleştir.', 'Paralar.', PARA_P)), ders: 'Dilimleri doğru tabaklara dağıt!', visual: img('pizza') },
@@ -553,7 +747,7 @@ export const MAT2_ADALAR: Alan[] = [
       { kind: 'arastirma', title: 'Araştırma Sorusu', icon: 'thinking', total: T, meb: 'MAT.2.4.1', gen: rot(tf(ARASTIRMA_TF, 'chart'), srt('Hangi cevap “Geleneksel çocuk oyunu” sorusuna uygun?', 'Uygun olmayan cevapları ayıklarız.', [{ id: 'oyun', label: 'Geleneksel oyun', img: 'puzzle', color: '#22c55e' }, { id: 'degil', label: 'Uygun değil', img: 'noentry', color: '#ef4444' }], VERI_SORT)), ders: 'Araştırma sorusu açık ve net olmalı, uygun bir gruba sorulmalıdır.', visual: img('thinking') },
       { kind: 'cetele', title: 'Çetele Tablosu', icon: 'memo', total: T, meb: 'MAT.2.4.1', gen: cetele, ders: 'Çetelede her veri bir çizgidir; 5 çizgi bir demet yapar.', visual: { kind: 'tally', rows: [{ label: 'Elma', count: 7 }] } },
       { kind: 'sekil-grafigi', title: 'Şekil Grafiği', icon: 'chart', total: T, meb: 'MAT.2.4.1', gen: grafik, ders: 'Verilerin şekillerle gösterilmesine şekil grafiği denir; her şekil belirli sayıda veriyi gösterir.', visual: img('chart') },
-      { kind: 'karar', title: 'Veriyle Karar Ver', icon: 'target', total: T, meb: 'MAT.2.4.1', gen: rot(grafik, cetele), ders: 'Grafiğe bakarak en çok, en az, kaç fazla gibi sorulara cevap verir, karar alırız.', visual: img('target') },
+      { kind: 'karar', title: 'Veriyle Karar Ver', icon: 'target', total: T, meb: 'MAT.2.4.1', gen: kararVer2, ders: 'Tabloya bakarak en çok ve en az tercih edileni bulur, buna göre karar veririz.', visual: img('target') },
       { kind: 'oyun-anket', title: 'Ada Anketi', icon: 'chart', total: OYUN, meb: 'MAT.2.4.1', oyun: true, gen: karma(grafik, cetele, tf(ARASTIRMA_TF)), ders: 'Adadaki hayvanlara soru sor, cevapları grafiğe dök!', visual: img('chart') },
       { kind: 'oyun-koy', title: 'İki Köy Yarışı', icon: 'houses', total: 4, meb: 'MAT.2.4.1', oyun: true, gen: rot(grafik, grafik, cetele), ders: 'İki köyün grafiklerini karşılaştır!', visual: img('houses') },
     ],
@@ -665,14 +859,14 @@ const KAP_P: P[] = [
 
 const EK2: Record<string, Alan['acts']> = {
   t1: [
-    { kind: 'cisim-dy', title: 'Cisim Doğruları', icon: 'puzzle', total: T, meb: 'MAT.2.3.2', gen: rot(tf(GEO1_TF, 'puzzle'), cisimAdi), ders: 'Yapılarda ve oyuncaklarda geometrik cisimler vardır: kule silindire, kubbe küreye benzer.', visual: { kind: 'solid', solid: 'kup' } },
+    { kind: 'cisim-dy', title: 'Cisim Doğruları', icon: 'puzzle', total: T, meb: 'MAT.2.3.2', gen: rot(tf(YAPI_TF, 'puzzle'), ch(YAPI_Q)), ders: 'Yapılarda ve oyuncaklarda geometrik cisimler vardır: kule silindire, kubbe küreye benzer.', visual: { kind: 'solid', solid: 'kup' } },
     { kind: 'kac-sekil', title: 'Kaç Şekil Var?', icon: 'construction', total: T, meb: 'MAT.2.3.3', gen: kacSekil, ders: 'Modellerdeki şekilleri sayarız: kamyonda kareler, daireler, üçgenler.', visual: img('truck') },
     { kind: 'sivi-hafiza', title: 'Kaplar', icon: 'glass', total: 4, meb: 'MAT.2.3.5', gen: mem('Kabı büyüklüğüyle eşleştir!', 'Büyük ve küçük kaplar.', KAP_P), ders: 'Kaplar büyüklüklerine göre farklı miktarda sıvı alır.', visual: img('glass') },
   ],
   t2: [
     { kind: 'sayi-dogrusu', title: 'Sayı Doğrusu', icon: 'ruler', total: T, meb: 'MAT.2.1.3', gen: sayiDogrusu, ders: 'Sayı doğrusu 0’dan başlar, sayılar eşit aralıklarla yerleşir.', visual: { kind: 'sequence', items: [0, 10, 20, 30, 40] } },
     { kind: 'once-sonra', title: 'Önce ve Sonra', icon: 'numbers', total: T, meb: 'MAT.2.1.3', gen: rot(onceSonra, siraSayisi), ders: 'Bir sayıdan hemen önce bir eksiği, hemen sonra bir fazlası gelir.', visual: { kind: 'sequence', items: [46, 47, 48] } },
-    { kind: 'ritmik-geri', title: 'İleri ve Geri Say', icon: 'music', total: T, meb: 'MAT.2.1.4', gen: ritmik, ders: 'Ritmik saymayı geriye doğru da yaparız: 40, 36, 32, 28…', visual: { kind: 'sequence', items: [40, 36, 32, '?'] } },
+    { kind: 'ritmik-geri', title: 'İleri ve Geri Say', icon: 'music', total: T, meb: 'MAT.2.1.4', gen: ritmikGeri, ders: 'Ritmik saymayı geriye doğru da yaparız: 40, 36, 32, 28…', visual: { kind: 'sequence', items: [40, 36, 32, '?'] } },
     { kind: 'sayi-bilmece', title: 'Sayı Bilmecesi', icon: 'detective', total: T, meb: 'MAT.2.1.2', gen: rot(bilmece, basamak), ders: 'Basamak değerlerini toplayarak sayıyı buluruz: 90 + 9 = 99.', visual: img('detective') },
   ],
   t3: [
@@ -680,23 +874,23 @@ const EK2: Record<string, Alan['acts']> = {
     { kind: 'uc-toplanan', title: 'Zihinden İşlem', icon: 'abacus', total: T, meb: 'MAT.2.2.2', gen: rot(ucToplanan, zihinden), ders: 'Onlukları zihinden kolayca toplar, çıkarırız. Üç sayıyı toplarken önce ikisini toplarız.', visual: img('abacus') },
     { kind: 'degisme', title: 'Yer Değiştirme', icon: 'sparkles', total: T, meb: 'MAT.2.2.2', gen: degisme, ders: '15 + 12 = 12 + 15 ve 3 × 4 = 4 × 3. Yer değişse de sonuç aynı.', visual: { kind: 'equation', text: '3 × 4 = 4 × 3' } },
     { kind: 'sagla', title: 'Sağlama', icon: 'thumbsup', total: T, meb: 'MAT.2.2.5', gen: rot(sagla, ardisikCikarma), ders: 'Çarpmanın sağlaması bölmeyle yapılır: 5 × 4 = 20 → 20 ÷ 4 = 5.', visual: { kind: 'equation', text: '20 ÷ 4 = 5' } },
-    { kind: 'carpim-tablosu', title: 'Çarpım Tablosu', icon: 'star', total: T, meb: 'MAT.2.2.5', gen: rot(carpma, carpimBalon), ders: '5’e kadar çarpım tablosunu öğreniriz: 5 × 1 = 5, 5 × 2 = 10…', visual: img('star') },
+    { kind: 'carpim-tablosu', title: 'Çarpım Tablosu', icon: 'star', total: T, meb: 'MAT.2.2.5', gen: rot(tabloDizi, tabloEksik, tabloEsle), ders: '5’e kadar çarpım tablosunu öğreniriz: 5 × 1 = 5, 5 × 2 = 10…', visual: img('star') },
   ],
   t4: [
-    { kind: 'kurus', title: 'Lira ve Kuruş', icon: 'coin', total: T, meb: 'MAT.2.1.8', gen: rot(ch(KURUS_Q), mt('Eşit değerleri eşleştir.', '1 TL = 100 kr.', PARA_P)), ders: 'Değeri 1 TL’den küçük paralara kuruş denir: 25 kr, 50 kr. 1 TL = 100 kr.', visual: { kind: 'money', items: [0.25, 0.5, 1] } },
+    { kind: 'kurus', title: 'Lira ve Kuruş', icon: 'coin', total: T, meb: 'MAT.2.1.8', gen: rot(ch(KURUS_Q), kurusSay), ders: 'Değeri 1 TL’den küçük paralara kuruş denir: 25 kr, 50 kr. 1 TL = 100 kr.', visual: { kind: 'money', items: [0.25, 0.5, 1] } },
     { kind: 'gunun-bolumleri', title: 'Günün Bölümleri', icon: 'sunrise', total: 4, meb: 'MAT.2.1.9', gen: gununBolumleri, ders: 'Gün sabahla başlar: sabah, öğleden önce, öğle, öğleden sonra, akşam, gece.', visual: img('sunrise') },
     { kind: 'mevsimler', title: 'Mevsimler ve Aylar', icon: 'cherryblossom', total: T, meb: 'MAT.2.1.9', gen: rot(mt('Mevsimi aylarıyla eşleştir.', '1 mevsim 3 aydır.', MEVSIM_P), mem('Zaman kartlarını eşleştir!', 'Zaman birimleri.', ZAMAN_P)), ders: '1 yıl 4 mevsim, 1 mevsim 3 aydır.', visual: img('cherryblossom') },
-    { kind: 'sure', title: 'Ne Kadar Sürer?', icon: 'hourglass', total: T, meb: 'MAT.2.1.9', gen: rot(ch(SURE_Q), takvim), ders: 'Bir ders 40 dakika, teneffüs 10 dakika, diş fırçalama 2 dakika sürer.', visual: img('hourglass') },
+    { kind: 'sure', title: 'Ne Kadar Sürer?', icon: 'hourglass', total: T, meb: 'MAT.2.1.9', gen: rot(ch(SURE_Q), sureKarsilastir), ders: 'Bir ders 40 dakika, teneffüs 10 dakika, diş fırçalama 2 dakika sürer.', visual: img('hourglass') },
     { kind: 'kutle-karsilastir', title: 'Ağır mı, Hafif mi?', icon: 'balance', total: T, meb: 'MAT.2.1.10', gen: rot(kutleKarsilastir, uzunlukOlc), ders: 'Kütleleri ve uzunlukları karşılaştırır, farkı buluruz.', visual: img('balance') },
   ],
   t5: [
-    { kind: 'kroki', title: 'Kroki Oku', icon: 'map', total: T, meb: 'MAT.2.3.6', gen: ch(KONUM_Q), ders: 'Kroki bir yerin basit çizimidir; yerlerin birbirine göre konumunu gösterir.', visual: img('map') },
+    { kind: 'kroki', title: 'Kroki Oku', icon: 'map', total: T, meb: 'MAT.2.3.6', gen: rot(ch(KROKI_OKU_Q), tf(KROKI_OKU_TF, 'map')), ders: 'Kroki bir yerin basit çizimidir; yerlerin birbirine göre konumunu gösterir.', visual: img('map') },
     { kind: 'yon-tarifi', title: 'Yol Tarifi', icon: 'compass', total: T, meb: 'MAT.2.3.6', gen: rot(yolBulmaca, tf(YON_TF, 'compass')), ders: 'Yön sözcükleri: yukarı, aşağı, sağa, sola. Engelli karelerden geçilmez.', visual: img('compass') },
-    { kind: 'simetri-cizgisi', title: 'Simetri Çizgisi', icon: 'heart', total: T, meb: 'MAT.2.3.7', gen: rot(ch(SIMETRI_CIZGI_Q), tf(SIMETRI_TF, 'butterfly')), ders: 'Simetri çizgisinin iki yanı birbirinin yansımasıdır.', visual: img('heart') },
+    { kind: 'simetri-cizgisi', title: 'Simetri Çizgisi', icon: 'heart', total: T, meb: 'MAT.2.3.7', gen: rot(ch(SIMETRI_CIZGI_Q), tf(CIZGI_TF, 'butterfly')), ders: 'Simetri çizgisinin iki yanı birbirinin yansımasıdır.', visual: img('heart') },
   ],
   t6: [
     { kind: 'iki-grup', title: 'İki Sınıfı Karşılaştır', icon: 'friends', total: T, meb: 'MAT.2.4.1', gen: ikiGrup, ders: 'İki grubun verilerini karşılaştırır, toplar ve farkını buluruz.', visual: img('friends') },
-    { kind: 'grafik-oku', title: 'Grafik Oku', icon: 'chart', total: T, meb: 'MAT.2.4.1', gen: rot(grafik, tf(ARASTIRMA_TF, 'chart')), ders: 'Şekil grafiğinde her şekil bir kişiyi gösterir; en çok ve en az olanları buluruz.', visual: img('chart') },
+    { kind: 'grafik-oku', title: 'Grafik Oku', icon: 'chart', total: T, meb: 'MAT.2.4.1', gen: grafikOku2, ders: 'Şekil grafiğinde her şekil bir veriyi gösterir; satırlardaki şekilleri sayar, satırları karşılaştırırız.', visual: img('chart') },
   ],
 }
 // Ek etkinlikleri kitap bölümüne (kazanım koduna) göre yerleştir; oyunlar en sonda kalır

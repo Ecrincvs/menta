@@ -18,6 +18,7 @@ const HB_YOLU: YolConfig = {
   host: (pose, size) => <Mascot pose={pose} size={size} />,
   hostName: 'Fındık',
   doneMsg: 'Harikasın! Bütün Hayat Bilgisi adalarını tamamladın!',
+  subject: 'hayat',
 }
 
 export const HayatYoluScreen = () => <YolHarita cfg={HB_YOLU} />

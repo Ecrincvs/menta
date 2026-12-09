@@ -226,7 +226,7 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
                 key={w}
                 animate={ok ? { scale: [1, 1.25, 1] } : {}}
                 className="mk-display rounded-full px-3 py-1 text-[22px]"
-                style={ok ? { background: COLORS[found.indexOf(w) % COLORS.length], color: '#fff', textDecoration: 'line-through' } : { background: '#fff', boxShadow: '0 3px 0 #e2cfa6' }}
+                style={ok ? { background: COLORS[found.indexOf(w) % COLORS.length], color: '#fff', textDecoration: 'line-through' } : { background: '#fff', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}
               >
                 {w}
               </motion.span>
@@ -241,7 +241,7 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
               speak(`${p.word} kelimesi parlayan harften başlıyor.`)
             }
           }}
-          className="mk-display self-center rounded-full bg-white/85 px-4 py-2 text-[16px] shadow-[0_3px_0_#e2cfa6]"
+          className="mk-display self-center rounded-full bg-white/85 px-4 py-2 text-[16px] shadow-[0_6px_16px_rgba(90,80,120,0.12)]"
         >
           💡 İpucu
         </button>
@@ -294,9 +294,9 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
                 style={{
                   width: cell,
                   height: cell,
-                  background: on ? '#8e6cf0' : fc ?? (isHint ? '#fff3b0' : '#fffaf0'),
-                  color: on || fc ? '#fff' : '#4a2c17',
-                  boxShadow: on ? '0 3px 0 #5c3fb8' : '0 3px 0 #e2cfa6',
+                  background: on ? '#8e6cf0' : fc ?? (isHint ? '#fff3b0' : '#fffaf4'),
+                  color: on || fc ? '#fff' : '#1b2559',
+                  boxShadow: on ? '0 3px 0 #5c3fb8' : '0 3px 0 #e7e0f2',
                 }}
               >
                 {ch}

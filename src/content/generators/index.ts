@@ -14,6 +14,8 @@ import { bolmePaylasma, carpmaYarisi, geometri, islemRobotu, kesirler, olasilik,
 import {
   canlilar, dijitalVatandas, dogaCevre, dunyamiz, ekonomi, elektrik, haritaYon, kuvvetMiknatis, madde, okulAile, ortakMiras, saglikliYasam, trafikGuvenlik, ulkem,
 } from './diger'
+import { EK_BAGLANTI, OYUN_YEDEK, ekli, oyunCesitle } from '../bankalar'
+import { oyunTuru } from '../oyunTuru'
 
 /** Etkinlik kimliği → soru üreticisi (elma-toplama kendi bileşenini kullanır) */
 export const GENERATORS: Record<string, Gen> = {
@@ -109,15 +111,42 @@ const V: Record<string, [Gen[], number?]> = {
 }
 for (const [id, [extras, p]] of Object.entries(V)) GENERATORS[id] = vary(GENERATORS[id], extras, p ?? 0.4)
 
+// ek soru bankaları (src/content/bankalar): sınıfa özel, kitaplardan hazırlanmış sorular serbest oyunlara ve yarışmaya katılır
+for (const [id, [ders, konu, p]] of Object.entries(EK_BAGLANTI)) if (GENERATORS[id]) GENERATORS[id] = ekli(GENERATORS[id], ders, konu, p)
+
 // tema değerlendirmeleri: o temanın bölümlerini karıştırır
 for (const g of G1_MATEMATIK) if (g.mix) GENERATORS[g.id] = temaDegerlendirme(g.mix.map((id) => GENERATORS[id]))
 
 // Okuma Yazma Yolu: her harf durağı
 // Matematik Yolu: 7 tema adası (my-<tema>-<tür>)
-for (const t of TEMALAR) for (const a of t.acts) GENERATORS[`my-${t.id}-${a.kind}`] = a.gen
+for (const t of TEMALAR) for (const a of t.acts) GENERATORS[`my-${t.id}-${a.kind}`] = a.gen // 1. sınıf matematik oyunları kendi türünde (balon, hafıza, eşleştirme)
 // Hayat Bilgisi Yolu: 6 öğrenme alanı adası (hb-<alan>-<tür>)
-for (const t of ALANLAR) for (const a of t.acts) GENERATORS[`hb-${t.id}-${a.kind}`] = a.gen
+for (const t of ALANLAR) {
+  let sira = 0
+  for (const a of t.acts) GENERATORS[`hb-${t.id}-${a.kind}`] = a.oyun ? oyunCesitle(a.gen, 'hayat', 1, t.no, oyunTuru('hb', t.no, sira++)) : a.gen
+}
 // 2. sınıf kitap yolları (tr2-, my2-, hb2-)
 for (const [id, gen] of yolUreticileri()) GENERATORS[id] = gen
 // Okuma Yazma Yolu: her harf için etkinlikler + harf oyunu (oy-<harf>-<tür>)
 for (const st of STAGES) for (const k of harfEtkinlikleri(st.letter)) GENERATORS[`oy-${st.letter}-${k}`] = harfGen(st.letter, k)
+
+// 1. sınıf Türkçe temaları yolunun ada oyunları: temadaki etkinlikleri tekrarlamak yerine
+// aynı sınıfın farklı türdeki Türkçe oyunlarından (hece, kelime, cümle) sorar
+OYUN_YEDEK.turkce1 = ['hece-treni', 'kayip-harf', 'resim-kelime', 'karisik-harf', 'resimle-tamamla', 'harf-hece-say', 'bosluk-ac', 'benzetme', 'anlamsiz-cumle', 'hece-birlestir']
+  .map((id) => GENERATORS[id])
+  .filter(Boolean)
+
+// 2–3. sınıf Matematik yollarının ada oyunları: adanın konusuna uyan serbest (sayıyla üretilen) oyunlardan sorar.
+// Bu üreticiler sınıf sınırlarına uyar (bkz. learning.test.ts). Veri temasının (6) serbest karşılığı yok, o yüzden yok.
+const MAT_OYUN: Record<string, string[]> = {
+  'matematik2-1': ['geometri'],
+  'matematik2-2': ['sayi-dedektifi'],
+  'matematik2-3': ['islem-robotu', 'carpma-yarisi', 'bolme-paylasma'],
+  'matematik2-4': ['saat-zaman', 'para'],
+  'matematik2-5': ['geometri'],
+  'matematik3-1': ['sayi-dedektifi'],
+  'matematik3-3': ['islem-robotu', 'carpma-yarisi', 'bolme-paylasma'],
+  'matematik3-4': ['geometri'],
+  'matematik3-5': ['geometri'],
+}
+for (const [k, ids] of Object.entries(MAT_OYUN)) OYUN_YEDEK[k] = ids.map((id) => GENERATORS[id]).filter(Boolean)

@@ -12,3 +12,15 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 | Yazı tipleri: Baloo 2, Nunito | Google Fonts | SIL Open Font License 1.1 | CDN üzerinden yükleniyor |
 | Ses efektleri | Web Audio API ile çalışma anında sentezleniyor (`src/audio/sfx.ts`) | Proje sahibi | Dosya yok |
 | Sesli yönergeler | Tarayıcının Web Speech API (tr-TR) sesi | Cihazın sesi | Profesyonel seslendirme ile değiştirilecek |
+
+## Eğitim Paneli ve hazır kaşifler (kullanıcının verdiği referans görsellerden kırpıldı)
+- `art/panel/*.webp` ← `docs/reference/egitim-paneli-referans.png` (`node scripts/art/panel-kirp.mjs`)
+- `art/characters/kasif-*.webp` (9 kaşif, tam boy + baş-omuz) ← `docs/reference/karakter-seti-referans.png` (`node scripts/art/karakter-kirp.mjs`)
+- Kaynak: proje sahibinin kendi ürettirdiği görseller; düşük çözünürlüklü kırpmalar, ayrı ve temiz dosyalar gelince değiştirilecek.
+
+## Kod kitaplığı: chess.js
+- Satranç kuralları (geçerli hamle, şah, mat, pat) için `chess.js` 1.4.0 kullanılır. Lisans: BSD-2-Clause, ücretsiz. Kaynak: https://github.com/jhlywa/chess.js
+- Satranç taşları görsel dosya değil, yazı tipindeki standart Unicode satranç simgeleridir.
+
+## MentaClass logosu ve giriş sayfası
+- `public/assets/art/logo-tilki.webp`: kullanıcının sağladığı "MentaClass Tilki Logosu" görselinden kesildi (referans: `docs/reference/mentaclass-logo-referans.png`). Giriş sayfası tasarım referansı: `docs/reference/mentaclass-giris-referans.png`.

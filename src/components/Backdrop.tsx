@@ -466,7 +466,7 @@ export function Backdrop({ kind, children }: { kind: BackdropKind; children?: Re
       {art ? <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <StaticScene kind={kind} />}
       {!art && kind === 'forest' && <ForestLetters />}
       {!art && kind === 'park' && <ParkBalloons />}
-      {art ? <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(20,40,10,0.22) 100%)' }} /> : <Atmosphere kind={kind} />}
+      {art ? <div className="pointer-events-none absolute inset-0" style={{ background: 'rgba(251,243,234,0.74)' }} /> : <Atmosphere kind={kind} />}
       {children}
     </div>
   )

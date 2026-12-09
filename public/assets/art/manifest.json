@@ -20,43 +20,16 @@
       "think": "characters/robo-think.webp"
     },
     "sinif1": {
-      "idle": "characters/sinif1.webp"
-    },
-    "sinif2": {
-      "idle": "characters/sinif2.webp"
-    },
-    "sinif3": {
-      "idle": "characters/sinif3.webp"
-    },
-    "sinif4": {
-      "idle": "characters/sinif4.webp"
-    },
-    "kasif-pembe": {
-      "idle": "characters/kasif-pembe.webp"
-    },
-    "kasif-lacivert": {
-      "idle": "characters/kasif-lacivert.webp"
-    },
-    "kasif-mor": {
-      "idle": "characters/kasif-mor.webp"
-    },
-    "kasif-bilim": {
-      "idle": "characters/kasif-bilim.webp"
-    },
-    "kasif-sporcu": {
-      "idle": "characters/kasif-sporcu.webp"
-    },
-    "kasif-kis": {
-      "idle": "characters/kasif-kis.webp"
-    },
-    "kasif-okul": {
-      "idle": "characters/kasif-okul.webp"
-    },
-    "kasif-doga": {
       "idle": "characters/kasif-doga.webp"
     },
-    "kasif-uzay": {
-      "idle": "characters/kasif-uzay.webp"
+    "sinif2": {
+      "idle": "characters/kasif-merakli.webp"
+    },
+    "sinif3": {
+      "idle": "characters/kasif-gezgin.webp"
+    },
+    "sinif4": {
+      "idle": "characters/kasif-teknoloji.webp"
     },
     "pet": {
       "kopek": "characters/pet-kopek.webp",
@@ -67,6 +40,42 @@
       "kaplumbaga": "characters/pet-kaplumbaga.webp",
       "panda": "characters/pet-panda.webp",
       "ejderha": "characters/pet-ejderha.webp"
+    },
+    "kasif-maceraci": {
+      "idle": "characters/kasif-maceraci.webp",
+      "bust": "characters/kasif-maceraci-bust.webp"
+    },
+    "kasif-merakli": {
+      "idle": "characters/kasif-merakli.webp",
+      "bust": "characters/kasif-merakli-bust.webp"
+    },
+    "kasif-bilim": {
+      "idle": "characters/kasif-bilim.webp",
+      "bust": "characters/kasif-bilim-bust.webp"
+    },
+    "kasif-muzik": {
+      "idle": "characters/kasif-muzik.webp",
+      "bust": "characters/kasif-muzik-bust.webp"
+    },
+    "kasif-gezgin": {
+      "idle": "characters/kasif-gezgin.webp",
+      "bust": "characters/kasif-gezgin-bust.webp"
+    },
+    "kasif-sanatci": {
+      "idle": "characters/kasif-sanatci.webp",
+      "bust": "characters/kasif-sanatci-bust.webp"
+    },
+    "kasif-uzay": {
+      "idle": "characters/kasif-uzay.webp",
+      "bust": "characters/kasif-uzay-bust.webp"
+    },
+    "kasif-teknoloji": {
+      "idle": "characters/kasif-teknoloji.webp",
+      "bust": "characters/kasif-teknoloji-bust.webp"
+    },
+    "kasif-doga": {
+      "idle": "characters/kasif-doga.webp",
+      "bust": "characters/kasif-doga-bust.webp"
     }
   },
   "backgrounds": {

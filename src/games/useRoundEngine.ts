@@ -5,7 +5,6 @@ import { rewardsFor, starsFor } from '../learning/mastery'
 import { makeRng, type Rng } from '../learning/rng'
 import type { Grade } from '../content/types'
 import { sfx } from '../audio/sfx'
-import { speak } from '../audio/speech'
 
 export type Feedback = null | 'correct' | 'wrong' | 'reveal'
 
@@ -120,13 +119,11 @@ export function useRoundEngine<Q>({
           busy.current = true
           setFeedback('reveal')
           const m = opts.explain ?? 'Doğru cevaba birlikte bakalım.'
-          setMessage(m)
-          speak(m)
+          setMessage(m) // yalnızca yazı: açıklamalar seslendirilmez (bkz. src/audio/speech.ts)
         } else {
           setFeedback('wrong')
           const e = opts.hint ?? ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)]
           setMessage(e)
-          if (opts.hint) speak(e)
           setTimeout(() => setFeedback((f) => (f === 'wrong' ? null : f)), 900)
         }
       }

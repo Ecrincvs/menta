@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+// @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
+import { elevenlabsSes } from './scripts/ses/eklenti.mjs'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), elevenlabsSes()],
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {

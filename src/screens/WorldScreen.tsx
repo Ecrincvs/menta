@@ -12,6 +12,7 @@ import { sfx } from '../audio/sfx'
 import { GRADES } from '../content/grades'
 import { gameById } from '../content/games'
 import { ENTER_MS } from '../world/enter'
+import { dersGirisi } from '../content/yollar'
 import type { ReactNode } from 'react'
 
 /**
@@ -58,11 +59,11 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
       setFocus(id)
       // boyanmış dünyada kapıdan giriş geçişi bitince (3D dünyada kamera uçuşu) ders dünyasına geç
       const painted = !useGame.getState().settings.world3d
-      setTimeout(() => go({ name: 'subject', subject: id }), painted ? ENTER_MS : 1100)
+      setTimeout(() => go(dersGirisi(id, useGame.getState().grade)), painted ? ENTER_MS : 1100)
     }
     const onTreasure = () => {
       setPose('cheer')
-      setMsg('Vay! Gizli bir hazine buldun: +15 altın! Dünyada başka sandıklar da saklanıyor olabilir...')
+      setMsg('Vay! Gizli bir hazine buldun: +15 çiçek! Dünyada başka sandıklar da saklanıyor olabilir...')
       setTimeout(() => setPose('idle'), 2500)
     }
     window.addEventListener('mk-select', onSel)
@@ -110,6 +111,16 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
     <motion.div className="absolute inset-0" style={{ pointerEvents: 'none' }} animate={{ opacity: focus && !world3d ? 0 : 1 }} transition={{ duration: 0.35 }}>
       <div className="absolute left-3 top-2 origin-top-left scale-[0.8] sm:left-5 sm:top-3 sm:scale-100" style={{ pointerEvents: 'auto' }}>
         <Logo size="sm" />
+        <button
+          onClick={() => {
+            sfx('tap')
+            useGame.getState().home()
+          }}
+          aria-label="Ana sayfaya dön"
+          className="mk-card mk-display mt-2 flex items-center gap-2 rounded-full px-4 py-2 text-[18px] transition active:scale-95"
+        >
+          <Obj name="house" size={28} shadow={false} /> Ana Sayfa
+        </button>
       </div>
       <div className="absolute right-3 top-3 z-30 sm:right-5" style={{ pointerEvents: 'auto' }}>
         <Hud />
@@ -194,7 +205,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
               aria-modal="true"
               aria-label="Menü"
               className="absolute bottom-0 right-0 top-0 z-50 flex w-[min(380px,92vw)] flex-col gap-3 overflow-y-auto p-4"
-              style={{ pointerEvents: 'auto', background: 'linear-gradient(180deg,#fffaf0 0%,#fbefd6 100%)', boxShadow: '-10px 0 40px rgba(30,10,60,0.35)', borderLeft: '5px solid #d9b77a', borderRadius: '28px 0 0 28px' }}
+              style={{ pointerEvents: 'auto', background: 'linear-gradient(180deg,#fffaf4 0%,#fbf3ea 100%)', boxShadow: '-10px 0 40px rgba(30,10,60,0.35)', borderLeft: '5px solid #d8cdee', borderRadius: '28px 0 0 28px' }}
               initial={{ x: '105%' }}
               animate={{ x: 0 }}
               exit={{ x: '105%' }}
@@ -208,7 +219,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
                     setMenuOpen(false)
                   }}
                   aria-label="Menüyü kapat"
-                  className="grid h-12 w-12 place-items-center rounded-full bg-white text-[24px] font-black text-[var(--mk-ink-soft)] shadow-[0_3px_0_#e2cfa6] active:scale-90"
+                  className="grid h-12 w-12 place-items-center rounded-full bg-white text-[24px] font-black text-[var(--mk-ink-soft)] shadow-[0_6px_16px_rgba(90,80,120,0.12)] active:scale-90"
                 >
                   ✕
                 </button>
@@ -235,7 +246,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
                         style={{
                           background: aktif ? g.color : '#fff',
                           color: aktif ? '#fff' : 'var(--mk-ink)',
-                          boxShadow: aktif ? `0 4px 0 ${g.colorDark}, 0 0 0 3px #fff, 0 0 0 5px ${g.color}` : '0 3px 0 #e2cfa6',
+                          boxShadow: aktif ? `0 0 0 3px #fff, 0 0 0 5px ${g.color}` : '0 3px 0 #e7e0f2',
                         }}
                       >
                         <span className="mk-display text-[24px] leading-none">{g.grade}.</span>
@@ -258,7 +269,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
                     <div key={q.id} className={`flex items-center gap-2 rounded-xl px-2 py-1.5 ${q.done ? 'bg-[var(--mk-pastel-mint)]' : ''}`}>
                       <Obj name={q.icon} size={28} shadow={false} />
                       <span className={`flex-1 text-[16px] font-extrabold ${q.done ? 'text-[var(--mk-green-dark)] line-through' : ''}`}>{q.label}</span>
-                      <span className={`grid h-7 w-7 place-items-center rounded-full text-[15px] font-black text-white ${q.done ? 'bg-[var(--mk-green)]' : 'bg-[#e3d2ae]'}`}>{q.done ? '✓' : ''}</span>
+                      <span className={`grid h-7 w-7 place-items-center rounded-full text-[15px] font-black text-white ${q.done ? 'bg-[var(--mk-green)]' : 'bg-[#d9d4e4]'}`}>{q.done ? '✓' : ''}</span>
                     </div>
                   ))}
                   {allDone && <p className="px-2 text-[14px] font-extrabold text-[var(--mk-green-dark)]">Bugünlük harika iş! Biraz dinlenme zamanı.</p>}
@@ -308,7 +319,7 @@ function MenuItem({ icon, bg, label, sub, badge, onClick }: { icon: string; bg: 
       whileTap={{ scale: 0.97 }}
       onClick={onClick}
       aria-label={label}
-      className="flex min-h-[66px] items-center gap-3 rounded-2xl bg-white px-2.5 py-2 text-left shadow-[0_3px_0_#e2cfa6]"
+      className="flex min-h-[66px] items-center gap-3 rounded-2xl bg-white px-2.5 py-2 text-left shadow-[0_6px_16px_rgba(90,80,120,0.12)]"
     >
       <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-xl" style={{ background: bg }}>
         <Obj name={icon} size={36} shadow={false} />

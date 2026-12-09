@@ -8,7 +8,7 @@ import { Obj } from '../../components/ui/Obj'
 import { upperTR } from '../../content/words'
 import { ExtraVisual } from './Visuals2'
 
-const INK = '#4a2c17'
+const INK = '#1b2559'
 
 export function VisualView({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }) {
   const S = size === 'lg' ? 1 : 0.5
@@ -44,7 +44,7 @@ export function VisualView({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: g * 0.12 }}
-              className="flex max-w-[150px] flex-wrap justify-center gap-0.5 rounded-2xl border-[3px] border-dashed border-[#d9b77a] bg-white/80 p-1.5"
+              className="flex max-w-[150px] flex-wrap justify-center gap-0.5 rounded-2xl border-[3px] border-dashed border-[#d8cdee] bg-white/80 p-1.5"
             >
               {Array.from({ length: v.per }).map((_, i) => (
                 <Obj key={i} name={v.img} size={(v.per > 6 ? 26 : 34) * S * 1.4} shadow={false} />
@@ -63,7 +63,7 @@ export function VisualView({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }
           </div>
           <div className="flex gap-3">
             {Array.from({ length: v.plates }).map((_, i) => (
-              <div key={i} className="grid h-14 w-20 place-items-center rounded-[50%] border-4 border-[#e2d2b4] bg-white shadow-[0_5px_0_#cdb68a]">
+              <div key={i} className="grid h-14 w-20 place-items-center rounded-[50%] border-4 border-[#e7e0f2] bg-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]">
                 <span className="text-[12px] font-black text-[#b39a6d]">tabak {i + 1}</span>
               </div>
             ))}
@@ -106,7 +106,7 @@ export function VisualView({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: i * 0.1 }}
               className="mk-display grid min-w-[64px] place-items-center rounded-2xl px-3 py-2 text-[34px]"
-              style={{ background: x === '?' ? '#fff' : '#fff2c8', border: `3px ${x === '?' ? 'dashed #ff9a2e' : 'solid #e9cf9c'}`, fontSize: 34 * Math.max(S, 0.7) }}
+              style={{ background: x === '?' ? '#fff' : '#fff2c8', border: `3px ${x === '?' ? 'dashed #ff9a2e' : 'solid #e7e0f2'}`, fontSize: 34 * Math.max(S, 0.7) }}
             >
               {x}
             </motion.span>
@@ -407,7 +407,7 @@ function Note({ tl, s }: { tl: number; s: number }) {
       </div>
     )
   return (
-    <div className="relative grid place-items-center rounded-lg border-[3px] shadow-[0_4px_0_rgba(0,0,0,0.15)]" style={{ width: 150 * s * 1.3, height: 76 * s * 1.3, background: `linear-gradient(135deg, ${c}, #fff 120%)`, borderColor: '#00000033' }}>
+    <div className="relative grid place-items-center rounded-lg border-[3px] shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ width: 150 * s * 1.3, height: 76 * s * 1.3, background: `linear-gradient(135deg, ${c}, #fff 120%)`, borderColor: '#00000033' }}>
       <span className="mk-display text-[28px]" style={{ color: INK, fontSize: 28 * s * 1.3 }}>
         {tl} TL
       </span>
@@ -441,8 +441,8 @@ function WordBoxes({ img, word, hide, s }: { img?: string; word: string; hide: n
               className="mk-display grid h-[54px] w-[46px] place-items-center rounded-xl text-[32px]"
               style={{
                 background: hide.includes(i) ? '#fff' : 'rgba(255,255,255,0.88)',
-                border: hide.includes(i) ? '3px dashed #ff9a2e' : '3px solid #e9cf9c',
-                boxShadow: '0 4px 0 rgba(0,0,0,0.12)',
+                border: hide.includes(i) ? '3px dashed #ff9a2e' : '3px solid #e7e0f2',
+                boxShadow: '0 6px 16px rgba(90,80,120,0.12)',
               }}
             >
               {hide.includes(i) ? '?' : upperTR(ch)}

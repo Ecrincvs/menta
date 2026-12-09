@@ -39,7 +39,7 @@ export function Hud() {
           <span className="flex flex-col items-start leading-none">
             <button
               aria-label={`Sınıf: ${gm?.label ?? 'seçilmedi'}. Değiştir`}
-              className="mk-display inline-block rounded-full px-2.5 py-0.5 text-[15px] leading-tight text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.15)] transition active:scale-90"
+              className="mk-display inline-block rounded-full px-2.5 py-0.5 text-[15px] leading-tight text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)] transition active:scale-90"
               style={{ background: gm?.color ?? 'var(--mk-sky-dark)' }}
               onClick={() => {
                 sfx('tap')
@@ -50,7 +50,7 @@ export function Hud() {
             </button>
             <span className="mt-1 flex items-center gap-1 text-[12px] font-black text-[var(--mk-ink-soft)]" aria-label={`Kaşif seviyesi ${lv.level}`}>
               Sv {lv.level}
-              <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[#ecd9b3]">
+              <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[#ece6f5]">
                 <span className="block h-full rounded-full bg-[var(--mk-green)]" style={{ width: `${lv.progress * 100}%` }} />
               </span>
             </span>
@@ -66,9 +66,9 @@ export function Hud() {
             go({ name: 'hazine', tab: 'album' })
           }}
           className="mk-card flex items-center gap-1 rounded-full py-1 pl-1 pr-3 transition active:scale-95"
-          aria-label={`${coins} altın. Çıkartma albümünü aç`}
+          aria-label={`${coins} çiçek. Çıkartma albümünü aç`}
         >
-          <Obj name="coin" size={36} shadow={false} />
+          <Obj name="flower" size={36} shadow={false} />
           <AnimatedNumber value={coins} />
         </button>
         <RoundIconButton label="Ayarlar" onClick={() => setOpen(true)} size={56}>
@@ -85,7 +85,7 @@ function AnimatedNumber({ value }: { value: number }) {
     <motion.span
       key={value}
       initial={{ scale: 1.5, color: '#e8a40c' }}
-      animate={{ scale: 1, color: '#4a2c17' }}
+      animate={{ scale: 1, color: '#1b2559' }}
       className="mk-display min-w-[2ch] text-[clamp(18px,2vw,24px)] leading-none"
     >
       {value.toLocaleString('tr-TR')}

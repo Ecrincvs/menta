@@ -4,6 +4,7 @@
  * Harita: kıvrımlı yol üzerinde adalar (hepsi açık; kitap sırası önerilir).
  * Ada ekranı: sıralı etkinlikler (sırayla açılır) + sonda oyun(lar) (oyunlar baştan açık).
  */
+import { MOLA, molaSirasi } from '../content/mola'
 import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { Backdrop, type BackdropKind } from '../components/Backdrop'
@@ -12,7 +13,9 @@ import { BackButton, WoodSign } from '../components/ui/Controls'
 import { SpeechBubble } from '../components/ui/SpeechBubble'
 import { Obj } from '../components/ui/Obj'
 import type { MascotPose } from '../characters/Mascot'
-import type { GameMeta } from '../content/types'
+import type { GameMeta, Grade, SubjectId } from '../content/types'
+import { gamesFor } from '../content/games'
+import { OYUN_BILGI, oyunTuruKimlikten } from '../content/oyunTuru'
 import type { Screen } from '../state/store'
 import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
@@ -39,6 +42,8 @@ export interface YolConfig {
   host: (pose: MascotPose, size: number) => ReactNode
   hostName: string
   doneMsg: string
+  /** verilirse haritanın sonunda dersin serbest oyunlarına (ders ekranı) geçiş gösterilir */
+  subject?: SubjectId
 }
 
 function Stars({ n, size = 18 }: { n: number; size?: number }) {
@@ -46,7 +51,7 @@ function Stars({ n, size = 18 }: { n: number; size?: number }) {
     <span className="flex gap-0.5" aria-label={`${n} yıldız`}>
       {[1, 2, 3].map((s) => (
         <svg key={s} viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-          <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= n ? '#ffd23f' : '#eadcc0'} stroke={s <= n ? '#e8a40c' : '#d6c39e'} strokeWidth="1.5" />
+          <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= n ? '#ffd23f' : '#e4def0'} stroke={s <= n ? '#e8a40c' : '#d3cbe6'} strokeWidth="1.5" />
         </svg>
       ))}
     </span>
@@ -61,7 +66,8 @@ const progressOf = (cfg: YolConfig, temaId: string, results: Record<string, unkn
 
 // ───────────────────────── HARİTA
 export function YolHarita({ cfg }: { cfg: YolConfig }) {
-  const { gameResults, go } = useGame()
+  const { gameResults, go, grade } = useGame()
+  const serbest = cfg.subject ? gamesFor(cfg.subject, (grade ?? 1) as Grade).length : 0
   const next = cfg.adalar.find((t) => {
     const p = progressOf(cfg, t.id, gameResults)
     return p.done < p.total || p.gamesDone < p.games
@@ -94,11 +100,12 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
           <svg className="pointer-events-none absolute left-1/2 top-10 h-[calc(100%-80px)] w-[60%] -translate-x-1/2" viewBox="0 0 100 700" preserveAspectRatio="none" aria-hidden>
             <path d="M30 0 C 90 60, 90 100, 70 150 S 10 250, 30 300 S 90 400, 70 450 S 10 550, 30 600 S 80 680, 60 700" stroke="#fff" strokeOpacity="0.75" strokeWidth="6" strokeDasharray="2 12" strokeLinecap="round" fill="none" />
           </svg>
-          {cfg.adalar.map((t, i) => {
+          {cfg.adalar.flatMap((t, i) => {
             const p = progressOf(cfg, t.id, gameResults)
             const complete = p.done === p.total && p.gamesDone === p.games
             const isNext = next?.id === t.id
-            return (
+            const mola = molaSirasi(i, cfg.adalar.length, cfg.subject === 'matematik' && (useGame.getState().grade ?? 1) >= 2)
+            return [
               <motion.button
                 key={t.id}
                 initial={{ x: i % 2 ? 60 : -60, opacity: 0 }}
@@ -112,10 +119,10 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
                 }}
                 aria-label={`${t.no}. ${cfg.unit}: ${t.title}, ${p.done} / ${p.total} etkinlik`}
                 className={`relative flex w-[min(560px,100%)] items-center gap-4 rounded-[30px] p-3 pr-5 text-left ${i % 2 ? 'self-end' : 'self-start'}`}
-                style={{ background: '#fffaf0', boxShadow: isNext ? `0 0 0 4px ${t.color}, 0 7px 0 ${t.dark}, 0 14px 26px rgba(0,0,0,0.2)` : '0 6px 0 #e2cfa6, 0 12px 22px rgba(0,0,0,0.15)' }}
+                style={{ background: '#fffaf4', boxShadow: isNext ? `0 0 0 4px ${t.color}, 0 14px 26px rgba(90,80,120,0.14)` : '0 12px 22px rgba(90,80,120,0.14)' }}
               >
                 {isNext && <motion.span className="absolute inset-0 rounded-[30px]" animate={{ boxShadow: [`0 0 0 0 ${t.color}66`, `0 0 0 16px ${t.color}00`] }} transition={{ duration: 1.5, repeat: Infinity }} />}
-                <span className="relative grid h-[92px] w-[92px] shrink-0 place-items-center rounded-[26px]" style={{ background: `radial-gradient(circle at 35% 25%, #ffffff88 0%, ${t.color} 50%, ${t.dark} 100%)`, boxShadow: `0 5px 0 ${t.dark}` }}>
+                <span className="relative grid h-[92px] w-[92px] shrink-0 place-items-center rounded-[26px]" style={{ background: `radial-gradient(circle at 35% 25%, #ffffff88 0%, ${t.color} 50%, ${t.dark} 100%)`, boxShadow: `0 6px 16px rgba(90,80,120,0.12)` }}>
                   <Obj name={t.icon} size={58} />
                   <span className="mk-display absolute -left-2 -top-2 grid h-9 w-9 place-items-center rounded-full border-[3px] border-white text-[18px] text-white" style={{ background: t.dark }}>
                     {t.no}
@@ -127,7 +134,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
                   </span>
                   <span className="mk-display text-[24px] leading-tight">{t.title}</span>
                   <span className="flex items-center gap-2">
-                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#efe3c8]">
+                    <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#ece6f5]">
                       <span className="block h-full rounded-full" style={{ width: `${(p.done / p.total) * 100}%`, background: t.color }} />
                     </span>
                     <span className="text-[13px] font-black text-[var(--mk-ink-soft)]">
@@ -139,9 +146,46 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
                   </span>
                 </span>
                 {complete && <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-[var(--mk-green)] text-[16px] font-black text-white shadow">✓</span>}
-              </motion.button>
-            )
+              </motion.button>,
+              mola && (
+                <motion.button
+                  key={`mola-${t.id}`}
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => {
+                    sfx('whoosh')
+                    go({ name: 'mola', oyun: mola })
+                  }}
+                  aria-label={`Mola oyunu: ${MOLA[mola].ad}`}
+                  className="relative flex items-center gap-3 self-center rounded-full border-[3px] border-[#b9a8ee] bg-white py-1.5 pl-2 pr-6 shadow-[0_5px_0_#cdbff0,0_12px_18px_rgba(70,50,140,0.14)]"
+                >
+                  <span className="mk-display grid h-12 w-12 place-items-center rounded-full bg-[#5b3fd6] text-[16px] tracking-tight text-white">{MOLA[mola].kisa}</span>
+                  <span className="flex flex-col items-start leading-tight">
+                    <span className="text-[12px] font-black uppercase tracking-wider text-[#5b3fd6]">Mola oyunu</span>
+                    <span className="mk-display text-[20px]">{MOLA[mola].ad} · {MOLA[mola].alt}</span>
+                  </span>
+                </motion.button>
+              ),
+            ]
           })}
+          {cfg.subject && serbest > 0 && (
+            <motion.button
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => {
+                sfx('whoosh')
+                go({ name: 'subject', subject: cfg.subject!, serbest: true })
+              }}
+              aria-label="Serbest oyunlar"
+              className="relative mt-2 flex items-center gap-3 self-center rounded-full bg-[#fffaf4] py-2 pl-3 pr-6 shadow-[0_10px_18px_rgba(90,80,120,0.14)]"
+            >
+              <Obj name="videogame" size={40} shadow={false} />
+              <span className="flex flex-col items-start leading-tight">
+                <span className="mk-display text-[20px]">Serbest Oyunlar</span>
+                <span className="text-[13px] font-extrabold text-[var(--mk-ink-soft)]">Bu dersin {serbest} oyunu daha var</span>
+              </span>
+            </motion.button>
+          )}
         </div>
       </div>
     </div>
@@ -196,7 +240,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 14 }}
             className="relative grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] text-white lg:h-[190px] lg:w-full"
-            style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${t.color} 45%, ${t.dark} 100%)`, boxShadow: `0 8px 0 ${t.dark}, 0 16px 26px rgba(0,0,0,0.22)`, border: '6px solid #fff' }}
+            style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${t.color} 45%, ${t.dark} 100%)`, boxShadow: `0 16px 26px rgba(90,80,120,0.14)`, border: '6px solid #fff' }}
           >
             <Obj name={t.icon} size={96} />
             <span className="mk-display absolute left-3 top-2 text-[34px]" style={{ textShadow: '0 3px 0 rgba(0,0,0,0.2)' }}>
@@ -211,7 +255,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   {doneN}/{acts.length}
                 </span>
               </div>
-              <div className="h-3 overflow-hidden rounded-full bg-[#efe3c8]">
+              <div className="h-3 overflow-hidden rounded-full bg-[#ece6f5]">
                 <motion.div className="h-full rounded-full" style={{ background: t.color }} initial={{ width: 0 }} animate={{ width: `${(doneN / acts.length) * 100}%` }} transition={{ duration: 0.8, delay: 0.3 }} />
               </div>
             </div>
@@ -246,12 +290,12 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   aria-label={`${k + 1}. ${g.title}${locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
                   className="relative flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-[24px] p-3 text-center"
                   style={{
-                    background: locked ? 'linear-gradient(180deg,#f3ecdf,#e6dac2)' : '#fffaf0',
-                    boxShadow: isNext ? `0 0 0 4px ${t.color}, 0 6px 0 ${t.dark}` : locked ? '0 4px 0 #cdbf9f' : '0 5px 0 #e2cfa6',
+                    background: locked ? '#efeaf6' : '#fffaf4',
+                    boxShadow: isNext ? `0 0 0 4px ${t.color}` : locked ? '0 4px 0 #d9d4e4' : '0 5px 0 #e7e0f2',
                     opacity: locked ? 0.75 : 1,
                   }}
                 >
-                  <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#c9b48c' : t.color }}>
+                  <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#b9b3cc' : t.color }}>
                     {k + 1}
                   </span>
                   {isNext && <motion.span className="absolute inset-0 rounded-[24px]" animate={{ boxShadow: [`0 0 0 0 ${t.color}66`, `0 0 0 14px ${t.color}00`] }} transition={{ duration: 1.4, repeat: Infinity }} />}
@@ -264,40 +308,34 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                 </motion.button>
               )
             })}
-            {games.map((game, gi) => (
-              <motion.button
-                key={game.id}
-                initial={{ y: 30, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.04 * (acts.length + gi), type: 'spring', stiffness: 260, damping: 20 }}
-                whileHover={gamesOpen ? { y: -4, scale: 1.02 } : {}}
-                whileTap={gamesOpen ? { scale: 0.96 } : {}}
-                onClick={() => open(game.id, !gamesOpen)}
-                aria-label={`Oyun: ${game.title}${gamesOpen ? '' : ', kilitli'}`}
-                className="relative col-span-2 flex min-h-[132px] items-center justify-center gap-4 overflow-hidden rounded-[24px] p-4 text-white"
-                style={{
-                  background: gamesOpen ? 'linear-gradient(135deg,#ffd75e 0%,#ffa62e 55%,#ff7a3d 100%)' : 'linear-gradient(135deg,#d9cdb6,#bfb196)',
-                  boxShadow: gamesOpen ? '0 6px 0 #c76a12, 0 12px 24px rgba(200,110,20,0.35)' : '0 5px 0 #a8997c',
-                }}
-              >
-                {gamesOpen && (
-                  <motion.span
-                    className="pointer-events-none absolute -inset-10"
-                    style={{ background: 'repeating-conic-gradient(from 0deg, rgba(255,255,255,0.18) 0deg 12deg, rgba(255,255,255,0) 12deg 26deg)' }}
-                    animate={{ rotate: 360 }}
-                    transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-                  />
-                )}
-                <span className={`relative ${gamesOpen ? '' : 'grayscale'}`}>
-                  <Obj name={gamesOpen ? game.icon : 'lock'} size={64} />
-                </span>
-                <span className="relative flex flex-col items-start">
-                  <span className="text-[13px] font-black uppercase tracking-wider opacity-90">Oyun</span>
-                  <span className="mk-title text-[28px] leading-tight">{game.title}</span>
-                  {gamesOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
-                </span>
-              </motion.button>
-            ))}
+            {games.map((game, gi) => {
+              const tur = oyunTuruKimlikten(game.id, t.no, gi)
+              const bilgi = tur ? OYUN_BILGI[tur] : null
+              return (
+                <motion.button
+                  key={game.id}
+                  initial={{ y: 30, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ delay: 0.04 * (acts.length + gi), type: 'spring', stiffness: 260, damping: 20 }}
+                  whileHover={gamesOpen ? { y: -4, scale: 1.02 } : {}}
+                  whileTap={gamesOpen ? { scale: 0.96 } : {}}
+                  onClick={() => open(game.id, !gamesOpen)}
+                  aria-label={`Oyun: ${game.title}${bilgi ? ', ' + bilgi.ad : ''}${gamesOpen ? '' : ', kilitli'}`}
+                  className="relative col-span-2 flex min-h-[132px] items-center justify-center gap-4 overflow-hidden rounded-[24px] border-[3px] border-[#f0b25a] p-4 text-left"
+                  style={{ background: gamesOpen ? 'linear-gradient(135deg,#fff3d6 0%,#ffe2ad 100%)' : '#ebe7f1', boxShadow: '0 10px 22px rgba(240,160,60,0.22)' }}
+                >
+                  <span className={`relative grid h-[84px] w-[84px] shrink-0 place-items-center rounded-[22px] bg-white/80 ${gamesOpen ? '' : 'grayscale'}`}>
+                    <Obj name={gamesOpen ? (bilgi?.icon ?? game.icon) : 'lock'} size={58} />
+                  </span>
+                  <span className="relative flex min-w-0 flex-col items-start">
+                    <span className="rounded-full bg-[#ff9a2e] px-2.5 py-0.5 text-[12px] font-black uppercase tracking-wider text-white">{bilgi ? `Oyun · ${bilgi.ad}` : 'Oyun'}</span>
+                    <span className="mk-title mt-1 text-[clamp(22px,2.6vw,28px)] leading-tight">{game.title}</span>
+                    {bilgi && <span className="text-[14px] font-extrabold text-[var(--mk-ink-soft)]">{bilgi.nasil}</span>}
+                    {gamesOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
+                  </span>
+                </motion.button>
+              )
+            })}
           </div>
         </main>
       </div>

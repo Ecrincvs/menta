@@ -57,7 +57,7 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
                 sfx('tap')
                 setTab(t.id)
               }}
-              className={`mk-display flex min-h-[54px] items-center gap-2 rounded-full px-4 text-[18px] transition ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_4px_0_var(--mk-purple-dark)]' : ''}`}
+              className={`mk-display flex min-h-[54px] items-center gap-2 rounded-full px-4 text-[18px] transition ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : ''}`}
             >
               <Obj name={t.icon} size={32} shadow={false} />
               {t.label}
@@ -104,7 +104,7 @@ function BadgeGrid({ list, earned }: { list: Badge[]; earned: Record<string, str
                       speak(got ? `${b.title} rozetini kazandın! ${b.desc}.` : `${b.title}: ${b.desc}. ${Math.max(0, p.target - p.cur)} tane kaldı.`)
                     }}
                     className={`relative flex flex-col items-center gap-1 rounded-[20px] p-3 text-center ${got ? 'bg-white' : 'bg-white/55'}`}
-                    style={{ boxShadow: got ? `0 0 0 3px ${TIER[b.tier].rim[1]}, 0 5px 0 ${TIER[b.tier].rim[2]}` : '0 3px 0 #e2cfa6' }}
+                    style={{ boxShadow: got ? `0 0 0 3px ${TIER[b.tier].rim[1]}` : '0 3px 0 #e7e0f2' }}
                     aria-label={`${b.title}. ${b.desc}. ${got ? 'Kazanıldı' : `${p.cur} / ${p.target}`}`}
                   >
                     <Medal icon={b.icon} tier={b.tier} earned={got} size={78} />
@@ -126,7 +126,7 @@ function BadgeGrid({ list, earned }: { list: Badge[]; earned: Record<string, str
                     )}
                     {!got && (
                       <span className="absolute right-2 top-2 flex items-center gap-0.5 rounded-full bg-[#fff3c4] px-1.5 text-[12px] font-black">
-                        <Obj name="coin" size={14} shadow={false} />+{b.reward}
+                        <Obj name="flower" size={14} shadow={false} />+{b.reward}
                       </span>
                     )}
                   </motion.button>
@@ -164,7 +164,7 @@ function Album() {
               }}
               aria-pressed={on}
               className="mk-display flex min-h-[46px] items-center gap-1.5 rounded-full px-3.5 text-[16px] transition"
-              style={on ? { background: p.color, color: '#fff', boxShadow: `0 4px 0 ${p.color}aa` } : { background: 'rgba(255,255,255,0.85)', boxShadow: '0 3px 0 #e2cfa6' }}
+              style={on ? { background: p.color, color: '#fff', boxShadow: `0 4px 0 ${p.color}aa` } : { background: 'rgba(255,255,255,0.85)', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}
             >
               <Obj name={p.items[0].id} size={26} shadow={false} />
               {p.title}
@@ -177,14 +177,14 @@ function Album() {
       </div>
 
       {/* albüm sayfası: kâğıt doku, köşebentler */}
-      <motion.div key={page.id} initial={{ rotateY: -12, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.35 }} className="relative w-full max-w-[860px] rounded-[26px] p-4 sm:p-6" style={{ background: 'linear-gradient(180deg,#fffaf0,#f6ead2)', boxShadow: `0 0 0 6px ${page.color}, 0 12px 30px rgba(60,30,0,0.25)` }}>
+      <motion.div key={page.id} initial={{ rotateY: -12, opacity: 0 }} animate={{ rotateY: 0, opacity: 1 }} transition={{ duration: 0.35 }} className="relative w-full max-w-[860px] rounded-[26px] p-4 sm:p-6" style={{ background: 'linear-gradient(180deg,#fffaf4,#f6ead2)', boxShadow: `0 0 0 6px ${page.color}, 0 12px 30px rgba(60,30,0,0.25)` }}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="mk-title text-[30px]" style={{ color: page.color }}>
             {page.title}
           </h2>
           <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow">
-            <Obj name="coin" size={24} shadow={false} />
-            <span className="mk-display text-[16px]">Tanesi {page.price} altın</span>
+            <Obj name="flower" size={24} shadow={false} />
+            <span className="mk-display text-[16px]">Tanesi {page.price} çiçek</span>
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -200,9 +200,9 @@ function Album() {
                   if (got) speak(it.label)
                   else setPick({ s: it, page })
                 }}
-                aria-label={got ? it.label : `${it.label}, ${page.price} altın`}
+                aria-label={got ? it.label : `${it.label}, ${page.price} çiçek`}
                 className="relative flex aspect-square flex-col items-center justify-center rounded-[20px]"
-                style={got ? { background: '#fff', transform: `rotate(${(i % 3) - 1}deg)`, boxShadow: '0 4px 10px rgba(0,0,0,0.15)' } : { border: '3px dashed #d9c49b', background: 'rgba(255,255,255,0.4)' }}
+                style={got ? { background: '#fff', transform: `rotate(${(i % 3) - 1}deg)`, boxShadow: '0 4px 10px rgba(90,80,120,0.14)' } : { border: '3px dashed #d9c49b', background: 'rgba(255,255,255,0.4)' }}
               >
                 <motion.div initial={justGot === it.id ? { scale: 0, rotate: -30 } : false} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 12 }}>
                   <Obj name={it.id} size={84} shadow={got} style={got ? { filter: 'drop-shadow(0 0 0 #fff) drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)' } : { filter: 'grayscale(1) brightness(0.4)', opacity: 0.18 }} />
@@ -210,7 +210,7 @@ function Album() {
                 <span className={`mk-display mt-1 text-[15px] ${got ? '' : 'text-[#b39a6c]'}`}>{got ? it.label : '?'}</span>
                 {!got && (
                   <span className="absolute bottom-2 right-2 flex items-center gap-0.5 rounded-full bg-[#fff3c4] px-1.5 text-[13px] font-black shadow-sm">
-                    <Obj name="coin" size={16} shadow={false} />
+                    <Obj name="flower" size={16} shadow={false} />
                     {page.price}
                   </span>
                 )}
@@ -259,7 +259,7 @@ export function BuySheet({ title, icon, img, price, coins, onBuy, onCancel }: { 
         </motion.div>
         <h2 className="mk-title text-[32px]">{title}</h2>
         <p className="flex items-center gap-1 text-[20px] font-extrabold">
-          <Obj name="coin" size={30} shadow={false} /> {price} altın
+          <Obj name="flower" size={30} shadow={false} /> {price} çiçek
           <span className="ml-2 text-[15px] font-bold text-[var(--mk-ink-soft)]">(sende {coins} var)</span>
         </p>
         {enough ? (
@@ -274,7 +274,7 @@ export function BuySheet({ title, icon, img, price, coins, onBuy, onCancel }: { 
         ) : (
           <>
             <p className="rounded-2xl bg-[var(--mk-pastel-peach)] p-3 text-[17px] font-extrabold">
-              {price - coins} altın daha topla! Oyun oynadıkça ve rozet kazandıkça altının artar.
+              {price - coins} çiçek daha topla! Oyun oynadıkça ve rozet kazandıkça çiçeklerin artar.
             </p>
             <CandyButton color="sky" onClick={onCancel}>
               Tamam

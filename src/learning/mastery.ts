@@ -103,7 +103,8 @@ export function starsFor(correctFirstTry: number, total: number): 1 | 2 | 3 {
 
 export function rewardsFor(stars: number, correct: number, firstCompletion: boolean) {
   return {
-    coins: stars * 10 + (firstCompletion ? 20 : 0),
+    // çiçek az ve değerli: 1 yıldız 1, 2 yıldız 3, 3 yıldız 6 çiçek; etkinliği ilk bitirişte +4
+    coins: ([0, 1, 3, 6][stars] ?? 0) + (firstCompletion ? 4 : 0),
     xp: correct * 4,
   }
 }

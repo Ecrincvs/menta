@@ -62,7 +62,7 @@ export function ModelView({ q, answer }: { q: ModelQ; answer: Answer }) {
       <div className="w-[min(760px,94vw)]">
         <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" />
       </div>
-      <div className="relative w-[min(560px,92vw,calc((100dvh-330px)*4/3))] min-w-[280px] rounded-[26px] bg-white/85 shadow-[0_10px_30px_rgba(0,0,0,0.15)]" style={{ aspectRatio: '4 / 3' }}>
+      <div className="relative w-[min(560px,92vw,calc((100dvh-330px)*4/3))] min-w-[280px] rounded-[26px] bg-white/85 shadow-[0_10px_30px_rgba(90,80,120,0.14)]" style={{ aspectRatio: '4 / 3' }}>
         <svg viewBox="0 0 400 300" className="absolute inset-0 h-full w-full" aria-label={model.ad} role="img">
           {model.ciz()}
           {q.yuvalar.map((y) => {
@@ -115,7 +115,7 @@ export function ModelView({ q, answer }: { q: ModelQ; answer: Answer }) {
                 exit={{ scale: 0 }}
                 whileTap={{ scale: 0.92 }}
                 onClick={() => etiketSec(e)}
-                className="mk-display rounded-2xl px-4 py-2 text-[clamp(15px,1.8vw,20px)] text-[#3a2a5e] shadow-[0_4px_0_rgba(0,0,0,0.15)]"
+                className="mk-display rounded-2xl px-4 py-2 text-[clamp(15px,1.8vw,20px)] text-[#3a2a5e] shadow-[0_6px_16px_rgba(90,80,120,0.12)]"
                 style={{ background: secili === e ? '#ffd23f' : '#fff', outline: secili === e ? '3px solid #ff9a2e' : undefined }}
               >
                 {e}

@@ -106,9 +106,9 @@ export function OkumaYazmaScreen() {
                           animate={isNext ? { boxShadow: [`0 0 0 0 ${g.color}66`, `0 0 0 14px ${g.color}00`] } : {}}
                           transition={{ duration: 1.4, repeat: Infinity }}
                           style={{
-                            background: locked ? 'linear-gradient(180deg,#efe6d4,#ddd0b6)' : `radial-gradient(circle at 35% 28%, #ffffffaa 0%, ${g.color} 45%, ${g.dark} 100%)`,
-                            border: `5px solid ${locked ? '#cdbf9f' : '#fff'}`,
-                            boxShadow: locked ? '0 5px 0 #b9a985' : `0 6px 0 ${g.dark}, 0 12px 18px rgba(0,0,0,0.2)`,
+                            background: locked ? 'linear-gradient(180deg,#efeaf6,#e2dcee)' : `radial-gradient(circle at 35% 28%, #ffffffaa 0%, ${g.color} 45%, ${g.dark} 100%)`,
+                            border: `5px solid ${locked ? '#d9d4e4' : '#fff'}`,
+                            boxShadow: locked ? '0 5px 0 #b9a985' : `0 12px 18px rgba(90,80,120,0.14)`,
                             color: locked ? '#a3967a' : '#fff',
                             textShadow: locked ? 'none' : '0 2px 0 rgba(0,0,0,0.25)',
                           }}
@@ -134,7 +134,7 @@ export function OkumaYazmaScreen() {
                         <span className="mt-0.5 flex gap-0.5" aria-label={`${best} yıldız`}>
                           {[1, 2, 3].map((s) => (
                             <svg key={s} viewBox="0 0 24 24" width="16" height="16" aria-hidden>
-                              <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= best ? '#ffd23f' : '#eadcc0'} stroke={s <= best ? '#e8a40c' : '#d6c39e'} strokeWidth="1.5" />
+                              <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= best ? '#ffd23f' : '#e4def0'} stroke={s <= best ? '#e8a40c' : '#d3cbe6'} strokeWidth="1.5" />
                             </svg>
                           ))}
                         </span>

@@ -18,7 +18,7 @@ export type ShoeKind = 'spor' | 'bot'
 export type Collection = 'gunluk' | 'okul' | 'spor' | 'macera' | 'bilim' | 'uzay' | 'fantastik' | 'mevsim'
 
 export interface AvatarConfig {
-  /** Hazır raster kaşif (ör. "kasif-pembe"); null → kendi tasarladığı (SVG) kaşif */
+  /** Hazır raster kaşif (ör. "kasif-merakli"); null → kendi tasarladığı (SVG) kaşif */
   preset: string | null
   look: Look
   height: Height
@@ -189,18 +189,23 @@ export const PETS: { id: string; label: string; cost: number }[] = [
   { id: 'ejderha', label: 'Minik ejderha', cost: 200 },
 ]
 
-/** Hazır kaşifler (Pixar kalitesinde raster, public/assets/art/characters/<id>.webp) */
+/** Hazır kaşifler (referans: docs/reference/karakter-seti-referans.png → `node scripts/art/karakter-kirp.mjs`, public/assets/art/characters/<id>.webp + <id>-bust.webp) */
 export const PRESETS: { id: string; label: string; look: 'kiz' | 'erkek' }[] = [
-  { id: 'kasif-pembe', label: 'Maceracı', look: 'kiz' },
-  { id: 'kasif-mor', label: 'Neşeli', look: 'kiz' },
-  { id: 'kasif-lacivert', label: 'Gezgin', look: 'erkek' },
-  { id: 'kasif-bilim', label: 'Bilim İnsanı', look: 'kiz' },
-  { id: 'kasif-okul', label: 'Çalışkan', look: 'erkek' },
-  { id: 'kasif-sporcu', label: 'Sporcu', look: 'kiz' },
-  { id: 'kasif-doga', label: 'Doğa Kaşifi', look: 'erkek' },
-  { id: 'kasif-kis', label: 'Kış Kaşifi', look: 'kiz' },
-  { id: 'kasif-uzay', label: 'Astronot', look: 'erkek' },
+  { id: 'kasif-maceraci', label: 'Maceracı Kaşif', look: 'erkek' },
+  { id: 'kasif-merakli', label: 'Meraklı Kaşif', look: 'kiz' },
+  { id: 'kasif-bilim', label: 'Bilim İnsanı', look: 'erkek' },
+  { id: 'kasif-muzik', label: 'Müziksever', look: 'kiz' },
+  { id: 'kasif-gezgin', label: 'Gezgin', look: 'erkek' },
+  { id: 'kasif-sanatci', label: 'Sanatçı', look: 'kiz' },
+  { id: 'kasif-uzay', label: 'Uzay Kaşifi', look: 'erkek' },
+  { id: 'kasif-teknoloji', label: 'Teknoloji Kaşifi', look: 'kiz' },
+  { id: 'kasif-doga', label: 'Doğa Dostu', look: 'erkek' },
 ]
+/** önceki sürümlerdeki hazır kaşifler → bugünkü karşılıkları (kayıtlı profiller bozulmasın) */
+const ESKI_PRESET: Record<string, string> = {
+  'kasif-pembe': 'kasif-merakli', 'kasif-mor': 'kasif-muzik', 'kasif-lacivert': 'kasif-maceraci', 'kasif-okul': 'kasif-bilim', 'kasif-sporcu': 'kasif-gezgin', 'kasif-kis': 'kasif-sanatci',
+  'kasif-yardimsever': 'kasif-merakli', 'kasif-mucit': 'kasif-bilim', 'kasif-kitap': 'kasif-muzik', 'kasif-strateji': 'kasif-gezgin',
+}
 export const TRAITS: { id: string; label: string; icon: string }[] = [
   { id: 'kitap', label: 'Kitap Kurdu', icon: 'books' },
   { id: 'bilim', label: 'Bilim Meraklısı', icon: 'testtube' },
@@ -224,7 +229,7 @@ export const BACKGROUNDS: { id: string; label: string; cost: number }[] = [
 ]
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  preset: 'kasif-lacivert',
+  preset: 'kasif-maceraci',
   look: 'karma',
   height: 'orta',
   skin: '#f6c7a1',
@@ -266,7 +271,7 @@ export function normalizeAvatar(a: AvatarInput | undefined): AvatarConfig {
     acc,
     traits: x.traits ?? [],
     // yalnızca hazır kaşifler var: eksik/boş kayıt → varsayılan kaşif
-    preset: x.preset && PRESETS.some((p) => p.id === x.preset) ? x.preset : DEFAULT_AVATAR.preset,
+    preset: ((id) => (id && PRESETS.some((p) => p.id === id) ? id : DEFAULT_AVATAR.preset))(x.preset ? (ESKI_PRESET[x.preset] ?? x.preset) : x.preset),
   } as AvatarConfig
 }
 

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect } from 'react'
-import { speak } from '../../audio/speech'
+import { speak, useSesli } from '../../audio/speech'
 import { sfx } from '../../audio/sfx'
 import { useGame } from '../../state/store'
 
@@ -32,6 +32,7 @@ export function SpeechBubble({
 }) {
   const say = spoken ?? text
   const grade = useGame((st) => st.grade)
+  const sesli = useSesli()
   const oku = autoSpeak || (soru && grade === 1)
   useEffect(() => {
     if (!oku) return
@@ -53,13 +54,14 @@ export function SpeechBubble({
         role="status"
         aria-live="polite"
       >
+        {sesli && (
         <button
           aria-label="Sesli dinle"
           onClick={() => {
             sfx('tap')
             speak(say, { force: true })
           }}
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--mk-sky-light)] shadow-[inset_0_-3px_0_rgba(0,0,0,0.1)] transition active:scale-90"
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--mk-sky-light)] shadow-[0_6px_16px_rgba(90,80,120,0.12)] transition active:scale-90"
         >
           <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden>
             <path d="M5 12 H11 L18 6 V26 L11 20 H5 Z" fill="#2a7fd4" />
@@ -67,6 +69,7 @@ export function SpeechBubble({
             <path d="M25 7 Q32 16 25 25" stroke="#2a7fd4" strokeWidth="3" fill="none" strokeLinecap="round" />
           </svg>
         </button>
+        )}
         <p className={`mk-display leading-tight text-ink ${fs}`}>{text}</p>
         {tail !== 'none' && (
           <span

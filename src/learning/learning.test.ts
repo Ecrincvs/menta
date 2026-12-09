@@ -46,7 +46,7 @@ describe('ödüller', () => {
     expect(starsFor(6, 6)).toBe(3)
     expect(starsFor(4, 6)).toBe(2)
     expect(starsFor(2, 6)).toBe(1)
-    expect(rewardsFor(3, 6, true).coins).toBe(50)
+    expect(rewardsFor(3, 6, true).coins).toBe(10)
     expect(levelFromXp(60).level).toBe(2)
   })
 })

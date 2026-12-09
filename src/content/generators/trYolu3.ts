@@ -93,6 +93,17 @@ const SOZ1_P: P[] = [
   ['gelip çatmak', 'Zamanı gelmek'],
   ['mütevazı', 'Alçak gönüllü'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ1_M: P[] = [
+  ['erdem', 'Övülen iyi huy'],
+  ['cömert', 'Elindekini seve seve paylaşan'],
+  ['tutumlu', 'Parasını dikkatli harcayan'],
+  ['kumbara', 'Para biriktirilen kap'],
+  ['nazik', 'İnce ve kibar davranan'],
+  ['sabırlı', 'Acele etmeden bekleyebilen'],
+  ['vefalı', 'Dostluğunu unutmayan'],
+  ['minnet', 'İyiliğe karşı duyulan gönül borcu'],
+]
 const SOZ1_Q: Q[] = [
   { q: 'Kelebek kibirli davranıp lavantaya yardım etmedi. “Kibir” ne demek?', a: 'Kendini üstün görme', w: ['Yardımseverlik', 'Utangaçlık', 'Korkaklık'], ex: 'Kibir, kendini başkalarından üstün görmektir.', img: 'butterfly' },
   { q: 'Serçeler şen şakrak ötüşüyordu. “Şen şakrak” ne demek?', a: 'Çok neşeli', w: ['Çok üzgün', 'Çok yorgun', 'Çok sessiz'], ex: 'Şen şakrak, çok neşeli demektir.', img: 'bird' },
@@ -377,6 +388,17 @@ const SOZ3_P: P[] = [
   ['tasarruf', 'Tutumlu kullanma'],
   ['buharlaşmak', 'Suyun ısınıp havaya karışması'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ3_M: P[] = [
+  ['kuraklık', 'Uzun süre yağmur yağmaması'],
+  ['filiz', 'Yeni süren körpe dal'],
+  ['kovuk', 'Ağaç gövdesindeki oyuk'],
+  ['göç', 'Topluca başka yere gitme'],
+  ['pınar', 'Yerden çıkan su kaynağı'],
+  ['erozyon', 'Toprağın su ve rüzgârla taşınması'],
+  ['fidan', 'Yeni dikilmiş genç ağaç'],
+  ['çiy', 'Sabah otlarda görülen su damlaları'],
+]
 const CANLI_BINS: SortQ['bins'] = [
   { id: 'canli', label: 'Canlı', img: 'seedling', color: '#22c55e' },
   { id: 'cansiz', label: 'Cansız', img: 'rock', color: '#64748b' },
@@ -511,6 +533,17 @@ const SOZ4_P: P[] = [
   ['pusula', 'Yön gösteren alet'],
   ['ilham', 'İçe doğan yaratıcı düşünce'],
   ['Kafdağı', 'Masallardaki hayalî dağ'],
+]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ4_M: P[] = [
+  ['önsöz', 'Kitabın başındaki tanıtma yazısı'],
+  ['ansiklopedi', 'Her konuda bilgi veren kitap'],
+  ['dizin', 'Kitap sonundaki alfabetik liste'],
+  ['içindekiler', 'Bölümleri gösteren liste'],
+  ['ayraç', 'Kalınan sayfayı gösteren şerit'],
+  ['kahraman', 'Öykünün baş kişisi'],
+  ['şair', 'Şiir yazan kişi'],
+  ['fabl', 'Hayvanları konuşturan öğretici öykü'],
 ]
 const NEDEN4_Q: Q[] = [
   { q: 'Cümleyi tamamla: “Kütüphanede sessiz oluruz çünkü …”', a: 'okuyanları rahatsız etmek istemeyiz', w: ['kitaplar uyuyor', 'kütüphane çok büyük', 'sesimiz yorulur'], ex: '“çünkü”den sonra nedeni söyleriz.' },
@@ -648,6 +681,17 @@ const SOZ5_P: P[] = [
   ['antrenör', 'Sporcu çalıştıran kişi'],
   ['çok yönlü', 'Birçok alanda yetenekli'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ5_M: P[] = [
+  ['heykel', 'Taş ya da çamurdan yapılan eser'],
+  ['sergi', 'Eserlerin gösterildiği yer'],
+  ['fırça', 'Boya sürmeye yarayan araç'],
+  ['tuval', 'Üzerine resim yapılan bez'],
+  ['minyatür', 'Çok küçük boyutlu resim'],
+  ['hakem', 'Maçı yöneten kişi'],
+  ['madalya', 'Başarı için verilen ödül'],
+  ['seyirci', 'Gösteriyi izleyen kişi'],
+]
 const CIKARIM_Q: Q[] = [
   { q: '“Ninem her hafta yeni bir kursa gidiyor.” Bu cümleden ne çıkarırız?', a: 'Ninesi öğrenmeyi seviyor', w: ['Ninesi çok yorgun', 'Ninesi kurslardan sıkılmış', 'Ninesi hiç dışarı çıkmaz'], ex: 'Metinde açıkça yazmasa da ipucundan anlarız.' },
   { q: '“Mete her gün saatlerce ok attı.” Bundan ne çıkarırız?', a: 'Mete çalışkandır', w: ['Mete okçuluğu sevmez', 'Mete tembeldir', 'Mete hiç yorulmaz'], ex: 'Her gün saatlerce çalışmak çalışkanlığı gösterir.' },
@@ -768,6 +812,17 @@ const SOZ6_P: P[] = [
   ['yolbul', 'Yol gösteren cihaz'],
   ['kâşif', 'Yeni yerler bulan kişi'],
   ['emektar', 'Uzun süre hizmet etmiş'],
+]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ6_M: P[] = [
+  ['deney', 'Bir şeyi sınamak için yapılan iş'],
+  ['gözlem', 'Dikkatle inceleme'],
+  ['teleskop', 'Uzağı gösteren gök dürbünü'],
+  ['mikroskop', 'Çok küçük şeyleri büyüten alet'],
+  ['laboratuvar', 'Deney yapılan yer'],
+  ['yörünge', 'Gök cisminin izlediği yol'],
+  ['enerji', 'İş yapabilme gücü'],
+  ['geri dönüşüm', 'Atığı yeniden kullanılır yapma'],
 ]
 const GM_BINS: SortQ['bins'] = [
   { id: 'gercek', label: 'Gerçek anlam', img: 'eye', color: '#3b82f6' },
@@ -907,6 +962,17 @@ const SOZ7_P: P[] = [
   ['şırıltı', 'Akan suyun sesi'],
   ['gelenek', 'Kuşaktan kuşağa geçen alışkanlık'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ7_M: P[] = [
+  ['mani', 'Dört dizeli halk şiiri'],
+  ['ninni', 'Bebeği uyutmak için söylenen ezgi'],
+  ['imece', 'Köyde işi el birliğiyle yapma'],
+  ['çeyiz', 'Gelin için hazırlanan eşyalar'],
+  ['mendil', 'El ve yüz silinen küçük bez'],
+  ['yöre', 'Bir bölge ve çevresi'],
+  ['bağlama', 'Telli bir halk çalgısı'],
+  ['misafirperver', 'Konuğunu iyi ağırlayan'],
+]
 const USLUP_Q: Q[] = [
   { q: 'Bir büyüğünden bir şey isterken hangisini söylersin?', a: 'Alabilir miyim, lütfen?', w: ['Çabuk ver!', 'Ver şunu!', 'Bana getir!'], ex: 'Nazik bir üslupla isteriz.' },
   { q: 'Öğretmenine soru sorarken hangisi uygundur?', a: 'Öğretmenim, açıklar mısınız?', w: ['Niye böyle, anlamadım!', 'Bu ne şimdi?', 'Anlatsana!'], ex: 'Saygılı bir dil kullanırız.' },
@@ -1042,6 +1108,17 @@ const SOZ8_P: P[] = [
   ['şefkat', 'Sevecenlik'],
   ['latife', 'Şaka'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ8_M: P[] = [
+  ['oy', 'Seçimde yapılan tercih'],
+  ['aday', 'Seçilmek için öne çıkan kişi'],
+  ['sandık', 'Oyların atıldığı kutu'],
+  ['sorumluluk', 'Üstüne düşeni yerine getirme'],
+  ['eşitlik', 'Herkese aynı hakkın tanınması'],
+  ['kural', 'Uyulması gereken ilke'],
+  ['özgürlük', 'Baskı altında olmadan yaşama'],
+  ['adalet', 'Herkese hakkını verme'],
+]
 const HAK_BINS: SortQ['bins'] = [
   { id: 'hak', label: 'Hak', img: 'balance', color: '#22c55e' },
   { id: 'sorumluluk', label: 'Sorumluluk', img: 'key', color: '#3b82f6' },
@@ -1160,7 +1237,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-kapi', title: 'Kapıyı Tıklatan Kardeş', icon: 'house', total: T, meb: 'T.O.3.3.c', gen: oku(KAPI), ders: 'Metni oku. Kim, ne yaptı? Metnin ana fikri ne?', points: ['Önce başlığa ve resme bak', 'Konuyu tahmin et', 'Soruyu metinde ara'], visual: img('house') },
       { kind: 'okuma-para', title: 'Bahçedeki Para', icon: 'coin', total: T, meb: 'T.O.3.3.a', gen: oku(PARA), ders: 'Emir’in seçimini oku. Karakterleri ve olayları tanı.', visual: img('coin') },
       { kind: 'sozluk', title: 'Sözcüğün Anlamı', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: rot(ch(SOZ1_Q), mt('Sözcüğü anlamıyla eşleştir.', 'Bilmediğimiz sözcüğün anlamını cümleden tahmin ederiz.', SOZ1_P)), ders: 'Bilmediğin bir sözcük mü var? Cümleye bak, anlamını tahmin et, sonra sözlükten kontrol et.', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sözcükler ve anlamları.', SOZ1_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sözcükler ve anlamları.', SOZ1_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'zit-anlam', title: 'Zıt Anlam Terazisi', icon: 'balance', total: T, meb: 'T.O.3.2.h', gen: mt('Zıt anlamlı sözcükleri eşleştir.', 'Anlamları birbirinin karşıtı olan sözcükler zıt anlamlıdır.', ZIT1_P), ders: 'Zıt anlamlı sözcükler: güzel – çirkin, açmak – kapatmak, erken – geç.', visual: img('balance') },
       { kind: 'saygi-sepet', title: 'Saygılı mı, Değil mi?', icon: 'handshake', total: 4, meb: 'T.K.3.1.ç', gen: srt('Davranışları sepetlere ayır.', 'Saygılı davranışlar herkesi mutlu eder.', SAYGI_BINS, SAYGI_ITEMS), ders: 'Kapıyı tıklatmak, izin istemek, selam vermek saygılıdır. İzinsiz girmek saygısızlıktır.', visual: img('handshake') },
       { kind: 'buyuk-harf', title: 'Büyük Harf Avcısı', icon: 'abc', total: T, meb: 'T.Y.3.3.f', gen: ch(BUYUK1_Q), ders: 'Cümle başı ve özel isimler (kişi, şehir, ülke, okul, dergi adı) büyük harfle başlar.', points: ['Türkiye, Ankara', 'Bilim Çocuk dergisi', 'Arda, Neşe ve ben'], visual: img('abc') },
@@ -1209,7 +1286,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-sincap', title: 'Sincabın Kış Hazırlığı', icon: 'squirrel', total: T, meb: 'T.O.3.3.a', gen: oku(SINCAP), ders: 'Çıtır’ın hikâyesini oku. Neden–sonuç ilişkisine dikkat et!', visual: img('squirrel') },
       { kind: 'okuma-kova', title: 'Musluktaki Kova', icon: 'droplet', total: T, meb: 'T.O.3.3.c', gen: oku(KOVA), ders: 'Defne’nin deneyini oku. Ana fikri bul.', visual: img('droplet') },
       { kind: 'sozluk', title: 'Doğa Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Yeni sözcükler öğrendik.', SOZ3_P), ders: 'Koloni, refah, hasar, set, israf, tasarruf…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Doğa sözcükleri.', SOZ3_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Doğa sözcükleri.', SOZ3_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'canli-cansiz', title: 'Canlı mı, Cansız mı?', icon: 'ant', total: 4, meb: 'T.D.3.2.g', gen: srt('Varlıkları sepetlere ayır.', 'Canlılar büyür, beslenir, çoğalır.', CANLI_BINS, CANLI_ITEMS), ders: 'Salyangoz, mantar, karınca canlıdır; dürbün, toprak, taş cansızdır.', visual: img('ant') },
       { kind: 'zaman', title: 'Zaman Yolculuğu', icon: 'clock', total: T, meb: 'T.K.3.3.f', gen: rot(srt('Cümleleri zamanlarına göre ayır.', 'Geçmiş, şimdiki ve gelecek zaman.', ZAMAN_BINS, ZAMAN_ITEMS), ch(ZAMAN_Q)), ders: 'Geçmiş: Dün yürüdüm. Şimdiki: Şu anda yürüyorum. Gelecek: Yarın yürüyeceğim.', points: ['dün, geçen hafta → geçmiş', 'şu anda → şimdiki', 'yarın → gelecek'], visual: img('clock') },
       { kind: 'es-anlam', title: 'Eş Anlamlılar', icon: 'link', total: T, meb: 'T.O.3.2.h', gen: mt('Eş anlamlı sözcükleri eşleştir.', 'Eş anlamlı sözcükler aynı anlama gelir.', ES3_P), ders: 'hedef – amaç, vakit – zaman, yuva – barınak, çabuk – hızlı.', visual: img('link') },
@@ -1234,7 +1311,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-kart', title: 'Kütüphane Kartı', icon: 'book', total: T, meb: 'T.O.3.3.c', gen: oku(KART), ders: 'Ali kütüphanede. Oku ve soruları cevapla.', visual: img('book') },
       { kind: 'okuma-sayfa', title: 'Uçan Sayfalar', icon: 'owl', total: T, meb: 'T.O.3.2.f', gen: oku(SAYFA), ders: 'Elif’in rüyasını oku. Hangisi gerçek, hangisi hayal?', visual: img('owl') },
       { kind: 'sozluk', title: 'Kitap Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Okudukça sözcüklerimiz çoğalır.', SOZ4_P), ders: 'Cemre, derya, destan, pusula, ilham…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Kitap sözcükleri.', SOZ4_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Kitap sözcükleri.', SOZ4_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'neden-sonuc', title: 'Neden, Sonuç', icon: 'thinking', total: T, meb: 'T.Y.3.2.o', gen: ch(NEDEN4_Q), ders: 'Neden–sonuç cümlelerinde “için, çünkü, bu yüzden, bu nedenle” kullanılır.', points: ['Neden → çünkü …', 'Sonuç → bu yüzden …'], visual: img('thinking') },
       { kind: 'baglac', title: 'Bağlama Ögeleri', icon: 'link', total: T, meb: 'T.K.3.3.ğ', gen: ch(BAGLAC_Q), ders: 've, veya, ya da, ile, ama, fakat, çünkü: tek başına anlamı olmayan ama cümleleri bağlayan sözcükler.', visual: img('link') },
       { kind: 'gercek-hayal', title: 'Gerçek mi, Hayal mi?', icon: 'sparkles', total: 4, meb: 'T.D.3.2.e', gen: srt('Olayları sepetlere ayır.', 'Gerçekte olabilenler ve hayal ürünleri.', HAYAL_BINS, HAYAL_ITEMS), ders: 'Kitaplarda bazı olaylar gerçekte olabilir, bazıları hayal ürünüdür.', visual: img('sparkles') },
@@ -1259,7 +1336,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-baglama', title: 'Bağlamanın Telleri', icon: 'guitar', total: T, meb: 'T.O.3.2.e', gen: oku(BAGLAMA), ders: 'Can’ın müzik yolculuğunu oku. Ne çıkarım yapabilirsin?', visual: img('guitar') },
       { kind: 'okuma-kale', title: 'Kumdan Kale Yarışması', icon: 'castle', total: T, meb: 'T.O.3.3.a', gen: oku(KALE), ders: 'Takımın hikâyesini oku. Karakter, olay, yer: hikâye unsurlarını bul.', visual: img('castle') },
       { kind: 'sozluk', title: 'Sanat Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Yeni sözcükler öğrendik.', SOZ5_P), ders: 'Filografi, ebru, faal, çevik, azim, antrenör…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sanat ve spor sözcükleri.', SOZ5_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sanat ve spor sözcükleri.', SOZ5_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'cikarim', title: 'Çıkarım Dedektifi', icon: 'detective', total: T, meb: 'T.O.3.2.e', gen: ch(CIKARIM_Q), ders: 'Metinde her bilgi açıkça yazmaz. İpuçlarından yola çıkarak bilgi bulmaya çıkarım yapmak denir.', visual: img('detective') },
       { kind: 'kisilik-duygu', title: 'Kişilik mi, Duygu mu?', icon: 'happy', total: 4, meb: 'T.O.3.3.a', gen: srt('Sözcükleri sepetlere ayır.', 'Kişilik özelliği kalıcıdır, duygu geçicidir.', KISILIK_BINS, KISILIK_ITEMS), ders: 'Meraklı, çalışkan → kişilik özelliği. Heyecan, endişe → duygu.', visual: img('happy') },
       { kind: 'benzetme', title: 'Gibi Gibi', icon: 'sparkles', total: T, meb: 'T.Y.3.2.n', gen: ch(BENZ5_Q), ders: 'Benzetmede bir varlık “gibi” ya da “kadar” ile başka bir varlığa benzetilir.', points: ['pamuk gibi beyaz', 'şimşek gibi hızlı', 'arı kadar çalışkan'], visual: img('sparkles') },
@@ -1284,7 +1361,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-teleskop', title: 'Gökyüzünü Gözleyen Kız', icon: 'telescope', total: T, meb: 'T.O.3.3.a', gen: oku(TELESKOP), ders: 'Zehra’nın gözlemini oku. Merak ve araştırma!', visual: img('telescope') },
       { kind: 'okuma-eatik', title: 'Eski Telefonun Yolculuğu', icon: 'phone', total: T, meb: 'T.O.3.3.c', gen: oku(EATIK), ders: 'E-atıklar nereye gider? Oku ve öğren.', visual: img('phone') },
       { kind: 'sozluk', title: 'Bilim Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Bilim sözcükleri.', SOZ6_P), ders: 'Mucit, icat, uydu, festival, kâşif…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Bilim sözcükleri.', SOZ6_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Bilim sözcükleri.', SOZ6_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'gercek-mecaz', title: 'Gerçek mi, Mecaz mı?', icon: 'bulb', total: T, meb: 'T.O.3.3.d', gen: rot(srt('Cümleleri sepetlere ayır.', 'Gerçek anlam akla ilk gelendir; mecaz anlam sonradan kazanılan anlamdır.', GM_BINS, GM_ITEMS), ch(GM_Q)), ders: 'Hava soğuk (gerçek). Bana soğuk davrandı (mecaz: ilgisiz).', points: ['Gerçek: akla ilk gelen anlam', 'Mecaz: yeni kazanılan anlam'], visual: img('bulb') },
       { kind: 'deyim', title: 'Deyimler', icon: 'mask', total: T, meb: 'T.Y.3.3.c', gen: mt('Deyimi anlamıyla eşleştir.', 'Deyimler sözcüklerin gerçek anlamından farklı bir anlam taşır.', DEYIM_P), ders: 'Etekleri zil çalmak: çok sevinmek. Bir taşla iki kuş vurmak: tek işle iki iş başarmak.', visual: img('mask') },
       { kind: 'atasozu', title: 'Atasözünü Tamamla', icon: 'scroll', total: T, meb: 'T.K.3.2.m', gen: ch(ATA6_Q), ders: 'Atasözleri atalarımızın öğütleridir: Ağaç yaşken eğilir. Emek olmadan yemek olmaz.', visual: img('scroll') },
@@ -1309,7 +1386,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-kilim', title: 'Ninemin Kilimi', icon: 'oldwoman', total: T, meb: 'T.O.3.3.c', gen: oku(KILIM), ders: 'Ayşe ninesinden ne öğrendi? Oku ve bul.', visual: img('oldwoman') },
       { kind: 'okuma-mendil', title: 'Teneffüste Mendil Kapmaca', icon: 'running', total: T, meb: 'T.O.3.3.a', gen: oku(MENDIL), ders: 'Geleneksel bir oyunu oku. Olayları ve ana fikri bul.', visual: img('running') },
       { kind: 'sozluk', title: 'Kültür Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Yeni sözcükler öğrendik.', SOZ7_P), ders: 'Telgraf, pul, müze, bando, gelenek…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Kültür sözcükleri.', SOZ7_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Kültür sözcükleri.', SOZ7_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'uslup', title: 'Konuşma Üslubu', icon: 'handshake', total: T, meb: 'T.K.3.1.a', gen: ch(USLUP_Q), ders: 'Konuşma üslubu: duruma uygun söz ve ses tonu. Nazik ve saygılı konuşuruz.', visual: img('handshake') },
       { kind: 'uygun-sozcuk', title: 'Uygun Sözcük', icon: 'pencil', total: T, meb: 'T.Y.3.3.b', gen: ch(UYGUN7_Q), ders: 'Sözcükleri yerinde ve anlamına uygun kullanırız.', visual: img('pencil') },
       { kind: 'geleneksel', title: 'Geleneksel mi, Dijital mi?', icon: 'kite', total: 4, meb: 'T.Y.3.2.ç', gen: srt('Oyunları sepetlere ayır.', 'Geleneksel oyunlar kuşaktan kuşağa aktarılır.', GELENEK_BINS, GELENEK_ITEMS), ders: 'Seksek, mendil kapmaca, saklambaç geleneksel oyunlarımızdır.', visual: img('kite') },
@@ -1334,7 +1411,7 @@ export const TR3_ADALAR: Alan[] = [
       { kind: 'okuma-secim', title: 'Sınıf Başkanı Seçimi', icon: 'raisedhand', total: T, meb: 'T.O.3.3.c', gen: oku(SECIM), ders: 'Sınıftaki seçimi oku. Haklarımızı nasıl kullanırız?', visual: img('raisedhand') },
       { kind: 'okuma-park', title: 'Parktaki Sıra', icon: 'kite', total: T, meb: 'T.O.3.3.a', gen: oku(PARK), ders: 'Deniz’in parkta yaptıklarını oku. Hak mı, sorumluluk mu?', visual: img('kite') },
       { kind: 'sozluk', title: 'Hak Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.3.2.b', gen: mt('Sözcüğü anlamıyla eşleştir.', 'Yeni sözcükler öğrendik.', SOZ8_P), ders: 'Zanaat, çırak, tezahürat, demokrasi, şefkat…', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Temanın sözcükleri.', SOZ8_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.3.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Temanın sözcükleri.', SOZ8_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'hak-sorumluluk', title: 'Hak mı, Sorumluluk mu?', icon: 'balance', total: 4, meb: 'T.O.3.2.ğ', gen: srt('Davranışları sepetlere ayır.', 'Oynamak hakkımız, paylaşmak sorumluluğumuz.', HAK_BINS, HAK_ITEMS), ders: 'Oyun oynamak, eğitim almak haktır. Sınıfı temiz tutmak, kurallara uymak sorumluluktur.', visual: img('balance') },
       { kind: 'pekistirme', title: 'Pekiştirme', icon: 'sparkle', total: T, meb: 'T.Y.3.3.e', gen: rot(ch(PEK_Q), mt('Sözcüğü pekiştirmeli hâliyle eşleştir.', 'Pekiştirme anlamı kuvvetlendirir.', PEK_P)), ders: 'Anlamı kuvvetlendirmek için sözcüğe ilave yapılır: sarı → sapsarı, temiz → tertemiz. Bitişik yazılır.', points: ['mavi → masmavi', 'uzun → upuzun', 'hızlı → hıphızlı'], visual: img('sparkle') },
       { kind: 'pekistirme-balon', title: 'Pekiştirme Balonları', icon: 'balloon', total: 3, meb: 'T.Y.3.3.e', gen: pop('Pekiştirmeli sözcükleri patlat!', 'Bunlar pekiştirmeli sözcüklerdir.', PEK_HIT, PEK_WRONG), ders: 'Yalnızca anlamı kuvvetlendirilmiş sözcükleri patlat.', visual: img('balloon') },

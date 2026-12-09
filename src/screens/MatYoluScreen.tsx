@@ -18,6 +18,7 @@ const MAT_YOLU: YolConfig = {
   host: (pose, size) => <Robo pose={pose} size={size} />,
   hostName: 'Robo',
   doneMsg: 'Muhteşem! Bütün matematik adalarını tamamladın!',
+  subject: 'matematik',
 }
 
 export const MatYoluScreen = () => <YolHarita cfg={MAT_YOLU} />

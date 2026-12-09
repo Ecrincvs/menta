@@ -21,6 +21,7 @@ function cfgFor(yolId: string): YolConfig | null {
     host: (pose, size) => (y.host === 'robo' ? <Robo pose={pose} size={size} /> : <Mascot pose={pose} size={size} />),
     hostName: y.host === 'robo' ? 'Robo' : 'Fındık',
     doneMsg: y.bitis,
+    subject: y.ders,
   }
 }
 

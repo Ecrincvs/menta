@@ -21,7 +21,7 @@ function drawGlyph(ctx: CanvasRenderingContext2D, ch: string, mode: 'fill' | 'gu
   ctx.textBaseline = 'alphabetic'
   const y = SIZE * 0.78
   if (mode === 'guide') {
-    ctx.fillStyle = '#efe3c8'
+    ctx.fillStyle = '#ece6f5'
     ctx.fillText(ch, SIZE / 2, y)
     ctx.setLineDash([10, 9])
     ctx.lineWidth = 3
@@ -162,7 +162,7 @@ export function TraceView({ q, feedback, answer }: { q: TraceQ; feedback: Feedba
       <div className="flex flex-1 flex-col items-center justify-center gap-3 md:flex-row md:gap-8">
         <motion.div
           animate={shake ? { x: [0, -12, 12, -8, 8, 0] } : { x: 0 }}
-          className="relative rounded-[28px] border-[5px] border-[#e9cf9c] bg-[#fffdf6] shadow-[0_8px_0_#d9b77a,0_16px_30px_rgba(0,0,0,0.2)]"
+          className="relative rounded-[28px] border-[5px] border-[#e7e0f2] bg-[#fffaf4] shadow-[0_16px_30px_rgba(90,80,120,0.14)]"
           style={{ width: `min(${SIZE}px, 70vw, 48vh)`, aspectRatio: '1' }}
         >
           {/* yazı satırı çizgileri */}

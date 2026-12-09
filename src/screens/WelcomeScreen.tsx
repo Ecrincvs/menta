@@ -21,7 +21,7 @@ export function WelcomeScreen() {
 
   const start = () => {
     sfx('whoosh')
-    go(returning ? { name: 'world' } : { name: 'grade' })
+    go(returning ? { name: 'panel' } : { name: 'grade' })
   }
 
   return (
@@ -52,21 +52,20 @@ export function WelcomeScreen() {
       {/* aksiyonlar */}
       <motion.div
         className="absolute bottom-[2.5%] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
-        initial={{ y: 120, opacity: 0 }}
+        initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ delay: 1.3, type: 'spring', stiffness: 160, damping: 16 }}
       >
-        {/* görsel buton (kullanıcının verdiği tasarım: public/assets/art/ui/maceraya-basla.webp) */}
+        {/* sade yeşil buton: parıltı/altın çerçeve yok (eski görsel: public/assets/art/ui/maceraya-basla.webp) */}
         <motion.button
           onClick={start}
           aria-label="Maceraya başla"
-          animate={{ scale: [1, 1.04, 1] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
-          whileHover={{ scale: 1.07 }}
-          whileTap={{ scale: 0.94 }}
-          className="block w-[min(560px,86vw,calc(36dvh*3.05))] cursor-pointer border-0 bg-transparent p-0 drop-shadow-[0_10px_18px_rgba(60,20,110,0.35)]"
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.95 }}
+          className="mk-candy whitespace-nowrap"
+          style={{ minHeight: 'clamp(72px, 11dvh, 96px)', fontSize: 'clamp(24px, 3.4vw, 38px)', paddingInline: '1.8em' }}
         >
-          <img src="/assets/art/ui/maceraya-basla.webp" alt="" draggable={false} className="block h-auto w-full select-none" />
+          Maceraya Başla
         </motion.button>
       </motion.div>
     </div>

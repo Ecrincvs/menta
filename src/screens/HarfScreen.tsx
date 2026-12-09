@@ -31,7 +31,7 @@ function Stars({ n, size = 18 }: { n: number; size?: number }) {
     <span className="flex gap-0.5" aria-label={`${n} yıldız`}>
       {[1, 2, 3].map((s) => (
         <svg key={s} viewBox="0 0 24 24" width={size} height={size} aria-hidden>
-          <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= n ? '#ffd23f' : '#eadcc0'} stroke={s <= n ? '#e8a40c' : '#d6c39e'} strokeWidth="1.5" />
+          <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= n ? '#ffd23f' : '#e4def0'} stroke={s <= n ? '#e8a40c' : '#d3cbe6'} strokeWidth="1.5" />
         </svg>
       ))}
     </span>
@@ -95,7 +95,7 @@ export function HarfScreen({ letter }: { letter: string }) {
             onClick={() => speak(`${sound}. ${letter} harfi. Küçük ${letter}, büyük ${U}.`)}
             aria-label={`${letter} harfinin sesini dinle`}
             className="relative grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] text-white lg:h-[200px] lg:w-full"
-            style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${color} 45%, ${dark} 100%)`, boxShadow: `0 8px 0 ${dark}, 0 16px 26px rgba(0,0,0,0.22)`, border: '6px solid #fff' }}
+            style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${color} 45%, ${dark} 100%)`, boxShadow: `0 16px 26px rgba(90,80,120,0.14)`, border: '6px solid #fff' }}
           >
             <span className="mk-display leading-none" style={{ fontSize: 'clamp(70px, 9vw, 110px)', textShadow: '0 4px 0 rgba(0,0,0,0.2)' }}>
               {letter}
@@ -113,7 +113,7 @@ export function HarfScreen({ letter }: { letter: string }) {
                   {doneN}/{acts.length}
                 </span>
               </div>
-              <div className="h-3 overflow-hidden rounded-full bg-[#efe3c8]">
+              <div className="h-3 overflow-hidden rounded-full bg-[#ece6f5]">
                 <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${(doneN / acts.length) * 100}%` }} transition={{ duration: 0.8, delay: 0.3 }} />
               </div>
             </div>
@@ -149,12 +149,12 @@ export function HarfScreen({ letter }: { letter: string }) {
                   aria-label={`${k + 1}. ${g.title}${locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
                   className="relative flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-[24px] p-3 text-center"
                   style={{
-                    background: locked ? 'linear-gradient(180deg,#f3ecdf,#e6dac2)' : '#fffaf0',
-                    boxShadow: isNext ? `0 0 0 4px ${color}, 0 6px 0 ${dark}` : locked ? '0 4px 0 #cdbf9f' : '0 5px 0 #e2cfa6',
+                    background: locked ? '#efeaf6' : '#fffaf4',
+                    boxShadow: isNext ? `0 0 0 4px ${color}` : locked ? '0 4px 0 #d9d4e4' : '0 5px 0 #e7e0f2',
                     opacity: locked ? 0.75 : 1,
                   }}
                 >
-                  <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#c9b48c' : color }}>
+                  <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#b9b3cc' : color }}>
                     {k + 1}
                   </span>
                   {isNext && (
@@ -182,7 +182,7 @@ export function HarfScreen({ letter }: { letter: string }) {
               className="relative col-span-2 flex min-h-[132px] items-center justify-center gap-4 overflow-hidden rounded-[24px] p-4 text-white sm:col-span-3 xl:col-span-2"
               style={{
                 background: gameOpen ? 'linear-gradient(135deg,#ffd75e 0%,#ffa62e 55%,#ff7a3d 100%)' : 'linear-gradient(135deg,#d9cdb6,#bfb196)',
-                boxShadow: gameOpen ? '0 6px 0 #c76a12, 0 12px 24px rgba(200,110,20,0.35)' : '0 5px 0 #a8997c',
+                boxShadow: gameOpen ? '0 12px 24px rgba(200,110,20,0.35)' : '0 5px 0 #a8997c',
               }}
             >
               {gameOpen && (

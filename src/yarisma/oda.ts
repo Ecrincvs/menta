@@ -377,8 +377,8 @@ export class OdaIstemci implements Mac {
 }
 
 /* ---------------------------------------------------------------------------------------------- */
-const AVATARLAR = ['findik', 'robo', 'kasif-pembe', 'kasif-mor', 'kasif-lacivert', 'kasif-bilim', 'kasif-okul', 'kasif-sporcu', 'kasif-doga', 'kasif-kis', 'kasif-uzay']
-export const avatarTemizle = (a: string) => (AVATARLAR.includes(a) ? a : 'kasif-lacivert')
+const AVATARLAR = ['findik', 'robo', 'kasif-maceraci', 'kasif-merakli', 'kasif-bilim', 'kasif-muzik', 'kasif-gezgin', 'kasif-sanatci', 'kasif-uzay', 'kasif-teknoloji', 'kasif-doga']
+export const avatarTemizle = (a: string) => (AVATARLAR.includes(a) ? a : 'kasif-maceraci')
 
 /** QR ve paylaşım için katılım adresi: sunucunun bildirdiği okul ağı adresi + uygulamanın portu */
 export function katilimUrl(kod: string, lan?: string) {

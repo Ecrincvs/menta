@@ -83,9 +83,9 @@ export function MatchView({ q, feedback, answer }: { q: MatchQ; feedback: Feedba
         className="relative flex min-h-[clamp(48px,9vh,96px)] w-full items-center justify-center rounded-[20px] px-3 py-2 [@media(max-height:560px)]:py-1"
         style={{
           background: m ? `linear-gradient(180deg, ${color}33, ${color}66)` : 'linear-gradient(180deg,#fff3d1 0%,#f6cf86 62%,#e9b866 100%)',
-          border: `4px solid ${m ? color : selected ? '#2a7fd4' : '#b97b3f'}`,
-          boxShadow: selected ? '0 0 0 5px rgba(42,127,212,0.35), 0 6px 0 #8a5a2b' : m ? 'none' : 'inset 0 4px 0 rgba(255,255,255,0.6), 0 6px 0 #8a5a2b',
-          color: '#5a3417',
+          border: `4px solid ${m ? color : selected ? '#2a7fd4' : '#ddd3f0'}`,
+          boxShadow: selected ? '0 0 0 5px rgba(42,127,212,0.35)' : m ? 'none' : '0 6px 0 #8a5a2b',
+          color: '#1b2559',
         }}
       >
         <OptionFace o={o} size="sm" />
@@ -162,11 +162,11 @@ export function InputView({ q, feedback, answer }: { q: InputQ; feedback: Feedba
           <motion.div
             animate={shake ? { x: [0, -14, 14, -8, 8, 0] } : { x: 0 }}
             className="mk-display flex h-[clamp(72px,10vh,96px)] min-w-[clamp(150px,18vw,220px)] items-center justify-center gap-2 rounded-[22px] border-4 bg-white px-5 text-[clamp(40px,5vw,60px)]"
-            style={{ borderColor: feedback === 'correct' ? '#5bc236' : feedback === 'reveal' ? '#2a7fd4' : '#e9cf9c', color: feedback === 'correct' ? '#3a8f1d' : '#4a2c17' }}
+            style={{ borderColor: feedback === 'correct' ? '#5bc236' : feedback === 'reveal' ? '#2a7fd4' : '#e7e0f2', color: feedback === 'correct' ? '#3a8f1d' : '#1b2559' }}
             aria-live="polite"
             aria-label={`Cevabın: ${val || 'boş'}`}
           >
-            {val || <span className="text-[#d6c39e]">?</span>}
+            {val || <span className="text-[#d3cbe6]">?</span>}
             {q.unit && <span className="text-[0.45em] text-[var(--mk-ink-soft)]">{q.unit}</span>}
           </motion.div>
           {/* tuşlar */}
@@ -178,7 +178,7 @@ export function InputView({ q, feedback, answer }: { q: InputQ; feedback: Feedba
                 onClick={() => press(k)}
                 aria-label={k}
                 className="mk-display grid h-[clamp(52px,7vh,66px)] w-[clamp(52px,6vw,66px)] place-items-center rounded-2xl text-[clamp(26px,3vw,34px)]"
-                style={{ background: 'linear-gradient(180deg,#fff3d1,#f6cf86)', border: '3px solid #b97b3f', boxShadow: 'inset 0 3px 0 rgba(255,255,255,0.6), 0 5px 0 #8a5a2b', color: '#5a3417' }}
+                style={{ background: '#ffffff', border: '3px solid #ffffff', boxShadow: '0 6px 16px rgba(90,80,120,0.12)', color: '#1b2559' }}
               >
                 {k}
               </motion.button>
@@ -259,13 +259,13 @@ export function MemoryView({ q, answer }: { q: MemoryQ; answer: Answer }) {
               style={{ transformStyle: 'preserve-3d' }}
             >
               {/* arka yüz */}
-              <span className="absolute inset-0 grid place-items-center rounded-[18px] border-4 border-[#7d55d9] bg-[linear-gradient(135deg,#9b6ef3,#6b43c4)] shadow-[0_6px_0_#4b2a9c]" style={{ backfaceVisibility: 'hidden' }}>
+              <span className="absolute inset-0 grid place-items-center rounded-[18px] border-4 border-[#7d55d9] bg-[linear-gradient(135deg,#9b6ef3,#6b43c4)] shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ backfaceVisibility: 'hidden' }}>
                 <Obj name="star" size={48} shadow={false} />
               </span>
               {/* ön yüz */}
               <span
-                className="absolute inset-0 grid place-items-center rounded-[18px] border-4 bg-[#fffaf0] p-1 shadow-[0_6px_0_#cdb68a]"
-                style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', borderColor: found.includes(c.pair) ? PAIR_COLORS[c.pair % PAIR_COLORS.length] : '#e9cf9c' }}
+                className="absolute inset-0 grid place-items-center rounded-[18px] border-4 bg-[#fffaf4] p-1 shadow-[0_6px_16px_rgba(90,80,120,0.12)]"
+                style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)', borderColor: found.includes(c.pair) ? PAIR_COLORS[c.pair % PAIR_COLORS.length] : '#e7e0f2' }}
               >
                 <OptionFace o={c.o} size="sm" />
               </span>

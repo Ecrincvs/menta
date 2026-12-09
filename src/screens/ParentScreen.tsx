@@ -177,7 +177,7 @@ function ScreenTimeSection() {
             <span className="ml-2 text-[16px] text-[var(--mk-ink-soft)]">{cap ? `/ ${cap} dk bugün` : 'bugün (sınır yok)'}</span>
           </p>
           {cap > 0 && (
-            <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#efe3c8]">
+            <div className="mt-2 h-3 overflow-hidden rounded-full bg-[#ece6f5]">
               <div className="h-full rounded-full" style={{ width: `${Math.min(100, (used / cap) * 100)}%`, background: used >= cap ? 'var(--mk-red)' : 'var(--mk-green)' }} />
             </div>
           )}
@@ -221,7 +221,7 @@ function OptionRow<T extends string | number>({ label, value, options, fmt, onPi
             role="radio"
             aria-checked={o === value}
             onClick={() => onPick(o)}
-            className={`min-h-[40px] rounded-xl px-3 text-[15px] font-extrabold transition ${o === value ? 'bg-[var(--mk-turquoise)] text-white shadow-[0_3px_0_#149aa0]' : 'bg-white/80 shadow-[0_2px_0_#e2cfa6]'}`}
+            className={`min-h-[40px] rounded-xl px-3 text-[15px] font-extrabold transition ${o === value ? 'bg-[var(--mk-turquoise)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : 'bg-white/80 shadow-[0_6px_16px_rgba(90,80,120,0.12)]'}`}
           >
             {fmt(o)}
           </button>
@@ -252,7 +252,7 @@ function Bar({ label, sub, value, color }: { label: string; sub: string; value: 
           {sub} · %{Math.round(value * 100)}
         </span>
       </div>
-      <div className="h-4 overflow-hidden rounded-full bg-[#efe3c8]">
+      <div className="h-4 overflow-hidden rounded-full bg-[#ece6f5]">
         <div className="h-full rounded-full" style={{ width: `${Math.round(value * 100)}%`, background: color }} />
       </div>
     </div>

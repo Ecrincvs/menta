@@ -31,7 +31,7 @@ export function BadgeToast() {
   useEffect(() => {
     if (!show || !badge) return
     sfx('fanfare')
-    speak(`Yeni rozet kazandın: ${badge.title}! ${badge.reward} altın da senin!`)
+    speak(`Yeni rozet kazandın: ${badge.title}! ${badge.reward} çiçek de senin!`)
     const t = setTimeout(() => {
       setReady(null)
       popBadge()
@@ -71,8 +71,8 @@ export function BadgeToast() {
               <span className="mk-title text-[28px] leading-tight">{badge.title}</span>
               <span className="text-[14px] font-extrabold text-[var(--mk-ink-soft)]">{badge.desc}</span>
               <span className="mt-1 flex w-fit items-center gap-1 rounded-full bg-[#fff3c4] px-2 py-0.5 shadow-sm">
-                <Obj name="coin" size={22} shadow={false} />
-                <span className="mk-display text-[17px]">+{badge.reward} altın</span>
+                <Obj name="flower" size={22} shadow={false} />
+                <span className="mk-display text-[17px]">+{badge.reward} çiçek</span>
               </span>
             </div>
           </div>

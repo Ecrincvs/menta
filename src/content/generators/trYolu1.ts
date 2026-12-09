@@ -334,13 +334,14 @@ const SERT_ITEMS: SortQ['items'] = [
   { label: 'Bardak', img: 'glass', bin: 'sert' },
   { label: 'Kaya', img: 'stone', bin: 'sert' },
 ]
+const TAHMIN6_Q = 'Resme iyi bak. Sence bu metinde ne anlatılacak?'
 const TAHMIN6: Q[] = [
-  qi(TAHMIN_Q, ['Gökyüzünü izlemeyi', 'star'], [['Yüzmeyi', 'wave'], ['Yemek yapmayı', 'cook'], ['Top oynamayı', 'ball']], 'Resimde teleskop var. Metin gökyüzünü izlemeyi anlatıyor olabilir.', 'telescope'),
-  qi(TAHMIN_Q, ['Böcekleri incelemeyi', 'ladybug'], [['Uçağa binmeyi', 'airplane'], ['Şarkı söylemeyi', 'music'], ['Uyumayı', 'bed']], 'Resimde büyüteç var. Metin küçük canlıları incelemeyi anlatıyor olabilir.', 'magnifier'),
-  qi(TAHMIN_Q, ['Uzaya gitmeyi', 'planet'], [['Bahçe sulamayı', 'droplet'], ['Alışverişi', 'cart'], ['Diş fırçalamayı', 'toothbrush']], 'Resimde roket var. Metin uzay yolculuğunu anlatıyor olabilir.', 'rocket'),
-  qi(TAHMIN_Q, ['Bisiklet yarışını', 'bicycle'], [['Kitap okumayı', 'book'], ['Kek yapmayı', 'cake'], ['Uyumayı', 'bed']], 'Resimde bisiklet var. Metin bisiklet yarışını anlatıyor olabilir.', 'bicycle'),
-  qi(TAHMIN_Q, ['Robot yapmayı', 'gear'], [['Balık tutmayı', 'fish'], ['Çiçek dikmeyi', 'flower'], ['Uyumayı', 'bed']], 'Resimde robot var. Metin robot yapmayı anlatıyor olabilir.', 'robot'),
-  qi(TAHMIN_Q, ['Deniz canlılarını', 'fish'], [['Çöldeki kumları', 'desert'], ['Karlı dağları', 'snowflake'], ['Uzaydaki yıldızları', 'star']], 'Resimde balina var. Metin denizdeki canlıları anlatıyor olabilir.', 'whale'),
+  qi(TAHMIN6_Q, ['Gökyüzünü izlemeyi', 'star'], [['Kek pişirmeyi', 'cake'], ['Ata binmeyi', 'horse'], ['El yıkamayı', 'soap']], 'Teleskopla gökyüzüne bakılır. Bu metin gökyüzünü izlemekle ilgili olabilir.', 'telescope'),
+  qi(TAHMIN6_Q, ['Böcekleri incelemeyi', 'ladybug'], [['Trene binmeyi', 'train'], ['Davul çalmayı', 'drum'], ['Dondurma yemeyi', 'icecream']], 'Büyüteç küçük şeyleri büyük gösterir. Bu metin böcekleri incelemekle ilgili olabilir.', 'magnifier'),
+  qi(TAHMIN6_Q, ['Uzaya gitmeyi', 'planet'], [['Çadır kurmayı', 'camping'], ['Süt içmeyi', 'milk'], ['Ayakkabı giymeyi', 'shoe']], 'Roket uzaya gider. Bu metin uzay yolculuğu ile ilgili olabilir.', 'rocket'),
+  qi(TAHMIN6_Q, ['Bisiklet yarışını', 'bicycle'], [['Kardan adam yapmayı', 'snowman'], ['Ekmek almayı', 'bread'], ['Telefonla konuşmayı', 'telephone']], 'Bisikleti gördün mü? Bu metin bisiklet yarışı ile ilgili olabilir.', 'bicycle'),
+  qi(TAHMIN6_Q, ['Robot yapmayı', 'gear'], [['Havuç yemeyi', 'carrot'], ['Şemsiye açmayı', 'umbrella'], ['Hediye vermeyi', 'gift']], 'Robotu gördün mü? Bu metin robot yapmakla ilgili olabilir.', 'robot'),
+  qi(TAHMIN6_Q, ['Deniz canlılarını', 'fish'], [['Çöldeki kumları', 'desert'], ['Yüksek dağları', 'mountain'], ['Ormandaki ağaçları', 'tree']], 'Balina denizde yaşar. Bu metin deniz canlıları ile ilgili olabilir.', 'whale'),
 ]
 const SELAM6: Q[] = [
   { q: 'Şenlikte bir görevli sana yardım etti. Ne dersin?', a: 'Teşekkür ederim', w: ['Çekil', 'Ne var', 'Hiçbir şey demem'], ex: 'Bize yardım edene teşekkür ederiz.', img: 'handshake' },
@@ -408,13 +409,14 @@ const NOKTA6: Q[] = [
   { q: 'Uçurtmamız gökyüzünde( ) Sona hangi işaret gelir?', a: NOKTA, w: [SORU, UNLEM, VIRGUL], ex: 'Bildiren cümlenin sonuna nokta konur.', img: 'kite' },
 ]
 const ILK6: Ilk[] = [
-  { imgs: ['tree', 'star'], adlar: ['ağaç', 'yıldız'], a: 'ay', w: ['at', 'ok', 'el'] },
-  { imgs: ['apple', 'lemon'], adlar: ['elma', 'limon'], a: 'el', w: ['ay', 'at', 'ok'] },
-  { imgs: ['bus', 'cat'], adlar: ['otobüs', 'kedi'], a: 'ok', w: ['ay', 'el', 'su'] },
-  { imgs: ['bee', 'ball'], adlar: ['arı', 'top'], a: 'at', w: ['ok', 'el', 'su'] },
-  { imgs: ['clock', 'airplane'], adlar: ['saat', 'uçak'], a: 'su', w: ['ay', 'at', 'ok'] },
-  { imgs: ['cat', 'airplane', 'umbrella'], adlar: ['kedi', 'uçak', 'şemsiye'], a: 'kuş', w: ['kar', 'top', 'süt'] },
-  { imgs: ['chicken', 'bus', 'cheese'], adlar: ['tavuk', 'otobüs', 'peynir'], a: 'top', w: ['kuş', 'süt', 'kar'] },
+  { imgs: ['bee', 'chicken'], adlar: ['arı', 'tavuk'], a: 'at', w: ['ok', 'ip', 'iz'] },
+  { imgs: ['bus', 'pencil'], adlar: ['otobüs', 'kalem'], a: 'ok', w: ['at', 'su', 'ip'] },
+  { imgs: ['clock', 'airplane'], adlar: ['saat', 'uçak'], a: 'su', w: ['at', 'ok', 'iz'] },
+  { imgs: ['cow', 'cheese'], adlar: ['inek', 'peynir'], a: 'ip', w: ['iz', 'su', 'at'] },
+  { imgs: ['cow', 'zebra'], adlar: ['inek', 'zebra'], a: 'iz', w: ['ip', 'ok', 'su'] },
+  { imgs: ['butterfly', 'bee', 'robot'], adlar: ['kelebek', 'arı', 'robot'], a: 'kar', w: ['bal', 'taş', 'muz'] },
+  { imgs: ['fish', 'bear', 'lemon'], adlar: ['balık', 'ayı', 'limon'], a: 'bal', w: ['kar', 'muz', 'taş'] },
+  { imgs: ['rabbit', 'lion', 'umbrella'], adlar: ['tavşan', 'aslan', 'şemsiye'], a: 'taş', w: ['bal', 'kar', 'muz'] },
 ]
 const BILMECE6: Q[] = [
   qi('Uzaktaki yıldızları yakına getirir. Bu nedir?', ['Teleskop', 'telescope'], [['Büyüteç', 'magnifier'], ['Kamera', 'camera'], ['Saat', 'clock']], 'Teleskopla uzaktaki gök cisimlerini izleriz.'),
@@ -853,7 +855,7 @@ export const TR1_ADALAR: Alan[] = [
       { kind: 'baslik-tahmin', title: 'Başlıktan Tahmin', icon: 'openbook', total: T, meb: 'T.O.1.2.c', gen: ch(BASLIK6), ders: 'Başlık ve resim metnin konusunu gösterir. Okumadan önce tahmin et!', visual: img('openbook') },
       { kind: 'bosluk-ac', title: 'Boşluk Bırak', icon: 'ruler', total: T, meb: 'T.Y.1.3.ç', gen: ch(BOSLUK6), ders: 'Sözcükleri yazarken aralarına boşluk bırakırız. Bitişik yazılınca okunmaz!', points: ['Kuş ağaçta ötüyor.'], visual: img('ruler') },
       { kind: 'unlem', title: 'Nokta, Soru, Ünlem', icon: 'surprised', total: T, meb: 'T.Y.1.3.k', gen: ch(NOKTA6), ders: 'Bildiren cümleye nokta (.), soru cümlesine soru işareti (?), sevinç ve uyarıya ünlem (!) koyarız.', points: ['Ay parlak.', 'Saydın mı?', 'Yaşasın!'], visual: img('surprised') },
-      { kind: 'ilk-harf', title: 'İlk Harf Şifresi', icon: 'key', total: T, meb: 'T.Y.1.1.c', gen: ilkHarf(ILK6), ders: 'Resimlerin adlarını söyle. İlk harflerini sırayla birleştir: ağaç + yıldız → ay!', visual: img('key') },
+      { kind: 'ilk-harf', title: 'İlk Harf Şifresi', icon: 'key', total: T, meb: 'T.Y.1.1.c', gen: ilkHarf(ILK6), ders: 'Resimlerin adlarını söyle. İlk harflerini sırayla birleştir: arı + tavuk → at!', visual: img('key') },
       { kind: 'bilmece', title: 'Kâşif Bilmeceleri', icon: 'detective', total: T, meb: 'T.O.1.2.a', gen: ch(BILMECE6), ders: 'Bilmeceyi dinle, ipuçlarını düşün, resmi bul!', visual: img('detective') },
       { kind: 'dikte', title: 'Dinle, Yaz', icon: 'headphone', total: T, meb: 'T.Y.1.1.e', gen: dikte(DIKTE6), ders: 'Sözcüğü dinle. Harfleri tek tek düşün ve sırayla yaz.', visual: img('headphone') },
       { kind: 'dikte-cumle', title: 'Duyduğun Cümle', icon: 'speaker', total: T, meb: 'T.Y.1.1.e', gen: dikteCumle(DIKTE6_C), ders: 'Cümleyi dikkatle dinle. Sözcük kartlarını duyduğun sırayla diz.', visual: img('speaker') },

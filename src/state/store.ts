@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { adBenzersiz, KARAKTERLER } from '../yarisma/motor'
 import { persist } from 'zustand/middleware'
 import type { Grade, SubjectId } from '../content/types'
 import type { AvatarConfig } from '../characters/avatarTypes'
@@ -10,8 +11,14 @@ import { DEFAULT_LIMITS, dayKey, trimUsage, type Limits } from './screenTime'
 export type Screen =
   | { name: 'welcome' }
   | { name: 'grade' }
+  /** ana sayfa: eğitim paneli */
+  /** MentaClass karşılama sayfası (uygulama bununla açılır) */
+  | { name: 'giris' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' }
+  /** uçan adalı keşif dünyası (menüde: Keşifler) */
   | { name: 'world' }
-  | { name: 'subject'; subject: SubjectId }
+  /** serbest: yol haritasındaki "Serbest Oyunlar"dan gelindi → yalnızca oyun kartları gösterilir */
+  | { name: 'subject'; subject: SubjectId; serbest?: boolean }
   | { name: 'game'; gameId: string }
   | { name: 'avatar' }
   | { name: 'parent' }
@@ -21,10 +28,12 @@ export type Screen =
   | { name: 'tema'; tema: string }
   | { name: 'hayat-yolu' }
   | { name: 'hb-alan'; alan: string }
-  | { name: 'yarisma'; kod?: string }
+  | { name: 'yarisma'; kod?: string; /** arkadaşlarla oyna lobisi: 'lobi' ya da çağrılan arkadaşın adı */ arkadas?: string }
   | { name: 'yol'; yol: string }
   | { name: 'ada'; yol: string; ada: string }
   | { name: 'hazine'; tab?: 'rozet' | 'album' }
+  /** dersten bağımsız mola oyunları (XOX, SOS) */
+  | { name: 'mola'; oyun: 'xox' | 'sos' | 'birlestir' | 'solo' | 'satranc' | 'kizma'; /** rakip kaşif karakterinin adı (yoksa Fındık) */ rakip?: string }
 
 export type Quality = 'low' | 'medium' | 'high'
 
@@ -70,6 +79,10 @@ interface PersistedState {
   /** kazanılan rozetler → tarih */
   badges: Record<string, string>
   treasureCount: number
+  /** ödülü alınan görevler: `<görev>:<gün ya da hafta başı>` (son 80) */
+  gorevOdul: string[]
+  /** arkadaş olunan kaşif karakterleri (ad) — gerçek kişi değildir, veri cihazda kalır */
+  arkadaslar: string[]
   /** turnuva ilerlemesi: `${kategori}-${sınıf}` → geçilen aşama sayısı (0–3) */
   turnuva: Record<string, number>
   /** gün → oynanan saniye (son 14 gün) */
@@ -97,6 +110,9 @@ interface State extends PersistedState {
   resetProgress: () => void
   /** altınla satın al (yalnızca kazanılmış altın) — yetmezse false */
   buy: (key: string, price: number) => boolean
+  /** tamamlanan görevin çiçek ödülünü bir kez verir */
+  gorevOdulAl: (anahtar: string, cicek: number) => void
+  arkadasDegistir: (ad: string, ekle: boolean) => void
   /** silent: kutlama göstermeden ver (ilk açılışta eski ilerlemeden gelen rozetler) */
   checkBadges: (silent?: boolean) => void
   /** gösterilmeyi bekleyen yeni rozetler (kalıcı değil) */
@@ -131,6 +147,8 @@ const initial: PersistedState = {
   owned: [],
   badges: {},
   treasureCount: 0,
+  gorevOdul: [],
+  arkadaslar: [],
   turnuva: {},
   usage: {},
   extra: { day: '', min: 0 },
@@ -158,13 +176,14 @@ export const useGame = create<State>()(
       back: () =>
         set((st) => {
           const h = [...st.history]
-          const prev = h.pop() ?? { name: 'world' as const }
+          const prev = h.pop() ?? { name: 'panel' as const }
           return { screen: prev, history: h }
         }),
-      home: () => set({ screen: { name: 'world' }, history: [] }),
+      home: () => set({ screen: { name: 'panel' }, history: [] }),
       setGrade: (g) => set({ grade: g }),
       setAvatar: (a) => set({ avatar: a }),
-      setNickname: (n) => set({ nickname: n.slice(0, 16) }),
+      // ad benzersiz olmalı: bir kaşif karakteriyle aynıysa sonuna sayı eklenir (sıralamada ve aramada karışmasın)
+      setNickname: (n) => set({ nickname: adBenzersiz(n.slice(0, 16), KARAKTERLER.map((k) => k.ad)).slice(0, 16) }),
       recordAttempt: (skill, correct) =>
         set((st) => ({ skills: { ...st.skills, [skill]: updateSkill(st.skills[skill], correct) } })),
       finishGame: ({ gameId, stars, accuracy, seconds, coins, xp }) => {
@@ -195,6 +214,12 @@ export const useGame = create<State>()(
       setLetterIdx: (i) => {
         set({ letterIdx: i })
         get().checkBadges()
+      },
+      arkadasDegistir: (ad, ekle) => set((st) => ({ arkadaslar: ekle ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar.filter((x) => x !== ad) })),
+      gorevOdulAl: (anahtar, cicek) => {
+        const st = get()
+        if (st.gorevOdul.includes(anahtar)) return
+        set({ coins: st.coins + cicek, gorevOdul: [...st.gorevOdul, anahtar].slice(-80) })
       },
       buy: (key, price) => {
         const st = get()
@@ -233,7 +258,7 @@ export const useGame = create<State>()(
       setLimits: (p) => set((st) => ({ limits: { ...st.limits, ...p } })),
       turnuvaIlerle: (key, asama) => set((st) => ({ turnuva: { ...st.turnuva, [key]: Math.max(st.turnuva[key] ?? 0, asama) } })),
       // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını korur
-      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, screen: { name: 'welcome' }, history: [], badgeQueue: [], sinceBreak: 0 })),
+      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
     }),
     {
       name: 'minik-kasifler-v1',
@@ -246,6 +271,9 @@ export const useGame = create<State>()(
     },
   ),
 )
+
+// açılış: kayıtlı sınıf varsa doğrudan ana sayfa (eğitim paneli), yoksa sınıf seçimi (eski adalı karşılama ekranı atlanır)
+useGame.setState({ screen: { name: 'giris' } })
 
 // yalnızca geliştirme: uçtan uca testler durumu doğrudan ayarlayabilsin (üretim derlemesinde yok)
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __mkStore: typeof useGame }).__mkStore = useGame

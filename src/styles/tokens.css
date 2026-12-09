@@ -30,14 +30,17 @@
   --mk-pastel-rose: #ffe0ea;
 
   /* Malzemeler */
-  --mk-cream: #fff8e9;
-  --mk-cream-2: #fdecc8;
-  --mk-cream-edge: #e9cf9c;
+  --mk-cream: #fffaf4;
+  --mk-cream-2: #fff4e8;
+  --mk-cream-edge: #ffffff;
   --mk-wood: #c98a4b;
   --mk-wood-light: #e3a866;
   --mk-wood-dark: #7a4a22;
-  --mk-ink: #4a2c17;          /* ana metin: krem üzerinde kontrast 10:1 */
-  --mk-ink-soft: #7b5a40;
+  --mk-ink: #1b2559;          /* ana metin: lacivert (ana sayfa paneliyle aynı) */
+  --mk-ink-soft: #5b6486;
+  --mk-page: #fbf3ea;         /* sayfa zemini */
+  --mk-lilac: #e6defb;        /* seçili/vurgulu zemin */
+  --mk-lilac-ink: #5b3fd6;
   --mk-white: #ffffff;
 
   /* Ölçü */
@@ -45,14 +48,14 @@
   --mk-radius: 22px;
   --mk-radius-lg: 32px;
   --mk-touch: 72px;            /* minimum dokunma hedefi */
-  --mk-depth: 6px;             /* buton "kalınlığı" */
+  --mk-depth: 0px;             /* buton "kalınlığı" */
 
   /* Tipografi */
   --mk-font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --mk-font-body: 'Nunito', system-ui, sans-serif;
 
   /* Gölgeler */
-  --mk-shadow-soft: 0 10px 30px rgba(60, 35, 10, 0.18);
+  --mk-shadow-soft: 0 10px 30px rgba(120, 90, 60, 0.1);
   --mk-shadow-pop: 0 18px 40px rgba(40, 20, 0, 0.25);
 
   /* Hareket */

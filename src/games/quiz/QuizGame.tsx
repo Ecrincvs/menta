@@ -15,12 +15,19 @@ import { InputView, LessonView, MatchView, MemoryView } from './InteractiveViews
 import { TraceView } from './TraceView'
 import { PopView, SearchView } from './GameViews'
 import { ModelView } from './ModelView'
+import { KosuView } from './KosuView'
+import { KanatView } from './KanatView'
+import { ZiplaView } from './ZiplaView'
+import { HarfTahminView } from './HarfTahminView'
+import { FirlatView } from './FirlatView'
+import { LabirentView } from './LabirentView'
+import { SolucanView } from './SolucanView'
 import { Obj } from '../../components/ui/Obj'
 import { SpeechBubble } from '../../components/ui/SpeechBubble'
 import { StarBurst } from '../../components/fx/Confetti'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
-import { speak } from '../../audio/speech'
+import { speak, useSesli } from '../../audio/speech'
 import { makeRng, shuffle } from '../../learning/rng'
 import { LETTER_ORDER } from '../../content/letters'
 import type { Grade } from '../../content/types'
@@ -197,6 +204,13 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
 
   if (q.passage) return <StoryView q={q} state={state} pick={pickOpt} shake={shake} />
   if (q.layout === 'bubbles') return <BubbleView q={q} state={state} pick={pickOpt} shake={shake} feedback={feedback} />
+  if (q.layout === 'kosu') return <KosuView q={q} state={state} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'kanat') return <KanatView q={q} state={state} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'zipla') return <ZiplaView q={q} state={state} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'harf') return <HarfTahminView q={q} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'firlat') return <FirlatView q={q} state={state} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'labirent') return <LabirentView q={q} state={state} pick={pickOpt} feedback={feedback} />
+  if (q.layout === 'solucan') return <SolucanView q={q} state={state} pick={pickOpt} feedback={feedback} />
 
   const wide = q.layout === 'wide' || q.options.some((o) => (o.label?.length ?? 0) > 14)
   const visualOpts = q.options.some((o) => o.visual || o.img)
@@ -228,10 +242,10 @@ function tileStyle(state: TileState) {
   const win = state === 'win'
   const glow = state === 'glow'
   return {
-    background: state === 'wrong' ? 'linear-gradient(180deg,#eee3d0,#d9c9ab)' : win ? 'linear-gradient(180deg,#a7f283,#5bc236)' : 'linear-gradient(180deg,#fff3d1 0%,#f6cf86 62%,#e9b866 100%)',
-    border: `4px solid ${win ? '#3a8f1d' : glow ? '#2a7fd4' : '#b97b3f'}`,
-    boxShadow: `inset 0 4px 0 rgba(255,255,255,0.6), 0 7px 0 ${win ? '#2f7a16' : '#8a5a2b'}, 0 14px 22px rgba(0,0,0,0.22)${glow ? ', 0 0 0 6px rgba(90,184,245,0.55), 0 0 28px 6px rgba(90,184,245,0.55)' : ''}`,
-    color: win ? '#fff' : '#5a3417',
+    background: state === 'wrong' ? '#ebe7f1' : win ? '#4fbf3a' : '#ffffff',
+    border: `3px solid ${win ? '#3a8f1d' : glow ? '#5b3fd6' : '#ffffff'}`,
+    boxShadow: `0 10px 24px rgba(90,80,120,0.14)${glow ? ', 0 0 0 5px rgba(91,63,214,0.28)' : ''}`,
+    color: win ? '#fff' : '#1b2559',
     opacity: state === 'wrong' ? 0.55 : 1,
   }
 }
@@ -304,7 +318,7 @@ function BubbleView({ q, state, pick, shake, feedback }: { q: ChoiceQ; state: (i
                 height: 'clamp(96px, 12vw, 140px)',
                 marginLeft: 'calc(clamp(96px, 12vw, 140px) / -2)',
                 background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 22%, ${c}cc 60%, ${c} 100%)`,
-                boxShadow: st === 'win' ? `0 0 0 8px #5bc236, 0 0 40px 10px rgba(91,194,54,0.6)` : st === 'glow' ? '0 0 0 8px #5ab8f5, 0 0 40px 10px rgba(90,184,245,0.7)' : `inset -8px -10px 20px rgba(0,0,0,0.12), 0 12px 24px rgba(0,0,0,0.18), 0 0 30px ${c}88`,
+                boxShadow: st === 'win' ? `0 0 0 8px #5bc236, 0 0 40px 10px rgba(91,194,54,0.6)` : st === 'glow' ? '0 0 0 8px #5ab8f5, 0 0 40px 10px rgba(90,184,245,0.7)' : `inset -8px -10px 20px rgba(0,0,0,0.12), 0 12px 24px rgba(90,80,120,0.14), 0 0 30px ${c}88`,
                 opacity: st === 'wrong' ? 0.25 : 1,
               }}
               initial={{ scale: 0, y: 60 }}
@@ -336,6 +350,7 @@ let sonMetin = ''
 function StoryView({ q, state, pick, shake }: { q: ChoiceQ; state: (i: number) => TileState; pick: (i: number) => void; shake: number | null }) {
   const p = q.passage!
   const grade = useGame((st) => st.grade)
+  const sesli = useSesli()
   useEffect(() => {
     // dinleme: metin yeni geldiyse metin + soru, aynı metnin sonraki sorusunda yalnızca soru okunur.
     // okuma metni: yalnızca 1. sınıfta kendiliğinden okunur (sonrasında çocuk kendisi okur; 🔊 ile dinleyebilir)
@@ -349,32 +364,34 @@ function StoryView({ q, state, pick, shake }: { q: ChoiceQ; state: (i: number) =
     }, 400)
     return () => clearTimeout(t)
   }, [p, q.prompt, q.spoken, grade])
-  if (p.dinle) return <ListenView q={q} state={state} pick={pick} shake={shake} />
+  if (p.dinle && sesli) return <ListenView q={q} state={state} pick={pick} shake={shake} />
   return (
     <div className="flex h-full items-center justify-center px-3">
       <motion.div
         initial={{ rotateX: 30, scale: 0.85, opacity: 0 }}
         animate={{ rotateX: 0, scale: 1, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 160, damping: 18 }}
-        className="relative grid w-[min(1100px,96vw)] grid-cols-1 overflow-hidden rounded-[26px] border-[6px] border-[#8f3d2a] bg-[#8f3d2a] shadow-[0_24px_50px_rgba(0,0,0,0.3)] md:grid-cols-2"
+        className="relative grid w-[min(1100px,96vw)] grid-cols-1 overflow-hidden rounded-[26px] border-[6px] border-[#8f3d2a] bg-[#8f3d2a] shadow-[0_24px_50px_rgba(90,80,120,0.14)] md:grid-cols-2"
       >
         {/* sol sayfa */}
-        <div className="relative flex flex-col gap-2 bg-[linear-gradient(90deg,#fffaf0_0%,#fbf1dc_92%,#e9d8b4_100%)] p-5">
+        <div className="relative flex flex-col gap-2 bg-[linear-gradient(90deg,#fffaf4_0%,#fbf1dc_92%,#e9d8b4_100%)] p-5">
           <div className="flex items-center gap-2">
             {p.img && <Obj name={p.img} size={64} />}
             <h2 className="mk-display text-[clamp(22px,2.6vw,30px)] text-[#8f3d2a]">{p.title}</h2>
-            <button aria-label="Metni sesli dinle" onClick={() => speak(`${p.title}. ${p.text}`, { force: true })} className="ml-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--mk-green)] text-white shadow-[0_4px_0_var(--mk-green-dark)] active:translate-y-1">
+            {sesli && (
+            <button aria-label="Metni sesli dinle" onClick={() => speak(`${p.title}. ${p.text}`, { force: true })} className="ml-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--mk-green)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)] active:translate-y-1">
               <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden>
                 <path d="M5 12 H11 L18 6 V26 L11 20 H5 Z" fill="#fff" />
                 <path d="M22 11 Q26 16 22 21" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" />
               </svg>
             </button>
+            )}
           </div>
-          <p className="font-[Nunito] text-[clamp(17px,1.9vw,22px)] font-bold leading-relaxed text-[#4a2c17]">{p.text}</p>
+          <p className="font-[Nunito] text-[clamp(17px,1.9vw,22px)] font-bold leading-relaxed text-[#1b2559]">{p.text}</p>
         </div>
         {/* sağ sayfa */}
-        <div className="flex flex-col gap-3 bg-[linear-gradient(270deg,#fffaf0_0%,#fbf1dc_92%,#e9d8b4_100%)] p-5">
-          <p className="mk-display text-[clamp(19px,2.2vw,26px)] leading-tight text-[#4a2c17]">{q.prompt}</p>
+        <div className="flex flex-col gap-3 bg-[linear-gradient(270deg,#fffaf4_0%,#fbf1dc_92%,#e9d8b4_100%)] p-5">
+          <p className="mk-display text-[clamp(19px,2.2vw,26px)] leading-tight text-[#1b2559]">{q.prompt}</p>
           <div className="flex flex-col gap-2.5" role="group" aria-label="Cevaplar">
             {q.options.map((o, i) => (
               <OptionTile key={i} o={o} wide state={state(i)} shake={shake === i} delay={0.3 + i * 0.07} onClick={() => pick(i)} />
@@ -401,7 +418,7 @@ function ListenView({ q, state, pick, shake }: { q: ChoiceQ; state: (i: number) 
       <motion.div
         initial={{ scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        className="flex w-[min(760px,94vw)] items-center gap-4 rounded-[26px] border-4 border-[#2a7fd4] bg-[linear-gradient(135deg,#e6f4ff,#cfe8ff)] p-4 shadow-[0_8px_0_#1b5fa3,0_16px_28px_rgba(0,0,0,0.2)]"
+        className="flex w-[min(760px,94vw)] items-center gap-4 rounded-[26px] border-4 border-[#2a7fd4] bg-[linear-gradient(135deg,#e6f4ff,#cfe8ff)] p-4 shadow-[0_16px_28px_rgba(90,80,120,0.14)]"
       >
         <motion.div animate={{ rotate: [0, -6, 6, 0] }} transition={{ repeat: Infinity, duration: 2.4 }}>
           <Obj name="headphone" size={84} />
@@ -516,9 +533,9 @@ function OrderView({ q, feedback, answer }: { q: OrderQ; feedback: Feedback; ans
                 className={`grid place-items-center rounded-2xl border-4 ${train ? 'h-[clamp(68px,8vw,92px)] min-w-[clamp(84px,10vw,118px)] px-3' : 'min-h-[clamp(38px,6.4vh,52px)] w-full px-4 py-1'}`}
                 style={{
                   background: key ? (revealed ? '#bfe6ff' : ['#ffd23f', '#ff7aa8', '#2ec4c9', '#9b6ef3', '#5bc236', '#ff9a2e'][i % 6]) : 'rgba(255,255,255,0.65)',
-                  borderColor: key ? 'rgba(0,0,0,0.25)' : '#d9c3a0',
+                  borderColor: key ? 'rgba(0,0,0,0.25)' : '#e7e0f2',
                   borderStyle: key ? 'solid' : 'dashed',
-                  boxShadow: key ? 'inset 0 4px 0 rgba(255,255,255,0.45), 0 6px 0 rgba(0,0,0,0.18)' : 'none',
+                  boxShadow: key ? '0 6px 0 rgba(0,0,0,0.18)' : 'none',
                 }}
               >
                 <AnimatePresence>
@@ -552,11 +569,11 @@ function Locomotive() {
       <rect x="10" y="40" width="80" height="50" rx="10" fill="#e8463c" stroke="#8f1f1b" strokeWidth="4" />
       <rect x="70" y="15" width="56" height="75" rx="10" fill="#2a7fd4" stroke="#1b5a9c" strokeWidth="4" />
       <rect x="80" y="26" width="36" height="26" rx="6" fill="#bfe6ff" />
-      <rect x="22" y="18" width="18" height="26" rx="4" fill="#4a2c17" />
+      <rect x="22" y="18" width="18" height="26" rx="4" fill="#1b2559" />
       <motion.circle cx="31" cy="10" r="9" fill="#fff" opacity="0.85" animate={{ cy: [10, -10], opacity: [0.85, 0], r: [8, 16] }} transition={{ duration: 1.4, repeat: Infinity }} />
-      <circle cx="30" cy="96" r="14" fill="#4a2c17" />
+      <circle cx="30" cy="96" r="14" fill="#1b2559" />
       <circle cx="30" cy="96" r="6" fill="#ffd23f" />
-      <circle cx="98" cy="96" r="14" fill="#4a2c17" />
+      <circle cx="98" cy="96" r="14" fill="#1b2559" />
       <circle cx="98" cy="96" r="6" fill="#ffd23f" />
       <rect x="2" y="62" width="12" height="18" rx="4" fill="#ffd23f" />
     </svg>
@@ -565,7 +582,7 @@ function Locomotive() {
 function Wheel() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-      <circle cx="12" cy="12" r="10" fill="#4a2c17" />
+      <circle cx="12" cy="12" r="10" fill="#1b2559" />
       <circle cx="12" cy="12" r="4" fill="#ffd23f" />
     </svg>
   )
@@ -663,7 +680,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
               className="relative flex min-h-[clamp(150px,24vh,220px)] flex-1 flex-col items-center rounded-[26px] border-4 p-2 pt-10 [@media(max-height:560px)]:min-h-[92px] [@media(max-height:560px)]:pt-7"
               style={{ borderColor: b.color, background: `linear-gradient(180deg, ${b.color}22, ${b.color}55)`, boxShadow: selected !== null ? `0 0 0 5px ${b.color}66` : '0 8px 20px rgba(0,0,0,0.12)', cursor: selected !== null ? 'pointer' : 'default' }}
             >
-              <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white shadow-[0_4px_0_rgba(0,0,0,0.2)]" style={{ background: b.color }}>
+              <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ background: b.color }}>
                 {b.img && <Obj name={b.img} size={30} shadow={false} />}
                 <span className="mk-display text-[clamp(18px,2vw,24px)] [text-shadow:0_2px_0_rgba(0,0,0,0.25)]">{b.label}</span>
               </div>

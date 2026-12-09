@@ -772,9 +772,139 @@ const KARAR_Q: Q[] = [
   { q: 'Grafiği okuduktan sonra ne yaparız?', a: 'Verileri yorumlar, karar veririz', w: ['Grafiği sileriz', 'Yeni soru sormayız'], ex: 'Araştırma: soru → plan → veri toplama → gösterme → yorumlama → karar.', img: 'chart' },
 ]
 
+/* ================================================================ AYRIŞTIRILAN ETKİNLİKLER (aynı içeriği tekrar etmesin diye) */
+/** Tek ve Çift Toplamı: toplama işlemlerini sonucun tek/çift oluşuna göre sepetle */
+const tekCiftSepet: Gen = (rng, _g, l) => {
+  const items: { label: string; bin: string }[] = []
+  for (const tek of [true, false])
+    while (items.filter((x) => x.bin === (tek ? 'tek' : 'cift')).length < 4) {
+      const a = randInt(rng, 11, 79), b = randInt(rng, 3, 20)
+      const label = `${a} + ${b}`
+      if (tekMi(a + b) === tek && !items.some((x) => x.label === label)) items.push({ label, bin: tek ? 'tek' : 'cift' })
+    }
+  return sort(rng, { prompt: 'Toplamı tek mi, çift mi? İşlemleri sepetlere ayır.', explain: 'Tek + tek = çift, çift + çift = çift, tek + çift = tek.', bins: [{ id: 'tek', label: 'Toplamı tek', color: '#f59e0b' }, { id: 'cift', label: 'Toplamı çift', color: '#3b82f6' }], items, count: l === 1 ? 4 : 6 })
+}
+/** Birim Kesir Bul: kesir kaç birim kesirden oluşur? */
+const kacBirim: Gen = (rng) => {
+  const d = randInt(rng, 3, 10), n = randInt(rng, 2, d - 1)
+  const vis: Visual = { kind: 'fraction', n, d, shape: d <= 8 && rng() < 0.5 ? 'pie' : 'bar' }
+  if (rng() < 0.5) return inp(`${n}/${d} kesri kaç tane 1/${d} birim kesrinden oluşur?`, n, `${n}/${d} = ${n} tane 1/${d}.`, vis)
+  return choice(rng, { prompt: `${n} tane 1/${d} birim kesri bir araya gelince hangi kesir oluşur?`, correct: `${n}/${d}`, wrong: [`${d}/${n}`, `1/${d}`, `${n}/${d + 1}`, `${n + 1}/${d}`], explain: `${n} tane 1/${d} = ${n}/${d}.`, max: 3 })
+}
+/** Cisimleri Tanı: cisme benzeyen günlük nesneyi bul (cisim adı şık olarak sorulmaz) */
+const NESNE3: { s: SolidKind; n: [string, string][] }[] = [
+  { s: 'kure', n: [['Basketbol topu', 'ball'], ['Dünya maketi', 'globe'], ['Portakal', 'orange'], ['Karpuz', 'watermelon']] },
+  { s: 'silindir', n: [['Konserve kutusu', 'can'], ['Davul', 'drum'], ['Mum', 'candle'], ['Pil', 'battery']] },
+  { s: 'kup', n: [['Zar', 'puzzle'], ['Buz küpü', 'ice']] },
+  { s: 'dikdortgen-prizma', n: [['Süt kutusu', 'milk'], ['Ansiklopedi', 'book2'], ['Telefon', 'phone']] },
+  { s: 'ucgen-prizma', n: [['Çadır', 'camping'], ['Peynir dilimi', 'cheese']] },
+]
+const cisimNesne3: Gen = (rng) => {
+  const it = pick(rng, NESNE3)
+  const [ad, im] = pick(rng, it.n)
+  const wrong = shuffle(rng, NESNE3.filter((x) => x.s !== it.s)).map((x) => pick(rng, x.n)).map(([label, i]) => ({ label, img: i }))
+  const cisim = SOLID_AD[it.s].toLocaleLowerCase('tr-TR')
+  const gorsel = rng() < 0.5
+  return choice(rng, { prompt: gorsel ? 'Bu geometrik cisme benzeyen nesne hangisi?' : `Hangi nesne ${cisim} modeline örnektir?`, visual: gorsel ? { kind: 'solid', solid: it.s } : undefined, correct: { label: ad, img: im }, wrong, explain: `${ad} ${cisim} biçimindedir.`, max: 3, layout: 'tiles' })
+}
+/** Simetri Doğrusu: katlama, harfler ve doğrunun yeri */
+const SIM_DOGRU_Q: Q[] = [
+  { q: 'Hangi harfin hem dikey hem yatay simetri doğrusu vardır?', a: 'H', w: ['A', 'B', 'F'], ex: 'H harfi hem dikey hem yatay katlanınca çakışır.', img: 'abc' },
+  { q: 'Kareyi köşegeninden katladık. Parçalar üst üste gelir mi?', a: 'Evet, tam çakışır', w: ['Hayır, çakışmaz', 'Yalnızca yarısı çakışır'], ex: 'Karenin köşegenleri simetri doğrusudur.' },
+  { q: 'Dikdörtgeni köşegeninden katladık. Parçalar üst üste gelir mi?', a: 'Hayır, çakışmaz', w: ['Evet, tam çakışır', 'Her zaman çakışır'], ex: 'Dikdörtgenin köşegeni simetri doğrusu değildir.' },
+  { q: 'Simetri doğrusunu bulmak için kâğıdı ne yaparız?', a: 'İkiye katlarız', w: ['Buruştururuz', 'Boyarız', 'Yırtarız'], ex: 'Parçalar çakışıyorsa kat izi simetri doğrusudur.', img: 'scissors' },
+  { q: 'A harfinin simetri doğrusu nasıldır?', a: 'Dikey', w: ['Yatay', 'Yoktur'], ex: 'A harfi dikey doğruya göre simetriktir.', img: 'abc' },
+  { q: 'B harfinin simetri doğrusu nasıldır?', a: 'Yatay', w: ['Dikey', 'Yoktur'], ex: 'B harfi yatay doğruya göre simetriktir.', img: 'abc' },
+  { q: 'Hangisinin simetri doğrusu yoktur?', a: 'F harfi', w: ['Kare', 'Daire', 'Kelebek'], ex: 'F harfi hiçbir doğruya göre iki eş parçaya ayrılmaz.' },
+  { q: 'Dairenin simetri doğruları nereden geçer?', a: 'Merkezinden', w: ['Dairenin dışından', 'Yalnızca kenarından'], ex: 'Merkezden geçen her doğru daireyi iki eş parçaya ayırır.' },
+]
+/** Simetriği Tamamla: kareli kâğıtta tamamlama */
+const tamamlaKare: Gen = (rng) => {
+  const n = randInt(rng, 1, 8)
+  const v = randInt(rng, 0, 2)
+  if (v === 0) return inp(`Kareli kâğıtta şeklin yarısı çizildi: ${n} kare boyalı. Simetriği tamamlanınca toplam kaç kare boyalı olur?`, 2 * n, `Öbür yarıda da ${n} kare boyanır: ${n} + ${n} = ${2 * n}`, img('palette'))
+  if (v === 1) return numChoice(rng, { prompt: `Bir nokta simetri doğrusundan ${n} kare uzakta. Simetriği doğrudan kaç kare uzakta olur?`, answer: n, explain: 'Simetrik noktalar simetri doğrusuna eşit uzaklıktadır.', near: uniq([n + 1, n - 1, 2 * n, n + 2], n, 0, 20) })
+  const renkler = shuffle(rng, ['kırmızı', 'mavi', 'sarı', 'yeşil'])
+  return choice(rng, { prompt: `Şeklin sol yarısındaki üçgen ${renkler[0]}. Simetriği tamamlarken sağ yarıdaki üçgeni hangi renge boyarız?`, correct: buyukHarf(renkler[0]), wrong: renkler.slice(1).map(buyukHarf), explain: 'Simetrik parçalarda renk, büyüklük ve yön aynı kalır.', max: 3 })
+}
+/** Simetri Kodlama: yönergenin uzunluğu ve simetride yönü değişen adımlar */
+const kodAdim: Gen = (rng) => {
+  const dikey = rng() < 0.5
+  const adim = shuffle(rng, ['sag', 'sol', 'yuk', 'asa']).slice(0, 3).map((d) => [randInt(rng, 1, 5), d] as [number, string])
+  const yaz = adim.map(([n, d]) => `${n} ${YON[d]}`).join(', ')
+  if (rng() < 0.5) {
+    const top = adim.reduce((s, [n]) => s + n, 0)
+    return inp(`Kod: ${yaz} (birim). Bu kodla çizilen çizginin toplam uzunluğu kaç birimdir?`, top, `${adim.map(([n]) => n).join(' + ')} = ${top} birim`, img('robot'))
+  }
+  const degisen = adim.filter(([, d]) => yansit(d, dikey) !== d).length
+  return numChoice(rng, { prompt: `Kod: ${yaz} (birim). ${dikey ? 'Dikey' : 'Yatay'} simetri doğrusuna göre simetrisi çizilirken kaç adımın yönü değişir?`, answer: degisen, visual: img('robot'), explain: dikey ? 'Dikey doğruda yalnız sağa ve sola adımları yön değiştirir.' : 'Yatay doğruda yalnız yukarı ve aşağı adımları yön değiştirir.', near: uniq([0, 1, 2, 3], degisen, 0, 3) })
+}
+/** Veriyle Karar Ver: oylama/satış çetelesinden karar çıkar */
+const KARAR3 = [
+  { konu: 'Okul gezisi oylaması', karar: 'Oylamaya göre gezi nereye yapılmalı?', items: [['Bilim merkezi', 'microscope'], ['Müze', 'castle'], ['Hayvanat bahçesi', 'lion'], ['Botanik bahçesi', 'plant']] },
+  { konu: 'Kantinde bir haftada satılanlar', karar: 'Kantinci gelecek hafta en çok hangisinden hazırlamalı?', items: [['Simit', 'donut'], ['Tost', 'sandwich'], ['Ayran', 'glass'], ['Meyve', 'apple']] },
+  { konu: 'Kütüphaneden ödünç alınan kitaplar', karar: 'Kütüphaneye en çok hangi türden yeni kitap alınmalı?', items: [['Macera', 'compass'], ['Masal', 'openbook'], ['Bilim', 'lab'], ['Şiir', 'scroll']] },
+  { konu: 'Kulüp seçimi', karar: 'En büyük sınıf en çok seçilen kulübe verilecek. Hangi kulübe verilmeli?', items: [['Resim', 'palette'], ['Müzik', 'guitar'], ['Spor', 'running'], ['Bilişim', 'laptop']] },
+]
+const kararVer3: Gen = (rng) => {
+  const k = pick(rng, KARAR3)
+  const sayilar = shuffle(rng, Array.from({ length: 16 }, (_, i) => i + 3))
+  const rows = k.items.map(([label, im], i) => ({ label, img: im, count: sayilar[i] }))
+  const sirali = [...rows].sort((a, b) => b.count - a.count)
+  const cok = sirali[0], ikinci = sirali[1], az = sirali[3]
+  const visual: Visual = { kind: 'tally', rows }
+  const v = randInt(rng, 0, 3)
+  if (v === 0) return choice(rng, { prompt: `“${k.konu}” tablosu. ${k.karar}`, visual, correct: cok.label, wrong: rows.filter((r) => r !== cok).map((r) => r.label), explain: `${cok.label} ${cok.count} ile en çok tercih edilen; karar buna göre verilir.`, max: 3 })
+  if (v === 1) return choice(rng, { prompt: `“${k.konu}” tablosuna göre en az tercih edilen hangisi?`, visual, correct: az.label, wrong: rows.filter((r) => r !== az).map((r) => r.label), explain: `${az.label} ${az.count} ile en az tercih edilen.`, max: 3 })
+  if (v === 2) return inp(`“${k.konu}” tablosunda birinci olan, ikinci olandan kaç fazla tercih edilmiş?`, cok.count - ikinci.count, `${cok.label} ${cok.count}, ${ikinci.label} ${ikinci.count}: ${cok.count} − ${ikinci.count} = ${cok.count - ikinci.count}`, visual)
+  const top = rows.reduce((s, r) => s + r.count, 0)
+  return inp(`“${k.konu}” tablosuna göre toplam kaç tercih yapılmış?`, top, `${rows.map((r) => r.count).join(' + ')} = ${top}`, visual)
+}
+
 /* ================================================================ ADALAR */
 const T = 6
 const OYUN = 8
+/** Şekil Doğruları: "Köşegen" etkinliğinden farklı sorular (kenar, köşe ve köşegen sayıları) */
+const SEKIL_DOGRU_Q: Q[] = [
+  { q: 'Bir üçgenin kaç kenarı vardır?', a: '3', w: ['4', '5', '2'], ex: 'Üçgenin 3 kenarı ve 3 köşesi vardır.' },
+  { q: 'Bir karenin kaç köşesi vardır?', a: '4', w: ['3', '5', '6'], ex: 'Karenin 4 köşesi ve 4 kenarı vardır.' },
+  { q: 'Bir dikdörtgenin kaç köşegeni vardır?', a: '2', w: ['1', '4', '0'], ex: 'Dikdörtgenin karşılıklı köşelerini birleştiren 2 köşegeni vardır.' },
+  { q: 'Hangi şeklin köşegeni yoktur?', a: 'Üçgen', w: ['Kare', 'Dikdörtgen', 'Beşgen'], ex: 'Üçgende her köşe diğer ikisine komşudur; köşegen çizilemez.' },
+  { q: 'Bir beşgenin kaç kenarı vardır?', a: '5', w: ['4', '6', '3'], ex: 'Beşgenin 5 kenarı ve 5 köşesi vardır.' },
+  { q: 'Bir altıgenin kaç köşesi vardır?', a: '6', w: ['5', '8', '4'], ex: 'Altıgenin 6 köşesi ve 6 kenarı vardır.' },
+  { q: 'Karenin kenarları için hangisi doğrudur?', a: 'Dördü de eşit uzunluktadır', w: ['Hepsi farklı uzunluktadır', 'Yalnızca ikisi eşittir', 'Üç kenarı vardır'], ex: 'Karenin dört kenarı da birbirine eşittir.' },
+  { q: 'Dikdörtgenin hangi kenarları eşit uzunluktadır?', a: 'Karşılıklı kenarları', w: ['Yalnızca komşu kenarları', 'Hiçbir kenarı', 'Yalnızca bir kenarı'], ex: 'Dikdörtgende karşılıklı kenarlar eşittir.' },
+  { q: 'Köşegen hangi iki noktayı birleştirir?', a: 'Komşu olmayan iki köşeyi', w: ['Komşu iki köşeyi', 'İki kenarın ortasını', 'Bir köşe ile bir kenarı'], ex: 'Köşegen, komşu olmayan iki köşeyi birleştiren doğru parçasıdır.' },
+  { q: 'Bir çokgende köşe sayısı ile kenar sayısı için hangisi doğrudur?', a: 'Birbirine eşittir', w: ['Köşe sayısı daha fazladır', 'Kenar sayısı daha fazladır', 'Aralarında bağ yoktur'], ex: 'Üçgende 3-3, karede 4-4: köşe ve kenar sayısı eşittir.' },
+]
+const SEKIL_DOGRU_TF: TF[] = [
+  ['Üçgenin 3 köşesi vardır.', true, 'Üçgen: 3 kenar, 3 köşe.'],
+  ['Karenin 5 kenarı vardır.', false, 'Karenin 4 kenarı vardır.'],
+  ['Beşgenin 5 köşesi vardır.', true, 'Beşgen: 5 kenar, 5 köşe.'],
+  ['Dikdörtgenin bütün kenarları her zaman eşittir.', false, 'Dikdörtgende yalnızca karşılıklı kenarlar eşittir.'],
+  ['Altıgenin 6 kenarı vardır.', true, 'Altıgen: 6 kenar, 6 köşe.'],
+  ['Çemberin köşesi vardır.', false, 'Çemberin köşesi ve kenarı yoktur.'],
+]
+/** Veri Doğru mu?: "Araştırma Sorusu" etkinliğinden farklı ifadeler (tablo ve grafik okuma) */
+const VERI_OKU_TF: TF[] = [
+  ['Çetele tablosunda her çizgi bir veriyi gösterir.', true, 'Her veri için bir çizgi atarız; beşinci çizgi dördünü keser.'],
+  ['Sıklık tablosunda sayılar çizgilerle değil rakamlarla yazılır.', true, 'Sıklık tablosu, çeteledeki çizgilerin sayısını rakamla gösterir.'],
+  ['Sütun grafiğinde en uzun sütun en az tercih edileni gösterir.', false, 'En uzun sütun en çok olanı gösterir.'],
+  ['Grafiğin bir başlığı olmalıdır.', true, 'Başlık, grafiğin neyi anlattığını söyler.'],
+  ['Şekil grafiğinde her şekil her zaman 1 kişiyi gösterir.', false, 'Bir şeklin kaç kişiyi gösterdiği grafiğin açıklamasında yazar; 2 ya da 5 de olabilir.'],
+  ['İki sütun aynı boydaysa o iki seçenek eşit sayıda tercih edilmiştir.', true, 'Aynı boydaki sütunlar aynı sayıyı gösterir.'],
+  ['Veri toplamadan grafik çizebiliriz.', false, 'Önce veri toplar, sonra tabloya ve grafiğe aktarırız.'],
+  ['Tablodaki sayıları toplayarak kaç kişiye sorulduğunu bulabiliriz.', true, 'Bütün satırların toplamı, soruyu cevaplayan kişi sayısını verir.'],
+]
+const VERI_OKU_Q: Q[] = [
+  { q: 'Bir sütun grafiğinde elma 7, armut 4, muz 9 kişi tarafından seçilmiş. En çok hangisi seçilmiştir?', a: 'Muz', w: ['Elma', 'Armut', 'Hepsi eşit'], ex: '9 en büyük sayı olduğu için en çok muz seçilmiştir.', img: 'chart' },
+  { q: 'Tabloda kedi 6, köpek 8 kişi tarafından seçilmiş. Köpeği seçenler kediyi seçenlerden kaç fazladır?', a: '2', w: ['14', '6', '8'], ex: '8 − 6 = 2.', img: 'chart' },
+  { q: 'Tabloda futbol 5, basketbol 3, yüzme 4 kişi tarafından seçilmiş. Soru toplam kaç kişiye sorulmuştur?', a: '12', w: ['9', '8', '5'], ex: '5 + 3 + 4 = 12.', img: 'chart' },
+  { q: 'Şekil grafiğinde her yıldız 2 kitabı gösteriyor. 4 yıldız kaç kitap eder?', a: '8', w: ['4', '6', '2'], ex: '4 × 2 = 8 kitap.', img: 'star' },
+  { q: 'Çetele tablosunda beşerli iki demet ve 3 çizgi var. Bu kaç eder?', a: '13', w: ['8', '10', '5'], ex: '5 + 5 + 3 = 13.', img: 'memo' },
+  { q: 'Grafikte pazartesi 6, salı 6 kitap okunmuş. Bu iki gün için ne söylenebilir?', a: 'Eşit sayıda kitap okunmuştur', w: ['Salı daha çok okunmuştur', 'Pazartesi daha çok okunmuştur', 'Hiç kitap okunmamıştır'], ex: 'İki günde de 6 kitap okunmuştur.', img: 'chart' },
+]
+
 export const MAT3_ADALAR: Alan[] = [
   {
     id: 't1', no: 1, title: 'Sayılar ve Nicelikler 1', color: '#ff9a2e', dark: '#d8670b', icon: 'numbers',
@@ -791,7 +921,7 @@ export const MAT3_ADALAR: Alan[] = [
       { kind: 'ritmik', title: 'Ritmik Sayma', icon: 'music', total: T, meb: 'MAT.3.1.4', gen: ritmik3, ders: 'Altışar 60’a, yedişer 70’e, sekizer 80’e, dokuzar 90’a; onar ve yüzer 1000’e kadar ileri ve geri sayarız.', visual: { kind: 'sequence', items: [7, 14, 21, 28, '?'] } },
       { kind: 'ritmik-balon', title: 'Ritim Balonları', icon: 'balloon', total: 4, meb: 'MAT.3.1.4', gen: ritmikBalon3, ders: 'Sekizer sayarken 8, 16, 24, 32… deriz.', visual: img('balloon') },
       { kind: 'tek-cift', title: 'Tek mi, Çift mi?', icon: 'star', total: T, meb: 'MAT.3.1.5', gen: rot(tekCiftSort, tekCiftBalon), ders: 'Birler basamağında 1, 3, 5, 7, 9 olan sayılar tek; 0, 2, 4, 6, 8 olan sayılar çifttir. Çift sayılar ikiye eşit paylaşılır.', visual: { kind: 'sequence', items: [1, 2, 3, 4, 5, 6] } },
-      { kind: 'tek-cift-toplam', title: 'Tek ve Çift Toplamı', icon: 'sparkles', total: T, meb: 'MAT.3.1.6', gen: rot(tekCiftToplam, tf(TEKCIFT_TF, 'numbers')), ders: 'Tek + tek = çift, çift + çift = çift, tek + çift = tek.', points: ['15 + 7 = 22 (çift)', '12 + 8 = 20 (çift)', '13 + 6 = 19 (tek)'], visual: { kind: 'equation', text: 'tek + çift = tek' } },
+      { kind: 'tek-cift-toplam', title: 'Tek ve Çift Toplamı', icon: 'sparkles', total: T, meb: 'MAT.3.1.6', gen: rot(tekCiftToplam, tekCiftSepet), ders: 'Tek + tek = çift, çift + çift = çift, tek + çift = tek.', points: ['15 + 7 = 22 (çift)', '12 + 8 = 20 (çift)', '13 + 6 = 19 (tek)'], visual: { kind: 'equation', text: 'tek + çift = tek' } },
       { kind: 'oruntu', title: 'Sayı Örüntüleri', icon: 'sparkles', total: T, meb: 'MAT.3.1.7', gen: oruntu3, ders: 'Örüntünün kuralını buluruz: 12’den başlayıp yedişer artan örüntü 12, 19, 26, 33…', visual: { kind: 'sequence', items: [12, 19, 26, '?'] } },
       { kind: 'sekil-oruntu', title: 'Şekil Örüntüleri', icon: 'star', total: T, meb: 'MAT.3.1.7', gen: sekilOruntu, ders: 'Şekil örüntülerinde her adımdaki şekil sayısı bir sayı örüntüsü oluşturur: 3, 5, 7, 9…', visual: { kind: 'objects', img: 'star', count: 5 } },
       { kind: 'tahmin', title: 'Tahmin Et', icon: 'eye', total: T, meb: 'MAT.3.1.8', gen: rot(tahmin3, ch(TAHMIN3_Q)), ders: 'Bir grubu sayıp bütününü tahmin ederiz. Sonra sayar, tahminimizin az, çok ya da eşit olduğunu söyleriz.', visual: img('eye') },
@@ -850,7 +980,7 @@ export const MAT3_ADALAR: Alan[] = [
   {
     id: 't4', no: 4, title: 'Nesnelerin Geometrisi 1', color: '#2ec4c9', dark: '#149aa0', icon: 'puzzle',
     acts: [
-      { kind: 'cisim-adi', title: 'Cisimleri Tanı', icon: 'package', total: T, meb: 'MAT.3.3.1', gen: cisimAdi3, ders: 'Küp, kare prizma, dikdörtgen prizma, üçgen prizma, silindir ve küre geometrik cisimlerdir.', visual: { kind: 'solid', solid: 'ucgen-prizma' } },
+      { kind: 'cisim-adi', title: 'Cisimleri Tanı', icon: 'package', total: T, meb: 'MAT.3.3.1', gen: cisimNesne3, ders: 'Küp, kare prizma, dikdörtgen prizma, üçgen prizma, silindir ve küre geometrik cisimlerdir. Çevremizdeki nesneler bu cisimlere benzer: zar küpe, davul silindire, çadır üçgen prizmaya.', visual: { kind: 'solid', solid: 'ucgen-prizma' } },
       { kind: 'kose-yuz-ayrit', title: 'Köşe, Yüz, Ayrıt', icon: 'puzzle', total: T, meb: 'MAT.3.3.1', gen: koseYuzAyrit, ders: 'Cisimlerin düz yüzeyleri yüz, iki yüzün birleştiği çizgi ayrıt, ayrıtların buluştuğu nokta köşedir. Küp: 8 köşe, 6 yüz, 12 ayrıt.', points: ['Küp: 8 köşe', 'Küp: 6 yüz', 'Küp: 12 ayrıt'], visual: { kind: 'solid', solid: 'kup' } },
       { kind: 'cisim-ozellik', title: 'Özelliğe Göre Cisim', icon: 'detective', total: T, meb: 'MAT.3.3.1', gen: rot(ch(OZELLIK_Q), mem('Cismi özelliğiyle eşleştir!', 'Cisimlerin özellikleri.', CISIM_P)), ders: 'Üçgen prizmanın 5 yüzü, 6 köşesi, 9 ayrıtı vardır. Kürenin köşesi ve ayrıtı yoktur.', visual: { kind: 'solid', solid: 'kure' } },
       { kind: 'kenar-sekil', title: 'Kenar Sayısı', icon: 'star', total: T, meb: 'MAT.3.3.2', gen: rot(kenarSekil, srt('Kenar sayısına göre sepetlere ayır.', '3 kenarlı üçgen, 4 kenarlı dörtgen; beşgen, altıgen, sekizgen daha çok kenarlıdır.', [{ id: 'u3', label: '3 kenar', color: '#f59e0b' }, { id: 'd4', label: '4 kenar', color: '#3b82f6' }, { id: 'c5', label: '5 ya da daha çok', color: '#22c55e' }], KENAR_SORT)), ders: 'Şekilleri kenar sayılarına göre adlandırırız: üçgen (3), dörtgen (4), beşgen (5), altıgen (6), sekizgen (8). Kare ve dikdörtgen birer dörtgendir.', visual: { kind: 'shape', shape: 'altigen', color: '#5bc236' } },
@@ -867,12 +997,12 @@ export const MAT3_ADALAR: Alan[] = [
   {
     id: 't5', no: 5, title: 'Nesnelerin Geometrisi 2', color: '#ff7aa8', dark: '#d84c7e', icon: 'butterfly',
     acts: [
-      { kind: 'simetri-dogrusu', title: 'Simetri Doğrusu', icon: 'butterfly', total: T, meb: 'MAT.3.3.6', gen: rot(simetriSay, tf(SIMETRI3_TF, 'butterfly')), ders: 'Bir şekli iki eş parçaya ayıran doğruya simetri doğrusu denir. Karenin 4, dikdörtgenin 2 simetri doğrusu vardır; dairenin sonsuz sayıda vardır.', visual: { kind: 'shape', shape: 'kare', color: '#ff7aa8' } },
+      { kind: 'simetri-dogrusu', title: 'Simetri Doğrusu', icon: 'butterfly', total: T, meb: 'MAT.3.3.6', gen: rot(simetriSay, ch(SIM_DOGRU_Q)), ders: 'Bir şekli iki eş parçaya ayıran doğruya simetri doğrusu denir. Karenin 4, dikdörtgenin 2 simetri doğrusu vardır; dairenin sonsuz sayıda vardır.', visual: { kind: 'shape', shape: 'kare', color: '#ff7aa8' } },
       { kind: 'simetrik-mi', title: 'Simetrik mi?', icon: 'heart', total: T, meb: 'MAT.3.3.6', gen: srt('Simetrik mi? Sepetlere ayır.', 'Simetri doğrusuyla ikiye ayrılınca iki eş parça oluşuyorsa simetriktir.', [{ id: 'evet', label: 'Simetrik', img: 'butterfly', color: '#22c55e' }, { id: 'hayir', label: 'Simetrik değil', img: 'snail', color: '#ef4444' }], SIMETRI3_SORT), ders: 'Kelebek, kalp ve kar tanesi simetriktir; salyangoz simetrik değildir.', visual: img('heart') },
       { kind: 'harf-simetri', title: 'Yatay ve Dikey', icon: 'abc', total: 4, meb: 'MAT.3.3.7', gen: harfBalon, ders: 'Bazı harflerin dikey (A, H, M, T), bazılarının yatay (B, C, D, E) simetri doğrusu vardır.', visual: img('abc') },
-      { kind: 'tamamla', title: 'Simetriği Tamamla', icon: 'palette', total: T, meb: 'MAT.3.3.7', gen: rot(tamamla, tf(SIMETRI3_TF, 'palette')), ders: 'Simetrik şekli tamamlarken renk, büyüklük ve yön aynı kalır; iki parça birbirine eştir.', visual: img('palette') },
+      { kind: 'tamamla', title: 'Simetriği Tamamla', icon: 'palette', total: T, meb: 'MAT.3.3.7', gen: rot(tamamla, tamamlaKare), ders: 'Simetrik şekli tamamlarken renk, büyüklük ve yön aynı kalır; iki parça birbirine eştir.', visual: img('palette') },
       { kind: 'yansima', title: 'Ayna Adımı', icon: 'sparkles', total: T, meb: 'MAT.3.3.8', gen: yansima, ders: 'Dikey simetri doğrusunda sağa ile sola yer değiştirir; yatay simetri doğrusunda yukarı ile aşağı yer değiştirir.', visual: img('sparkles') },
-      { kind: 'kodlama', title: 'Simetri Kodlama', icon: 'robot', total: T, meb: 'MAT.3.3.8', gen: rot(yonergeYansit, yolBulmaca), ders: '“2 birim yukarı, 3 birim sağa…” gibi yönergelerle şekil çizeriz. Simetrisini çizmek için yönergeyi simetri doğrusuna göre çeviririz.', points: ['Dikey: sağa ↔ sola', 'Yatay: yukarı ↔ aşağı'], visual: img('robot') },
+      { kind: 'kodlama', title: 'Simetri Kodlama', icon: 'robot', total: T, meb: 'MAT.3.3.8', gen: rot(yonergeYansit, kodAdim), ders: '“2 birim yukarı, 3 birim sağa…” gibi yönergelerle şekil çizeriz. Simetrisini çizmek için yönergeyi simetri doğrusuna göre çeviririz.', points: ['Dikey: sağa ↔ sola', 'Yatay: yukarı ↔ aşağı'], visual: img('robot') },
       { kind: 'ok-kodu', title: 'Ok Kodları', icon: 'compass', total: T, meb: 'MAT.3.3.8', gen: yolBulmaca, ders: 'Okları takip ederek ızgarada yol alırız: sağa, sola, yukarı, aşağı.', visual: img('compass') },
       { kind: 'oyun-ayna', title: 'Ayna Labirenti', icon: 'trophy', total: OYUN, meb: 'MAT.3.3.6', oyun: true, gen: karma(simetriSay, yansima, yonergeYansit, tamamla, yolBulmaca), ders: 'Aynalı labirentte yolunu simetriyle bul!', visual: img('trophy') },
       { kind: 'oyun-kilim', title: 'Kilim Ustası', icon: 'palette', total: 4, meb: 'MAT.3.3.7', oyun: true, gen: rot(harfBalon, srt('Simetrik mi?', 'İki eş parça.', [{ id: 'evet', label: 'Simetrik', img: 'butterfly', color: '#22c55e' }, { id: 'hayir', label: 'Simetrik değil', img: 'snail', color: '#ef4444' }], SIMETRI3_SORT)), ders: 'Kilim motiflerini simetriyle tamamla!', visual: img('palette') },
@@ -886,7 +1016,7 @@ export const MAT3_ADALAR: Alan[] = [
       { kind: 'siklik', title: 'Sıklık Tablosu', icon: 'numbers', total: T, meb: 'MAT.3.4.1', gen: siklik, ders: 'Sıklık tablosunda her seçeneğin kaç kez seçildiği sayıyla yazılır.', visual: img('chart') },
       { kind: 'sekil-grafigi', title: 'Şekil Grafiği', icon: 'chart', total: T, meb: 'MAT.3.4.1', gen: sekilGrafigi3, ders: 'Şekil grafiğinde her şekil belirli sayıda veriyi gösterir: “Her şekil 2 günü gösterir.”', visual: img('chart') },
       { kind: 'nokta-grafigi', title: 'Nokta Grafiği', icon: 'glowstar', total: T, meb: 'MAT.3.4.1', gen: noktaGrafigi, ders: 'Nokta grafiğinde her nokta bir veriyi gösterir. Noktaları sayarak sıklığı buluruz.', visual: img('glowstar') },
-      { kind: 'karar', title: 'Veriyle Karar Ver', icon: 'target', total: T, meb: 'MAT.3.4.1', gen: rot(ch(KARAR_Q), sekilGrafigi3, cetele3), ders: 'Verileri yorumlayarak karar veririz: en çok seçilen, en az seçilen, aradaki fark.', visual: img('target') },
+      { kind: 'karar', title: 'Veriyle Karar Ver', icon: 'target', total: T, meb: 'MAT.3.4.1', gen: rot(ch(KARAR_Q), kararVer3), ders: 'Verileri yorumlayarak karar veririz: en çok seçilen, en az seçilen, aradaki fark.', visual: img('target') },
       { kind: 'oyun-anket', title: 'Okul Anketi', icon: 'chart', total: OYUN, meb: 'MAT.3.4.1', oyun: true, gen: karma(sekilGrafigi3, cetele3, siklik, noktaGrafigi, tf(ARASTIRMA3_TF)), ders: 'Okulda anket yap, verileri grafiğe dök!', visual: img('chart') },
       { kind: 'oyun-hava', title: 'Hava Günlüğü', icon: 'cloudsun', total: 4, meb: 'MAT.3.4.1', oyun: true, gen: rot(sekilGrafigi3, cetele3, ch(KARAR_Q)), ders: 'Bir ayın hava durumunu kaydet, grafiği oku!', visual: img('cloudsun') },
     ],
@@ -900,19 +1030,19 @@ const EK3: Record<string, Alan['acts']> = {
     { kind: 'tek-cift-dy', title: 'Tek-Çift Doğru mu?', icon: 'thumbsup', total: T, meb: 'MAT.3.1.5', gen: tf(TEKCIFT_TF, 'numbers'), ders: 'Tek ve çift sayılarla ilgili ifadeleri sınarız.', visual: img('thumbsup') },
   ],
   t2: [
-    { kind: 'kesir-birim-esle', title: 'Birim Kesir Bul', icon: 'cake', total: T, meb: 'MAT.3.1.10', gen: rot(birimKesriNe, birimKesir), ders: 'Her kesir, birim kesirlerinden oluşur: 3/5 = 3 tane 1/5.', visual: { kind: 'fraction', n: 3, d: 5, shape: 'bar' } },
+    { kind: 'kesir-birim-esle', title: 'Birim Kesir Bul', icon: 'cake', total: T, meb: 'MAT.3.1.10', gen: rot(birimKesriNe, kacBirim), ders: 'Her kesir, birim kesirlerinden oluşur: 3/5 = 3 tane 1/5.', visual: { kind: 'fraction', n: 3, d: 5, shape: 'bar' } },
   ],
   t3: [
     { kind: 'kalanli-problem', title: 'Artan Ne Kadar?', icon: 'egg', total: T, meb: 'MAT.3.2.6', gen: kalanliProblem, ders: 'Eşit gruplara ayırırken artanlar kalandır.', visual: img('egg') },
   ],
   t4: [
-    { kind: 'kosegen-sekil', title: 'Şekil Doğruları', icon: 'thumbsup', total: T, meb: 'MAT.3.3.2', gen: rot(tf(KOSEGEN_TF, 'star'), kenarSekil), ders: 'Kenar, köşe ve köşegenle ilgili ifadeleri sınarız.', visual: img('star') },
+    { kind: 'kosegen-sekil', title: 'Şekil Doğruları', icon: 'thumbsup', total: T, meb: 'MAT.3.3.2', gen: rot(ch(SEKIL_DOGRU_Q), kenarSekil, tf(SEKIL_DOGRU_TF, 'star')), ders: 'Kenar, köşe ve köşegenle ilgili ifadeleri sınarız.', visual: img('star') },
   ],
   t5: [
     { kind: 'simetri-dy', title: 'Simetri Doğru mu?', icon: 'thumbsup', total: T, meb: 'MAT.3.3.6', gen: tf(SIMETRI3_TF, 'butterfly'), ders: 'Simetri doğrusu ile ilgili ifadeleri sınarız.', visual: img('butterfly') },
   ],
   t6: [
-    { kind: 'veri-dy', title: 'Veri Doğru mu?', icon: 'thumbsup', total: T, meb: 'MAT.3.4.1', gen: tf(ARASTIRMA3_TF, 'chart'), ders: 'Tablo ve grafiklerle ilgili ifadeleri sınarız.', visual: img('chart') },
+    { kind: 'veri-dy', title: 'Veri Doğru mu?', icon: 'thumbsup', total: T, meb: 'MAT.3.4.1', gen: rot(tf(VERI_OKU_TF, 'chart'), ch(VERI_OKU_Q)), ders: 'Tablo ve grafiklerle ilgili ifadeleri sınarız.', visual: img('chart') },
   ],
 }
 // Ek etkinlikleri kitap bölümüne (kazanım koduna) göre yerleştir; oyunlar en sonda kalır

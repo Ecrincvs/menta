@@ -51,7 +51,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const { settings, setSetting, go } = useGame()
+  const { settings, setSetting, go, grade } = useGame()
   const [gate, setGate] = useState(false)
   const voiceOk = useMemo(() => hasTurkishVoice(), [])
   return (
@@ -67,9 +67,10 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
       ) : (
         <div className="flex flex-col gap-3">
           <h2 className="mk-title mb-2 text-center text-[36px]">Ayarlar</h2>
-          <Toggle label="Sesli anlatım" on={settings.voice} onChange={(v) => setSetting('voice', v)} />
-          {!voiceOk && settings.voice && (
-            <p className="px-2 text-[14px] font-bold text-[var(--mk-ink-soft)]">Bu cihazda Türkçe ses bulunamadı. Cihaz ayarlarından Türkçe konuşma sesi eklenebilir.</p>
+          {/* sesli anlatım yalnızca 1. sınıfta vardır */}
+          {grade === 1 && <Toggle label="Sesli anlatım" on={settings.voice} onChange={(v) => setSetting('voice', v)} />}
+          {grade === 1 && !voiceOk && settings.voice && (
+            <p className="px-2 text-[14px] font-bold text-[var(--mk-ink-soft)]">Seslendirme şu an kullanılamıyor: hazır ses dosyası yok ve yeni ses üretimi kapalı.</p>
           )}
           <Toggle label="Ses efektleri" on={settings.sfx} onChange={(v) => setSetting('sfx', v)} />
           <Toggle label="Sakin mod (az hareket)" on={settings.calm} onChange={(v) => setSetting('calm', v)} />

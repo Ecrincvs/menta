@@ -43,10 +43,15 @@ export function Avatar(props: Props) {
   const cfg = useMemo(() => normalizeAvatar(props.config), [props.config])
   const artKey: string = props.artId ?? cfg.preset ?? 'none'
   const art = useCharacterArt(artKey as CharacterId, props.pose ?? 'idle')
+  // yüzü ortalanmış hazır baş-omuz görseli (varsa): karolarda ve profil rozetinde düzgün kırpım
+  const bustArt = useCharacterArt(artKey as CharacterId, 'bust')
   const view = props.bust ? 'bust' : (props.view ?? 'full')
   const size = props.size ?? 220
   if (art && artKey !== 'none') {
-    if (view === 'bust') return <RasterBust src={art} size={size} className={props.className} style={props.style} />
+    if (view === 'bust') {
+      if (bustArt && /-bust./.test(bustArt)) return <img src={bustArt} alt="Kaşif" draggable={false} className={props.className} style={{ display: 'block', width: size, height: size, objectFit: 'cover', ...props.style }} />
+      return <RasterBust src={art} size={size} className={props.className} style={props.style} />
+    }
     if (view === 'full') {
       // tek pozlu hazır kaşiflerde sevinç/el sallama hareketle verilir
       const single = artKey.startsWith('kasif-')

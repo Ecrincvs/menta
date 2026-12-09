@@ -26,13 +26,13 @@ const CATS: { id: Cat; label: string; icon: string }[] = [
   { id: 'arkaplan', label: 'Arka Plan', icon: 'mountain' },
 ]
 
-// referans paleti: gece moru cam paneller, lavanta karolar, altın seçim
+// ana sayfa paleti: beyaz-krem paneller, lila karolar, mor seçim çerçevesi
 const C = {
-  panel: 'linear-gradient(180deg, rgba(104,72,196,0.93) 0%, rgba(72,44,150,0.93) 100%)',
-  panelEdge: 'rgba(196,170,255,0.55)',
-  tile: 'linear-gradient(180deg,#faf6ff 0%,#e6dafc 100%)',
-  tileEdge: '#c9b6f2',
-  gold: '#ffc533',
+  panel: '#fffaf4',
+  panelEdge: '#ffffff',
+  tile: '#f3eefe',
+  tileEdge: '#ffffff',
+  gold: '#5b3fd6',
   goldDark: '#d99a12',
 }
 
@@ -82,20 +82,20 @@ export function AvatarScreen() {
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#2a1a5e]">
+    <div className="absolute inset-0 overflow-hidden bg-[#fbf3ea]">
       <SceneBackground bg={draft.bg} />
 
       {/* başlık */}
       <header className="absolute left-0 right-0 top-0 z-30 flex items-start gap-3 p-3 sm:p-4 lg:right-auto">
         <BackButton />
         <div className="mt-1 flex flex-col items-center">
-          <motion.div initial={{ y: -60, rotate: -3, opacity: 0 }} animate={{ y: 0, rotate: -2, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} className="mk-wood rounded-[22px] px-5 py-1.5 sm:px-7">
+          <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} className="mk-wood rounded-full px-6 py-1.5 sm:px-8">
             <h1 className="mk-title whitespace-nowrap text-[clamp(22px,3vw,38px)]">Karakterini Özelleştir</h1>
           </motion.div>
-          <p className="mk-display relative z-10 mt-1.5 rounded-full bg-[#fff6e3] px-4 py-0.5 text-[clamp(12px,1.3vw,16px)] text-[#5a3a17] shadow">Kendi kaşifini oluştur, tarzını yansıt!</p>
+          <p className="mk-display relative z-10 mt-1.5 rounded-full bg-[#ece6fb] px-4 py-0.5 text-[clamp(12px,1.3vw,16px)] text-[#3a2a8c]">Kendi kaşifini oluştur, tarzını yansıt!</p>
         </div>
-        <div className="ml-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow sm:flex lg:hidden" aria-label={`${coins} altın`}>
-          <Obj name="coin" size={30} shadow={false} />
+        <div className="ml-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow sm:flex lg:hidden" aria-label={`${coins} çiçek`}>
+          <Obj name="flower" size={30} shadow={false} />
           <span className="mk-display text-[20px]">{coins}</span>
         </div>
       </header>
@@ -117,8 +117,8 @@ export function AvatarScreen() {
                 className="mk-display flex min-h-[50px] shrink-0 items-center gap-2 rounded-2xl px-3 text-[17px] transition"
                 style={
                   on
-                    ? { background: 'linear-gradient(180deg,#ffe27a,#ffbf2e)', color: '#4a2a06', boxShadow: '0 4px 0 #c98a0e, inset 0 2px 0 #fff4c2' }
-                    : { background: 'linear-gradient(180deg,#f3ecff,#ddcffa)', color: '#3d2a73', boxShadow: '0 3px 0 #9b84d6' }
+                    ? { background: '#e6defb', color: '#3a2a8c' }
+                    : { background: 'transparent', color: '#1b2559' }
                 }
               >
                 <Obj name={c.icon} size={30} shadow={false} />
@@ -144,11 +144,11 @@ export function AvatarScreen() {
             </AnimatePresence>
           </div>
           <div className="flex items-center justify-end gap-3">
-            <div className="mr-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow lg:flex" aria-label={`${coins} altın`}>
-              <Obj name="coin" size={34} shadow={false} />
+            <div className="mr-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow lg:flex" aria-label={`${coins} çiçek`}>
+              <Obj name="flower" size={34} shadow={false} />
               <span className="mk-display text-[22px]">{coins}</span>
             </div>
-            <motion.button whileTap={{ scale: 0.94 }} onClick={surprise} className="mk-display flex min-h-[60px] items-center gap-2 rounded-[20px] px-5 text-[20px] text-white" style={{ background: 'linear-gradient(180deg,#b896ff,#8e6cf0)', boxShadow: '0 5px 0 #5c3fb8' }}>
+            <motion.button whileTap={{ scale: 0.94 }} onClick={surprise} className="mk-display flex min-h-[60px] items-center gap-2 rounded-[20px] px-5 text-[20px] text-white" style={{ background: '#8e6cf0', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}>
               <Obj name="sparkles" size={30} shadow={false} /> Sürpriz
             </motion.button>
             <motion.button
@@ -156,7 +156,7 @@ export function AvatarScreen() {
               whileTap={{ scale: 0.95 }}
               onClick={save}
               className="mk-display flex min-h-[72px] items-center gap-3 rounded-[24px] px-10 text-[30px] text-white"
-              style={{ background: 'linear-gradient(180deg,#8ff05a 0%,#4fc22c 55%,#36a01b 100%)', boxShadow: '0 6px 0 #23780f, 0 10px 24px rgba(0,0,0,0.3), inset 0 3px 0 rgba(255,255,255,0.45)', textShadow: '0 2px 0 rgba(0,80,0,0.35)', border: '3px solid #c8ff9e' }}
+              style={{ background: '#4fbf3a', boxShadow: '0 10px 24px rgba(90,80,120,0.14)', border: '3px solid #c8ff9e' }}
             >
               Kaydet
               <span className="grid h-10 w-10 place-items-center rounded-full bg-white text-[24px] text-[#36a01b]">✓</span>
@@ -197,7 +197,7 @@ function SceneBackground({ bg }: { bg: string }) {
     <div className="absolute inset-0" aria-hidden>
       {url ? <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <Backdrop kind={(bg as BackdropKind) ?? 'glade'} />}
       {/* referanstaki gece-mor büyülü ton: sağ taraf paneller için koyulaşır */}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(40,20,90,0.25) 0%, rgba(50,26,110,0.35) 35%, rgba(36,18,86,0.82) 62%, rgba(30,14,72,0.9) 100%)' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(251,243,234,0.30) 0%, rgba(251,243,234,0.45) 35%, rgba(251,243,234,0.86) 62%, rgba(251,243,234,0.94) 100%)' }} />
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 28% 60%, rgba(255,214,140,0.28) 0%, rgba(0,0,0,0) 45%)' }} />
     </div>
   )
@@ -209,7 +209,7 @@ function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: 
   return (
     <section aria-label="Önizleme" className="relative flex shrink-0 flex-col items-center justify-end lg:w-[min(32vw,380px)]">
       {/* platform */}
-      <div className="absolute bottom-[54px] left-1/2 h-[64px] w-[86%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse at 50% 40%, #d9c8a8 0%, #a8916c 60%, #7a6446 100%)', boxShadow: '0 0 0 5px rgba(255,214,120,0.35), 0 0 40px 10px rgba(255,200,90,0.45), inset 0 -8px 0 rgba(0,0,0,0.18)' }} />
+      <div className="absolute bottom-[54px] left-1/2 h-[64px] w-[86%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse at 50% 40%, #d9c8a8 0%, #a8916c 60%, #7a6446 100%)', boxShadow: '0 0 0 5px rgba(255,214,120,0.35), 0 0 40px 10px rgba(255,200,90,0.45)' }} />
       <motion.div className="absolute bottom-[62px] left-1/2 h-[40px] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ border: '3px solid rgba(255,236,170,0.75)' }} animate={{ opacity: [0.4, 1, 0.4], scale: [0.96, 1.03, 0.96] }} transition={{ duration: 2.4, repeat: Infinity }} />
       {/* ışık kıvılcımları */}
       {[0, 1, 2, 3, 4].map((i) => (
@@ -239,7 +239,7 @@ function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: 
 
       {/* isim + özellik rozetleri */}
       <div className="absolute bottom-0 z-20 flex flex-col items-center gap-1">
-        <span className="mk-display rounded-full px-5 py-1 text-[20px] text-white" style={{ background: 'linear-gradient(180deg,#8e6cf0,#5c3fb8)', border: '3px solid #d9c8ff', boxShadow: '0 4px 0 #3d2580' }}>
+        <span className="mk-display rounded-full px-5 py-1 text-[20px] text-white" style={{ background: '#8e6cf0', border: '3px solid #ffffff', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}>
           {name}
         </span>
         {draft.traits.length > 0 && (
@@ -262,9 +262,9 @@ function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: 
 // ───────────────────────── ortak parçalar
 function Panel({ title, icon, children, wide, extra }: { title: string; icon: string; children: ReactNode; wide?: boolean; extra?: ReactNode }) {
   return (
-    <section className={`rounded-[22px] p-3 ${wide ? 'lg:col-span-2' : ''}`} style={{ background: C.panel, border: `3px solid ${C.panelEdge}`, boxShadow: '0 8px 24px rgba(20,0,60,0.35), inset 0 1px 0 rgba(255,255,255,0.25)' }}>
+    <section className={`rounded-[22px] p-3 ${wide ? 'lg:col-span-2' : ''}`} style={{ background: C.panel, border: `3px solid ${C.panelEdge}`, boxShadow: '0 10px 30px rgba(120,90,60,0.10)' }}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
-        <h2 className="mk-display flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-1 pr-3 text-[17px] text-white">
+        <h2 className="mk-display flex items-center gap-1.5 rounded-full bg-[#ece6fb] py-0.5 pl-1 pr-3 text-[17px] text-[#1b2559]">
           <Obj name={icon} size={26} shadow={false} />
           {title}
         </h2>
@@ -283,7 +283,7 @@ function Tile({ active, onClick, label, children, price = 0, size = 76, caption 
         whileHover={{ y: -3 }}
         whileTap={{ scale: 0.92 }}
         onClick={onClick}
-        aria-label={isLocked ? `${label}, ${price} altın` : label}
+        aria-label={isLocked ? `${label}, ${price} çiçek` : label}
         aria-pressed={active}
         className="relative grid place-items-center overflow-hidden rounded-[16px]"
         style={{
@@ -291,13 +291,13 @@ function Tile({ active, onClick, label, children, price = 0, size = 76, caption 
           height: size,
           background: C.tile,
           border: `3px solid ${active ? C.gold : C.tileEdge}`,
-          boxShadow: active ? `0 0 0 3px rgba(255,197,51,0.45), 0 4px 0 ${C.goldDark}` : '0 3px 0 #8f78cf',
+          boxShadow: active ? `0 0 0 3px rgba(255,197,51,0.45)` : '0 3px 0 #8f78cf',
         }}
       >
         <div className={isLocked ? 'opacity-60 saturate-50' : ''}>{children}</div>
         {isLocked && <PriceTag price={price} />}
       </motion.button>
-      {caption && <span className="max-w-[90px] text-center text-[12px] font-extrabold leading-tight text-white/90">{caption}</span>}
+      {caption && <span className="max-w-[90px] text-center text-[12px] font-extrabold leading-tight text-[#1b2559]/90">{caption}</span>}
     </div>
   )
 }
@@ -306,7 +306,7 @@ function Tile({ active, onClick, label, children, price = 0, size = 76, caption 
 function PriceTag({ price }: { price: number }) {
   return (
     <span className="absolute bottom-1 right-1 flex items-center gap-0.5 rounded-full bg-[#fff3c4] px-1.5 text-[12px] font-black text-[#6b4a06] shadow">
-      <Obj name="coin" size={15} shadow={false} />
+      <Obj name="flower" size={15} shadow={false} />
       {price}
     </span>
   )
@@ -317,7 +317,7 @@ function Grid({ children }: { children: ReactNode }) {
 }
 
 function Check() {
-  return <span className="absolute -right-1.5 -top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full text-[13px] font-black text-white" style={{ background: 'linear-gradient(180deg,#ffd75e,#f2a90f)', border: '2px solid #fff', boxShadow: '0 2px 3px rgba(0,0,0,0.3)' }}>✓</span>
+  return <span className="absolute -right-1.5 -top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full text-[13px] font-black text-white" style={{ background: 'linear-gradient(180deg,#ffd75e,#f2a90f)', border: '2px solid #fff', boxShadow: '0 2px 3px rgba(90,80,120,0.14)' }}>✓</span>
 }
 
 function Chip({ on, onClick, children, color = '#8e6cf0' }: { on: boolean; onClick: () => void; children: ReactNode; color?: string }) {
@@ -329,7 +329,7 @@ function Chip({ on, onClick, children, color = '#8e6cf0' }: { on: boolean; onCli
       }}
       aria-pressed={on}
       className="mk-display min-h-[38px] rounded-full px-3.5 text-[15px] transition"
-      style={on ? { background: 'linear-gradient(180deg,#ffe27a,#ffbf2e)', color: '#4a2a06', boxShadow: '0 3px 0 #c98a0e' } : { background: 'rgba(255,255,255,0.16)', color: '#fff', border: `2px solid ${color}55` }}
+      style={on ? { background: '#e6defb', color: '#3a2a8c', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' } : { background: '#ffffff', color: '#1b2559', border: `2px solid ${color}55` }}
     >
       {children}
     </button>
@@ -379,9 +379,9 @@ function GeneralPanels({ draft, set, name, setName }: { draft: AvatarConfig; set
             value={name}
             onChange={(e) => setName(e.target.value.slice(0, 16))}
             aria-label="Takma ad"
-            className="mk-display w-[220px] rounded-2xl border-[3px] border-[#d9c8ff] bg-white px-3 py-2 text-[22px] text-[#3d2a73] outline-none focus:border-[#ffc533]"
+            className="mk-display w-[220px] rounded-2xl border-[3px] border-[#d9c8ff] bg-white px-3 py-2 text-[22px] text-[#1b2559] outline-none focus:border-[#5b3fd6]"
           />
-          <p className="max-w-[320px] text-[14px] font-bold text-white/85">Gerçek adını yazmana gerek yok, bir takma ad yeter.</p>
+          <p className="max-w-[320px] text-[14px] font-bold text-[#1b2559]/85">Gerçek adını yazmana gerek yok, bir takma ad yeter.</p>
         </div>
       </Panel>
     </>
@@ -403,7 +403,7 @@ function PetPanel({ draft, set, acquire, has }: { draft: AvatarConfig; set: SetF
   const art = useArt((s) => s.manifest.characters?.pet)
   return (
     <Panel title="Evcil Dost" icon="paw" wide>
-      <p className="mb-2 text-[14px] font-bold text-white/80">Maceralarında sana eşlik edecek bir dost seç! Bazı dostları kazandığın altınla sahiplenebilirsin.</p>
+      <p className="mb-2 text-[14px] font-bold text-[#1b2559]/80">Maceralarında sana eşlik edecek bir dost seç! Bazı dostları kazandığın çiçeklerle sahiplenebilirsin.</p>
       <Grid>
         {PETS.map((p) => (
           <Sel key={p.id} on={draft.pet === p.id}>
@@ -428,7 +428,7 @@ function PetPanel({ draft, set, acquire, has }: { draft: AvatarConfig; set: SetF
 function TraitPanel({ draft, set }: { draft: AvatarConfig; set: SetFn }) {
   return (
     <Panel title="Özel Özellikler" icon="star" wide>
-      <p className="mb-2 text-[14px] font-bold text-white/80">Kaşifine en fazla {MAX_TRAITS} ilgi alanı ekle! ({draft.traits.length}/{MAX_TRAITS})</p>
+      <p className="mb-2 text-[14px] font-bold text-[#1b2559]/80">Kaşifine en fazla {MAX_TRAITS} ilgi alanı ekle! ({draft.traits.length}/{MAX_TRAITS})</p>
       <Grid>
         {TRAITS.map((t) => {
           const isOn = draft.traits.includes(t.id)
@@ -473,16 +473,16 @@ function BackgroundPanel({ draft, set, acquire, has }: { draft: AvatarConfig; se
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.94 }}
                 onClick={() => acquire(`bg:${b.id}`, b.cost, b.label, () => set({ bg: b.id }), f ? artUrl(f) : undefined)}
-                aria-label={isLocked ? `${b.label}, ${b.cost} altın` : b.label}
+                aria-label={isLocked ? `${b.label}, ${b.cost} çiçek` : b.label}
                 aria-pressed={isOn}
                 className="relative h-[86px] w-[128px] overflow-hidden rounded-[16px]"
-                style={{ border: `3px solid ${isOn ? C.gold : C.tileEdge}`, boxShadow: isOn ? `0 0 0 3px rgba(255,197,51,0.45), 0 4px 0 ${C.goldDark}` : '0 3px 0 #8f78cf' }}
+                style={{ border: `3px solid ${isOn ? C.gold : C.tileEdge}`, boxShadow: isOn ? `0 0 0 3px rgba(91,63,214,0.25)` : '0 6px 16px rgba(90,80,120,0.10)' }}
               >
                 {f ? <img src={artUrl(f)} alt="" className={`h-full w-full object-cover ${isLocked ? 'opacity-70 saturate-50' : ''}`} /> : <span className="block h-full w-full bg-[#cdbdf5]" />}
                 {isLocked && <PriceTag price={b.cost} />}
               </motion.button>
               {isOn && <Check />}
-              <span className="text-[12px] font-extrabold text-white/90">{b.label}</span>
+              <span className="text-[12px] font-extrabold text-[#1b2559]/90">{b.label}</span>
             </div>
           )
         })}

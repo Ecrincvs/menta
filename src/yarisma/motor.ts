@@ -4,7 +4,7 @@
  */
 import type { Option, Visual } from '../games/quiz/types'
 
-export type Kategori = 'matematik' | 'turkce' | 'fen' | 'hayat' | 'mantik' | 'kultur'
+export type Kategori = 'matematik' | 'turkce' | 'fen' | 'hayat' | 'tarih' | 'mantik' | 'kultur'
 export type Mod = 'canli' | 'takim' | 'sinif' | 'duello' | 'turnuva'
 
 /** Yarışma sorusu: 2–4 seçenekli, doğru cevap + kısa açıklama */
@@ -109,12 +109,15 @@ export function odul(o: Oyuncu, toplam: number, sira: number) {
 export const KARAKTERLER: { ad: string; avatar: string }[] = [
   { ad: 'Fındık', avatar: 'findik' },
   { ad: 'Robo', avatar: 'robo' },
-  { ad: 'Maceracı', avatar: 'kasif-pembe' },
-  { ad: 'Gezgin', avatar: 'kasif-lacivert' },
+  { ad: 'Maceracı', avatar: 'kasif-maceraci' },
+  { ad: 'Meraklı', avatar: 'kasif-merakli' },
   { ad: 'Bilim İnsanı', avatar: 'kasif-bilim' },
-  { ad: 'Sporcu', avatar: 'kasif-sporcu' },
-  { ad: 'Astronot', avatar: 'kasif-uzay' },
-  { ad: 'Doğa Kaşifi', avatar: 'kasif-doga' },
+  { ad: 'Müziksever', avatar: 'kasif-muzik' },
+  { ad: 'Gezgin', avatar: 'kasif-gezgin' },
+  { ad: 'Sanatçı', avatar: 'kasif-sanatci' },
+  { ad: 'Uzay Kaşifi', avatar: 'kasif-uzay' },
+  { ad: 'Teknoloji Kaşifi', avatar: 'kasif-teknoloji' },
+  { ad: 'Doğa Dostu', avatar: 'kasif-doga' },
 ]
 /** zorluk 1 (kolay) – 3 (zor) */
 export function botYap(i: number, zorluk: 1 | 2 | 3, rng: () => number, haric: string[] = []): Oyuncu {

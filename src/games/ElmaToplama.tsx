@@ -272,7 +272,7 @@ export default function ElmaToplama({ onReplay }: { onReplay: () => void }) {
       ) : (
         <div className="absolute bottom-[14%] right-[4%] z-20 flex flex-col items-center">
           <Robo pose={moved > 0 ? 'cheer' : 'wave'} size={170} />
-          <div ref={plateRef} className="relative -mt-6 grid h-24 w-[220px] place-items-center rounded-[50%] border-4 border-[#d9c3a0] bg-white shadow-[0_8px_0_#cdb68a]" aria-label="Robo'nun tabağı">
+          <div ref={plateRef} className="relative -mt-6 grid h-24 w-[220px] place-items-center rounded-[50%] border-4 border-[#e7e0f2] bg-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]" aria-label="Robo'nun tabağı">
             <div className="flex flex-wrap justify-center gap-0.5 px-4">
               {Array.from({ length: moved }).map((_, i) => (
                 <motion.div key={i} initial={{ scale: 0, y: -40 }} animate={{ scale: 1, y: 0 }}>
@@ -329,8 +329,8 @@ export default function ElmaToplama({ onReplay }: { onReplay: () => void }) {
                     fontSize: 'clamp(44px, 5.4vw, 64px)',
                     color: won ? '#fff' : '#6b3a1a',
                     background: won ? 'linear-gradient(180deg,#9ff07a,#5bc236)' : 'linear-gradient(180deg,#ffe9b8 0%,#f6cf86 60%,#e9b866 100%)',
-                    border: `4px solid ${won ? '#3a8f1d' : '#b97b3f'}`,
-                    boxShadow: `inset 0 4px 0 rgba(255,255,255,0.6), 0 7px 0 ${won ? '#2f7a16' : '#8a5a2b'}, 0 14px 22px rgba(0,0,0,0.25)`,
+                    border: `4px solid ${won ? '#3a8f1d' : '#ddd3f0'}`,
+                    boxShadow: `0 14px 22px rgba(90,80,120,0.14)`,
                   }}
                 >
                   {n}

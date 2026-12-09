@@ -34,6 +34,17 @@ const YONTEM_P: P[] = [
   ['Deney yapma', 'Tahmini deneyerek kontrol etmek', 'testtube'],
   ['İletişim kurma', 'Soru sorup cevabı dinlemek', 'speaker'],
 ]
+/** hafıza: örnek durum ↔ yöntem (eşleştirmedeki tanımlardan farklı çiftler) */
+const YONTEM_KART_P: P[] = [
+  ['Karıncaları her gün izlemek', 'Gözlem', 'ant'],
+  ['Hamurdan Dünya yapmak', 'Model', 'earth'],
+  ['Eski gazeteleri incelemek', 'Belge taraması', 'newspaper'],
+  ['“Bence yağmur yağacak.”', 'Tahmin', 'cloud'],
+  ['Uzmana soru sormak', 'İletişim', 'stethoscope'],
+  ['Buzu güneşe koyup denemek', 'Deney', 'ice'],
+  ['Sayıp deftere yazmak', 'Veri kaydetme', 'notebook'],
+  ['Bulduğunu sınıfa anlatmak', 'Sonucu paylaşma', 'raisedhand'],
+]
 const TAHMIN_BINS: SortQ['bins'] = [
   { id: 'tahmin', label: 'Tahmin', img: 'thinking', color: '#8b5cf6' },
   { id: 'gozlem', label: 'Gözlem', img: 'magnifier', color: '#3b82f6' },
@@ -331,6 +342,18 @@ const MADEN_P: P[] = [
   ['Bor', 'Cam ve deterjan', 'glass'],
   ['Kömür', 'Evleri ısıtmak', 'fire'],
   ['Gümüş', 'Elektronik eşya', 'phone'],
+]
+/** hafıza: eşleştirmedekinden farklı madenler ve ürünler */
+const MADEN_KART_P: P[] = [
+  ['Demir', 'Çivi ve tren rayı', 'tools'],
+  ['Alüminyum', 'İçecek kutusu ve folyo', 'can'],
+  ['Mermer', 'Heykel ve yer döşemesi', 'classical'],
+  ['Bakır', 'Elektrik kablosu', 'plug'],
+  ['Altın', 'Yüzük ve bilezik', 'coin'],
+  ['Gümüş', 'Çatal, kaşık ve tepsi', 'forkplate'],
+  ['Kömür', 'Soba yakıtı', 'rock'],
+  ['Bor', 'Isıya dayanıklı cam', 'testtube'],
+  ['Elmas', 'Çok sert, cam keser', 'gem'],
 ]
 const MADEN_O: O[] = [
   { q: 'Madenin yolculuğunu sırala.', s: ['Madenin yeri bulunur', 'Çıkarmak için plan yapılır', 'Maden çıkarılır', 'Fabrikada işlenir', 'Kullanıma hazır olur'], ex: 'Yer bilimciler madeni bulur; fabrikada işlenip eşyaya dönüşür.', img: 'factory' },
@@ -1001,7 +1024,7 @@ export const FEN3_ADALAR: Alan[] = [
     acts: [
       { kind: 'hangi-yontem', title: 'Hangi Yöntem?', icon: 'magnifier', total: T, meb: 'FB.3.1.1', gen: ch(YONTEM_Q), ders: 'Bilim insanları bilgiye altı yolla ulaşır: tahmin etme, gözlem yapma, model oluşturma, belge taraması, deney yapma ve iletişim kurma.', points: ['Gözle, tahmin et', 'Model kur, deney yap', 'Belge incele, soru sor'], visual: img('magnifier') },
       { kind: 'yontem-eslestir', title: 'Yöntem Eşleştir', icon: 'link', total: 4, meb: 'FB.3.1.1', gen: mt('Yöntemi anlamıyla eşleştir.', 'Her yöntemin kendine özgü bir yolu var.', YONTEM_P), ders: 'Tahmin “Bence…” demektir; gözlem dikkatle incelemektir; model küçük bir benzerdir.', visual: img('link') },
-      { kind: 'yontem-hafiza', title: 'Yöntem Kartları', icon: 'puzzle', total: 3, meb: 'FB.3.1.1', gen: mem('Yöntem kartlarını eşleştir!', 'Yöntem adı ve anlamı.', YONTEM_P), ders: 'Kartları çevir, yöntemi anlamıyla eşleştir!', visual: img('puzzle') },
+      { kind: 'yontem-hafiza', title: 'Yöntem Kartları', icon: 'puzzle', total: 3, meb: 'FB.3.1.1', gen: mem('Örnek durumu yöntemiyle eşleştir!', 'Her örnek bir bilimsel yöntemi gösterir.', YONTEM_KART_P), ders: 'Kartları çevir, örnek durumu yöntemiyle eşleştir!', visual: img('puzzle') },
       { kind: 'gok-modeli', title: 'Toplarla Gökyüzü', icon: 'earth', total: 3, meb: 'FB.3.1.1', gen: GOK_MODEL, ders: 'Model oluşturmak bir şeyin küçük bir benzerini yapmaktır. Farklı büyüklükte toplarla Güneş, Dünya ve Ay’ı karşılaştırabiliriz.', points: ['En büyük: Güneş', 'Ortanca: Dünya', 'En küçük: Ay'], visual: img('earth') },
       { kind: 'tahmin-gozlem', title: 'Tahmin mi, Gözlem mi?', icon: 'thinking', total: 4, meb: 'FB.3.1.1', gen: srt('Bu cümle bir tahmin mi, bir gözlem mi?', 'Tahmin “Bence olacak” der; gözlem şu an gördüğümüzü anlatır.', TAHMIN_BINS, TAHMIN_ITEMS), ders: 'Tahmin önceki bilgilerimize dayanır. Gözlem ise dikkatle bakıp gördüğümüzü kaydetmektir.', visual: img('thinking') },
       { kind: 'guvenilir-kaynak', title: 'Güvenilir Kaynak', icon: 'books', total: 4, meb: 'FB.3.1.1', gen: srt('Bu kaynak güvenilir mi, yoksa önce kontrol mi etmeliyiz?', 'Ansiklopedi ve öğretmen güvenilirdir; kulaktan dolma bilgiyi kontrol ederiz.', KAYNAK_BINS, KAYNAK_ITEMS), ders: 'Bilgi toplarken kitap, dergi ve güvenilir kaynakları kullanırız. Emin olmadığımız bilgiyi bir büyüğümüzle kontrol ederiz.', visual: img('books') },
@@ -1057,7 +1080,7 @@ export const FEN3_ADALAR: Alan[] = [
       { kind: 'madenin-yolculugu', title: 'Madenin Yolculuğu', icon: 'construction', total: 3, meb: 'FB.3.3.1', gen: ord(MADEN_O), ders: 'Madenin yeri bulunur, plan yapılır, maden çıkarılır, fabrikada işlenir ve kullanıma hazır olur.', visual: img('construction') },
       { kind: 'bil-bakalim', title: 'Bil Bakalım Ben Neyim?', icon: 'gem', total: T, meb: 'FB.3.3.1', gen: ch(KAYAC_Q), ders: 'Elmas bilinen en sert maddedir. Mermer, taş kömürü, bor ve bakır ülkemizin önemli madenleridir.', visual: img('gem') },
       { kind: 'yer-bilimci', title: 'Yer Bilimci Doğru mu?', icon: 'mountain', total: T, meb: 'FB.3.3.1', gen: tf(KAYAC_TF, 'mountain'), ders: 'Yer bilimciler yer kabuğundaki kayaçları büyüteçle inceler ve yeni madenler keşfeder.', visual: img('mountain') },
-      { kind: 'maden-hafiza', title: 'Maden Hafızası', icon: 'puzzle', total: 3, meb: 'FB.3.3.1', gen: mem('Maden kartlarını eşleştir!', 'Maden ve kullanım alanı.', MADEN_P), ders: 'Kartları çevir, madeni ürünüyle eşleştir!', visual: img('puzzle') },
+      { kind: 'maden-hafiza', title: 'Maden Hafızası', icon: 'puzzle', total: 3, meb: 'FB.3.3.1', gen: mem('Maden kartlarını eşleştir!', 'Maden ve kullanım alanı.', MADEN_KART_P), ders: 'Kartları çevir, madeni ürünüyle eşleştir!', visual: img('puzzle') },
       { kind: 'fosil-modeli', title: 'Kazı Alanı', icon: 'bone', total: 3, meb: 'FB.3.3.2', gen: FOSIL_MODEL, ders: 'Fosil bilimci (paleontolog) toprak katmanlarını dikkatle kazar ve fosilleri inceler.', visual: img('bone') },
       { kind: 'fosil-oykusu', title: 'Fosilin Hikâyesi', icon: 'fallenleaf', total: 3, meb: 'FB.3.3.2', gen: ord(FOSIL_O), ders: 'Çiçek toprağa düşer, üstü çamurla örtülür, toprak katılaşır ve izi kalır. Çok uzun zaman sonra fosil bulunur.', visual: img('fallenleaf') },
       { kind: 'fosil-nedir', title: 'Fosil Nedir?', icon: 'dino', total: T, meb: 'FB.3.3.2', gen: rot(ch(FOSIL_Q), tf(FOSIL_TF, 'bone')), ders: 'Fosil, çok eski canlıların kayaç, buzul ya da reçine içinde kalan izidir. Her canlı fosilleşmez.', points: ['Eski canlının izi', 'Çok uzun sürede oluşur', 'Her canlı fosil olmaz'], visual: img('dino') },

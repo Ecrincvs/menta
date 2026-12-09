@@ -104,6 +104,17 @@ const SOZ1_P: P[] = [
   ['pes etmek', 'Vazgeçmek'],
   ['sevinç', 'Mutluluk duygusu'],
 ]
+/** Sözcük Hafızası: sözlük etkinliğinden farklı sözcükler */
+const SOZ1_M: P[] = [
+  ['misafir', 'Eve gelen konuk'],
+  ['komşu', 'Yakınımızda oturan kişi'],
+  ['armağan', 'Hediye'],
+  ['özür', 'Hata için af dileme'],
+  ['selam', 'Karşılaşınca söylenen söz'],
+  ['yardım', 'Birine destek olma'],
+  ['sabır', 'Beklemeyi bilme'],
+  ['dürüst', 'Hep doğruyu söyleyen'],
+]
 const NOKTA1_Q: Q[] = [
   { q: 'Ben 2( ) sınıftayım. Boşluğa ne gelir?', a: 'Nokta', w: ['Virgül', 'Soru işareti', 'Ünlem'], ex: 'Sıra bildiren sayıdan sonra nokta konur: 2. sınıf.', img: 'school' },
   { q: 'Ders saat 10( )30’da başlar. Boşluğa ne gelir?', a: 'Nokta', w: ['Virgül', 'Soru işareti', 'Ünlem'], ex: 'Saat ile dakika arasına nokta konur: 10.30.', img: 'clock' },
@@ -514,6 +525,8 @@ const T4_TF: TF[] = [
   ['“Eski” sözcüğünün zıttı “yeni”dir.', true, 'Eski ve yeni zıt anlamlıdır.'],
 ]
 const KITAP_KELIME = ['kitap', 'masal', 'şiir', 'yazar', 'macera', 'hazine', 'kaptan']
+/** Kelime Avı: sözlük etkinliğinden farklı kitap sözcükleri (en çok 7 harf) */
+const KITAP_AV = ['sayfa', 'kapak', 'öykü', 'fıkra', 'bilmece', 'başlık', 'ayraç']
 const KITAP_HIT = ['yazar', 'sayfa', 'kapak', 'masal', 'şiir', 'kütüphane']
 const KITAP_WRONG = ['tencere', 'çorap', 'kaşık', 'süpürge']
 const T4_O: O[] = [
@@ -725,6 +738,8 @@ const ZAMAN_BINS: SortQ['bins'] = [
   { id: 'bugun', label: 'Günümüzde', img: 'satellite', color: '#0ea5e9' },
 ]
 const BILIM = ['robot', 'uzay', 'uydu', 'mucit', 'icat', 'gezegen', 'ekran']
+/** Bilim Kelime Avı: sözlük etkinliğinden farklı bilim sözcükleri (en çok 7 harf) */
+const BILIM_AV = ['deney', 'roket', 'yıldız', 'büyüteç', 'ampul', 'güneş', 'merak']
 const HECE6: string[][] = [['me', 'rak', 'lı'], ['a', 'raş', 'tır', 'ma'], ['mu', 'cit'], ['i', 'cat'], ['ro', 'bot'], ['as', 'tro', 'not']]
 const T6_O: O[] = [
   { q: 'Yağmur ölçer yapalım. Sırala.', s: ['Bir büyüğünle şişeyi kes', 'Çizgiler çiz', 'Şişeyi bahçeye koy', 'Suyun yüksekliğine bak', 'Sonucu deftere yaz'], ex: 'Bilim insanları da gözlem yapıp not alır.', img: 'rain' },
@@ -809,6 +824,15 @@ const BENZ7_P: P[] = [
   ['eller', 'pamuk', 'hand'],
   ['çalışkan çocuk', 'arı', 'bee'],
   ['deniz', 'çarşaf', 'ship'],
+]
+/** Neye Benziyor?: “Gibi Gibi” etkinliğinden farklı benzetmeler */
+const BENZ7_E: P[] = [
+  ['dişler', 'inci', 'tooth'],
+  ['yanaklar', 'elma', 'girl'],
+  ['gözler', 'zeytin', 'eye'],
+  ['hızlı çocuk', 'tavşan', 'running'],
+  ['güçlü adam', 'aslan', 'biceps'],
+  ['yavaş araba', 'kaplumbağa', 'car'],
 ]
 const ALFABE_O: O[] = [
   { q: 'Bu sözcükleri sözlük sırasına diz.', s: ['bilge', 'fıkra', 'göl', 'şenlik', 'tiyatro'], ex: 'Sözlükte sözcükler alfabe sırasıyla dizilir.', img: 'books' },
@@ -952,6 +976,8 @@ const NOKTA8_Q: Q[] = [
   { q: 'Yaşasın, tatil başladı( ) Sona ne gelir?', a: 'Ünlem', w: ['Soru işareti', 'Virgül', 'Kısa çizgi'], ex: 'Sevinç bildiren cümlenin sonuna ünlem konur.', img: 'party' },
 ]
 const HAK_KELIME = ['hak', 'barış', 'emek', 'muhtar', 'proje', 'sevgi', 'eşitlik']
+/** Hak Kelime Avı: sözlük etkinliğinden farklı sözcükler (en çok 7 harf) */
+const HAK_AV = ['saygı', 'adalet', 'görev', 'oyun', 'sağlık', 'okul', 'güven']
 const T8_O: O[] = [
   { q: 'E-postanın bölümlerini sırala.', s: ['Kime', 'Konu', 'Sayın Yetkililer,', 'Mesaj', 'Saygılarımla'], ex: 'Önce alıcı ve konu, sonra hitap, mesaj ve kapanış.', img: 'laptop' },
   { q: 'Mektubun bölümlerini sırala.', s: ['Tarih', 'Sevgili Ayşe,', 'Merhaba, nasılsın?', 'Haberlerim', 'Hoşça kal'], ex: 'Mektup tarihle ve hitapla başlar.', img: 'memo' },
@@ -993,7 +1019,7 @@ export const TR2_ADALAR: Alan[] = [
       { kind: 'okuma-defne', title: 'Defne’nin Görevi', icon: 'fish', total: T, meb: 'T.O.2.3.a', gen: oku(DEFNE), ders: 'Defne’nin bir görevi var. Metni oku, olayları ve kahramanı tanı.', visual: img('fish') },
       { kind: 'degerler', title: 'Değer Sözcükleri', icon: 'hug', total: T, meb: 'T.K.2.3.ç', gen: mt('Değeri anlamıyla eşleştir.', 'Değerlerimiz bizi güzel insan yapar.', DEGER_P), ders: 'Saygı, sevgi, nezaket, sorumluluk, azim, çalışkanlık ve öz denetim değerlerimizdir.', points: ['Saygı: değer vermek', 'Nezaket: kibar olmak', 'Azim: pes etmemek'], visual: img('hug') },
       { kind: 'sozluk', title: 'Sözlük Özgürlüktür', icon: 'openbook', total: T, meb: 'T.Y.2.2.c', gen: rot(ch(SOZ1_Q), mt('Sözcüğü anlamıyla eşleştir.', 'Bilmediğimiz sözcüğün anlamını cümleden tahmin ederiz.', SOZ1_P)), ders: 'Bilmediğin bir sözcük mü var? Cümleye bak, anlamını tahmin et, sonra sözlükten kontrol et.', visual: img('openbook') },
-      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.2.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sözcükler ve anlamları.', SOZ1_P), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
+      { kind: 'sozluk-hafiza', title: 'Sözcük Hafızası', icon: 'puzzle', total: 3, meb: 'T.Y.2.3.b', gen: mem('Sözcük ve anlam kartlarını eşleştir!', 'Sözcükler ve anlamları.', SOZ1_M), ders: 'Kartları çevir, sözcüğü anlamıyla eşleştir.', visual: img('puzzle') },
       { kind: 'noktalama', title: 'Nokta mı, Virgül mü?', icon: 'pencil', total: T, meb: 'T.Y.2.3.ğ', gen: ch(NOKTA1_Q), ders: 'Nokta cümle sonuna, sıra sayısından sonra ve saatte konur. Virgül hitaptan sonra ve sıralanan sözcüklerin arasına konur.', points: ['2. sınıf, 10.30', 'Sevgili Çocuklar,', 'Hale, Zeynep ve Mehmet'], visual: img('pencil') },
       { kind: 'nazik-sepet', title: 'Nazik mi, Kaba mı?', icon: 'happy', total: 4, meb: 'T.K.2.2.ç', gen: srt('Davranışları sepetlere ayır.', 'Nazik davranışlar herkesi mutlu eder.', NAZIK_BINS, NAZIK_ITEMS), ders: 'Sıra beklemek, teşekkür etmek, özür dilemek naziktir. Söz kesmek ve bağırmak kırıcıdır.', visual: img('happy') },
       { kind: 'nazik-balon', title: 'Sihirli Sözler', icon: 'balloon', total: 3, meb: 'T.K.2.1.e', gen: pop('Nazik sözlerin balonlarını patlat!', 'Bunlar nazik sözlerdir.', NAZIK_HIT, NAZIK_WRONG), ders: 'Lütfen, teşekkür ederim, özür dilerim: sihirli sözler!', visual: img('balloon') },
@@ -1072,7 +1098,7 @@ export const TR2_ADALAR: Alan[] = [
       { kind: 'neden-sonuc', title: 'Neden, Sonuç', icon: 'thinking', total: T, meb: 'T.Y.2.2.m', gen: ch(NEDEN4_Q), ders: 'Neden önce olur, sonuç ondan sonra gelir: Erken yattığım için (neden) erken uyandım (sonuç).', visual: img('thinking') },
       { kind: 'hata-bul', title: 'Hata Dedektifi', icon: 'detective', total: T, meb: 'T.Y.2.5.a', gen: ch(HATA_Q), ders: 'Cümlede hata var mı? Büyük harfe ve noktalamaya bak.', visual: img('detective') },
       { kind: 'kutuphane', title: 'Kütüphane Kuralları', icon: 'books', total: 4, meb: 'T.O.2.4.b', gen: srt('Davranışları sepetlere ayır.', 'Kütüphanede sessiz ve özenli oluruz.', KUTUP_BINS, KUTUP_ITEMS), ders: 'Kütüphanede sessiz okur, kitaplara özen gösterir, zamanında geri getiririz.', visual: img('books') },
-      { kind: 'kelime-avi', title: 'Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(KITAP_KELIME, 'Tablodaki kitap kelimelerini bul!'), ders: 'Tabloda saklanan kelimeleri bul.', visual: img('magnifier') },
+      { kind: 'kelime-avi', title: 'Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(KITAP_AV, 'Tablodaki kitap kelimelerini bul!'), ders: 'Tabloda saklanan kelimeleri bul.', visual: img('magnifier') },
       { kind: 'kelime-toplama', title: 'Hece Hece Kelime', icon: 'abc', total: T, meb: 'T.O.2.1.c', gen: rot(hece(HECE4), pop('Kitapla ilgili sözcükleri patlat!', 'Bunlar kitap dünyasından sözcükler.', KITAP_HIT, KITAP_WRONG)), ders: 'Heceleri birleştir, kelimeleri topla!', visual: img('abc') },
       { kind: 'sirala', title: 'Kitap Yolculuğu', icon: 'openbook', total: T, meb: 'T.Y.2.2.ğ', gen: ord(T4_O), ders: 'Adımları ve olayları sırasıyla diz.', visual: img('openbook') },
       { kind: 'cumle', title: 'Cümle Treni', icon: 'train', total: T, meb: 'T.K.2.3.e', gen: cumle(T4_C, 'train'), ders: 'Sözcükleri sırala, cümle kur.', visual: img('train') },
@@ -1123,7 +1149,7 @@ export const TR2_ADALAR: Alan[] = [
       { kind: 'merak-balon', title: 'Merak Soruları', icon: 'balloon', total: 3, meb: 'T.Y.2.3.ğ', gen: pop('Soru cümlelerini patlat!', 'Soru cümlelerinin sonunda soru işareti vardır.', MERAK_HIT, MERAK_WRONG), ders: 'Merak eden soru sorar! Soru cümlelerini bul.', visual: img('balloon') },
       { kind: 'robot-insan', title: 'Robot mu, İnsan mı?', icon: 'robot2', total: 4, meb: 'T.Y.2.2.d', gen: srt('Bunu kim yapabilir? Sepetlere ayır.', 'Robotlar iş yapar, duygular insana özgüdür.', ROBOT_BINS, ROBOT_ITEMS), ders: 'Robotlar yük taşır, ses çıkarır. Sarılmak ve hayal kurmak ise insana özgüdür.', visual: img('robot2') },
       { kind: 'gecmis-bugun', title: 'Geçmiş ve Bugün', icon: 'hourglass', total: 4, meb: 'T.Y.2.2.e', gen: srt('Araçları sepetlere ayır.', 'Teknoloji zamanla değişti.', ZAMAN_BINS, ZAMAN_ITEMS), ders: 'Geçmişte at arabası ve posta güvercini vardı; bugün uçak ve akıllı telefon var.', visual: img('hourglass') },
-      { kind: 'bilim-avi', title: 'Bilim Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(BILIM, 'Tablodaki bilim kelimelerini bul!'), ders: 'Tabloda saklanan bilim kelimelerini bul.', visual: img('magnifier') },
+      { kind: 'bilim-avi', title: 'Bilim Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(BILIM_AV, 'Tablodaki bilim kelimelerini bul!'), ders: 'Tabloda saklanan bilim kelimelerini bul.', visual: img('magnifier') },
       { kind: 'heceler', title: 'Hece Yolu', icon: 'abc', total: T, meb: 'T.O.2.1.c', gen: hece(HECE6), ders: 'Heceleri birleştir: me-rak-lı, mu-cit!', visual: img('abc') },
       { kind: 'sirala', title: 'Mucit Adımları', icon: 'gear', total: T, meb: 'T.Y.2.2.ğ', gen: ord(T6_O), ders: 'Bir icat adım adım yapılır. Sırala!', visual: img('gear') },
       { kind: 'cumle', title: 'Cümle Treni', icon: 'train', total: T, meb: 'T.K.2.3.e', gen: cumle(T6_C, 'train'), ders: 'Sözcükleri sırala, cümle kur.', visual: img('train') },
@@ -1144,7 +1170,7 @@ export const TR2_ADALAR: Alan[] = [
       { kind: 'okuma-halay', title: 'Halay Provası', icon: 'music', total: T, meb: 'T.O.2.3.b', gen: oku(HALAY), ders: 'Kerem ve arkadaşları halay çalışıyor. Oku ve öğren.', visual: img('music') },
       { kind: 'sozluk', title: 'Hazine Sözcükleri', icon: 'openbook', total: T, meb: 'T.Y.2.2.c', gen: rot(mt('Sözcüğü anlamıyla eşleştir.', 'Yeni sözcükler öğrendik.', SOZ7_P), ch(SOZGRUP_Q)), ders: 'Çanak, bilge, billur, şaheser... Sözcüklerin ve sözcük gruplarının anlamlarını öğren.', visual: img('openbook') },
       { kind: 'benzetme', title: 'Gibi Gibi', icon: 'sparkles', total: T, meb: 'T.K.2.2.g', gen: ch(BENZ7_Q), ders: 'Deniz çarşaf gibi, su buz gibi: benzetme anlatımı güzelleştirir.', visual: img('sparkles') },
-      { kind: 'benzetme-esle', title: 'Neye Benziyor?', icon: 'link', total: T, meb: 'T.K.2.2.g', gen: mt('Benzeyeni benzetildiği şeyle eşleştir.', 'Benzeyen ve benzetilen.', BENZ7_P), ders: 'Benzeyen ve benzetilen varlıkları eşleştir.', visual: img('link') },
+      { kind: 'benzetme-esle', title: 'Neye Benziyor?', icon: 'link', total: T, meb: 'T.K.2.2.g', gen: mt('Benzeyeni benzetildiği şeyle eşleştir.', 'Benzeyen ve benzetilen.', BENZ7_E), ders: 'Benzeyen ve benzetilen varlıkları eşleştir.', visual: img('link') },
       { kind: 'alfabe', title: 'Sözlük Sırası', icon: 'books', total: T, meb: 'T.Y.2.3.b', gen: ord(ALFABE_O), ders: 'Sözlükte sözcükler alfabe sırasıyla dizilir. İlk harflere bak!', points: ['a, b, c, ç, d, e...'], visual: img('books') },
       { kind: 'kultur', title: 'Kültür Çantası', icon: 'gem', total: T, meb: 'T.O.2.2.a', gen: ch(KULTUR_Q), ders: 'Bayramlarımız, halk oyunlarımız, yemeklerimiz ve fıkralarımız kültür hazinemizdir.', visual: img('gem') },
       { kind: 'bayram-sepet', title: 'Bayramla İlgili mi?', icon: 'gift', total: 4, meb: 'T.O.2.2.e', gen: srt('Davranışları sepetlere ayır.', 'Bayram gelenekleri.', BAYRAM7_BINS, BAYRAM7_ITEMS), ders: 'Bayramda el öper, büyüklerimizi ziyaret eder, şeker ikram ederiz.', visual: img('gift') },
@@ -1174,7 +1200,7 @@ export const TR2_ADALAR: Alan[] = [
       { kind: 'durumlar', title: 'Ne Yaparsın?', icon: 'thinking', total: T, meb: 'T.Y.2.2.ı', gen: ch(DURUM_Q), ders: 'Hakkımızı kibarca isteriz, görevimizi yarıda bırakmayız, hayvanlara merhamet ederiz.', visual: img('thinking') },
       { kind: 'mektup', title: 'Mektup ve E-posta', icon: 'memo', total: T, meb: 'T.Y.2.2.j', gen: ch(MEKTUP8_Q), ders: 'Mektup hitapla başlar, dilekle biter. E-postanın “Kime” ve “Konu” bölümleri vardır. Gerçek adres yazmayız!', visual: img('memo') },
       { kind: 'noktalama', title: 'Mektuptaki İşaretler', icon: 'pencil', total: T, meb: 'T.Y.2.3.ğ', gen: ch(NOKTA8_Q), ders: 'Virgül, soru işareti, kesme, nokta, kısa çizgi ve ünlem: hepsini mektupta kullanırız.', visual: img('pencil') },
-      { kind: 'hak-avi', title: 'Hak Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(HAK_KELIME, 'Tablodaki kelimeleri bul!'), ders: 'Tabloda saklanan kelimeleri bul.', visual: img('magnifier') },
+      { kind: 'hak-avi', title: 'Hak Kelime Avı', icon: 'magnifier', total: 3, meb: 'T.Y.2.3.c', gen: avi(HAK_AV, 'Tablodaki kelimeleri bul!'), ders: 'Tabloda saklanan kelimeleri bul.', visual: img('magnifier') },
       { kind: 'sirala', title: 'Sırayla', icon: 'link', total: T, meb: 'T.Y.2.2.g', gen: ord(T8_O), ders: 'Mektubun, e-postanın ve olayların bölümlerini sırala.', visual: img('link') },
       { kind: 'cumle', title: 'Cümle Treni', icon: 'train', total: T, meb: 'T.K.2.3.e', gen: cumle(T8_C, 'train'), ders: 'Sözcükleri sırala, cümle kur.', visual: img('train') },
       { kind: 'dogru-yanlis', title: 'Doğru mu, Yanlış mı?', icon: 'thumbsup', total: T, meb: 'T.O.2.3.a', gen: tf(T8_TF, 'balance'), ders: 'Haklar ve sorumluluklar: doğru mu, yanlış mı?', visual: img('thumbsup') },
@@ -1401,7 +1427,7 @@ const YAZIM_EK: Record<string, Alan['acts']> = {
   t5: [
     { kind: 'hangi-isaret', title: 'Hangi İşaret?', icon: 'pencil', total: T, meb: 'T.Y.2.3.ğ', gen: rot(isaretSec(C5), isaretSepet(C5)), ders: '“Bravo, çok güzel dans ettin!” Övgü ve sevinç ünlemle biter.', visual: img('pencil') },
     { kind: 'dogru-yazim', title: 'Doğru Yazalım', icon: 'memo', total: T, meb: 'T.Y.2.3.f', gen: dogruYazim(C5), ders: 'Zeynep, Ali gibi kişi adları büyük harfle başlar.', visual: img('memo') },
-    { kind: 'kesme-yazim', title: 'Kesme İşareti', icon: 'scroll', total: T, meb: 'T.Y.2.3.ğ', gen: kesme(KESME_5), ders: 'Özel adlara gelen ekleri kesme işaretiyle ayırırız: Ankara’ya, Zeynep’in.', visual: img('scroll') },
+    { kind: 'kesme-yazim', title: 'Kesmeyi Yerine Koy', icon: 'scroll', total: T, meb: 'T.Y.2.3.ğ', gen: kesme(KESME_5), ders: 'Özel adlara gelen ekleri kesme işaretiyle ayırırız: Ankara’ya, Zeynep’in.', visual: img('scroll') },
   ],
   t6: [
     { kind: 'hangi-isaret', title: 'Hangi İşaret?', icon: 'pencil', total: T, meb: 'T.Y.2.3.ğ', gen: rot(isaretSec(C6), isaretSepet(C6)), ders: '“Robotum çalıştı!” Sevinci ünlemle gösteririz.', visual: img('pencil') },

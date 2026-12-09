@@ -10,6 +10,7 @@ import { GENERATORS } from '../content/generators'
 import { makeRng, pick, shuffle, type Rng } from '../learning/rng'
 import type { ChoiceQ, Option, Question } from '../games/quiz/types'
 import type { Kategori, YSoru } from './motor'
+import { ekHam } from '../content/bankalar'
 
 type Sinif = 1 | 2 | 3 | 4
 
@@ -25,6 +26,7 @@ export const KATEGORILER: KategoriBilgi[] = [
   { id: 'turkce', ad: 'Türkçe', icon: 'openbook', renk: '#f0504a', siniflar: [1, 2, 3, 4] },
   { id: 'fen', ad: 'Fen Bilimleri', icon: 'microscope', renk: '#2ec4c9', siniflar: [3, 4] },
   { id: 'hayat', ad: 'Hayat Bilgisi', icon: 'housegarden', renk: '#ff9a2e', siniflar: [1, 2, 3] },
+  { id: 'tarih', ad: 'Sosyal Bilgiler', icon: 'compass', renk: '#e8a13a', siniflar: [4] },
   { id: 'mantik', ad: 'Mantık', icon: 'puzzle', renk: '#5bc236', siniflar: [1, 2, 3, 4] },
   { id: 'kultur', ad: 'Genel Kültür', icon: 'globe', renk: '#4f9bff', siniflar: [1, 2, 3, 4] },
 ]
@@ -122,7 +124,7 @@ const BILMECE: { g: Sinif[]; q: string; a: string; w: string[]; ex: string }[] =
 ]
 function mantik(rng: Rng, s: Sinif, n: number): YSoru[] {
   const out: YSoru[] = []
-  const bilmeceler = shuffle(rng, BILMECE.filter((b) => b.g.includes(s)))
+  const bilmeceler = shuffle(rng, [...BILMECE.filter((b) => b.g.includes(s)), ...ekHam('kultur', s, 'bilmece').map((e) => ({ g: [s], q: e.q, a: e.a, w: e.w, ex: e.ex }))])
   const gorulen = new Set<string>()
   for (let i = 0; out.length < n && i < n * 20; i++) {
     const t = i % 4
@@ -167,7 +169,7 @@ const KULTUR: { g: Sinif[]; q: string; a: string; w: string[]; ex: string; img?:
   { g: [3, 4], q: 'Hangisi yenilenebilir enerji kaynağıdır?', a: 'Güneş', w: ['Kömür', 'Petrol', 'Doğal gaz'], ex: 'Güneş ve rüzgâr tükenmeyen enerji kaynaklarıdır.', img: 'sun' },
 ]
 function kultur(rng: Rng, s: Sinif, n: number): YSoru[] {
-  return shuffle(rng, KULTUR.filter((k) => k.g.includes(s)))
+  return shuffle(rng, [...KULTUR.filter((k) => k.g.includes(s)), ...ekHam('kultur', s, 'kultur').map((e) => ({ g: [s], q: e.q, a: e.a, w: e.w, ex: e.ex, img: e.img }))])
     .slice(0, n)
     .map((k) => sec(rng, k.q, k.a, k.w, k.ex, 'Genel kültür', k.img ? { visual: { kind: 'image', img: k.img } } : {}))
 }

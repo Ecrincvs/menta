@@ -61,7 +61,7 @@ export interface ChoiceQ extends Base {
   visual?: Visual
   options: Option[]
   answer: number
-  layout?: 'tiles' | 'bubbles' | 'wide'
+  layout?: 'tiles' | 'bubbles' | 'wide' | 'kosu' | 'kanat' | 'zipla' | 'harf' | 'firlat' | 'labirent' | 'solucan'
   /** okuma metni (Okuma Hikâyesi) */
   passage?: { title: string; text: string; img?: string; /** dinleme metni: yazı gösterilmez, sesli okunur */ dinle?: boolean }
 }
