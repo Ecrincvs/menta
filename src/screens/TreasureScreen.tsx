@@ -3,6 +3,7 @@
  * Altın burada anlam kazanır: çocuk kazandığı altınla İSTEDİĞİ çıkartmayı seçip alır (rastgele paket yok).
  * Gerçek para / uygulama içi satın alma yoktur; altın yalnızca oyun oynayarak kazanılır.
  */
+import { HaftaSiralamasi } from './GorevlerSekmesi'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { Backdrop } from '../components/Backdrop'
@@ -17,7 +18,7 @@ import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
 import { speak } from '../audio/speech'
 
-type Tab = 'rozet' | 'album'
+type Tab = 'rozet' | 'album' | 'sira'
 
 export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
   const st = useGame()
@@ -47,6 +48,7 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
             [
               { id: 'rozet', label: 'Rozetlerim', icon: 'medal', count: `${earnedN}/${list.length}` },
               { id: 'album', label: 'Çıkartma Albümü', icon: 'book2', count: `${stickersN}/${stickersAll}` },
+              { id: 'sira', label: 'Haftanın Sıralaması', icon: 'trophy', count: '' },
             ] as const
           ).map((t) => (
             <button
@@ -61,7 +63,7 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
             >
               <Obj name={t.icon} size={32} shadow={false} />
               {t.label}
-              <span className={`rounded-full px-2 text-[14px] ${tab === t.id ? 'bg-white/25' : 'bg-[#f1e4c8]'}`}>{t.count}</span>
+              {t.count && <span className={`rounded-full px-2 text-[14px] ${tab === t.id ? 'bg-white/25' : 'bg-[#f1e4c8]'}`}>{t.count}</span>}
             </button>
           ))}
         </div>
@@ -69,7 +71,7 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
         <div className="w-full max-w-[1060px] flex-1 overflow-y-auto pb-2">
           <AnimatePresence mode="wait">
             <motion.div key={tab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
-              {tab === 'rozet' ? <BadgeGrid list={list} earned={st.badges} /> : <Album />}
+              {tab === 'rozet' ? <BadgeGrid list={list} earned={st.badges} /> : tab === 'album' ? <Album /> : <HaftaSiralamasi />}
             </motion.div>
           </AnimatePresence>
         </div>

@@ -31,7 +31,7 @@ export type Screen =
   | { name: 'yarisma'; kod?: string; /** arkadaşlarla oyna lobisi: 'lobi' ya da çağrılan arkadaşın adı */ arkadas?: string }
   | { name: 'yol'; yol: string }
   | { name: 'ada'; yol: string; ada: string }
-  | { name: 'hazine'; tab?: 'rozet' | 'album' }
+  | { name: 'hazine'; tab?: 'rozet' | 'album' | 'sira' }
   /** dersten bağımsız mola oyunları (XOX, SOS) */
   | { name: 'mola'; oyun: 'xox' | 'sos' | 'birlestir' | 'solo' | 'satranc' | 'kizma'; /** rakip kaşif karakterinin adı (yoksa Fındık) */ rakip?: string }
 

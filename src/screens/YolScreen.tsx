@@ -10,7 +10,6 @@ import { motion } from 'framer-motion'
 import { Backdrop, type BackdropKind } from '../components/Backdrop'
 import { Hud } from '../components/Hud'
 import { BackButton, WoodSign } from '../components/ui/Controls'
-import { SpeechBubble } from '../components/ui/SpeechBubble'
 import { Obj } from '../components/ui/Obj'
 import type { MascotPose } from '../characters/Mascot'
 import type { GameMeta, Grade, SubjectId } from '../content/types'
@@ -72,7 +71,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
     const p = progressOf(cfg, t.id, gameResults)
     return p.done < p.total || p.gamesDone < p.games
   })
-  const msg = next ? `Merhaba! Ben ${cfg.hostName}. Önerdiğim sıradaki ada: ${next.no}. ${cfg.unit}, ${next.title}. İstediğin adaya da gidebilirsin.` : cfg.doneMsg
+  const msg = next ? `Sıradaki ada: ${next.no}. ${cfg.unit} · ${next.title}` : cfg.doneMsg
 
   return (
     <div className="absolute inset-0">
@@ -87,14 +86,11 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
         <Hud />
       </header>
 
-      <motion.div className="absolute bottom-0 left-[1%] z-30 hidden w-[240px] flex-col items-start sm:flex" initial={{ x: -200 }} animate={{ x: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 16, delay: 0.3 }}>
-        <div className="mb-2 w-full">
-          <SpeechBubble tail="bottom" text={msg} size="sm" />
-        </div>
-        {cfg.host('idle', 160)}
-      </motion.div>
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-4 pb-10 sm:left-[250px] sm:right-4 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
+        <p className="mk-display mx-auto mb-3 w-max max-w-full rounded-full bg-white/85 px-4 py-1.5 text-center text-[clamp(14px,1.6vw,18px)] text-[#1b2559] shadow-[0_4px_12px_rgba(70,50,140,0.10)]" aria-live="polite">
+          {msg}
+        </p>
         <div className="relative mx-auto flex max-w-[860px] flex-col gap-4 pt-2">
           {/* yol */}
           <svg className="pointer-events-none absolute left-1/2 top-10 h-[calc(100%-80px)] w-[60%] -translate-x-1/2" viewBox="0 0 100 700" preserveAspectRatio="none" aria-hidden>
@@ -233,17 +229,18 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 flex flex-col gap-4 overflow-y-auto px-3 pb-6 md:top-[112px] lg:flex-row lg:px-6">
-        <aside className="flex shrink-0 flex-row items-center gap-4 lg:w-[260px] lg:flex-col lg:items-stretch">
+      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-6 md:top-[112px]">
+        <div className="mx-auto flex max-w-[1080px] flex-col gap-[clamp(14px,2vw,22px)]">
+        <aside className="flex shrink-0 flex-row items-center gap-4">
           <motion.div
             initial={{ scale: 0.6, rotate: -8 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 14 }}
-            className="relative grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] text-white lg:h-[190px] lg:w-full"
+            className="relative grid h-[clamp(84px,14vw,120px)] w-[clamp(84px,14vw,120px)] shrink-0 place-items-center rounded-[28px] text-white"
             style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${t.color} 45%, ${t.dark} 100%)`, boxShadow: `0 16px 26px rgba(90,80,120,0.14)`, border: '6px solid #fff' }}
           >
-            <Obj name={t.icon} size={96} />
-            <span className="mk-display absolute left-3 top-2 text-[34px]" style={{ textShadow: '0 3px 0 rgba(0,0,0,0.2)' }}>
+            <Obj name={t.icon} size={'62%'} />
+            <span className="mk-display absolute left-2.5 top-1.5 text-[clamp(20px,3vw,28px)]" style={{ textShadow: '0 3px 0 rgba(0,0,0,0.2)' }}>
               {t.no}
             </span>
           </motion.div>
@@ -258,15 +255,9 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
               <div className="h-3 overflow-hidden rounded-full bg-[#ece6f5]">
                 <motion.div className="h-full rounded-full" style={{ background: t.color }} initial={{ width: 0 }} animate={{ width: `${(doneN / acts.length) * 100}%` }} transition={{ duration: 0.8, delay: 0.3 }} />
               </div>
-            </div>
-            <div className="hidden flex-col items-center gap-1 lg:flex">
-              <div className="w-full">
-                <SpeechBubble tail="bottom" text={msg} size="sm" />
-              </div>
-              {cfg.host(allDone ? 'cheer' : 'idle', 120)}
-            </div>
-            <div className="lg:hidden">
-              <SpeechBubble tail="none" text={msg} size="sm" />
+              <p className="mt-2 text-[clamp(13px,1.4vw,16px)] font-bold leading-snug text-[#1b2559]" aria-live="polite">
+                {msg}
+              </p>
             </div>
           </div>
         </aside>
@@ -338,6 +329,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
             })}
           </div>
         </main>
+        </div>
       </div>
     </div>
   )

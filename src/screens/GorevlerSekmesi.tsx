@@ -143,19 +143,47 @@ function GorevSatiri({ g }: { g: Gorev }) {
   )
 }
 
-export function GorevlerSekmesi({ gunluk, haftalik, haftaYildiz, hafta }: { gunluk: Gorev[]; haftalik: Gorev[]; haftaYildiz: number; hafta: string }) {
-  const avatar = useGame((s) => s.avatar)
-  const nickname = useGame((s) => s.nickname)
+export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; haftalik: Gorev[]; hafta: string }) {
   const kalanGun = 7 - Math.floor((Date.now() - new Date(hafta + 'T00:00:00Z').getTime()) / 86400000)
-  const satirlar = [
-    { ben: true, ad: adBenzersiz(nickname || 'Kaşif', KARAKTERLER.map((k) => k.ad)), avatar: '', yildiz: haftaYildiz },
-    ...KARAKTERLER.map((k) => ({ ben: false, ad: k.ad, avatar: k.avatar, yildiz: karakterYildizi(k.ad, hafta) })),
-  ].sort((a, b) => b.yildiz - a.yildiz || (a.ben ? -1 : 1))
   const sayac = (l: Gorev[]) => (
     <span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold" style={{ color: INK }}>
       {l.filter((x) => x.done).length} / {l.length}
     </span>
   )
+  return (
+    <div className="grid gap-[clamp(12px,1.6vw,20px)] lg:grid-cols-2">
+      <Kart baslik="Bugünkü Görevlerim" ikon="memo" sag={sayac(gunluk)}>
+        <ul className="flex flex-col gap-2">
+          {gunluk.map((g) => (
+            <GorevSatiri key={g.anahtar} g={g} />
+          ))}
+        </ul>
+      </Kart>
+      <Kart baslik="Haftalık Görevler" ikon="calendar" sag={sayac(haftalik)}>
+        <ul className="flex flex-col gap-2">
+          {haftalik.map((g) => (
+            <GorevSatiri key={g.anahtar} g={g} />
+          ))}
+        </ul>
+        <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }}>
+          Haftalık görevler pazartesi yenilenir · {kalanGun} gün kaldı
+        </p>
+      </Kart>
+    </div>
+  )
+}
+
+/** HAFTANIN SIRALAMASI — Başarılar ekranının üst sekmelerinden biri (kendi verisini kendisi hesaplar) */
+export function HaftaSiralamasi() {
+  const avatar = useGame((s) => s.avatar)
+  const nickname = useGame((s) => s.nickname)
+  const sessions = useGame((s) => s.sessions)
+  const hafta = haftaBasi()
+  const haftaYildiz = sessions.filter((s) => s.date.slice(0, 10) >= hafta).reduce((a, s) => a + s.stars, 0)
+  const satirlar = [
+    { ben: true, ad: adBenzersiz(nickname || 'Kaşif', KARAKTERLER.map((k) => k.ad)), avatar: '', yildiz: haftaYildiz },
+    ...KARAKTERLER.map((k) => ({ ben: false, ad: k.ad, avatar: k.avatar, yildiz: karakterYildizi(k.ad, hafta) })),
+  ].sort((a, b) => b.yildiz - a.yildiz || (a.ben ? -1 : 1))
   const madalya = ['#f5b301', '#9aa3b8', '#c9803a']
   const arkadaslar = useGame((x) => x.arkadaslar)
   const [acik, setAcik] = useState<string | null>(null) // profili açık satırın adı
@@ -165,27 +193,7 @@ export function GorevlerSekmesi({ gunluk, haftalik, haftaYildiz, hafta }: { gunl
   const gorunen = satirlar.map((x, i) => ({ ...x, sira: i + 1 })).filter((x) => kucuk(x.ad).includes(kucuk(ara)))
 
   return (
-    <div className="grid gap-[clamp(10px,1.3vw,20px)] lg:grid-cols-[1.25fr_1fr]">
-      <div className="flex flex-col gap-[clamp(10px,1.3vw,20px)]">
-        <Kart baslik="Bugünkü Görevlerim" ikon="memo" sag={sayac(gunluk)}>
-          <ul className="flex flex-col gap-2">
-            {gunluk.map((g) => (
-              <GorevSatiri key={g.anahtar} g={g} />
-            ))}
-          </ul>
-        </Kart>
-        <Kart baslik="Haftalık Görevler" ikon="calendar" sag={sayac(haftalik)}>
-          <ul className="flex flex-col gap-2">
-            {haftalik.map((g) => (
-              <GorevSatiri key={g.anahtar} g={g} />
-            ))}
-          </ul>
-          <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }}>
-            Haftalık görevler pazartesi yenilenir · {kalanGun} gün kaldı
-          </p>
-        </Kart>
-      </div>
-
+    <div className="mx-auto w-full max-w-[640px]">
       <Kart baslik="Haftanın Sıralaması" ikon="trophy">
         <label className="mb-3 flex items-center gap-2 rounded-full border-2 border-[#b9a8ee] bg-[#f8f5fe] px-3 py-2">
           <Obj name="magnifier" size={22} shadow={false} />

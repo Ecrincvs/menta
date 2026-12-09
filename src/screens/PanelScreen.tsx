@@ -319,7 +319,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </div>
           )}
           {sekme === 'gorevler' && (
-            <GorevlerSekmesi gunluk={gv.gunluk} haftalik={gv.haftalik} haftaYildiz={gv.haftaYildiz} hafta={gv.hafta} />
+            <GorevlerSekmesi gunluk={gv.gunluk} haftalik={gv.haftalik} hafta={gv.hafta} />
           )}
         </div>
       </main>
