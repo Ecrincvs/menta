@@ -35,7 +35,27 @@ function patch(x0, y0, x1, y1) {
     }
   }
 }
-patch(30, 82, 526, 252) // avatar + "Merhaba" balonu
+/** ayna yaması: alanın üst yarısı üstündeki, alt yarısı altındaki görüntünün yansımasıyla dolar (doku korunur, dikey leke olmaz) */
+function patchAyna(x0, y0, x1, y1) {
+  const H = y1 - y0
+  const P = y0 - 1 // üstteki temiz şeridin yüksekliği: gidiş-dönüş (ping-pong) yansıtılır, satır tekrarı (leke) olmaz
+  for (let y = y0; y < y1; y++) {
+    const d = (y - y0) % (2 * P)
+    const ust = d < P ? P - d : d - P
+    // yalnızca en alttaki %8'de alttaki görüntüye yumuşak geçiş (kitap ve yaprakların yansıması oluşmasın)
+    const k = Math.max(0, ((y - y0) / (H - 1) - 0.92) / 0.08)
+    const w = k * k * (3 - 2 * k)
+    const alt = Math.min(HH - 1, y1 + 1)
+    for (let x = x0; x < x1; x++) {
+      const a = px(data, x, ust)
+      const b = px(data, x, alt)
+      const o = px(patched, x, y)
+      // kaynağa da yazılır (yansıma satırları alanın dışında olduğu için güvenli): bu alan bulanıklaştırılmaz
+      for (let c = 0; c < 3; c++) patched[o + c] = data[o + c] = Math.round(data[a + c] * (1 - w) + data[b + c] * w)
+    }
+  }
+}
+patchAyna(30, 82, 526, 252) // avatar + "Merhaba" balonu
 patch(740, 0, 1368, 104) // üst rozetler + zil
 const blurred = await sharp(patched, { raw: info }).blur(9).removeAlpha().raw().toBuffer()
 const soft = await sharp(mask, { raw: { width: HW, height: HH, channels: 1 } }).blur(7).extractChannel(0).raw().toBuffer()

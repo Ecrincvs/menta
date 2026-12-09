@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Odev, OdevSonuc } from '../odev/odev'
 import { adBenzersiz, KARAKTERLER } from '../yarisma/motor'
 import { persist } from 'zustand/middleware'
 import type { Grade, SubjectId } from '../content/types'
@@ -14,6 +15,8 @@ export type Screen =
   /** ana sayfa: eğitim paneli */
   /** MentaClass karşılama sayfası (uygulama bununla açılır) */
   | { name: 'giris' }
+  /** öğretmenin hazırladığı ödevi çözme */
+  | { name: 'odev'; id: string }
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' }
   /** uçan adalı keşif dünyası (menüde: Keşifler) */
   | { name: 'world' }
@@ -83,6 +86,14 @@ interface PersistedState {
   gorevOdul: string[]
   /** arkadaş olunan kaşif karakterleri (ad) — gerçek kişi değildir, veri cihazda kalır */
   arkadaslar: string[]
+  /** girişte seçilen rol: öğretmen ödev hazırlar, öğrenci ödevlerini görür */
+  rol: 'ogrenci' | 'ogretmen'
+  /** bu cihazdaki ödevler (öğretmenin hazırladıkları ve öğrenciye gelenler) */
+  odevler: Odev[]
+  /** çözülen ödevlerin sonuçları: ödev kimliği → sonuç */
+  odevSonuc: Record<string, OdevSonuc>
+  /** öğretmenin öğrenci listesi (adlar; yalnızca bu cihazda) */
+  ogrenciListesi: string[]
   /** turnuva ilerlemesi: `${kategori}-${sınıf}` → geçilen aşama sayısı (0–3) */
   turnuva: Record<string, number>
   /** gün → oynanan saniye (son 14 gün) */
@@ -113,6 +124,11 @@ interface State extends PersistedState {
   /** tamamlanan görevin çiçek ödülünü bir kez verir */
   gorevOdulAl: (anahtar: string, cicek: number) => void
   arkadasDegistir: (ad: string, ekle: boolean) => void
+  setRol: (r: 'ogrenci' | 'ogretmen') => void
+  odevEkle: (o: Odev) => void
+  odevSil: (id: string) => void
+  odevSonucYaz: (id: string, r: OdevSonuc) => void
+  ogrenciListesiYaz: (l: string[]) => void
   /** silent: kutlama göstermeden ver (ilk açılışta eski ilerlemeden gelen rozetler) */
   checkBadges: (silent?: boolean) => void
   /** gösterilmeyi bekleyen yeni rozetler (kalıcı değil) */
@@ -149,6 +165,10 @@ const initial: PersistedState = {
   treasureCount: 0,
   gorevOdul: [],
   arkadaslar: [],
+  rol: 'ogrenci',
+  odevler: [],
+  odevSonuc: {},
+  ogrenciListesi: [],
   turnuva: {},
   usage: {},
   extra: { day: '', min: 0 },
@@ -215,6 +235,12 @@ export const useGame = create<State>()(
         set({ letterIdx: i })
         get().checkBadges()
       },
+      setRol: (r) => set({ rol: r }),
+      // aynı kimlikli ödev yeniden gelirse yerine yazılır (bağlantıya iki kez dokunma); en çok 40 ödev tutulur
+      odevEkle: (o) => set((st) => ({ odevler: [o, ...st.odevler.filter((x) => x.id !== o.id)].slice(0, 40) })),
+      odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
+      odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
+      ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
       arkadasDegistir: (ad, ekle) => set((st) => ({ arkadaslar: ekle ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar.filter((x) => x !== ad) })),
       gorevOdulAl: (anahtar, cicek) => {
         const st = get()

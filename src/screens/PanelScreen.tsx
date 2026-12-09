@@ -7,16 +7,16 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
-import { Medal } from '../components/Medal'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { Logo } from '../components/Logo'
 import { SUBJECTS, subjectOpenFor } from '../content/subjects'
 import { GRADES } from '../content/grades'
 import { dersGirisi } from '../content/yollar'
-import { badgeById, badgesFor, streakDays, type Badge } from '../rewards/badges'
+import { badgesFor, streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
+import { OdevPaneli } from './OdevPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
 
@@ -35,23 +35,12 @@ const KARTLAR: { id: SubjectId; ad: string; bg: string; ink: string; golge: stri
   { id: 'tarih', ad: 'Keşif ve Tarih', bg: '#fbf3dc', ink: '#5c310d', golge: 'rgba(230,170,80,0.30)' },
 ]
 
-function useGenislik() {
-  const [w, setW] = useState(() => window.innerWidth)
-  useEffect(() => {
-    const f = () => setW(window.innerWidth)
-    window.addEventListener('resize', f)
-    return () => window.removeEventListener('resize', f)
-  }, [])
-  return w
-}
-
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const st = useGame()
   const { go, grade, sessions, badges } = st
   const [sekme, setSekme] = useState<PanelSekme>(ilk === 'dersler' ? 'ana' : ilk)
   const [ayar, setAyar] = useState(false)
   const [not, setNot] = useState<string | null>(null)
-  const vw = useGenislik()
 
   // sınıf seçilmeden panel açılmaz
   useEffect(() => {
@@ -89,17 +78,12 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
   // rozetler: son kazanılanlar + sıradaki hedef
   const ctx = { grade, stars: st.stars, letterIdx: st.letterIdx, sessions, gameResults: st.gameResults, owned: st.owned, treasureCount: st.treasureCount }
-  const kazanilan = Object.entries(badges)
-    .sort((a, b) => b[1].localeCompare(a[1]))
-    .map(([id]) => badgeById(id))
-    .filter((b): b is Badge => !!b)
   const bekleyen = badgesFor(grade)
     .filter((b) => !badges[b.id])
     .map((b) => ({ b, p: b.progress(ctx) }))
     .filter((x) => x.p.cur < x.p.target)
     .sort((x, y) => y.p.cur / y.p.target - x.p.cur / x.p.target)
   const hedef = bekleyen[0]
-  const vitrin: { b: Badge; var: boolean }[] = [...kazanilan.slice(0, 3).map((b) => ({ b, var: true })), ...bekleyen.map((x) => ({ b: x.b, var: false }))].slice(0, 3)
 
   const menu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
@@ -209,25 +193,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     </Kutu>
   )
 
-  const rozetPaneli = (
-    <Kutu baslik="Son Kazandığım Rozetler" ikon="medal">
-      <button onClick={tikla(() => go({ name: 'hazine', tab: 'rozet' }))} className="grid w-full grid-cols-3 gap-1" aria-label="Rozetlerimi aç">
-        {vitrin.map(({ b, var: v }) => (
-          <span key={b.id} className="flex flex-col items-center gap-1 text-center">
-            <Medal icon={b.icon} tier={b.tier} earned={v} size={Math.max(56, Math.min(84, vw * 0.058))} />
-            <span className={`text-[clamp(12px,1.15vw,15px)] font-extrabold leading-tight ${v ? '' : 'opacity-50'}`} style={{ color: INK }}>
-              {b.title}
-            </span>
-          </span>
-        ))}
-      </button>
-      {kazanilan.length === 0 && (
-        <p className="mt-2 text-center text-[13px] font-bold" style={{ color: SOFT }}>
-          İlk rozetin için bir etkinlik tamamla!
-        </p>
-      )}
-    </Kutu>
-  )
 
 
   return (
@@ -269,7 +234,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </button>
         </div>
         <div className="relative">
-          <img src={`${ART}/hero-net.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[812/300] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[50%_58%] pc:max-h-[38dvh]" />
+          <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[68%_50%] sm:object-[50%_50%]" />
           {/* uyarı (ör. "Bu ders 4. sınıfta başlıyor"): yalnızca gerektiğinde, resmin altında küçük etiket */}
           {not && (
             <p className="mk-display absolute bottom-3 left-1/2 z-10 w-max max-w-[92%] -translate-x-1/2 rounded-full bg-white/95 px-4 py-1.5 text-center text-[clamp(14px,1.5vw,18px)] text-[#b8302c] shadow-[0_6px_18px_rgba(60,60,90,0.16)]" role="status">
@@ -293,9 +258,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
           {sekme === 'ana' && (
-            <div className="hidden flex-1 items-stretch gap-[clamp(12px,1.6vw,20px)] sm:grid sm:grid-cols-2">
-              {yolculukPaneli}
-              {rozetPaneli}
+            <div className="grid flex-1 items-stretch gap-[clamp(12px,1.6vw,20px)] sm:grid-cols-2">
+              <div className="hidden sm:block">{yolculukPaneli}</div>
+              <OdevPaneli />
             </div>
           )}
           {sekme === 'gorevler' && (

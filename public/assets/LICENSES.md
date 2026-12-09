@@ -24,3 +24,6 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## MentaClass logosu ve giriş sayfası
 - `public/assets/art/logo-tilki.webp`: kullanıcının sağladığı "MentaClass Tilki Logosu" görselinden kesildi (referans: `docs/reference/mentaclass-logo-referans.png`). Giriş sayfası tasarım referansı: `docs/reference/mentaclass-giris-referans.png`.
+
+## Kod kitaplığı: pdf.js
+- Ödevlendirmede öğretmenin yüklediği PDF’ten metin çıkarmak için `pdfjs-dist` 4.10 kullanılır (Mozilla, Apache-2.0, ücretsiz). Dosya yalnızca tarayıcıda okunur; hiçbir yere gönderilmez.

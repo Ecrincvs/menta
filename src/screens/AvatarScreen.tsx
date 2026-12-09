@@ -86,7 +86,7 @@ export function AvatarScreen() {
       <SceneBackground bg={draft.bg} />
 
       {/* başlık */}
-      <header className="absolute left-0 right-0 top-0 z-30 flex items-start gap-3 p-3 sm:p-4 lg:right-auto">
+      <header className="absolute left-0 right-0 top-0 z-30 flex items-start gap-3 p-3 sm:p-4 pc:right-auto">
         <BackButton />
         <div className="mt-1 flex flex-col items-center">
           <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} className="mk-wood rounded-full px-6 py-1.5 sm:px-8">
@@ -94,15 +94,15 @@ export function AvatarScreen() {
           </motion.div>
           <p className="mk-display relative z-10 mt-1.5 rounded-full bg-[#ece6fb] px-4 py-0.5 text-[clamp(12px,1.3vw,16px)] text-[#3a2a8c]">Kendi kaşifini oluştur, tarzını yansıt!</p>
         </div>
-        <div className="ml-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow sm:flex lg:hidden" aria-label={`${coins} çiçek`}>
+        <div className="ml-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow sm:flex pc:hidden" aria-label={`${coins} çiçek`}>
           <Obj name="flower" size={30} shadow={false} />
           <span className="mk-display text-[20px]">{coins}</span>
         </div>
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[104px] z-10 flex flex-col gap-3 px-3 pb-3 lg:top-[118px] lg:flex-row lg:px-4 lg:pb-4">
+      <div className="absolute inset-x-0 bottom-0 top-[104px] z-10 flex flex-col gap-3 px-3 pb-3 pc:top-[118px] pc:flex-row pc:px-4 pc:pb-4">
         {/* sol menü */}
-        <nav aria-label="Kategoriler" className="grid shrink-0 grid-cols-4 gap-1 rounded-[22px] p-1.5 lg:flex lg:w-[178px] lg:flex-col lg:gap-2 lg:self-start lg:p-2" style={{ background: C.panel, border: `3px solid ${C.panelEdge}` }}>
+        <nav aria-label="Kategoriler" className="grid shrink-0 grid-cols-4 gap-1 rounded-[22px] p-1.5 pc:flex pc:w-[178px] pc:flex-col pc:gap-2 pc:self-start pc:p-2" style={{ background: C.panel, border: `3px solid ${C.panelEdge}` }}>
           {CATS.map((c) => {
             const on = cat === c.id
             return (
@@ -114,7 +114,7 @@ export function AvatarScreen() {
                   setCat(c.id)
                 }}
                 aria-pressed={on}
-                className="mk-display flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[clamp(11.5px,3.1vw,15px)] leading-tight transition lg:min-h-[50px] lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-left lg:text-[17px]"
+                className="mk-display flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[clamp(11.5px,3.1vw,15px)] leading-tight transition pc:min-h-[50px] pc:flex-row pc:justify-start pc:gap-2 pc:px-3 pc:text-left pc:text-[17px]"
                 style={
                   on
                     ? { background: '#e6defb', color: '#3a2a8c' }
@@ -122,7 +122,7 @@ export function AvatarScreen() {
                 }
               >
                 <Obj name={c.icon} size={28} shadow={false} />
-                <span className="lg:whitespace-nowrap">{c.label}</span>
+                <span className="pc:whitespace-nowrap">{c.label}</span>
               </motion.button>
             )
           })}
@@ -135,7 +135,7 @@ export function AvatarScreen() {
         <div className="flex min-h-0 flex-1 flex-col gap-3">
           <div className="min-h-0 flex-1 overflow-y-auto pr-1" style={{ scrollbarWidth: 'thin' }}>
             <AnimatePresence mode="wait">
-              <motion.div key={cat} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.18 }} className="grid gap-3 lg:grid-cols-2">
+              <motion.div key={cat} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.18 }} className="grid gap-3 pc:grid-cols-2">
                 {cat === 'genel' && <GeneralPanels draft={draft} set={set} name={name} setName={setName} />}
                 {cat === 'evcil' && <PetPanel draft={draft} set={set} acquire={acquire} has={has} />}
                 {cat === 'ozellik' && <TraitPanel draft={draft} set={set} />}
@@ -144,7 +144,7 @@ export function AvatarScreen() {
             </AnimatePresence>
           </div>
           <div className="flex items-center justify-end gap-3">
-            <div className="mr-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow lg:flex" aria-label={`${coins} çiçek`}>
+            <div className="mr-auto hidden items-center gap-1 rounded-full bg-white/90 py-1 pl-1 pr-3 shadow pc:flex" aria-label={`${coins} çiçek`}>
               <Obj name="flower" size={34} shadow={false} />
               <span className="mk-display text-[22px]">{coins}</span>
             </div>
@@ -205,18 +205,14 @@ function SceneBackground({ bg }: { bg: string }) {
 
 function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: AvatarPose; bump: number; name: string; onTap: () => void }) {
   const pet = useCharacterArt('pet', draft.pet)
-  const size = Math.round(window.innerWidth < 640 ? Math.min(170, window.innerHeight * 0.17) : window.innerWidth < 1024 ? Math.min(280, window.innerHeight * 0.22) : Math.min(300, Math.max(170, window.innerWidth * 0.2), window.innerHeight * 0.42))
+  const W = window.innerWidth, H = window.innerHeight
+  const yanYana = W >= 1024 && W / H >= 1.2
+  const size = Math.round(yanYana ? Math.min(460, W * 0.27, H * 0.52) : W < 640 ? Math.min(180, H * 0.18) : Math.min(380, H * 0.27, W * 0.42))
   return (
-    <section aria-label="Önizleme" className="relative flex shrink-0 flex-col items-center justify-end lg:w-[min(32vw,380px)]">
-      {/* platform */}
-      <div className="absolute bottom-[54px] left-1/2 h-[64px] w-[86%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse at 50% 40%, #d9c8a8 0%, #a8916c 60%, #7a6446 100%)', boxShadow: '0 0 0 5px rgba(255,214,120,0.35), 0 0 40px 10px rgba(255,200,90,0.45)' }} />
-      <motion.div className="absolute bottom-[62px] left-1/2 h-[40px] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ border: '3px solid rgba(255,236,170,0.75)' }} animate={{ opacity: [0.4, 1, 0.4], scale: [0.96, 1.03, 0.96] }} transition={{ duration: 2.4, repeat: Infinity }} />
-      {/* ışık kıvılcımları */}
-      {[0, 1, 2, 3, 4].map((i) => (
-        <motion.span key={i} className="absolute h-2 w-2 rounded-full bg-[#fff3b0]" style={{ left: `${18 + i * 16}%`, bottom: 90 + (i % 3) * 60, boxShadow: '0 0 10px 3px #ffe27a' }} animate={{ y: [0, -30, 0], opacity: [0, 1, 0] }} transition={{ duration: 2.6, delay: i * 0.5, repeat: Infinity }} />
-      ))}
-
-      <div className="relative z-10 flex items-end" style={{ marginBottom: 58 }}>
+    <section aria-label="Önizleme" className="relative flex shrink-0 flex-col items-center justify-end pc:w-[min(34vw,480px)] pc:justify-center">
+      {/* zemin: ayakların altında yumuşak gölge (platform resmi yok) */}
+      <div className="relative z-10 flex items-end" style={{ marginBottom: 52 }}>
+        <span aria-hidden className="pointer-events-none absolute -bottom-[3%] left-1/2 h-[9%] w-[78%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(ellipse at center, rgba(60,40,110,0.28) 0%, rgba(60,40,110,0.12) 45%, rgba(60,40,110,0) 72%)' }} />
         <motion.button key={bump} onClick={onTap} aria-label="Kaşifine dokun" initial={{ scale: 0.94 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
           <Avatar config={draft} pose={pose} size={size} style={{ filter: 'drop-shadow(0 10px 14px rgba(20,0,50,0.35))' }} />
         </motion.button>
@@ -262,7 +258,7 @@ function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: 
 // ───────────────────────── ortak parçalar
 function Panel({ title, icon, children, wide, extra }: { title: string; icon: string; children: ReactNode; wide?: boolean; extra?: ReactNode }) {
   return (
-    <section className={`rounded-[22px] p-3 ${wide ? 'lg:col-span-2' : ''}`} style={{ background: C.panel, border: `3px solid ${C.panelEdge}`, boxShadow: '0 10px 30px rgba(120,90,60,0.10)' }}>
+    <section className={`rounded-[22px] p-3 ${wide ? 'pc:col-span-2' : ''}`} style={{ background: C.panel, border: `3px solid ${C.panelEdge}`, boxShadow: '0 10px 30px rgba(120,90,60,0.10)' }}>
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <h2 className="mk-display flex items-center gap-1.5 rounded-full bg-[#ece6fb] py-0.5 pl-1 pr-3 text-[17px] text-[#1b2559]">
           <Obj name={icon} size={26} shadow={false} />

@@ -21,6 +21,7 @@
     "@react-three/postprocessing": "^3.2.2",
     "chess.js": "^1.4.0",
     "framer-motion": "^14.14.0",
+    "pdfjs-dist": "^4.10.38",
     "postprocessing": "^6.39.6",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

@@ -62,6 +62,8 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const go = useGame((s) => s.go)
   const grade = useGame((s) => s.grade)
   const setNickname = useGame((s) => s.setNickname)
+  const rol = useGame((s) => s.rol)
+  const setRol = useGame((s) => s.setRol)
   const [sekme, setSekme] = useState<'giris' | 'yeni'>('giris')
   const [ad, setAd] = useState('')
   const [eposta, setEposta] = useState('')
@@ -99,6 +101,13 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       <p className="font-medium" style={{ fontSize: f(15.5), marginTop: f(6), marginBottom: f(20), color: SOFT }}>
         {sekme === 'giris' ? 'Öğrenmeye kaldığın yerden devam et.' : 'Takma adını seç, maceraya başla.'}
       </p>
+      <div className="grid grid-cols-2 border-[1.5px] border-[#d5d0ea] bg-[#f6f3fd]" role="radiogroup" aria-label="Kimsin?" style={{ borderRadius: f(16), padding: f(4), gap: f(4), marginBottom: f(14), fontSize: f(15) }}>
+        {([['ogrenci', 'Öğrenciyim'], ['ogretmen', 'Öğretmenim']] as const).map(([id, yazi]) => (
+          <button key={id} type="button" role="radio" aria-checked={rol === id} onClick={() => { sfx('tap'); setRol(id) }} className="font-bold transition" style={{ height: f(38), borderRadius: f(12), background: rol === id ? MOR : 'transparent', color: rol === id ? '#fff' : INK }}>
+            {yazi}
+          </button>
+        ))}
+      </div>
       <form onSubmit={(e) => { e.preventDefault(); gir() }} className="flex flex-col" style={{ gap: f(14) }}>
         {sekme === 'yeni' && (
           <Girdi ikon={D.kisiler} olcek={olcek}>

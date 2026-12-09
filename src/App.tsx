@@ -4,6 +4,8 @@ import { useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
+import { OdevScreen } from './screens/OdevScreen'
+import { odevCoz } from './odev/odev'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
@@ -37,6 +39,7 @@ function screenKey(s: Screen) {
   if (s.name === 'hb-alan') return `hb-alan-${s.alan}`
   if (s.name === 'yol') return `yol-${s.yol}`
   if (s.name === 'ada') return `ada-${s.yol}-${s.ada}`
+  if (s.name === 'odev') return `odev-${s.id}`
   if (s.name === 'mola') return `mola-${s.oyun}-${s.rakip ?? ''}`
   return s.name
 }
@@ -57,6 +60,12 @@ export default function App() {
   // ilk açılış: önceki ilerlemeden hak edilmiş rozetleri sessizce ver (eski kayıtlar için)
   useEffect(() => {
     // QR ile gelindiyse (…/?kod=1234) doğrudan yarışmaya katılma ekranı
+    const om = location.hash.match(/^#odev=([\w-]+)/)
+    if (om) {
+      const o = odevCoz(om[1])
+      if (o) useGame.getState().odevEkle(o)
+      history.replaceState(null, '', location.pathname + location.search)
+    }
     const kod = new URLSearchParams(location.search).get('kod')
     if (kod && /^\d{4,5}$/.test(kod)) {
       history.replaceState(null, '', location.pathname)
@@ -112,6 +121,7 @@ export default function App() {
             <div className="absolute inset-0" style={{ pointerEvents: screen.name === 'world' ? 'none' : 'auto' }} data-screen={screen.name}>
               {screen.name === 'welcome' && <WelcomeScreen />}
               {screen.name === 'giris' && <GirisScreen />}
+              {screen.name === 'odev' && <OdevScreen id={screen.id} />}
               {screen.name === 'grade' && <GradeSelectScreen />}
               {screen.name === 'panel' && <PanelScreen sekme={screen.sekme} />}
               {screen.name === 'world' && <WorldOverlay focus={focus} setFocus={setFocus} />}
