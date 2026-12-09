@@ -220,7 +220,7 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
       <div className="w-[min(760px,92vw)]">
         <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" size={q.prompt.length > 60 ? 'md' : 'lg'} />
       </div>
-      <div className={`flex w-full flex-1 items-center justify-center gap-6 ${q.visual ? 'flex-col md:flex-row' : 'flex-col'}`}>
+      <div className={`flex w-full flex-1 items-center justify-center gap-6 ${q.visual ? 'flex-col gap-[clamp(16px,3vh,40px)] md:landscape:flex-row' : 'flex-col'}`}>
         {q.visual && (
           <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] bg-white/55 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-[2px] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
             <VisualView v={q.visual} />

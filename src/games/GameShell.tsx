@@ -81,7 +81,7 @@ export function GameShell({
 
       <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-4">
         <BackButton onClick={back} label="Oyundan çık" />
-        <div className="mt-2">
+        <div className="mt-1 flex min-w-0 flex-1 justify-center sm:mt-2">
           <WoodSign color="#ff9a2e">{meta.title}</WoodSign>
         </div>
         <Hearts count={hearts} />
@@ -140,10 +140,10 @@ export function GameShell({
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
               className="mk-card relative flex w-[min(820px,96vw)] flex-col items-center gap-4 p-5 pt-10 sm:flex-row sm:items-end sm:p-7 [@media(max-height:560px)]:gap-2 [@media(max-height:560px)]:p-3 [@media(max-height:560px)]:pt-8"
             >
-              <div className="absolute -top-7 left-1/2 -translate-x-1/2">
-                <div className="mk-wood flex items-center gap-2 rounded-2xl px-5 py-1">
+              <div className="absolute -top-7 left-1/2 max-w-[94vw] -translate-x-1/2">
+                <div className="mk-wood flex items-center gap-2 rounded-2xl px-3 py-1 sm:px-5">
                   <Obj name={phase === 'reteach' ? 'bulb' : meta.icon} size={38} />
-                  <span className="mk-title whitespace-nowrap text-[26px]">{phase === 'reteach' ? 'Hatırlayalım!' : intro.title ? `${intro.title}: ${meta.title}` : meta.title}</span>
+                  <span className="mk-title min-w-0 truncate text-[clamp(16px,4.4vw,26px)]">{phase === 'reteach' ? 'Hatırlayalım!' : intro.title ? `${intro.title}: ${meta.title}` : meta.title}</span>
                 </div>
               </div>
               <div className="hidden shrink-0 sm:block">

@@ -147,6 +147,33 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </motion.button>
         )
       })}
+      {/* Yarışma Modu: 5 ders kartının boş bıraktığı 6. yeri doldurur (telefonda 2, tablette 3 sütun); 5 sütunlu geniş ekranda gizli */}
+      <motion.button
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.05 * KARTLAR.length, type: 'spring', stiffness: 240, damping: 22 }}
+        whileHover={{ y: -5 }}
+        whileTap={{ scale: 0.97 }}
+        onClick={tikla(() => go({ name: 'yarisma' }))}
+        aria-label="Yarışma Modu"
+        className="relative flex flex-col overflow-hidden rounded-[26px] border-[3px] text-left lg:hidden"
+        style={{ background: '#fff0c2', borderColor: '#f3d27a', boxShadow: '0 10px 22px rgba(240,180,40,0.30)' }}
+      >
+        <span className="mk-display whitespace-nowrap px-[7%] pt-[7%] text-[clamp(16px,1.75vw,26px)] leading-tight" style={{ color: '#6b4300' }}>
+          Yarışma Modu
+        </span>
+        <span className="relative mt-auto block aspect-[234/136] w-full">
+          <span className="absolute inset-x-[10%] bottom-0 top-[18%] rounded-t-[40%] bg-[#ffe08a]" />
+          <span className="absolute inset-0 grid place-items-center">
+            <Obj name="trophy" size={'46%'} shadow={false} />
+          </span>
+          <span className="absolute left-[14%] top-[20%]"><Obj name="star" size={22} shadow={false} /></span>
+          <span className="absolute right-[15%] top-[34%]"><Obj name="star" size={16} shadow={false} /></span>
+        </span>
+        <span className="absolute bottom-[8%] right-[6%] grid h-[clamp(26px,2.6vw,36px)] w-[clamp(26px,2.6vw,36px)] place-items-center rounded-full bg-white text-[16px] font-black shadow" style={{ color: '#b87400' }} aria-hidden>
+          ›
+        </span>
+      </motion.button>
     </div>
   )
 
@@ -318,8 +345,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
           {sekme !== 'gorevler' && sekme !== 'oyunlar' && dersKartlari}
 
+          {/* geniş ekranda (kare Yarışma kartı gizliyken) geniş Yarışma düğmesi; dar ekranda kare kart var: ikisi birden görünmez */}
           {sekme === 'dersler' && (
-            <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} onClick={tikla(() => go({ name: 'yarisma' }))} className="flex items-center gap-4 rounded-[26px] border-[3px] border-[#8fbdf0] bg-[#d6ebff] p-4 text-left shadow-[0_10px_22px_rgba(90,150,235,0.22)]">
+            <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} onClick={tikla(() => go({ name: 'yarisma' }))} className="hidden items-center gap-4 rounded-[26px] border-[3px] border-[#8fbdf0] lg:flex bg-[#d6ebff] p-4 text-left shadow-[0_10px_22px_rgba(90,150,235,0.22)]">
               <Obj name="trophy" size={64} />
               <span className="flex flex-1 flex-col">
                 <span className="mk-display text-[clamp(20px,2.2vw,28px)] leading-tight">Yarışma Modu</span>

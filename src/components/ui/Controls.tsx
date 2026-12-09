@@ -102,14 +102,14 @@ export function RoundIconButton({
 /** Ekran başlığı plakası: beyaz hap içinde ikon + lacivert başlık (eski ahşap tabelanın yerine) */
 export function WoodSign({ children, icon, color }: { children: ReactNode; icon?: string; color?: string }) {
   return (
-    <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }} className="relative flex items-center">
-      <div className="mk-wood relative flex items-center gap-2.5 rounded-full py-1.5 pl-3 pr-6 sm:pr-8">
+    <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }} className="relative flex min-w-0 max-w-full items-center">
+      <div className="mk-wood relative flex min-w-0 max-w-full items-center gap-2.5 rounded-full py-1.5 pl-3 pr-4 sm:pr-8">
         {icon && (
           <span className="grid h-[clamp(40px,4.4vw,54px)] w-[clamp(40px,4.4vw,54px)] shrink-0 place-items-center rounded-full" style={{ background: color ? `color-mix(in oklab, ${color} 22%, white)` : 'var(--mk-lilac)' }}>
             <Obj name={icon} size={'68%'} shadow={false} />
           </span>
         )}
-        <h1 className="mk-title whitespace-nowrap text-[clamp(22px,3vw,38px)]">{children}</h1>
+        <h1 className="mk-title min-w-0 truncate text-[clamp(17px,3vw,38px)]">{children}</h1>
       </div>
     </motion.div>
   )
@@ -117,14 +117,14 @@ export function WoodSign({ children, icon, color }: { children: ReactNode; icon?
 
 export function Hearts({ count, max = 3 }: { count: number; max?: number }) {
   return (
-    <div className="mk-card flex items-center gap-1 rounded-full px-3 py-1.5" aria-label={`${count} can`}>
+    <div className="mk-card flex shrink-0 items-center gap-0.5 rounded-full px-2 py-1 sm:gap-1 sm:px-3 sm:py-1.5" aria-label={`${count} can`}>
       {Array.from({ length: max }).map((_, i) => (
         <motion.div
           key={i}
           animate={i < count ? { scale: [1, 1.15, 1], opacity: 1, filter: 'grayscale(0)' } : { scale: 0.85, opacity: 0.4, filter: 'grayscale(1)' }}
           transition={{ duration: 0.4 }}
         >
-          <Obj name="heart" size={34} shadow={false} />
+          <Obj name="heart" size={'clamp(22px,6vw,34px)'} shadow={false} />
         </motion.div>
       ))}
     </div>

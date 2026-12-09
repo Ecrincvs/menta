@@ -48,6 +48,15 @@ const Elma = () => (
   </svg>
 )
 
+function Girdi({ ikon, olcek, children }: { ikon: string; olcek: number; children: ReactNode }) {
+  return (
+    <label className="flex items-center border-[1.5px] border-[#d5d0ea] bg-white focus-within:border-[#7b5fe0]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: 15 * olcek, paddingInline: 16 * olcek, gap: 12 * olcek }}>
+      <Ikon d={ikon} boy={20 * olcek} renk="#4a4d78" kalin={1.8} />
+      {children}
+    </label>
+  )
+}
+
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 function Kart({ olcek = 1 }: { olcek?: number }) {
   const go = useGame((s) => s.go)
@@ -72,13 +81,6 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     sfx('tap')
     setNot(`${ne} henüz bağlı değil. Şimdilik “${sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}” düğmesiyle devam edebilirsin.`)
   }
-  const alan: CSSProperties = { height: f(44), borderRadius: f(14), fontSize: f(15), paddingInline: f(16), gap: f(12) }
-  const Girdi = ({ ikon, children }: { ikon: string; children: ReactNode }) => (
-    <label className="flex items-center border-[1.500px] border-[#d5d0ea] bg-white focus-within:border-[#7b5fe0]" style={alan}>
-      <Ikon d={ikon} boy={f(20)} renk="#4a4d78" kalin={1.8} />
-      {children}
-    </label>
-  )
   const giris = 'min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-[#5d6088]'
   const dis: CSSProperties = { height: f(42), borderRadius: f(14), fontSize: f(15), gap: f(12) }
 
@@ -99,14 +101,14 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       </p>
       <form onSubmit={(e) => { e.preventDefault(); gir() }} className="flex flex-col" style={{ gap: f(14) }}>
         {sekme === 'yeni' && (
-          <Girdi ikon={D.kisiler}>
+          <Girdi ikon={D.kisiler} olcek={olcek}>
             <input value={ad} onChange={(e) => setAd(e.target.value.slice(0, 16))} placeholder="Takma adın" aria-label="Takma adın" autoComplete="off" className={giris} />
           </Girdi>
         )}
-        <Girdi ikon={D.posta}>
+        <Girdi ikon={D.posta} olcek={olcek}>
           <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="off" className={giris} />
         </Girdi>
-        <Girdi ikon={D.kilit}>
+        <Girdi ikon={D.kilit} olcek={olcek}>
           <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder="Şifre" aria-label="Şifre" autoComplete="off" className={giris} />
           <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
             <Ikon d={D.goz} boy={f(21)} renk="#4a4d78" kalin={1.8} />
@@ -159,8 +161,8 @@ function useEkran() {
 
 export function GirisScreen() {
   const { w, h } = useEkran()
-  const genis = w >= 900 && w / h >= 1.25
-  return genis ? <Genis w={w} h={h} /> : <Dar />
+  // yatay ekran (bilgisayar, yatay tablet/telefon) → geniş sahne; dik ekran → dik sahne. İkisi de ekrana oranlanır: kaydırma yok.
+  return w / h >= 1.25 ? <Genis w={w} h={h} /> : <Dar w={w} h={h} />
 }
 
 /* ---------------------------------------------------------------- geniş ekran: referansın 1220×941 sahnesi, ekrana oranlı */
@@ -190,9 +192,9 @@ function Genis({ w, h }: { w: number; h: number }) {
 
         {/* başlık + özellikler */}
         <h1 className="mk-display" style={{ ...p(139, 200), fontSize: 51, lineHeight: '54px', whiteSpace: 'nowrap' }}>
-          Öğrenmeyi
+          Öğrenirken
           <br />
-          maceraya çevir! <span aria-hidden style={{ fontSize: 40 }}>✨</span>
+          eğlen! <span aria-hidden style={{ fontSize: 40 }}>✨</span>
         </h1>
         <p className="font-medium" style={{ ...p(139, 324, 410), fontSize: 18.5, lineHeight: '26px', color: SOFT }}>
           MentaClass ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
@@ -229,46 +231,49 @@ function Genis({ w, h }: { w: number; h: number }) {
   )
 }
 
-/* ---------------------------------------------------------------- dar ekran (telefon / dik tablet): aynı öğeler alt alta, tilki + arka plan görünür */
-function Dar() {
+/* ---------------------------------------------------------------- dik ekran (telefon, dik tablet): 932 birim yüksekliğinde sahne, ekrana oranlanır — kaydırma yok */
+const DH = 932
+function Dar({ w, h }: { w: number; h: number }) {
+  const o = Math.min(w / 430, h / DH)
+  const gw = w / o // sahne genişliği (telefonda 430, tablette daha geniş)
+  const tablet = gw > 560
+  const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
+  const yan = tablet ? 40 : 18
+  // telefonda alt bilgi şeridi yok (yer kartın): kart büyür, giriş alanları rahat dokunulur
+  const bantY = tablet ? 206 : 196
+  const bantH = tablet ? 264 : 204
+  const KO = tablet ? 0.77 : 0.95
+  const kartW = Math.min(gw - 2 * yan, tablet ? 470 : 400)
+  const kartY = bantY + bantH - (tablet ? 26 : 18)
   return (
-    <div className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-[linear-gradient(180deg,#a9c6fd_0%,#c9d3fd_22%,#e6dcfb_48%,#f3ecfd_100%)]" style={{ color: INK }}>
-      <div className="relative mx-auto flex w-[min(620px,100%)] flex-col pb-6 pt-3">
-        <div className="mx-4 mt-1 flex w-max items-center rounded-full border-[1.5px] border-white/80 bg-white/55 py-1.5 pl-3 pr-5 shadow-[0_6px_18px_rgba(80,60,150,0.10)] backdrop-blur-sm" style={{ fontSize: 27 }}>
+    <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(180deg,#a9c6fd_0%,#c9d3fd_20%,#e6dcfb_44%,#f3ecfd_100%)]" style={{ color: INK }}>
+      <div style={{ position: 'absolute', left: 0, top: (h - DH * o) / 2, width: gw, height: DH, transform: `scale(${o})`, transformOrigin: '0 0' }}>
+        <div className="flex w-max items-center rounded-full border-[1.5px] border-white/80 bg-white/55 shadow-[0_6px_18px_rgba(80,60,150,0.10)] backdrop-blur-sm" style={{ ...p(yan, 12), fontSize: 25, padding: '6px 20px 6px 12px' }}>
           <Logo size="ham" />
         </div>
-        <h1 className="mk-display mx-4 mt-4 text-[clamp(30px,8.4vw,46px)] leading-[1.08]">
-          Öğrenmeyi
+        <h1 className="mk-display" style={{ ...p(yan, 80), fontSize: tablet ? 40 : 34, lineHeight: tablet ? '44px' : '38px', whiteSpace: 'nowrap' }}>
+          Öğrenirken
           <br />
-          maceraya çevir! <span aria-hidden>✨</span>
+          eğlen! <span aria-hidden>✨</span>
         </h1>
-        <p className="mx-4 mt-2 text-[clamp(14px,3.9vw,17px)] font-medium leading-snug" style={{ color: SOFT }}>
+        <p className="font-medium" style={{ ...p(yan, tablet ? 174 : 160, Math.min(gw - 2 * yan, 520)), fontSize: tablet ? 16 : 14, lineHeight: tablet ? '22px' : '19px', color: SOFT }}>
           MentaClass ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
         </p>
-        {/* tilki + arka plan: kullanıcının resminden, tam genişlikte */}
-        <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="-mt-2 block aspect-[1000/560] w-full object-cover" style={solmaz('linear-gradient(180deg,transparent 0,#000 16%,#000 100%)')} />
-        <div className="relative mx-4 -mt-[7%]">
-          <Kart />
+        {/* tilki + arka plan: tam genişlikte bant */}
+        <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="object-cover" style={{ ...p(0, bantY, gw, bantH), objectPosition: '42% 78%', maxWidth: 'none', ...solmaz('linear-gradient(180deg,transparent 0,#000 18%,#000 100%)') }} />
+        <div style={p((gw - kartW) / 2, kartY, kartW)}>
+          <Kart olcek={KO} />
         </div>
-        <ul className="mx-4 mt-4 flex flex-wrap gap-2">
-          {OZELLIK.map(([d, yazi]) => (
-            <li key={yazi} className="flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-4 text-[14px] font-bold">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-white"><Ikon d={d} boy={19} /></span>
-              {yazi}
-            </li>
-          ))}
-        </ul>
-        <ul className="mx-4 mt-4 grid grid-cols-2 gap-2.5">
+        {tablet && (
+        <ul className="grid grid-cols-4" style={p(yan - 6, DH - 46, gw - 2 * yan + 12, 40)}>
           {ALT.map(([d, a, b]) => (
-            <li key={a} className="flex items-center gap-2.5 rounded-[18px] bg-white/80 px-3 py-2.5">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f1edfb]"><Ikon d={d} boy={22} kalin={1.8} /></span>
-              <span className="text-[13.5px] leading-tight">
-                <span className="block font-medium" style={{ color: SOFT }}>{a}</span>
-                <span className="block font-bold">{b}</span>
-              </span>
+            <li key={a} className="flex flex-col items-center text-center" style={{ fontSize: tablet ? 12 : 10.5, lineHeight: tablet ? '15px' : '13px' }}>
+              <Ikon d={d} boy={tablet ? 22 : 18} kalin={1.8} />
+              <span className="font-bold" style={{ whiteSpace: 'nowrap' }}>{a} {b}</span>
             </li>
           ))}
         </ul>
+        )}
       </div>
     </div>
   )
