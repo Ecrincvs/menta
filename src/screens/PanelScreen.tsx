@@ -49,7 +49,7 @@ function useGenislik() {
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<PanelSekme>(ilk)
+  const [sekme, setSekme] = useState<PanelSekme>(ilk === 'dersler' ? 'ana' : ilk)
   const [ayar, setAyar] = useState(false)
   const [not, setNot] = useState<string | null>(null)
   const vw = useGenislik()
@@ -83,7 +83,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const gv = useGorevler(
     KARTLAR.filter((k) => subjectOpenFor(k.id, grade)).map((k) => ({ id: k.id, ad: k.ad })),
     dersAc,
-    () => setSekme('dersler'),
+    () => setSekme('ana'),
   )
   const gorevler = gv.gunluk
   const bitti = gorevler.filter((g) => g.done).length
@@ -104,7 +104,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
   const menu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
-    { id: 'dersler', ad: 'Dersler', ikon: <IkonKitap />, aktif: sekme === 'dersler', ac: () => setSekme('dersler') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
     { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', ac: () => setSekme('oyunlar') },
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
@@ -279,7 +278,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           ))}
         </nav>
         {gm && (
-          <button onClick={tikla(() => setSekme('dersler'))} className="relative z-10 mx-[10%] mt-4 flex items-center justify-between rounded-full border-2 border-[#b9a8ee] bg-white px-4 py-2 text-[14px] font-extrabold" aria-label={`Sınıf: ${gm.label}. Değiştir`}>
+          <button onClick={tikla(() => go({ name: 'grade' }))} className="relative z-10 mx-[10%] mt-4 flex items-center justify-between rounded-full border-2 border-[#b9a8ee] bg-white px-4 py-2 text-[14px] font-extrabold" aria-label={`Sınıf: ${gm.label}. Değiştir`}>
             <span>{gm.label}</span>
             <span style={{ color: SOFT }}>Seviye {lv.level}</span>
           </button>
@@ -290,8 +289,11 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       {/* ------------------------------------------------ içerik */}
       <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden pb-[84px] md:pb-5">
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
-        <div className="flex items-center px-3 py-2 md:hidden">
+        <div className="flex items-center justify-between px-3 py-2 md:hidden">
           <Logo size="sm" />
+          <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="rounded-full border-2 border-[#b9a8ee] bg-white px-3 py-1 text-[13px] font-extrabold" style={{ color: INK }}>
+            {gm?.label ?? 'Sınıf'}
+          </button>
         </div>
         <div className="relative">
           <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full object-cover object-[66%_50%] md:object-[72%_50%]" />
@@ -317,36 +319,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         </div>
 
         <div className="relative z-10 mt-[58px] flex flex-col md:-mt-[clamp(6px,1.2vw,18px)] gap-[clamp(12px,1.6vw,24px)] px-[clamp(10px,1.8vw,26px)]">
-          {sekme === 'dersler' && (
-            <Kutu baslik="Sınıfım" ikon="school">
-              <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Sınıf seç">
-                {GRADES.map((g) => {
-                  const aktif = g.grade === grade
-                  return (
-                    <button
-                      key={g.grade}
-                      role="radio"
-                      aria-checked={aktif}
-                      aria-label={g.label}
-                      onClick={() => {
-                        if (aktif) return
-                        sfx('unlock')
-                        st.setGrade(g.grade)
-                      }}
-                      className={`mk-display rounded-[18px] py-2 text-[clamp(16px,1.6vw,22px)] ${aktif ? 'border-2 border-[#3a2a8c] bg-[#5b3fd6] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)]' : 'border-2 border-[#b9a8ee] bg-white text-[#1b2559]'}`}
-                    >
-                      {g.label}
-                    </button>
-                  )
-                })}
-              </div>
-            </Kutu>
-          )}
-
           {sekme !== 'gorevler' && sekme !== 'oyunlar' && dersKartlari}
 
           {/* geniş ekranda (kare Yarışma kartı gizliyken) geniş Yarışma düğmesi; dar ekranda kare kart var: ikisi birden görünmez */}
-          {sekme === 'dersler' && (
+          {sekme === 'ana' && (
             <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.98 }} onClick={tikla(() => go({ name: 'yarisma' }))} className="hidden items-center gap-4 rounded-[26px] border-[3px] border-[#8fbdf0] lg:flex bg-[#d6ebff] p-4 text-left shadow-[0_10px_22px_rgba(90,150,235,0.22)]">
               <Obj name="trophy" size={64} />
               <span className="flex flex-1 flex-col">
@@ -444,12 +420,6 @@ const Svg = ({ children, dolu = false }: { children: ReactNode; dolu?: boolean }
 const IkonEv = () => (
   <Svg dolu>
     <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
-  </Svg>
-)
-const IkonKitap = () => (
-  <Svg>
-    <path d="M12 6c-2-1.3-4.7-2-8-2v14c3.3 0 6 .7 8 2 2-1.300 4.700-2 8-2V4c-3.300 0-6 .7-8 2z" />
-    <path d="M12 6v14" />
   </Svg>
 )
 const IkonOyun = () => (
