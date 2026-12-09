@@ -56,7 +56,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol } = useGame()
   const cikis = () => {
     void cikisYap()
-    useGame.setState({ screen: { name: 'giris' }, history: [] })
+    useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
   }
   const [gate, setGate] = useState(false)
   const yedekDosya = useRef<HTMLInputElement>(null)

@@ -20,7 +20,7 @@ export const kayitli = (): Record<string, unknown> => {
 export function suz(gelen: Record<string, unknown>, simdiki: Record<string, unknown>, sinirlarDahil = false): Record<string, unknown> {
   const veri: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(simdiki)) {
-    if ((k === 'limits' && !sinirlarDahil) || k === 'hesap' || !(k in gelen)) continue
+    if ((k === 'limits' && !sinirlarDahil) || k === 'hesap' || k === 'oturum' || !(k in gelen)) continue
     const a = tur(v), b = tur(gelen[k])
     if (a === b || a === 'bos' || b === 'bos') veri[k] = gelen[k]
   }

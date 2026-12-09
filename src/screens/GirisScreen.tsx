@@ -65,6 +65,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
 
   const devam = (yeniAd?: string) => {
     sfx('whoosh')
+    useGame.setState({ oturum: true })
     if (yeniAd) {
       setNickname(yeniAd)
       void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
@@ -80,6 +81,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
       if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
       sfx('whoosh')
+      useGame.setState({ oturum: true })
       if (sekme === 'yeni' && ad.trim()) setNickname(ad.trim())
       return go(grade !== null && sekme === 'giris' ? { name: 'panel' } : { name: 'grade' })
     }
@@ -264,10 +266,11 @@ function Dar({ w, h }: { w: number; h: number }) {
   const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
   const yan = tablet ? 40 : 18
   // telefonda alt bilgi şeridi yok (yer kartın): kart büyür, giriş alanları rahat dokunulur
-  const bantY = tablet ? 206 : 196
-  const bantH = tablet ? 216 : 158
-  const KO = tablet ? 0.72 : 1
-  const kartW = Math.min(gw - 2 * yan, tablet ? 470 : 400)
+  // tablet: tilkinin tamamı (kulakları dahil) görünsün diye bant yüksek; kart alta yaslanır, böylece altta boşluk kalmaz
+  const bantY = tablet ? 212 : 196
+  const bantH = tablet ? 300 : 158
+  const KO = tablet ? 0.86 : 1
+  const kartW = Math.min(gw - 2 * yan, tablet ? 580 : 400)
   const kartY = bantY + bantH - (tablet ? 26 : 18)
   return (
     <div className="absolute inset-0 overflow-hidden bg-[linear-gradient(180deg,#a9c6fd_0%,#c9d3fd_20%,#e6dcfb_44%,#f3ecfd_100%)]" style={{ color: INK }}>
@@ -284,8 +287,8 @@ function Dar({ w, h }: { w: number; h: number }) {
           MentaClass ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
         </p>
         {/* tilki + arka plan: tam genişlikte bant */}
-        <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="object-cover" style={{ ...p(0, bantY, gw, bantH), objectPosition: '42% 78%', maxWidth: 'none', ...solmaz('linear-gradient(180deg,transparent 0,#000 18%,#000 100%)') }} />
-        <div style={p((gw - kartW) / 2, kartY, kartW)}>
+        <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="object-cover" style={{ ...p(0, bantY, gw, bantH), objectPosition: tablet ? '42% 62%' : '42% 78%', maxWidth: 'none', ...solmaz(tablet ? 'linear-gradient(180deg,transparent 0,#000 9%,#000 100%)' : 'linear-gradient(180deg,transparent 0,#000 18%,#000 100%)') }} />
+        <div style={tablet ? { position: 'absolute', left: (gw - kartW) / 2, bottom: 60, width: kartW } : p((gw - kartW) / 2, kartY, kartW)}>
           <Kart olcek={KO} />
         </div>
         {tablet && (

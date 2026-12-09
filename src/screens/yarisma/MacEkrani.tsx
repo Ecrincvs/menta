@@ -380,11 +380,11 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
             )}
             {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere] [text-shadow:0_2px_0_rgba(0,0,0,0.25)] ${yaziBoy}`}>{o.label}</span>}
             {dogruMu && (
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[17px] font-black text-[#22a845] shadow sm:h-10 sm:w-10 sm:text-[24px]">
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[17px] font-black text-[#22a845] shadow sm:static sm:h-10 sm:w-10 sm:text-[24px]">
                 ✓
               </motion.span>
             )}
-            {dagilim && <span className="mk-display shrink-0 rounded-full bg-black/25 px-2 py-0.5 text-[14px] sm:px-3 sm:py-1 sm:text-[16px]">{dagilim[i]}</span>}
+            {dagilim && <span className="mk-display absolute bottom-1 right-1.5 shrink-0 rounded-full bg-black/30 px-2 py-0 text-[13px] sm:static sm:bg-black/25 sm:px-3 sm:py-1 sm:text-[16px]">{dagilim[i]}</span>}
           </motion.button>
         )
       })}

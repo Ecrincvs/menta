@@ -92,6 +92,8 @@ interface PersistedState {
   rol: 'ogrenci' | 'ogretmen'
   /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
   hesap: string | null
+  /** bu cihazda giriş yapılmış mı: sayfa yenilenince giriş sayfasına dönülmez ("Hesaptan çık" ile kapanır) */
+  oturum: boolean
   /** bu cihazdaki ödevler (öğretmenin hazırladıkları ve öğrenciye gelenler) */
   odevler: Odev[]
   /** çözülen ödevlerin sonuçları: ödev kimliği → sonuç */
@@ -182,6 +184,7 @@ const initial: PersistedState = {
   arkadaslar: [],
   rol: 'ogrenci',
   hesap: null,
+  oturum: false,
   odevler: [],
   odevSonuc: {},
   ogrenciListesi: [],
@@ -333,7 +336,10 @@ export const useGame = create<State>()(
 )
 
 // açılış: kayıtlı sınıf varsa doğrudan ana sayfa (eğitim paneli), yoksa sınıf seçimi (eski adalı karşılama ekranı atlanır)
-useGame.setState({ screen: { name: 'giris' } })
+{
+  const s0 = useGame.getState()
+  useGame.setState({ screen: s0.oturum ? (s0.grade !== null ? { name: 'panel' } : { name: 'grade' }) : { name: 'giris' } })
+}
 
 // yalnızca geliştirme: uçtan uca testler durumu doğrudan ayarlayabilsin (üretim derlemesinde yok)
 if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __mkStore: typeof useGame }).__mkStore = useGame

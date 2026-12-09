@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { oturumuAc } from './bulut/hesap'
+import { bulutVar, oturumuAc } from './bulut/hesap'
 import { useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
@@ -97,7 +97,13 @@ export default function App() {
     void oturumuAc(sifre).then((d) => {
       const st = useGame.getState()
       if (d === 'sifre') sifre()
-      else if (d === 'acik' && st.screen.name === 'giris') st.go(st.grade !== null ? { name: 'panel' } : { name: 'grade' })
+      // bulut açıkken oturum sunucuda bitmişse (süresi dolmuş, başka yerden çıkılmış) yeniden giriş istenir
+      else if (d === 'yok' && bulutVar && st.oturum) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
+      else if (d === 'acik') {
+        if (!st.oturum) useGame.setState({ oturum: true })
+        const s2 = useGame.getState()
+        if (s2.screen.name === 'giris') s2.go(s2.grade !== null ? { name: 'panel' } : { name: 'grade' })
+      }
     })
   }, [])
 
