@@ -2,7 +2,8 @@
  * EBEVEYN PANELİ (ebeveyn kapısı arkasında).
  * Tüm veriler cihazda tutulur; kişisel bilgi toplanmaz.
  */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { BackButton, CandyButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { useGame } from '../state/store'
@@ -54,7 +55,7 @@ export function ParentScreen() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1100px] gap-4 p-4 md:grid-cols-4">
+      <main className="mx-auto grid max-w-[1100px] grid-cols-2 gap-[clamp(10px,2vw,16px)] p-[clamp(12px,3vw,16px)] md:grid-cols-4 [&>section]:col-span-2 md:[&>section]:col-span-4">
         <Kpi icon="trophy" label="Tamamlanan oyun" value={String(sessions.length)} />
         <Kpi icon="target" label="Ortalama başarı" value={`%${Math.round(avgAcc * 100)}`} />
         <Kpi icon="clock" label="Toplam süre" value={`${totalMin} dk`} />
@@ -62,14 +63,12 @@ export function ParentScreen() {
 
         <ScreenTimeSection />
 
-        <section className="mk-card p-4 md:col-span-2">
-          <h2 className="mk-display mb-3 text-[22px]">Ders performansı</h2>
+        <Bolum baslik="Ders performansı" ikon="target" ozet={`Türkçe %${Math.round(tr.acc * 100)} · Matematik %${Math.round(mat.acc * 100)}`}>
           <Bar label="Türkçe" sub={`${tr.n} oyun`} value={tr.acc} color="var(--mk-red)" />
           <Bar label="Matematik" sub={`${mat.n} oyun`} value={mat.acc} color="var(--mk-purple)" />
-        </section>
+        </Bolum>
 
-        <section className="mk-card p-4 md:col-span-2">
-          <h2 className="mk-display mb-3 text-[22px]">Son 7 gün</h2>
+        <Bolum baslik="Son 7 gün" ikon="calendar" ozet={`${days.reduce((a, d) => a + d.n, 0)} oyun`}>
           <div className="flex h-[120px] items-end gap-2" role="img" aria-label="Son yedi günde oynanan oyun sayısı">
             {days.map((d) => (
               <div key={d.key} className="flex flex-1 flex-col items-center gap-1">
@@ -79,18 +78,16 @@ export function ParentScreen() {
               </div>
             ))}
           </div>
-        </section>
+        </Bolum>
 
-        <section className="mk-card p-4 md:col-span-2">
-          <h2 className="mk-display mb-3 text-[22px]">Beceri ustalığı</h2>
+        <Bolum baslik="Beceri ustalığı" ikon="star" ozet={`${skillRows.length} beceri`}>
           {skillRows.length === 0 && <p className="font-bold text-[var(--mk-ink-soft)]">Henüz veri yok. Birkaç oyun oynandıktan sonra burada görünecek.</p>}
           {skillRows.map((r) => (
             <Bar key={r.key} label={r.label} sub={`Seviye ${r.stat.level} · ${r.stat.correct}/${r.stat.attempts} doğru`} value={r.m} color="var(--mk-green)" />
           ))}
-        </section>
+        </Bolum>
 
-        <section className="mk-card p-4 md:col-span-2">
-          <h2 className="mk-display mb-3 text-[22px]">Zorlanılan konular ve öneriler</h2>
+        <Bolum baslik="Zorlanılan konular ve öneriler" ikon="bulb" ozet={struggling.length ? `${struggling.length} konu` : 'Sorun yok'}>
           {struggling.length === 0 ? (
             <p className="font-bold text-[var(--mk-green-dark)]">Şu an belirgin bir zorlanma görünmüyor. Harika gidiyor!</p>
           ) : (
@@ -106,12 +103,12 @@ export function ParentScreen() {
           <p className="mt-3 text-[13px] font-bold text-[var(--mk-ink-soft)]">
             Önerilen kullanım: günde 15–20 dakika. Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.
           </p>
-        </section>
+        </Bolum>
 
-        <section className="mk-card p-4 md:col-span-4">
-          <h2 className="mk-display mb-2 text-[22px]">Oyunlar</h2>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {GAMES.filter((g) => g.available).map((g) => {
+        <Bolum baslik="Oyunlar" ikon="puzzle" ozet={`${Object.keys(st.gameResults).length} oyun oynandı`}>
+          <div className="grid max-h-[60dvh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            {GAMES.filter((g) => g.available && st.gameResults[g.id]).length === 0 && <p className="font-bold text-[var(--mk-ink-soft)]">Henüz oynanan oyun yok.</p>}
+            {GAMES.filter((g) => g.available && st.gameResults[g.id]).map((g) => {
               const r = st.gameResults[g.id]
               return (
                 <div key={g.id} className="flex items-center gap-3 rounded-xl bg-white/70 p-2">
@@ -124,7 +121,9 @@ export function ParentScreen() {
               )
             })}
           </div>
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+        </Bolum>
+        <Bolum baslik="İlerlemeyi sıfırla" ikon="gear" ozet="Tüm ilerlemeyi siler">
+          <div className="flex flex-wrap items-center gap-3">
             {confirm ? (
               <>
                 <span className="font-black text-[var(--mk-red-dark)]">Tüm ilerleme silinecek. Emin misiniz?</span>
@@ -141,9 +140,37 @@ export function ParentScreen() {
               </CandyButton>
             )}
           </div>
-        </section>
+        </Bolum>
       </main>
     </div>
+  )
+}
+
+/** Açılır bölüm: başlık satırına dokununca içerik açılır/kapanır (uzun sayfa yerine menü) */
+function Bolum({ baslik, ikon, ozet, acikBasla = false, children }: { baslik: string; ikon: string; ozet?: string; acikBasla?: boolean; children: ReactNode }) {
+  const [acik, setAcik] = useState(acikBasla)
+  return (
+    <section className="mk-card overflow-hidden md:col-span-4">
+      <button onClick={() => setAcik((a) => !a)} aria-expanded={acik} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-[#ece6fb]">
+          <Obj name={ikon} size={26} shadow={false} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="mk-display block text-[clamp(17px,2.2vw,22px)] leading-tight">{baslik}</span>
+          {ozet && <span className="block truncate text-[13px] font-bold text-[var(--mk-ink-soft)]">{ozet}</span>}
+        </span>
+        <span className="mk-display grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3effd] text-[16px] transition" style={{ transform: acik ? 'rotate(180deg)' : undefined }} aria-hidden>
+          ▾
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {acik && (
+          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="px-4 pb-4 pt-1">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   )
 }
 
@@ -163,11 +190,8 @@ function ScreenTimeSection() {
   const maxMin = Math.max(limits.dailyMin || 0, 10, ...days.map((d) => d.min))
 
   return (
-    <section className="mk-card p-4 md:col-span-4" aria-labelledby="st-h">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="st-h" className="mk-display text-[22px]">
-          Ekran süresi
-        </h2>
+    <Bolum baslik="Ekran süresi" ikon="clock" ozet={`Bugün ${used} dk`}>
+      <div className="mb-3">
         <p className="text-[14px] font-bold text-[var(--mk-ink-soft)]">Oyun ortasında kesilmez: mola ve süre sonu, açık oyun bitince gösterilir.</p>
       </div>
       <div className="grid gap-5 md:grid-cols-2">
@@ -206,7 +230,7 @@ function ScreenTimeSection() {
           )}
         </div>
       </div>
-    </section>
+    </Bolum>
   )
 }
 
