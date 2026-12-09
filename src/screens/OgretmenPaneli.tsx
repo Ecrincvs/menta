@@ -184,7 +184,7 @@ function Ogrencilerim() {
                             </>
                           ) : (
                             <p className="text-[13.5px] font-bold" style={{ color: SOFT }}>
-                              Bu öğrenciden henüz rapor gelmedi. Öğrenci kendi cihazında “İlerleme raporu gönder”e dokunup bağlantıyı sana yollamalı.
+                              Bu öğrenciden henüz rapor gelmedi. Öğrenci kendi cihazında “Öğretmenime gönder”e dokunup bağlantıyı sana yollamalı.
                             </p>
                           )}
                           <div className="flex flex-wrap gap-2">
@@ -226,7 +226,7 @@ function Ogrencilerim() {
             <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="flex flex-col gap-1.5 overflow-hidden">
               {[
                 'Öğrenciyi, uygulamada kullandığı takma adla listeye ekle.',
-                'Öğrenci kendi cihazında ana sayfadaki “Ödevlerim” kutusundan “İlerleme raporu gönder”e dokunur.',
+                'Öğrenci kendi cihazında ödevi bitirince ya da “Ödevlerim” kutusunda “Öğretmenime gönder”e dokunur.',
                 'Oluşan bağlantıyı (ya da rapor dosyasını) sana mesajla gönderir.',
                 'Bağlantıya dokununca ya da “Rapor dosyası aç” ile dosyayı seçince öğrencinin satırı güncellenir.',
                 'Satıra dokununca başarı yüzdesini, derslere göre ilerlemesini ve ödev sonuçlarını görürsün.',

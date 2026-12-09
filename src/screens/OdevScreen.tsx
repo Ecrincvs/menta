@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useGame } from '../state/store'
 import { BackButton } from '../components/ui/Controls'
 import { cevapEsit, puanla } from '../odev/odev'
+import { ogretmeneGonder } from '../odev/raporGonder'
 import { sfx } from '../audio/sfx'
 
 const INK = '#1b2559'
@@ -14,7 +15,7 @@ const SOFT = '#5b6486'
 const MOR = '#5b3fd6'
 
 export function OdevScreen({ id }: { id: string }) {
-  const { odevler, odevSonuc, odevSonucYaz, back, nickname } = useGame()
+  const { odevler, odevSonuc, odevSonucYaz, back } = useGame()
   const o = odevler.find((x) => x.id === id)
   const onceki = odevSonuc[id]
   const [no, setNo] = useState(0)
@@ -51,19 +52,8 @@ export function OdevScreen({ id }: { id: string }) {
     setBitti(false)
     setNot('')
   }
-  const paylas = async () => {
-    if (!sonuc) return
-    const metin = `MentaClass ödev sonucu\nÖğrenci: ${nickname}\nÖdev: ${o.baslik}\n${sonuc.puanlanan ? `Doğru: ${sonuc.dogru} / ${sonuc.puanlanan}` : 'Tamamlandı'}\n` + o.sorular.map((q, i) => `${i + 1}) ${typeof sonuc.cevaplar[i] === 'number' ? (q.secenekler?.[sonuc.cevaplar[i] as number] ?? '-') : (sonuc.cevaplar[i] ?? '-')}`).join('\n')
-    try {
-      if (navigator.share) await navigator.share({ title: 'Ödev sonucu', text: metin })
-      else {
-        await navigator.clipboard.writeText(metin)
-        setNot('Sonuç kopyalandı; öğretmenine mesajla gönderebilirsin.')
-      }
-    } catch {
-      setNot('Paylaşılamadı; sonucu öğretmenine ekrandan gösterebilirsin.')
-    }
-  }
+  // sonuç düz yazı olarak değil, öğretmenin paneline işlenen bağlantı olarak gönderilir
+  const paylas = async () => setNot(await ogretmeneGonder())
   const dogruMu = (i: number): boolean | null => {
     const q = o.sorular[i], v = gosterilen[i]
     if (q.secenekler) return q.dogru === undefined ? null : v === q.dogru
@@ -124,7 +114,7 @@ export function OdevScreen({ id }: { id: string }) {
                   <p className="mt-1 text-[15px] font-bold" style={{ color: SOFT }}>Cevapların kaydedildi; öğretmenin okuyacak.</p>
                 )}
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
-                  <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Sonucu paylaş</button>
+                  <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Öğretmenime gönder</button>
                   <button onClick={tekrar} className="min-h-[46px] rounded-full border-2 border-[#b9a8ee] bg-white px-5 text-[15px] font-extrabold">Tekrar çöz</button>
                 </div>
                 {not && <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}

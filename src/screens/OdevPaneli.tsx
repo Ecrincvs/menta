@@ -11,10 +11,7 @@ import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { odevCoz, odevKodla, type Odev, type OdevSoru } from '../odev/odev'
 import { sfx } from '../audio/sfx'
-import { raporKodla, type Rapor } from '../odev/rapor'
-import { gameById } from '../content/games'
-import { SUBJECTS } from '../content/subjects'
-import { levelFromXp } from '../learning/mastery'
+import { ogretmeneGonder } from '../odev/raporGonder'
 
 const INK = '#1b2559'
 const SOFT = '#5b6486'
@@ -34,8 +31,8 @@ const NASIL_OGRETMEN = [
 const NASIL_OGRENCI = [
   'Öğretmeninin gönderdiği ödev bağlantısına dokun ya da “Ödev dosyası aç” ile dosyayı seç.',
   'Ödev bu listede görünür; üstüne dokunup soruları cevapla.',
-  'Bitirince sonucunu görürsün ve “Sonucu paylaş” ile öğretmenine gönderebilirsin.',
-  '“İlerleme raporu gönder” ile öğretmenine ne kadar ilerlediğini (yıldızların, tamamladığın etkinlikler, ödev sonuçların) gönderirsin.',
+  'Bitirince sonucunu görürsün. “Öğretmenime gönder”e dokun ve çıkan bağlantıyı öğretmenine yolla.',
+  'Öğretmenin bağlantıya dokununca ödev sonucun ve ilerlemen (yıldızların, tamamladığın etkinlikler) onun paneline işlenir.',
 ]
 
 function Kutu({ baslik, ikon, sag, children }: { baslik: string; ikon: string; sag?: ReactNode; children: ReactNode }) {
@@ -89,41 +86,7 @@ export function OdevPaneli() {
 /* ================================================================ ÖĞRENCİ */
 function OgrenciKutusu() {
   const { odevler, odevSonuc, odevEkle, go } = useGame()
-  /** öğretmene gönderilecek ilerleme özeti (takma ad + sayılar) */
-  const raporGonder = async () => {
-    const st = useGame.getState()
-    const dersler: Record<string, number> = {}
-    for (const id of Object.keys(st.gameResults)) {
-      const d = gameById(id)?.subject
-      if (!d) continue
-      const ad = SUBJECTS.find((x) => x.id === d)?.short ?? d
-      dersler[ad] = (dersler[ad] ?? 0) + 1
-    }
-    const hafta = new Date(Date.now() - 7 * 86400000).toISOString()
-    const son = st.sessions.filter((x) => x.date >= hafta)
-    const r: Rapor = {
-      ad: st.nickname, sinif: st.grade, tarih: new Date().toISOString(), yildiz: st.stars, seviye: levelFromXp(st.xp).level,
-      etkinlik: Object.keys(st.gameResults).length, dersler,
-      hafta: { oyun: son.length, dakika: Math.round(son.reduce((a, x) => a + x.seconds, 0) / 60) },
-      basari: st.sessions.length ? Math.round((st.sessions.reduce((a, x) => a + x.accuracy, 0) / st.sessions.length) * 100) : 0,
-      odevler: st.odevler.filter((o) => st.odevSonuc[o.id]).map((o) => ({ id: o.id, baslik: o.baslik, dogru: st.odevSonuc[o.id].dogru, puanlanan: st.odevSonuc[o.id].puanlanan, tarih: st.odevSonuc[o.id].tarih })),
-    }
-    const link = `${location.origin}${location.pathname}#rapor=${raporKodla(r)}`
-    try {
-      if (navigator.share) await navigator.share({ title: 'MentaClass ilerleme raporu', text: `${r.ad} · ilerleme raporu`, url: link })
-      else {
-        await navigator.clipboard.writeText(link)
-        setNot('Rapor bağlantısı kopyalandı; öğretmenine mesajla gönder.')
-      }
-    } catch {
-      // paylaşım ya da pano kullanılamıyorsa dosya olarak indir
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(r)], { type: 'application/json' }))
-      a.download = `${r.ad.replace(/[^\p{L}\p{N}]+/gu, '-') || 'ogrenci'}-rapor.mentarapor`
-      a.click()
-      setNot('Rapor dosyası indirildi; öğretmenine gönder.')
-    }
-  }
+  const raporGonder = async () => setNot(await ogretmeneGonder())
   const [not, setNot] = useState('')
   const dosya = useRef<HTMLInputElement>(null)
   const benim = odevler // bu cihaza gelen bütün ödevler (bağlantı ya da dosyayla eklenenler)
@@ -165,7 +128,7 @@ function OgrenciKutusu() {
         )}
         <div className="mt-auto flex flex-wrap items-center gap-2">
           <button onClick={() => dosya.current?.click()} className={dugme}>Ödev dosyası aç</button>
-          <button onClick={() => void raporGonder()} className={dugme}>İlerleme raporu gönder</button>
+          <button onClick={() => void raporGonder()} className={dugme}>Öğretmenime gönder</button>
           <input ref={dosya} type="file" accept=".mentaodev,.json,application/json" className="hidden" onChange={(e) => { void ac(e.target.files?.[0]); e.target.value = '' }} />
           {not && <span className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</span>}
         </div>
