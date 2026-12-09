@@ -194,7 +194,8 @@ function Genis({ w, h }: { w: number; h: number }) {
   const io = Math.min(o, h / SH) // resimle aynı ölçek; yalnızca çok geniş ekranda yüksekliğe sığdırılır
   const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
   const gw = w / io // içerik sahnesinin genişliği (sahne biriminde)
-  const KO = 1.3 // kart ölçeği
+  // kart ölçeği: geniş ekranda büyür (en çok 1.5), dar yatay ekranda (4:3 tablet) sığacak kadar küçülür
+  const KO = Math.max(1.1, Math.min(1.5, (gw - 712 - 44) / 388))
   // alt şeridin kenar boşlukları: resmin köşelerindeki bitkilere girmesin
   const kartX = Math.max(712, Math.min(gw - 388 * KO - 96, 1070))
   const altSol = 262
@@ -227,7 +228,7 @@ function Genis({ w, h }: { w: number; h: number }) {
           ))}
         </ul>
 
-        <div style={p(kartX, 104, 388 * KO)}>
+        <div style={p(kartX, 84, 388 * KO)}>
           <Kart olcek={KO} />
         </div>
 
@@ -261,7 +262,7 @@ function Dar({ w, h }: { w: number; h: number }) {
   // telefonda alt bilgi şeridi yok (yer kartın): kart büyür, giriş alanları rahat dokunulur
   const bantY = tablet ? 206 : 196
   const bantH = tablet ? 216 : 158
-  const KO = tablet ? 0.72 : 0.93
+  const KO = tablet ? 0.72 : 1
   const kartW = Math.min(gw - 2 * yan, tablet ? 470 : 400)
   const kartY = bantY + bantH - (tablet ? 26 : 18)
   return (
