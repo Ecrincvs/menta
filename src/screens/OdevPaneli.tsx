@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
-import { odevCoz, odevKodla, type Odev, type OdevSoru } from '../odev/odev'
+import { gecTeslim, kalanGun, odevCoz, odevKodla, sonYazi, type Odev, type OdevSoru } from '../odev/odev'
 import { sfx } from '../audio/sfx'
 import { ogretmeneGonder } from '../odev/raporGonder'
 
@@ -118,6 +118,7 @@ function OgrenciKutusu() {
                       <span className="block text-[12.5px] font-bold" style={{ color: SOFT }}>
                         {o.ogretmen || 'Öğretmen'} · {o.sorular.length} soru · {tarihYaz(o.tarih)}
                       </span>
+                      {o.son && (s ? gecTeslim(o.son, s.tarih) && <span className="block text-[12.5px] font-extrabold text-[#b85f0c]">Geç teslim edildi</span> : <span className="block text-[12.5px] font-extrabold" style={{ color: (kalanGun(o.son) ?? 9) <= 1 ? '#b8302c' : '#5b3fd6' }}>⏰ {sonYazi(o.son)}</span>)}
                     </span>
                     <span className="mk-display shrink-0 rounded-full px-3 py-1.5 text-[13.5px] text-white" style={{ background: s ? '#22a845' : MOR }}>{s ? (s.puanlanan ? `${s.dogru}/${s.puanlanan}` : 'Bitti') : 'Başla'}</span>
                   </button>
@@ -179,7 +180,7 @@ function OgretmenKutusu() {
               <li key={o.id} className="rounded-[18px] border-2 border-[#e6defb] bg-[#f8f5fe] px-3 py-2.5">
                 <span className="block truncate text-[15px] font-extrabold">{o.baslik}</span>
                 <span className="block text-[12.5px] font-bold" style={{ color: SOFT }}>
-                  {o.sorular.length} soru · {o.ogrenciler.length ? o.ogrenciler.join(', ') : 'Tüm öğrenciler'} · {tarihYaz(o.tarih)}
+                  {o.sorular.length} soru · {o.ogrenciler.length ? o.ogrenciler.join(', ') : 'Tüm öğrenciler'} · {tarihYaz(o.tarih)}{o.son ? ` · ⏰ ${sonYazi(o.son)}` : ''}
                 </span>
                 <span className="mt-2 flex flex-wrap gap-1.5">
                   <button onClick={() => { sfx('tap'); setDuzenlenen(o) }} className={dugme} aria-label={`${o.baslik} ödevini düzenle`}>Düzenle</button>
@@ -205,6 +206,7 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
   const { nickname, ogrenciListesi, ogrenciListesiYaz, odevEkle } = useGame()
   const [baslik, setBaslik] = useState(eski?.baslik ?? '')
   const [secili, setSecili] = useState<string[]>(eski?.ogrenciler ?? [])
+  const [son, setSon] = useState(eski?.son ?? '')
   const [yeniAd, setYeniAd] = useState('')
   const [sorular, setSorular] = useState<OdevSoru[]>(eski?.sorular ?? [])
   const [durum, setDurum] = useState<'bos' | 'okuyor' | 'hazir'>(eski ? 'hazir' : 'bos')
@@ -266,7 +268,7 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
       })
       .filter((q) => q.soru || q.gorsel)
     if (!temiz.length) return setHata('Ödevde en az bir soru olmalı.')
-    const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), sorular: temiz }
+    const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), son: son || undefined, sorular: temiz }
     odevEkle(o)
     sfx('correct')
     bitti(o)
@@ -284,6 +286,14 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
             <span className="text-[14px] font-extrabold">1. Ödevin adı</span>
             <input value={baslik} onChange={(e) => setBaslik(e.target.value.slice(0, 80))} placeholder="Örn. Kesirler tekrar" className="min-h-[46px] rounded-[14px] border-2 border-[#d8cff3] px-3 text-[16px] font-semibold outline-none focus:border-[#7b5fe0]" />
           </label>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="odev-son" className="text-[14px] font-extrabold">Son teslim günü <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></label>
+            <div className="flex flex-wrap items-center gap-2">
+              <input id="odev-son" type="date" value={son} onChange={(e) => setSon(e.target.value)} className="min-h-[46px] rounded-[14px] border-2 border-[#d8cff3] px-3 text-[16px] font-semibold outline-none focus:border-[#7b5fe0]" />
+              {son ? <button type="button" onClick={() => setSon('')} className={kucukDugme}>Tarihi kaldır</button> : <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Boş bırakırsan ödev süresiz olur.</span>}
+            </div>
+          </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="text-[14px] font-extrabold">2. Öğrenciler {secili.length ? `(${secili.length} seçili)` : '(seçmezsen herkese)'}</span>

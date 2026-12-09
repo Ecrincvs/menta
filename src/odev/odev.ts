@@ -22,7 +22,30 @@ export interface Odev {
   /** öğretmenin seçtiği öğrenciler (adlar); boşsa herkese */
   ogrenciler: string[]
   tarih: string
+  /** son teslim günü (YYYY-AA-GG); yoksa süresiz */
+  son?: string
   sorular: OdevSoru[]
+}
+
+const gunStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+/** son teslim gününe kalan gün sayısı (0 = bugün, eksi = geçti); tarih yoksa null */
+export function kalanGun(son: string | undefined, simdi = new Date()): number | null {
+  if (!son || !/^\d{4}-\d{2}-\d{2}$/.test(son)) return null
+  const [y, a, g] = son.split('-').map(Number)
+  const bugun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate())
+  return Math.round((new Date(y, a - 1, g).getTime() - bugun.getTime()) / 86400000)
+}
+/** teslim (ISO an) son günden sonra mı yapıldı */
+export const gecTeslim = (son: string | undefined, teslim: string) => !!son && /^\d{4}-\d{2}-\d{2}$/.test(son) && gunStr(new Date(teslim)) > son
+/** öğrenciye/öğretmene gösterilecek kısa süre yazısı */
+export function sonYazi(son: string | undefined, simdi = new Date()): string {
+  const k = kalanGun(son, simdi)
+  if (k === null) return ''
+  if (k < 0) return 'Süresi geçti'
+  if (k === 0) return 'Son gün bugün'
+  if (k === 1) return 'Son gün yarın'
+  const [y, a, g] = son!.split('-').map(Number)
+  return `Son gün ${new Date(y, a - 1, g).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}`
 }
 export interface OdevSonuc {
   tarih: string
@@ -147,7 +170,7 @@ export function odevCoz(veri: string): Odev | null {
       return { soru: kes(s.soru, 600), secenekler: sec && sec.length >= 2 ? sec : undefined, dogru: typeof s.dogru === 'number' && sec && s.dogru >= 0 && s.dogru < sec.length ? s.dogru : undefined, cevap: s.cevap ? kes(s.cevap, 200) : undefined, gorsel: gorselGecerli(s.gorsel) ? s.gorsel : undefined }
     }).filter((s) => s.soru)
     if (!sorular.length) return null
-    return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), sorular }
+    return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), son: typeof j.son === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.son) ? j.son : undefined, sorular }
   } catch {
     return null
   }

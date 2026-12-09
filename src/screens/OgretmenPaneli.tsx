@@ -9,6 +9,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { raporCoz, type Rapor } from '../odev/rapor'
+import { gecTeslim, kalanGun } from '../odev/odev'
 import { OdevPaneli } from './OdevPaneli'
 import { sfx } from '../audio/sfx'
 
@@ -174,7 +175,7 @@ function Ogrencilerim() {
                                         <li key={o.id} className="flex items-center gap-2 rounded-[12px] bg-white px-2.5 py-1.5 text-[13.5px] font-bold">
                                           <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] text-white ${s ? 'bg-[#22a845]' : 'bg-[#ff9a2e]'}`}>{s ? '✓' : '!'}</span>
                                           <span className="min-w-0 flex-1 truncate">{o.baslik}</span>
-                                          <span className="shrink-0" style={{ color: s ? '#1f7a35' : '#b85f0c' }}>{s ? (s.puanlanan ? `${s.dogru} / ${s.puanlanan} doğru` : 'Tamamladı') : 'Yapmadı'}</span>
+                                          <span className="shrink-0 text-right" style={{ color: s ? (gecTeslim(o.son, s.tarih) ? '#b85f0c' : '#1f7a35') : (kalanGun(o.son) ?? 0) < 0 ? '#b8302c' : '#b85f0c' }}>{s ? `${s.puanlanan ? `${s.dogru} / ${s.puanlanan} doğru` : 'Tamamladı'}${gecTeslim(o.son, s.tarih) ? ' · geç' : ''}` : (kalanGun(o.son) ?? 0) < 0 ? 'Yapmadı · süresi geçti' : 'Yapmadı'}</span>
                                         </li>
                                       )
                                     })}

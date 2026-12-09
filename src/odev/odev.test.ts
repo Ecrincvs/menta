@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cevapEsit, odevCoz, odevKodla, puanla, sorulariAyir, type Odev } from './odev'
+import { gecTeslim, kalanGun, sonYazi, cevapEsit, odevCoz, odevKodla, puanla, sorulariAyir, type Odev } from './odev'
 
 describe('ödev — PDF metninden soru ayrıştırma', () => {
   it('numaralı sorular, alt alta şıklar ve satır içi cevap', () => {
@@ -67,5 +67,21 @@ describe('ödev — puanlama ve paylaşım', () => {
     expect(odevCoz(JSON.stringify(o))).toEqual(o)
     expect(odevCoz('bozuk-veri')).toBeNull()
     expect(odevCoz(JSON.stringify({ id: 'x', sorular: [] }))).toBeNull()
+  })
+  it('son teslim günü: kalan gün, yazı ve geç teslim', () => {
+    const simdi = new Date(2026, 11, 9, 15, 0)
+    expect(kalanGun(undefined, simdi)).toBeNull()
+    expect(kalanGun('2026-12-09', simdi)).toBe(0)
+    expect(kalanGun('2026-12-12', simdi)).toBe(3)
+    expect(kalanGun('2026-12-08', simdi)).toBe(-1)
+    expect(sonYazi('2026-12-09', simdi)).toBe('Son gün bugün')
+    expect(sonYazi('2026-12-10', simdi)).toBe('Son gün yarın')
+    expect(sonYazi('2026-12-01', simdi)).toBe('Süresi geçti')
+    expect(sonYazi('2026-12-20', simdi)).toContain('20')
+    expect(gecTeslim('2026-12-09', new Date(2026, 11, 9, 23, 0).toISOString())).toBe(false)
+    expect(gecTeslim('2026-12-09', new Date(2026, 11, 10, 8, 0).toISOString())).toBe(true)
+    expect(gecTeslim(undefined, new Date().toISOString())).toBe(false)
+    expect(odevCoz(odevKodla({ ...o, son: '2026-12-20' }))?.son).toBe('2026-12-20')
+    expect(odevCoz(JSON.stringify({ ...o, son: 'yarin' }))?.son).toBeUndefined()
   })
 })
