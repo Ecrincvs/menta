@@ -6,6 +6,7 @@ import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
 import { OdevScreen } from './screens/OdevScreen'
 import { odevCoz } from './odev/odev'
+import { raporCoz } from './odev/rapor'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
@@ -64,6 +65,13 @@ export default function App() {
     if (om) {
       const o = odevCoz(om[1])
       if (o) useGame.getState().odevEkle(o)
+      history.replaceState(null, '', location.pathname + location.search)
+    }
+    // ilerleme raporu bağlantısı (#rapor=…): öğretmenin cihazında öğrencinin satırı güncellenir
+    const rm = location.hash.match(/^#rapor=([\w-]+)/)
+    if (rm) {
+      const r = raporCoz(rm[1])
+      if (r) useGame.getState().raporEkle(r)
       history.replaceState(null, '', location.pathname + location.search)
     }
     const kod = new URLSearchParams(location.search).get('kod')

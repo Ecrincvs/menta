@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import type { Odev, OdevSonuc } from '../odev/odev'
+import type { Rapor } from '../odev/rapor'
 import { adBenzersiz, KARAKTERLER } from '../yarisma/motor'
 import { persist } from 'zustand/middleware'
 import type { Grade, SubjectId } from '../content/types'
@@ -94,6 +95,8 @@ interface PersistedState {
   odevSonuc: Record<string, OdevSonuc>
   /** öğretmenin öğrenci listesi (adlar; yalnızca bu cihazda) */
   ogrenciListesi: string[]
+  /** öğretmene gelen ilerleme raporları: küçük harfli takma ad → rapor */
+  raporlar: Record<string, Rapor>
   /** turnuva ilerlemesi: `${kategori}-${sınıf}` → geçilen aşama sayısı (0–3) */
   turnuva: Record<string, number>
   /** gün → oynanan saniye (son 14 gün) */
@@ -129,6 +132,9 @@ interface State extends PersistedState {
   odevSil: (id: string) => void
   odevSonucYaz: (id: string, r: OdevSonuc) => void
   ogrenciListesiYaz: (l: string[]) => void
+  /** raporu kaydeder; öğrenci listede yoksa ekler */
+  raporEkle: (r: Rapor) => void
+  raporSil: (anahtar: string) => void
   /** silent: kutlama göstermeden ver (ilk açılışta eski ilerlemeden gelen rozetler) */
   checkBadges: (silent?: boolean) => void
   /** gösterilmeyi bekleyen yeni rozetler (kalıcı değil) */
@@ -169,6 +175,7 @@ const initial: PersistedState = {
   odevler: [],
   odevSonuc: {},
   ogrenciListesi: [],
+  raporlar: {},
   turnuva: {},
   usage: {},
   extra: { day: '', min: 0 },
@@ -241,6 +248,13 @@ export const useGame = create<State>()(
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
+      raporEkle: (r) =>
+        set((st) => {
+          const k = r.ad.toLocaleLowerCase('tr').trim()
+          const var_ = st.ogrenciListesi.some((x) => x.toLocaleLowerCase('tr').trim() === k)
+          return { raporlar: { ...st.raporlar, [k]: r }, ogrenciListesi: var_ ? st.ogrenciListesi : [...st.ogrenciListesi, r.ad].slice(0, 60) }
+        }),
+      raporSil: (k) => set((st) => ({ raporlar: Object.fromEntries(Object.entries(st.raporlar).filter(([a]) => a !== k)) })),
       arkadasDegistir: (ad, ekle) => set((st) => ({ arkadaslar: ekle ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar.filter((x) => x !== ad) })),
       gorevOdulAl: (anahtar, cicek) => {
         const st = get()

@@ -17,6 +17,7 @@ import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
 import { OdevPaneli } from './OdevPaneli'
+import { OgretmenAna } from './OgretmenPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
 
@@ -85,13 +86,16 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     .sort((x, y) => y.p.cur / y.p.target - x.p.cur / x.p.target)
   const hedef = bekleyen[0]
 
-  const menu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
+  // ÖĞRETMEN: görevler, oyunlar ve başarılar yok; panel öğrencilere ve ödevlere ayrılır
+  const ogretmen = st.rol === 'ogretmen'
+  const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
     { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', ac: () => setSekme('oyunlar') },
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
+  const menu = ogretmen ? tumMenu.filter((m) => m.id === 'ana' || m.id === 'profil').map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: true } : m)) : tumMenu
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -242,9 +246,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </p>
           )}
           <div className="absolute right-[2%] top-[clamp(8px,7%,28px)] flex items-center gap-[clamp(6px,0.9vw,14px)]">
-            <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />
-            <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />
-            <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />
+            {!ogretmen && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
+            {!ogretmen && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
+            {!ogretmen && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
             <button onClick={tikla(() => setAyar(true))} aria-label="Ayarlar" className="grid h-[clamp(44px,4.4vw,70px)] w-[clamp(44px,4.4vw,70px)] place-items-center rounded-full bg-white/90 shadow-[0_6px_16px_rgba(60,60,90,0.12)]">
               <Obj name="gear" size={'55%'} shadow={false} />
             </button>
@@ -252,18 +256,26 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         </div>
 
         <div className="relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] pc:-mt-[clamp(6px,1.2vw,18px)]">
-          {sekme !== 'gorevler' && sekme !== 'oyunlar' && dersKartlari}
+          {ogretmen && (
+            <>
+              <OgretmenAna />
+              <h2 className="mk-display -mb-2 mt-1 text-[clamp(17px,1.7vw,22px)]" style={{ color: INK }}>
+                Ders içerikleri <span className="text-[0.75em] font-semibold opacity-70">(etkinliklere göz at)</span>
+              </h2>
+            </>
+          )}
+          {(ogretmen || (sekme !== 'gorevler' && sekme !== 'oyunlar')) && dersKartlari}
 
-          {sekme === 'oyunlar' && <OyunlarSekmesi />}
+          {!ogretmen && sekme === 'oyunlar' && <OyunlarSekmesi />}
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
-          {sekme === 'ana' && (
+          {!ogretmen && sekme === 'ana' && (
             <div className="grid flex-1 items-stretch gap-[clamp(12px,1.6vw,20px)] sm:grid-cols-2">
               <div className="hidden sm:block">{yolculukPaneli}</div>
               <OdevPaneli />
             </div>
           )}
-          {sekme === 'gorevler' && (
+          {!ogretmen && sekme === 'gorevler' && (
             <GorevlerSekmesi gunluk={gv.gunluk} haftalik={gv.haftalik} hafta={gv.hafta} />
           )}
         </div>
