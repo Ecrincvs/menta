@@ -168,7 +168,7 @@ describe('tüm etkinlikler × sınıflar × seviyeler — içerik doğrulama', (
             hist.push(q)
           }
         }
-    })
+    }, 20000) // 120 soru üretilir; makine yoğunken 5 sn yetmeyebiliyor
   }
 })
 

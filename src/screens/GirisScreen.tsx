@@ -7,6 +7,7 @@
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useGame } from '../state/store'
+import { bulutVar, girisYap, kayitOl, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
 
@@ -34,20 +35,6 @@ const D = {
   kisiler: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c.5-3 2.8-4.5 6-4.500s5.5 1.5 6 4.500M16.5 10.500a2.5 2.5 0 1 0 0-5M18 14.800c1.8.5 2.8 1.8 3 4.2',
   kalkan: 'M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6zM9 12l2.2 2.200L15 10',
 }
-const GoogleG = () => (
-  <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden>
-    <path fill="#4285F4" d="M45 24.500c0-1.5-.1-2.900-.4-4.300H24v8.200h11.800c-.5 2.7-2 5-4.3 6.500v5.400h7c4.100-3.8 6.5-9.3 6.5-15.800z" />
-    <path fill="#34A853" d="M24 46c5.900 0 10.8-1.900 14.400-5.300l-7-5.400c-1.900 1.3-4.400 2.100-7.400 2.100-5.7 0-10.5-3.8-12.2-9H4.600v5.600C8.2 41.2 15.5 46 24 46z" />
-    <path fill="#FBBC05" d="M11.8 28.400a13 13 0 0 1 0-8.800V14H4.600a22 22 0 0 0 0 20z" />
-    <path fill="#EA4335" d="M24 10.600c3.2 0 6.100 1.100 8.400 3.300l6.2-6.200C34.8 4.100 29.900 2 24 2 15.5 2 8.2 6.8 4.6 14l7.2 5.600c1.7-5.2 6.5-9 12.2-9z" />
-  </svg>
-)
-const Elma = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="#111" aria-hidden>
-    <path d="M16.7 12.600c0-2.3 1.900-3.400 2-3.5-1.100-1.6-2.8-1.8-3.400-1.8-1.400-.2-2.8.8-3.5.8s-1.900-.8-3.100-.8c-1.6 0-3.100.9-3.900 2.400-1.7 2.900-.4 7.2 1.2 9.5.8 1.100 1.7 2.400 3 2.400 1.2 0 1.6-.8 3.100-.8s1.8.8 3.100.8 2.100-1.100 2.900-2.300c.9-1.3 1.3-2.6 1.3-2.7 0 0-2.6-1-2.7-4zM14.6 5.800c.6-.8 1.100-1.900 1-3-1 0-2.100.6-2.8 1.400-.6.7-1.2 1.8-1 2.900 1.100.1 2.2-.5 2.8-1.300z" />
-  </svg>
-)
-
 function Girdi({ ikon, olcek, children }: { ikon: string; olcek: number; children: ReactNode }) {
   return (
     <label className="flex items-center border-[1.5px] border-[#d5d0ea] bg-white focus-within:border-[#7b5fe0]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: 15 * olcek, paddingInline: 16 * olcek, gap: 12 * olcek }}>
@@ -71,20 +58,53 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const [goster, setGoster] = useState(false)
   const [hatirla, setHatirla] = useState(true)
   const [not, setNot] = useState('')
+  const [mesgul, setMesgul] = useState(false)
+  /** şifre yenileme bağlantısıyla gelindi: yalnızca yeni şifre sorulur */
+  const sifreYenile = useGame((s) => s.screen.name === 'giris' && s.screen.sifre === true)
   const f = (n: number) => n * olcek
 
-  // hesap sunucusu yok: e-posta/şifre saklanmaz ve gönderilmez; uygulama bu cihazdaki kayıtla açılır
-  const gir = () => {
+  const devam = (yeniAd?: string) => {
     sfx('whoosh')
-    if (sekme === 'yeni' && ad.trim()) setNickname(ad.trim())
-    go(grade !== null && sekme === 'giris' ? { name: 'panel' } : { name: 'grade' })
+    if (yeniAd) {
+      setNickname(yeniAd)
+      void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
+    }
+    const g = useGame.getState().grade
+    go(g !== null ? { name: 'panel' } : { name: 'grade' })
   }
-  const bagliDegil = (ne: string) => () => {
+  const gir = async () => {
+    // bulut kapalıysa (yapılandırılmamış): e-posta/şifre kullanılmaz, uygulama bu cihazdaki kayıtla açılır
+    if (!bulutVar) {
+      sfx('whoosh')
+      if (sekme === 'yeni' && ad.trim()) setNickname(ad.trim())
+      return go(grade !== null && sekme === 'giris' ? { name: 'panel' } : { name: 'grade' })
+    }
+    if (mesgul) return
+    if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
+    if (sifreYenile) {
+      setMesgul(true)
+      const r = await yeniSifreKaydet(sifre)
+      setMesgul(false)
+      return r.ok ? devam() : setNot(r.hata ?? '')
+    }
+    if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
+    if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
+    setMesgul(true)
+    setNot('')
+    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre) : await girisYap(eposta, sifre)
+    setMesgul(false)
+    if (!r.ok) return setNot(r.hata ?? '')
+    if (r.onayGerek) return setNot('Hesabın açıldı. E-postana gelen onay bağlantısına dokun, sonra “Giriş Yap” ile gir.')
+    devam(sekme === 'yeni' ? ad.trim() : undefined)
+  }
+  const unuttum = async () => {
     sfx('tap')
-    setNot(`${ne} henüz bağlı değil. Şimdilik “${sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}” düğmesiyle devam edebilirsin.`)
+    if (!bulutVar) return setNot('Şifre yenileme henüz bağlı değil.')
+    if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('Önce e-posta adresini yaz, sonra “Şifremi unuttum”a dokun.')
+    const r = await sifreSifirla(eposta)
+    setNot(r.ok ? 'Şifre yenileme bağlantısı e-postana gönderildi.' : (r.hata ?? ''))
   }
   const giris = 'min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-[#5d6088]'
-  const dis: CSSProperties = { height: f(42), borderRadius: f(14), fontSize: f(15), gap: f(12) }
 
   return (
     <section className="flex w-full flex-col bg-white/90 shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(30)}px ${f(30)}px`, color: INK }} aria-label={sekme === 'giris' ? 'Giriş yap' : 'Hesap oluştur'}>
@@ -108,17 +128,17 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
           </button>
         ))}
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); gir() }} className="flex flex-col" style={{ gap: f(14) }}>
-        {sekme === 'yeni' && (
+      <form onSubmit={(e) => { e.preventDefault(); void gir() }} className="flex flex-col" style={{ gap: f(14) }}>
+        {sekme === 'yeni' && !sifreYenile && (
           <Girdi ikon={D.kisiler} olcek={olcek}>
             <input value={ad} onChange={(e) => setAd(e.target.value.slice(0, 16))} placeholder="Takma adın" aria-label="Takma adın" autoComplete="off" className={giris} />
           </Girdi>
         )}
-        <Girdi ikon={D.posta} olcek={olcek}>
-          <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="off" className={giris} />
-        </Girdi>
+        {!sifreYenile && <Girdi ikon={D.posta} olcek={olcek}>
+          <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="email" className={giris} />
+        </Girdi>}
         <Girdi ikon={D.kilit} olcek={olcek}>
-          <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder="Şifre" aria-label="Şifre" autoComplete="off" className={giris} />
+          <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={sifreYenile ? 'Yeni şifren' : 'Şifre'} aria-label={sifreYenile ? 'Yeni şifren' : 'Şifre'} autoComplete={sekme === 'giris' && !sifreYenile ? 'current-password' : 'new-password'} className={giris} />
           <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
             <Ikon d={D.goz} boy={f(21)} renk="#4a4d78" kalin={1.8} />
           </button>
@@ -128,23 +148,12 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[#6a4fd8]" style={{ width: f(19), height: f(19) }} />
             Beni hatırla
           </label>
-          <button type="button" onClick={bagliDegil('Şifre yenileme')} className="font-medium" style={{ color: MOR }}>
+          <button type="button" onClick={() => void unuttum()} className="font-medium" style={{ color: MOR }}>
             Şifremi unuttum?
           </button>
         </div>
-        <button type="submit" className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985]" style={{ height: f(43), borderRadius: f(22), fontSize: f(16.5), background: MOR, marginTop: f(4) }}>
-          {sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}
-        </button>
-        <div className="flex items-center font-medium" style={{ gap: f(14), fontSize: f(14.5), color: SOFT }}>
-          <span className="h-px flex-1 bg-[#e3dff2]" />
-          veya
-          <span className="h-px flex-1 bg-[#e3dff2]" />
-        </div>
-        <button type="button" onClick={bagliDegil('Google ile giriş')} className="flex items-center justify-center border-[1.500px] border-[#d5d0ea] bg-white font-bold" style={dis}>
-          <GoogleG /> Google ile devam et
-        </button>
-        <button type="button" onClick={bagliDegil('Apple ile giriş')} className="flex items-center justify-center border-[1.500px] border-[#d5d0ea] bg-white font-bold" style={dis}>
-          <Elma /> Apple ile devam et
+        <button type="submit" disabled={mesgul} className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985] disabled:opacity-60" style={{ height: f(43), borderRadius: f(22), fontSize: f(16.5), background: MOR, marginTop: f(4) }}>
+          {mesgul ? 'Bekle…' : sifreYenile ? 'Şifreyi Kaydet' : sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}
         </button>
         {not && (
           <p role="status" className="rounded-[12px] bg-[#f1edfb] px-3 py-2 text-center font-semibold" style={{ fontSize: f(13), color: INK }}>

@@ -16,7 +16,7 @@ export type Screen =
   | { name: 'grade' }
   /** ana sayfa: eğitim paneli */
   /** MentaClass karşılama sayfası (uygulama bununla açılır) */
-  | { name: 'giris' }
+  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' }
@@ -90,6 +90,8 @@ interface PersistedState {
   arkadaslar: string[]
   /** girişte seçilen rol: öğretmen ödev hazırlar, öğrenci ödevlerini görür */
   rol: 'ogrenci' | 'ogretmen'
+  /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
+  hesap: string | null
   /** bu cihazdaki ödevler (öğretmenin hazırladıkları ve öğrenciye gelenler) */
   odevler: Odev[]
   /** çözülen ödevlerin sonuçları: ödev kimliği → sonuç */
@@ -179,6 +181,7 @@ const initial: PersistedState = {
   gorevOdul: [],
   arkadaslar: [],
   rol: 'ogrenci',
+  hesap: null,
   odevler: [],
   odevSonuc: {},
   ogrenciListesi: [],

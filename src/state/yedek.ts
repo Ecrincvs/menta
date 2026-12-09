@@ -7,13 +7,24 @@ import { useGame } from './store'
 
 const ANAHTAR = 'minik-kasifler-v1'
 const tur = (v: unknown) => (Array.isArray(v) ? 'dizi' : v === null ? 'bos' : typeof v)
-const kayitli = (): Record<string, unknown> => {
+export const kayitli = (): Record<string, unknown> => {
   try {
     const j = JSON.parse(localStorage.getItem(ANAHTAR) ?? '') as { state?: Record<string, unknown> }
     return j.state && typeof j.state === 'object' ? j.state : {}
   } catch {
     return {}
   }
+}
+
+/** dışarıdan gelen kayıttan yalnızca tanınan ve türü uyan alanları alır */
+export function suz(gelen: Record<string, unknown>, simdiki: Record<string, unknown>, sinirlarDahil = false): Record<string, unknown> {
+  const veri: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(simdiki)) {
+    if ((k === 'limits' && !sinirlarDahil) || k === 'hesap' || !(k in gelen)) continue
+    const a = tur(v), b = tur(gelen[k])
+    if (a === b || a === 'bos' || b === 'bos') veri[k] = gelen[k]
+  }
+  return veri
 }
 
 export function yedekMetni(): string {
@@ -41,12 +52,7 @@ export function yedekCoz(metin: string, simdiki: Record<string, unknown> = kayit
     const j = JSON.parse(metin) as { mentaYedek?: unknown; tarih?: unknown; veri?: unknown }
     if (!j || j.mentaYedek !== 1 || !j.veri || typeof j.veri !== 'object' || Array.isArray(j.veri)) return null
     const gelen = j.veri as Record<string, unknown>
-    const veri: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(simdiki)) {
-      if (k === 'limits' || !(k in gelen)) continue
-      const a = tur(v), b = tur(gelen[k])
-      if (a === b || a === 'bos' || b === 'bos') veri[k] = gelen[k]
-    }
+    const veri = suz(gelen, simdiki)
     if (!Object.keys(veri).length) return null
     return { tarih: typeof j.tarih === 'string' ? j.tarih.slice(0, 30) : '', ad: typeof veri.nickname === 'string' ? veri.nickname : '', veri }
   } catch {

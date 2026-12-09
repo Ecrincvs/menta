@@ -4,6 +4,7 @@ import { useGame } from '../state/store'
 import { CandyButton } from './ui/Controls'
 import { sfx } from '../audio/sfx'
 import { hasTurkishVoice } from '../audio/speech'
+import { bulutVar, cikisYap } from '../bulut/hesap'
 import { yedekCoz, yedekIndir, yedekYukle, type Yedek } from '../state/yedek'
 
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
@@ -53,7 +54,10 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol } = useGame()
-  const cikis = () => useGame.setState({ screen: { name: 'giris' }, history: [] })
+  const cikis = () => {
+    void cikisYap()
+    useGame.setState({ screen: { name: 'giris' }, history: [] })
+  }
   const [gate, setGate] = useState(false)
   const yedekDosya = useRef<HTMLInputElement>(null)
   const [bekleyen, setBekleyen] = useState<Yedek | null>(null)
@@ -90,7 +94,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             </CandyButton>
           </div>
           {/* yedek: ilerleme yalnızca bu cihazda durduğu için dosyaya alınıp başka cihaza taşınabilir */}
-          <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-[#f3effd] px-3 py-2.5 text-[#1b2559]">
+          {!bulutVar && <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-[#f3effd] px-3 py-2.5 text-[#1b2559]">
             <div className="flex flex-wrap justify-center gap-2">
               <button onClick={() => { sfx('tap'); yedekIndir(); setYedekNot('Yedek dosyası indirildi. Başka cihazda “Yedekten yükle” ile açabilirsin.') }} className="min-h-[42px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14px] font-extrabold transition active:scale-95">İlerlemeyi yedekle</button>
               <button onClick={() => yedekDosya.current?.click()} className="min-h-[42px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14px] font-extrabold transition active:scale-95">Yedekten yükle</button>
@@ -123,7 +127,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               </div>
             )}
             {yedekNot && <p className="text-center text-[13px] font-bold text-[#5b6486]" role="status">{yedekNot}</p>}
-          </div>
+          </div>}
           {/* hesaptan çık: giriş sayfasına döner; ilerleme bu cihazda saklı kalır */}
           <button
             onClick={() => {

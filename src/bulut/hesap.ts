@@ -1,0 +1,223 @@
+/**
+ * GERÇEK HESAP + BULUT EŞİTLEME (Supabase) — e-posta/şifreyle giriş; ilerleme hesaba bağlı saklanır,
+ * aynı e-postayla başka cihazdan girince kaldığı yerden devam eder.
+ *
+ * Yapılandırma: .env.local içinde VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY (bkz. docs/bulut/KURULUM.md).
+ * İkisi de yoksa bulut kapalıdır: uygulama eskisi gibi yalnızca bu cihazdaki kayıtla çalışır.
+ * Anon anahtar herkese açık olacak biçimde tasarlanmıştır; veriyi satır güvenliği (RLS) korur:
+ * her hesap yalnızca kendi satırını okuyup yazabilir (docs/bulut/kurulum.sql).
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { useGame } from '../state/store'
+import { kayitli, suz } from '../state/yedek'
+
+const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
+const ANAHTAR = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
+export const bulutVar = !!(URL_ && ANAHTAR)
+
+let istemci: Promise<SupabaseClient> | null = null
+/** istemci ilk gerektiğinde yüklenir (açılış paketini büyütmez) */
+const al = (): Promise<SupabaseClient> => (istemci ??= import('@supabase/supabase-js').then((m) => m.createClient(URL_!, ANAHTAR!)))
+
+export interface Sonuc {
+  ok: boolean
+  hata?: string
+  /** hesap açıldı ama e-postadaki onay bağlantısına dokunulmalı */
+  onayGerek?: boolean
+}
+
+/** sunucu hata iletilerini çocuğun/velinin anlayacağı Türkçeye çevirir */
+export function hataYazi(e: unknown): string {
+  const m = (e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e)).toLowerCase()
+  if (m.includes('invalid login')) return 'E-posta ya da şifre yanlış.'
+  if (m.includes('already registered') || m.includes('already been registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.'
+  if (m.includes('not confirmed')) return 'Önce e-postana gelen onay bağlantısına dokunmalısın.'
+  if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'Şifre en az 6 karakter olmalı.'
+  if (m.includes('valid email') || m.includes('invalid email') || m.includes('invalid format')) return 'E-posta adresi geçerli görünmüyor.'
+  if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.'
+  if (m.includes('fetch') || m.includes('network') || m.includes('load failed')) return 'İnternete bağlanılamadı. Bağlantını kontrol et.'
+  return 'İşlem yapılamadı. Biraz sonra yeniden dene.'
+}
+
+/* ---------------------------------------------------------------- eşitleme */
+let aktif: string | null = null
+let zaman: ReturnType<typeof setTimeout> | undefined
+let sonGonderilen = ''
+/** buluttaki satırın bildiğimiz son değişiklik anı; null = satır henüz yok */
+let sonGuncel: string | null = null
+let dinleniyor = false
+const ayniAn = (a: string | null, b: string | null) => (a && b ? Date.parse(a) === Date.parse(b) : a === b)
+
+/** buluttaki kaydı bu cihaza yükler; kayıt yoksa false */
+async function cek(uid: string): Promise<boolean> {
+  const b = await al()
+  const { data, error } = await b.from('ilerleme').select('veri,guncel').eq('user_id', uid).maybeSingle()
+  if (error) throw error
+  const gelen = data?.veri as Record<string, unknown> | undefined
+  if (!data || !gelen || typeof gelen !== 'object' || !Object.keys(gelen).length) return false
+  useGame.setState({ ...suz(gelen, kayitli(), true), hesap: uid } as never)
+  sonGuncel = data.guncel as string
+  sonGonderilen = JSON.stringify(kayitli())
+  return true
+}
+
+/**
+ * Değişiklikleri buluta yazar. Yazma koşulludur: satır, bizim bildiğimiz son hâlindeyse güncellenir.
+ * Başka bir cihaz arada daha yeni bir kayıt yazdıysa onun üstüne YAZILMAZ; o kayıt bu cihaza alınır.
+ */
+export async function simdiGonder(): Promise<void> {
+  clearTimeout(zaman)
+  const uid = aktif
+  if (!uid) return
+  const veri = kayitli()
+  const metin = JSON.stringify(veri)
+  if (metin === sonGonderilen) return
+  const b = await al()
+  const yeni = new Date().toISOString()
+  if (sonGuncel === null) {
+    const { error } = await b.from('ilerleme').upsert({ user_id: uid, veri, guncel: yeni })
+    if (error) return
+  } else {
+    const { data, error } = await b.from('ilerleme').update({ veri, guncel: yeni }).eq('user_id', uid).eq('guncel', sonGuncel).select('user_id')
+    if (error) return
+    if (!data || data.length === 0) {
+      await cek(uid)
+      return
+    }
+  }
+  sonGuncel = yeni
+  sonGonderilen = metin
+}
+
+/** öne gelince: başka cihazda ilerleme olduysa onu al */
+async function yenilikVarMi(): Promise<void> {
+  const uid = aktif
+  if (!uid) return
+  try {
+    const b = await al()
+    const { data } = await b.from('ilerleme').select('guncel').eq('user_id', uid).maybeSingle()
+    if (data && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid)
+  } catch {
+    /* çevrimdışı: sonraki denemede */
+  }
+}
+
+/**
+ * Girişten sonra: hesabın buluttaki kaydı varsa bu cihaza yüklenir. Yoksa (yeni hesap) bu cihazdaki
+ * hesapsız ilerleme hesaba aktarılır; cihazdaki ilerleme BAŞKA bir hesaba aitse sıfırdan başlanır.
+ */
+async function esitle(uid: string): Promise<void> {
+  aktif = null
+  sonGuncel = null
+  const st = useGame.getState()
+  if (!(await cek(uid))) {
+    if (st.hesap && st.hesap !== uid) {
+      const rol = st.rol
+      st.resetProgress()
+      useGame.setState({ rol })
+    }
+    useGame.setState({ hesap: uid })
+    sonGonderilen = ''
+  }
+  aktif = uid
+  if (!dinleniyor) {
+    dinleniyor = true
+    // her değişiklikten 4 sn sonra toplu gönder; sekme arka plana geçerken bekletmeden gönder
+    useGame.subscribe(() => {
+      if (!aktif) return
+      clearTimeout(zaman)
+      zaman = setTimeout(() => void simdiGonder(), 4000)
+    })
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') void simdiGonder()
+      else void yenilikVarMi()
+    })
+    window.addEventListener('focus', () => void yenilikVarMi())
+  }
+  await simdiGonder()
+}
+
+/* ---------------------------------------------------------------- hesap işlemleri */
+export async function girisYap(eposta: string, sifre: string): Promise<Sonuc> {
+  try {
+    const b = await al()
+    const { data, error } = await b.auth.signInWithPassword({ email: eposta.trim(), password: sifre })
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    await esitle(data.user.id)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+export async function kayitOl(eposta: string, sifre: string): Promise<Sonuc> {
+  try {
+    const b = await al()
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: location.origin + location.pathname } })
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
+    if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
+    if (!data.session) return { ok: true, onayGerek: true }
+    await esitle(data.user.id)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+export async function sifreSifirla(eposta: string): Promise<Sonuc> {
+  try {
+    const b = await al()
+    const { error } = await b.auth.resetPasswordForEmail(eposta.trim(), { redirectTo: location.origin + location.pathname })
+    return error ? { ok: false, hata: hataYazi(error) } : { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** şifre yenileme bağlantısıyla gelindiğinde yeni şifreyi kaydeder */
+export async function yeniSifreKaydet(sifre: string): Promise<Sonuc> {
+  try {
+    const b = await al()
+    const { data, error } = await b.auth.updateUser({ password: sifre })
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    await esitle(data.user.id)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+export async function cikisYap(): Promise<void> {
+  if (!bulutVar) return
+  try {
+    await simdiGonder()
+    aktif = null
+    const b = await al()
+    await b.auth.signOut()
+  } catch {
+    aktif = null
+  }
+}
+
+/**
+ * Açılış: kayıtlı oturum varsa ilerlemeyi eşitler. Dönen değer:
+ * 'acik' oturum var · 'sifre' şifre yenileme bağlantısıyla gelindi · 'yok' oturum yok / bulut kapalı
+ */
+export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok'> {
+  if (!bulutVar) return 'yok'
+  try {
+    const kurtarma = /type=recovery/.test(location.hash)
+    const b = await al()
+    b.auth.onAuthStateChange((olay) => {
+      if (olay === 'PASSWORD_RECOVERY') sifreYenile()
+    })
+    const { data } = await b.auth.getSession()
+    if (kurtarma) return 'sifre'
+    if (!data.session) return 'yok'
+    await esitle(data.session.user.id)
+    return 'acik'
+  } catch {
+    return 'yok'
+  }
+}

@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { oturumuAc } from './bulut/hesap'
 import { useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
@@ -89,6 +90,15 @@ export default function App() {
   }, [])
   useEffect(() => {
     useGame.getState().checkBadges(true)
+  }, [])
+  // kayıtlı oturum varsa ilerlemeyi buluttan al ve giriş sayfasını atla; şifre yenileme bağlantısıysa yeni şifre sor
+  useEffect(() => {
+    const sifre = () => useGame.setState({ screen: { name: 'giris', sifre: true }, history: [] })
+    void oturumuAc(sifre).then((d) => {
+      const st = useGame.getState()
+      if (d === 'sifre') sifre()
+      else if (d === 'acik' && st.screen.name === 'giris') st.go(st.grade !== null ? { name: 'panel' } : { name: 'grade' })
+    })
   }, [])
 
   useEffect(() => {
