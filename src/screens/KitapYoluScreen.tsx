@@ -22,6 +22,7 @@ function cfgFor(yolId: string): YolConfig | null {
     hostName: y.host === 'robo' ? 'Robo' : 'Fındık',
     doneMsg: y.bitis,
     subject: y.ders,
+    ustBaglanti: y.id === 'tr1' ? { ad: 'Okuma Yazma Yolu', alt: 'Harfleri sırayla öğren: ses, hece, kelime', icon: 'abc', screen: { name: 'okuma-yazma' } } : undefined,
   }
 }
 

@@ -271,7 +271,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </button>
         </div>
         <div className="relative">
-          <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full object-cover pc:max-h-[30dvh] object-[66%_50%] pc:object-[72%_50%]" />
+          <div className="relative overflow-hidden bg-[linear-gradient(100deg,#fff4e2_0%,#fdeede_30%,#e7eefb_62%,#dfe7f8_100%)] aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full pc:max-h-[32dvh]">
+            <img src={`${ART}/hero-net.webp`} alt="" draggable={false} className="absolute right-0 top-0 h-full w-full object-cover object-[50%_66%] sm:w-[64%]" style={{ maskImage: 'linear-gradient(90deg, transparent 0%, #000 16%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 16%)' }} />
+          </div>
           <div className="absolute inset-x-[clamp(12px,3vw,28px)] bottom-0 z-10 flex translate-y-[62%] items-center pc:inset-x-auto pc:bottom-auto pc:left-[2.5%] pc:top-[23%] pc:translate-y-0">
             <button onClick={tikla(() => go({ name: 'avatar' }))} aria-label="Kaşifimi düzenle" className="relative z-10 grid shrink-0 place-items-start overflow-hidden rounded-full border-[5px] border-white bg-[#dcf1ff] shadow-[0_6px_16px_rgba(60,60,90,0.18)]" style={{ width: avatarBoy, height: avatarBoy }}>
               <Avatar config={st.avatar} bust size={avatarBoy} />

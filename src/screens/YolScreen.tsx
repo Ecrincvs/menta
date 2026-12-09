@@ -43,6 +43,8 @@ export interface YolConfig {
   doneMsg: string
   /** verilirse haritanın sonunda dersin serbest oyunlarına (ders ekranı) geçiş gösterilir */
   subject?: SubjectId
+  /** haritanın üstünde gösterilen başka bir yola geçiş (ör. 1. sınıf Türkçede Okuma Yazma Yolu) */
+  ustBaglanti?: { ad: string; alt: string; icon: string; screen: Screen }
 }
 
 function Stars({ n, size = 18 }: { n: number; size?: number }) {
@@ -88,6 +90,29 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
 
 
       <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
+        {cfg.ustBaglanti && (
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => {
+              sfx('whoosh')
+              go(cfg.ustBaglanti!.screen)
+            }}
+            aria-label={cfg.ustBaglanti.ad}
+            className="mx-auto mb-3 flex w-[min(560px,100%)] items-center gap-3 rounded-[26px] border-[3px] border-[#f3b3ae] bg-[#fff1ef] p-2.5 pr-4 text-left shadow-[0_8px_18px_rgba(240,80,74,0.16)]"
+          >
+            <span className="grid h-[clamp(48px,7vw,62px)] w-[clamp(48px,7vw,62px)] shrink-0 place-items-center rounded-[18px] bg-white">
+              <Obj name={cfg.ustBaglanti.icon} size={'70%'} shadow={false} />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="mk-display text-[clamp(18px,2.2vw,24px)] leading-tight text-[#b8302c]">{cfg.ustBaglanti.ad}</span>
+              <span className="text-[clamp(13px,1.4vw,15px)] font-bold leading-snug text-[#1b2559]/75">{cfg.ustBaglanti.alt}</span>
+            </span>
+            <span className="mk-display grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f0504a] text-[20px] text-white" aria-hidden>
+              ›
+            </span>
+          </motion.button>
+        )}
         <p className="mk-display mx-auto mb-3 w-max max-w-full rounded-full bg-white/85 px-4 py-1.5 text-center text-[clamp(14px,1.6vw,18px)] text-[#1b2559] shadow-[0_4px_12px_rgba(70,50,140,0.10)]" aria-live="polite">
           {msg}
         </p>

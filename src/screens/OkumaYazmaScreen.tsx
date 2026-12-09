@@ -2,13 +2,12 @@
  * OKUMA YAZMA YOLU — 1. sınıf için ayrı dünya: kitaptaki harf sırasıyla 29 harf adası.
  * Harfe dokununca o harfin etkinlikleri (HarfScreen) açılır; adanın sonundaki oyun bitince öğrenilen son harf ilerler.
  */
+import { HarfYolu } from '../components/HarfYolu'
 import { motion } from 'framer-motion'
 import { Backdrop } from '../components/Backdrop'
 import { Hud } from '../components/Hud'
 import { BackButton, WoodSign } from '../components/ui/Controls'
-import { SpeechBubble } from '../components/ui/SpeechBubble'
 import { Obj } from '../components/ui/Obj'
-import { Mascot } from '../characters/Mascot'
 import { LETTER_ORDER } from '../content/letters'
 import { upperTR } from '../content/words'
 import { useGame } from '../state/store'
@@ -54,15 +53,14 @@ export function OkumaYazmaScreen() {
         <Hud />
       </header>
 
-      <motion.div className="absolute bottom-0 left-[1%] z-30 hidden w-[240px] flex-col items-start sm:flex" initial={{ x: -200 }} animate={{ x: 0 }} transition={{ type: 'spring', stiffness: 140, damping: 16, delay: 0.3 }}>
-        <div className="mb-2 w-full">
-          <SpeechBubble tail="bottom" text={msg} size="sm" />
-        </div>
-        <Mascot pose="wave" size={180} />
-      </motion.div>
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-4 pb-10 sm:left-[250px] sm:right-4 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
         <div className="mx-auto flex max-w-[980px] flex-col gap-5 pt-2">
+          {/* hangi harfe kadar öğrendin? (okulda işlenen son harfi seçince önceki duraklar açılır) */}
+          <HarfYolu />
+          <p className="mk-display mx-auto w-max max-w-full rounded-full bg-white/85 px-4 py-1.5 text-center text-[clamp(14px,1.6vw,18px)] text-[#1b2559] shadow-[0_4px_12px_rgba(70,50,140,0.10)]" aria-live="polite">
+            {msg}
+          </p>
           {GROUPS.map((g, gi) => {
             const letters = g.letters.split(' ')
             return (

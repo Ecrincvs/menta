@@ -108,10 +108,9 @@ export const yolFor = (ders: SubjectId, sinif: Grade | null) => YOLLAR.find((y) 
 
 /**
  * Dünyada bir ders binasına dokununca açılacak ekran: dersin kitap yolu varsa DOĞRUDAN yol haritası.
- * İstisna: 1. sınıf Türkçe (iki yol + harf seçimi olduğu için ders ekranı) ve yolu olmayan dersler.
+ * 1. sınıf Türkçe de doğrudan Türkçe Temaları Yolu ile açılır; Okuma Yazma Yolu o haritanın üstündeki bağlantıdadır.
  */
 export function dersGirisi(ders: SubjectId, sinif: Grade | null): Screen {
-  if (sinif === 1 && ders === 'turkce') return { name: 'subject', subject: ders }
   if (sinif === 1 && ders === 'matematik') return { name: 'matematik-yolu' }
   if (sinif === 1 && ders === 'hayat') return { name: 'hayat-yolu' }
   const y = yolFor(ders, sinif)
