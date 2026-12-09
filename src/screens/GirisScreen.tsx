@@ -76,7 +76,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     // bulut kapalıysa (yapılandırılmamış): e-posta/şifre kullanılmaz, uygulama bu cihazdaki kayıtla açılır
     if (!bulutVar) {
       // hesap sunucusu bağlanana kadar bilgiler doğrulanamaz; yine de boş geçilmesin
-      if (!/^S+@S+.S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
+      if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
       if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
       if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
       sfx('whoosh')
