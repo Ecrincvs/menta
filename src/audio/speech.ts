@@ -117,10 +117,43 @@ export function cumlelereBol(metin: string): string[] {
   return p.length ? p : temiz ? [temiz] : []
 }
 
+/**
+ * ÇOCUĞA UYGUN SESLENDİRME — metin sese gitmeden önce iki düzeltme yapılır:
+ *  1) Tek başına yazılmış ünsüz harfler Türkçe adıyla okunur ("l harfi" → "le harfi"); yoksa ses "el" gibi İngilizce okur.
+ *  2) Çok kısa parçalar (tek harf, hece, 3 harfe kadar sözcük: "e.", "ı.", "oh.", "ba.") ASLA tek başına seslendirilmez:
+ *     ifadeli ses bunları iç çekme / inleme gibi okuyabiliyor. Kısa parça ya atılır (sonraki cümle zaten söylüyorsa),
+ *     ya sonraki cümleyle birleştirilir, ya da yalnızsa bir taşıyıcı cümleye konur ("e sesi.").
+ */
+const HARF_ADI = new Set(Object.values(LETTER_SOUNDS))
+const harfSayisi = (x: string) => x.replace(/[^\p{L}]/gu, '').length
+const yalin = (x: string) => x.replace(/[.!?…"“”’)\s]+$/u, '').trim()
+const kacis = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+export function guvenliMetin(metin: string): string[] {
+  // 1) tek başına ünsüz harf → Türkçe adı (b → be, l → le, ğ → yumuşak ge)
+  const okunur = metin.replace(/(?<![\p{L}\p{N}])([bcçdfgğhjklmnprsştvyzBCÇDFGĞHJKLMNPRSŞTVYZ])(?![\p{L}\p{N}])/gu,(_, h: string) => LETTER_SOUNDS[h.toLocaleLowerCase('tr')] ?? h)
+  const parcalar = cumlelereBol(okunur)
+  const out: string[] = []
+  for (let i = 0; i < parcalar.length; i++) {
+    const p = parcalar[i]
+    if (harfSayisi(p) > 3) { out.push(p); continue }
+    const kisa = yalin(p)
+    if (!kisa) continue
+    const sonraki = parcalar[i + 1]
+    if (sonraki && harfSayisi(sonraki) > 3) {
+      // sonraki cümle bu sesi/sözcüğü zaten içeriyorsa kısa parça atılır; içermiyorsa virgülle başına eklenir
+      const icerir = new RegExp(`(?<![\\p{L}])${kacis(kisa)}(?![\\p{L}])`, 'iu').test(sonraki)
+      parcalar[i + 1] = icerir ? sonraki : `${kisa}, ${sonraki}`
+      continue
+    }
+    out.push(HARF_ADI.has(kisa.toLocaleLowerCase('tr')) ? `${kisa} sesi.` : `Hadi söyleyelim: ${kisa}.`)
+  }
+  return out
+}
+
 async function seslendir(metin: string, no: number) {
-  // metnin tamamı daha önce tek dosya olarak üretildiyse onu çal (yeniden harcama yok)
-  if (hazir.has(sesAnahtari(metin))) return void (await dosyaCal(sesAnahtari(metin), no))
-  const parcalar = cumlelereBol(metin)
+  const parcalar = guvenliMetin(metin)
+  // metnin tamamı daha önce tek dosya olarak üretildiyse onu çal (yeniden harcama yok) — yalnızca kısa parça içermiyorsa
+  if (parcalar.join(' ') === cumlelereBol(metin).join(' ') && hazir.has(sesAnahtari(metin))) return void (await dosyaCal(sesAnahtari(metin), no))
   const hazirlik = parcalar.map((c) => hazirla(c)) // hepsi birden istenir, sırayla çalınır
   for (let i = 0; i < parcalar.length; i++) {
     if (no !== sira) return

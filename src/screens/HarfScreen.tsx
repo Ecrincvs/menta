@@ -92,7 +92,7 @@ export function HarfScreen({ letter }: { letter: string }) {
             initial={{ scale: 0.6, rotate: -8 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 14 }}
-            onClick={() => speak(`${sound}. ${letter} harfi. Küçük ${letter}, büyük ${U}.`)}
+            onClick={() => speak(`${sound} harfi. Küçük ${sound}, büyük ${sound}.`)}
             aria-label={`${letter} harfinin sesini dinle`}
             className="relative grid h-[150px] w-[150px] shrink-0 place-items-center rounded-[34px] text-white lg:h-[200px] lg:w-full"
             style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${color} 45%, ${dark} 100%)`, boxShadow: `0 16px 26px rgba(90,80,120,0.14)`, border: '6px solid #fff' }}

@@ -1,6 +1,6 @@
 {
  "ses": "fM0UmX0B08tG6kSsMe7F",
- "harcanan": 7455,
+ "harcanan": 7589,
  "dosyalar": {
   "691e67c17381e444": {
    "m": "Kaçıncı sınıftasın? Kartına dokun!",
@@ -1081,6 +1081,22 @@
   "15d44078aa7f9da3": {
    "m": "Tavuklar samanlıkta ne yapıyordu?",
    "k": 33
+  },
+  "e873307e91cccfa3": {
+   "m": "Bugün “l” sesini öğreniyoruz.",
+   "k": 29
+  },
+  "db5912cdb2b11e10": {
+   "m": "Ağzını aç ve söyle: le!",
+   "k": 23
+  },
+  "5dadbb3055ec9f68": {
+   "m": "Bu sesle okuyacağımız kelimeler: Nil, nal, tel, Ela.",
+   "k": 52
+  },
+  "3a2e9d6d17b8846d": {
+   "m": "Adında le sesi olan resmi bul!",
+   "k": 30
   }
  }
 }

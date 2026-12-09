@@ -68,7 +68,14 @@ export function elevenlabsSes() {
     if (liste.harcanan + temiz.length > a.butce) return { durum: 402, govde: { hata: 'butce-doldu', harcanan: liste.harcanan, butce: a.butce } }
     const { ElevenLabsClient } = await import('@elevenlabs/elevenlabs-js')
     const client = new ElevenLabsClient({ apiKey: a.anahtar })
-    const audio = await client.textToSpeech.convert(a.ses, { text: temiz, modelId: a.model, languageCode: 'tr' })
+    // çocuklara yönelik: en kararlı (en az ifadeli) okuma; duygu/üslup katılmaz
+    const istek = { text: temiz, modelId: a.model, languageCode: 'tr' }
+    let audio
+    try {
+      audio = await client.textToSpeech.convert(a.ses, { ...istek, voiceSettings: { stability: 1, style: 0, similarityBoost: 0.8 } })
+    } catch {
+      audio = await client.textToSpeech.convert(a.ses, istek)
+    }
     fs.mkdirSync(KLASOR, { recursive: true })
     const parcalar = []
     for await (const p of Readable.fromWeb(audio)) parcalar.push(p)
