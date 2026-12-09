@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useMemo, useState } from 'react'
-import { useGame, type Quality } from '../state/store'
+import { useGame } from '../state/store'
 import { CandyButton } from './ui/Controls'
 import { sfx } from '../audio/sfx'
 import { hasTurkishVoice } from '../audio/speech'
@@ -8,7 +8,7 @@ import { hasTurkishVoice } from '../audio/speech'
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
   return (
     <motion.div
-      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(30,20,60,0.45)] p-4 backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(30,20,60,0.45)] p-[clamp(12px,4vw,24px)] backdrop-blur-[3px]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -22,7 +22,7 @@ export function Modal({ children, onClose, label }: { children: React.ReactNode;
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.8, y: 20 }}
         transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-        className="mk-card relative w-full max-w-[520px] p-6"
+        className="mk-card relative max-h-[88dvh] w-[min(460px,100%)] overflow-y-auto p-[clamp(14px,3.6vw,24px)]"
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -40,10 +40,10 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
         sfx('tap')
         onChange(!on)
       }}
-      className="flex min-h-[60px] w-full items-center justify-between rounded-2xl bg-white/70 px-4 text-left"
+      className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl bg-white/70 px-4 text-left"
     >
-      <span className="mk-display text-[22px]">{label}</span>
-      <span className={`relative h-9 w-16 rounded-full transition ${on ? 'bg-[var(--mk-green)]' : 'bg-[#d9c7a6]'}`}>
+      <span className="mk-display min-w-0 text-[clamp(16px,4.4vw,21px)]">{label}</span>
+      <span className={`relative h-9 w-16 shrink-0 rounded-full transition ${on ? 'bg-[var(--mk-green)]' : 'bg-[#d9c7a6]'}`}>
         <motion.span layout className="absolute top-1 h-7 w-7 rounded-full bg-white shadow" style={{ left: on ? 32 : 4 }} />
       </span>
     </button>
@@ -52,6 +52,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade } = useGame()
+  const cikis = () => useGame.setState({ screen: { name: 'giris' }, history: [] })
   const [gate, setGate] = useState(false)
   const voiceOk = useMemo(() => hasTurkishVoice(), [])
   return (
@@ -66,7 +67,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         />
       ) : (
         <div className="flex flex-col gap-3">
-          <h2 className="mk-title mb-2 text-center text-[36px]">Ayarlar</h2>
+          <h2 className="mk-title mb-1 text-center text-[clamp(24px,6vw,32px)]">Ayarlar</h2>
           {/* sesli anlatım yalnızca 1. sınıfta vardır */}
           {grade === 1 && <Toggle label="Sesli anlatım" on={settings.voice} onChange={(v) => setSetting('voice', v)} />}
           {grade === 1 && !voiceOk && settings.voice && (
@@ -74,25 +75,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           )}
           <Toggle label="Ses efektleri" on={settings.sfx} onChange={(v) => setSetting('sfx', v)} />
           <Toggle label="Sakin mod (az hareket)" on={settings.calm} onChange={(v) => setSetting('calm', v)} />
-          <Toggle label="3D dünya (deneysel)" on={settings.world3d} onChange={(v) => setSetting('world3d', v)} />
-          <div className="flex min-h-[60px] items-center justify-between rounded-2xl bg-white/70 px-4">
-            <span className="mk-display text-[22px]">Görüntü kalitesi</span>
-            <div className="flex gap-1">
-              {(['low', 'medium', 'high'] as Quality[]).map((q) => (
-                <button
-                  key={q}
-                  onClick={() => {
-                    sfx('tap')
-                    setSetting('quality', q)
-                  }}
-                  className={`mk-display rounded-xl px-3 py-2 text-[16px] ${settings.quality === q ? 'bg-[var(--mk-turquoise)] text-white' : 'bg-white'}`}
-                >
-                  {q === 'low' ? 'Hızlı' : q === 'medium' ? 'Dengeli' : 'Yüksek'}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="mt-3 flex flex-wrap justify-center gap-3">
+          <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
             <CandyButton color="purple" onClick={() => setGate(true)}>
               Ebeveyn Paneli
             </CandyButton>
@@ -100,6 +83,17 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               Tamam
             </CandyButton>
           </div>
+          {/* hesaptan çık: giriş sayfasına döner; ilerleme bu cihazda saklı kalır */}
+          <button
+            onClick={() => {
+              sfx('tap')
+              onClose()
+              cikis()
+            }}
+            className="mk-display mx-auto mt-1 min-h-[46px] rounded-full border-2 border-[#f1b7b4] bg-white px-6 text-[17px] text-[#b8302c] transition active:scale-95"
+          >
+            Hesaptan çık
+          </button>
         </div>
       )}
     </Modal>
