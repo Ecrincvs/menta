@@ -6,7 +6,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
-import { Avatar } from '../characters/Avatar'
 import { Obj } from '../components/ui/Obj'
 import { Medal } from '../components/Medal'
 import { SettingsDialog } from '../components/SettingsDialog'
@@ -230,7 +229,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     </Kutu>
   )
 
-  const avatarBoy = Math.max(72, Math.min(150, vw * 0.105))
 
   return (
     <div className="absolute inset-0 flex bg-[#f6ecdf]" style={{ color: INK }}>
@@ -271,20 +269,13 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </button>
         </div>
         <div className="relative">
-          <div className="relative overflow-hidden bg-[linear-gradient(100deg,#fff4e2_0%,#fdeede_30%,#e7eefb_62%,#dfe7f8_100%)] aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full pc:max-h-[32dvh]">
-            <img src={`${ART}/hero-net.webp`} alt="" draggable={false} className="absolute right-0 top-0 h-full w-full object-cover object-[50%_66%] sm:w-[64%]" style={{ maskImage: 'linear-gradient(90deg, transparent 0%, #000 16%)', WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, #000 16%)' }} />
-          </div>
-          <div className="absolute inset-x-[clamp(12px,3vw,28px)] bottom-0 z-10 flex translate-y-[62%] items-center pc:inset-x-auto pc:bottom-auto pc:left-[2.5%] pc:top-[23%] pc:translate-y-0">
-            <button onClick={tikla(() => go({ name: 'avatar' }))} aria-label="Kaşifimi düzenle" className="relative z-10 grid shrink-0 place-items-start overflow-hidden rounded-full border-[5px] border-white bg-[#dcf1ff] shadow-[0_6px_16px_rgba(60,60,90,0.18)]" style={{ width: avatarBoy, height: avatarBoy }}>
-              <Avatar config={st.avatar} bust size={avatarBoy} />
-            </button>
-            <div className="-ml-5 rounded-[26px] bg-white/85 py-[clamp(8px,1.1vw,16px)] pl-9 pr-6 shadow-[0_6px_18px_rgba(60,60,90,0.10)] backdrop-blur-sm">
-              <p className="mk-display text-[clamp(20px,2.3vw,33px)] leading-tight">Merhaba {st.nickname}! 👋</p>
-              <p className="text-[clamp(14px,1.5vw,22px)] font-semibold leading-snug" style={{ color: not ? '#b8302c' : '#3a4573' }} aria-live="polite">
-                {not ?? 'Bugün ne öğrenmek istersin?'}
-              </p>
-            </div>
-          </div>
+          <img src={`${ART}/hero-net.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[812/300] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[50%_58%] pc:max-h-[38dvh]" />
+          {/* uyarı (ör. "Bu ders 4. sınıfta başlıyor"): yalnızca gerektiğinde, resmin altında küçük etiket */}
+          {not && (
+            <p className="mk-display absolute bottom-3 left-1/2 z-10 w-max max-w-[92%] -translate-x-1/2 rounded-full bg-white/95 px-4 py-1.5 text-center text-[clamp(14px,1.5vw,18px)] text-[#b8302c] shadow-[0_6px_18px_rgba(60,60,90,0.16)]" role="status">
+              {not}
+            </p>
+          )}
           <div className="absolute right-[2%] top-[clamp(8px,7%,28px)] flex items-center gap-[clamp(6px,0.9vw,14px)]">
             <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />
             <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />
@@ -295,7 +286,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </div>
         </div>
 
-        <div className="relative z-10 mt-[clamp(62px,9vw,84px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] pc:-mt-[clamp(6px,1.2vw,18px)]">
+        <div className="relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] pc:-mt-[clamp(6px,1.2vw,18px)]">
           {sekme !== 'gorevler' && sekme !== 'oyunlar' && dersKartlari}
 
           {sekme === 'oyunlar' && <OyunlarSekmesi />}
