@@ -51,7 +51,7 @@ function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange:
 }
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
-  const { settings, setSetting, go, grade } = useGame()
+  const { settings, setSetting, go, grade, rol } = useGame()
   const cikis = () => useGame.setState({ screen: { name: 'giris' }, history: [] })
   const [gate, setGate] = useState(false)
   const voiceOk = useMemo(() => hasTurkishVoice(), [])
@@ -75,10 +75,12 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           )}
           <Toggle label="Ses efektleri" on={settings.sfx} onChange={(v) => setSetting('sfx', v)} />
           <Toggle label="Sakin mod (az hareket)" on={settings.calm} onChange={(v) => setSetting('calm', v)} />
-          <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
-            <CandyButton color="purple" onClick={() => setGate(true)}>
-              Ebeveyn Paneli
-            </CandyButton>
+          <div className={`mt-2 grid gap-2.5 ${rol === 'ogretmen' ? '' : 'sm:grid-cols-2'}`}>
+            {rol !== 'ogretmen' && (
+              <CandyButton color="purple" onClick={() => setGate(true)}>
+                Ebeveyn Paneli
+              </CandyButton>
+            )}
             <CandyButton color="green" onClick={onClose}>
               Tamam
             </CandyButton>

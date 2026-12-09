@@ -185,11 +185,12 @@ function Genis({ w, h }: { w: number; h: number }) {
   const io = Math.min(o, h / SH) // resimle aynı ölçek; yalnızca çok geniş ekranda yüksekliğe sığdırılır
   const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
   const gw = w / io // içerik sahnesinin genişliği (sahne biriminde)
-  const KO = 1.2 // kart ölçeği
+  const KO = 1.3 // kart ölçeği
   // alt şeridin kenar boşlukları: resmin köşelerindeki bitkilere girmesin
-  const altSol = 270
-  const altSag = gw > 1500 ? 270 : 50
-  const kartX = Math.max(712, Math.min(gw - 388 * KO - 120, 1050))
+  const kartX = Math.max(712, Math.min(gw - 388 * KO - 96, 1070))
+  const altSol = 262
+  const altGen = kartX - altSol - 44 // şerit kartın soluna sığar
+  const altSutun = altGen >= 700 ? 4 : 2
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#dcd9fd]" style={{ color: INK }}>
       <img src={`${ART}/arka.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} style={{ position: 'absolute', left: 0, top: ust, width: SW * o, height: SH * o, maxWidth: 'none' }} />
@@ -217,18 +218,18 @@ function Genis({ w, h }: { w: number; h: number }) {
           ))}
         </ul>
 
-        <div style={p(kartX, 150, 388 * KO)}>
+        <div style={p(kartX, 104, 388 * KO)}>
           <Kart olcek={KO} />
         </div>
 
         {/* alt şerit: alttaki beyaz dalganın üstünde, köşe bitkilerinin arasında dört eşit sütun */}
-        <ul className="grid grid-cols-4 items-center" style={p(altSol, 846, gw - altSol - altSag, 64)}>
+        <ul className="grid items-center" style={{ ...p(altSol, altSutun === 4 ? 852 : 826, altGen, altSutun === 4 ? 60 : 104), gridTemplateColumns: `repeat(${altSutun}, 1fr)`, rowGap: 10, display: altGen < 380 ? 'none' : 'grid' }}>
           {ALT.map(([d, a, b], i) => (
-            <li key={a} className="flex items-center justify-center" style={{ gap: 14, whiteSpace: 'nowrap', borderLeft: i ? '1.5px solid rgba(106,79,216,0.18)' : undefined }}>
-              <span className="grid shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(80,60,150,0.12)]" style={{ width: 52, height: 52 }}>
-                <Ikon d={d} boy={28} kalin={1.8} />
+            <li key={a} className="flex items-center justify-center" style={{ gap: 14, whiteSpace: 'nowrap', borderLeft: i % altSutun ? '1.5px solid rgba(106,79,216,0.18)' : undefined }}>
+              <span className="grid shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(80,60,150,0.12)]" style={{ width: 46, height: 46 }}>
+                <Ikon d={d} boy={25} kalin={1.8} />
               </span>
-              <span style={{ fontSize: 17, lineHeight: '22px' }}>
+              <span style={{ fontSize: 15.5, lineHeight: '20px' }}>
                 <span className="block font-medium" style={{ color: SOFT }}>{a}</span>
                 <span className="block font-bold">{b}</span>
               </span>
@@ -250,8 +251,8 @@ function Dar({ w, h }: { w: number; h: number }) {
   const yan = tablet ? 40 : 18
   // telefonda alt bilgi şeridi yok (yer kartın): kart büyür, giriş alanları rahat dokunulur
   const bantY = tablet ? 206 : 196
-  const bantH = tablet ? 264 : 204
-  const KO = tablet ? 0.77 : 0.95
+  const bantH = tablet ? 216 : 158
+  const KO = tablet ? 0.72 : 0.93
   const kartW = Math.min(gw - 2 * yan, tablet ? 470 : 400)
   const kartY = bantY + bantH - (tablet ? 26 : 18)
   return (
