@@ -115,7 +115,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   }
 
   const dersKartlari = (
-    <div className="grid grid-cols-2 gap-[clamp(8px,1vw,14px)] sm:grid-cols-3 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-[clamp(12px,2.2vw,20px)] sm:grid-cols-3 lg:grid-cols-5 lg:gap-[clamp(8px,1vw,14px)]">
       {KARTLAR.map((k, i) => {
         const acik = subjectOpenFor(k.id, grade)
         const s = SUBJECTS.find((x) => x.id === k.id)!
@@ -176,31 +176,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     </div>
   )
 
-  const gorevPaneli = (
-    <Kutu baslik="Bugünkü Görevlerim" ikon="memo">
-      <div className="flex flex-col rounded-[20px] border-2 border-[#e6defb] bg-[#f8f5fe] px-3 py-1">
-        {gorevler.map((g, i) => (
-          <button key={g.id} onClick={tikla(g.done ? () => setSekme('gorevler') : g.ac)} className={`flex items-center gap-3 py-2.5 text-left ${i ? 'border-t border-[#dccff5]' : ''}`}>
-            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[15px] font-black text-white ${g.done ? 'bg-[#22a845]' : 'border-[2.500px] border-[#6f9a7c] bg-white'}`}>{g.done ? '✓' : ''}</span>
-            <span className={`text-[clamp(14px,1.35vw,17px)] ${g.done ? 'line-through opacity-55' : ''}`} style={{ color: INK }}>
-              <b className="font-extrabold">{g.ders}:</b> {g.is}{' '}
-              <span className="whitespace-nowrap text-[13px] font-extrabold opacity-70">
-                ({g.ilerleme}/{g.hedef})
-              </span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-3 flex items-center gap-3">
-        <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#d5cdea]">
-          <motion.span className="block h-full rounded-full bg-[#2fb84f]" initial={{ width: 0 }} animate={{ width: `${(bitti / gorevler.length) * 100}%` }} />
-        </span>
-        <span className="text-[14px] font-extrabold" style={{ color: INK }}>
-          {bitti} / {gorevler.length} Tamamlandı
-        </span>
-      </div>
-    </Kutu>
-  )
 
   const yolculukPaneli = (
     <Kutu baslik="Öğrenme Yolculuğum" ikon="map">
@@ -260,7 +235,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   return (
     <div className="absolute inset-0 flex bg-[#f6ecdf]" style={{ color: INK }}>
       {/* ------------------------------------------------ sol menü */}
-      <aside className="relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)] shadow-[4px_0_24px_rgba(120,90,60,0.08)] md:flex">
+      <aside className="relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)] shadow-[4px_0_24px_rgba(120,90,60,0.08)] lg:flex">
         <div className="px-[10%] pb-3 pt-5">
           <Logo size="panel" />
         </div>
@@ -287,17 +262,17 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden pb-[84px] md:pb-5">
+      <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden pb-[96px] lg:pb-5">
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
-        <div className="flex items-center justify-between px-3 py-2 md:hidden">
+        <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] lg:hidden">
           <Logo size="sm" />
           <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="rounded-full border-2 border-[#b9a8ee] bg-white px-3 py-1 text-[13px] font-extrabold" style={{ color: INK }}>
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
         <div className="relative">
-          <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full object-cover object-[66%_50%] md:object-[72%_50%]" />
-          <div className="absolute inset-x-3 bottom-0 z-10 flex translate-y-[62%] items-center md:inset-x-auto md:bottom-auto md:left-[2.5%] md:top-[23%] md:translate-y-0">
+          <img src={`${ART}/hero.webp`} alt="" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(110px,20dvh,200px)] w-full object-cover object-[66%_50%] lg:object-[72%_50%]" />
+          <div className="absolute inset-x-[clamp(12px,3vw,28px)] bottom-0 z-10 flex translate-y-[62%] items-center lg:inset-x-auto lg:bottom-auto lg:left-[2.5%] lg:top-[23%] lg:translate-y-0">
             <button onClick={tikla(() => go({ name: 'avatar' }))} aria-label="Kaşifimi düzenle" className="relative z-10 grid shrink-0 place-items-start overflow-hidden rounded-full border-[5px] border-white bg-[#dcf1ff] shadow-[0_6px_16px_rgba(60,60,90,0.18)]" style={{ width: avatarBoy, height: avatarBoy }}>
               <Avatar config={st.avatar} bust size={avatarBoy} />
             </button>
@@ -318,7 +293,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </div>
         </div>
 
-        <div className="relative z-10 mt-[58px] flex flex-col md:-mt-[clamp(6px,1.2vw,18px)] gap-[clamp(12px,1.6vw,24px)] px-[clamp(10px,1.8vw,26px)]">
+        <div className="relative z-10 mt-[clamp(62px,9vw,84px)] flex flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] lg:-mt-[clamp(6px,1.2vw,18px)]">
           {sekme !== 'gorevler' && sekme !== 'oyunlar' && dersKartlari}
 
           {/* geniş ekranda (kare Yarışma kartı gizliyken) geniş Yarışma düğmesi; dar ekranda kare kart var: ikisi birden görünmez */}
@@ -338,8 +313,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
           {sekme === 'ana' && (
-            <div className="hidden gap-[clamp(10px,1.3vw,20px)] md:grid lg:grid-cols-[1.05fr_1.2fr_0.95fr]">
-              {gorevPaneli}
+            <div className="hidden gap-[clamp(12px,1.6vw,20px)] md:grid md:grid-cols-2">
               {yolculukPaneli}
               {rozetPaneli}
             </div>
@@ -351,7 +325,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </main>
 
       {/* ------------------------------------------------ telefon: alt menü */}
-      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-1 py-1.5 md:hidden" aria-label="Ana menü">
+      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-1 py-1.5 sm:py-2.5 lg:hidden" aria-label="Ana menü">
         {menu.map((m) => (
           <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`flex min-w-[52px] flex-col items-center gap-0.5 rounded-[14px] px-1.5 py-1 text-[11px] font-bold ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
             {m.ikon}
