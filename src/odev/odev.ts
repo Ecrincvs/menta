@@ -11,6 +11,8 @@ export interface OdevSoru {
   dogru?: number
   /** yazmalı sorunun beklenen cevabı (yoksa açık uçlu: öğrenci yazar, öğretmen okur) */
   cevap?: string
+  /** soruya ait görsel (PDF'ten kesilen şekil/fotoğraf ya da öğretmenin eklediği resim): küçültülmüş data URL */
+  gorsel?: string
 }
 export interface Odev {
   id: string
@@ -39,7 +41,10 @@ const temiz = (s: string) => s.replace(/\s+/g, ' ').trim()
  *  - cevap:      "Cevap: B" / "Yanıt: Ankara" (sorunun altında)   ya da sonda "Cevap Anahtarı 1-B 2-C 3.A …"
  */
 export function sorulariAyir(metin: string): OdevSoru[] {
-  const satirlar = metin.split(/\r?\n/).map(temiz).filter(Boolean)
+  return sorulariAyirSatirli(metin.split(/\r?\n/).map(temiz).filter(Boolean)).map(({ satir: _s, ...q }) => q)
+}
+/** `satirlar` temizlenmiş, boş olmayan satırlardır; her soru başladığı satırın sırasını (`satir`) taşır (PDF'te sorunun yerini bulmak için) */
+export function sorulariAyirSatirli(satirlar: string[]): (OdevSoru & { satir: number })[] {
   // sondaki cevap anahtarı
   const anahtar = new Map<number, string>()
   const ai = satirlar.findIndex((s) => /cevap\s*anahtar[ıi]|yan[ıi]t\s*anahtar[ıi]|^cevaplar\s*:?$/i.test(s))
@@ -50,14 +55,15 @@ export function sorulariAyir(metin: string): OdevSoru[] {
     if (anahtar.size) govde = satirlar.slice(0, ai)
   }
 
-  interface Ham { no: number; soru: string[]; sec: { harf: string; metin: string }[]; cevap?: string }
+  interface Ham { no: number; satir: number; soru: string[]; sec: { harf: string; metin: string }[]; cevap?: string }
   const ham: Ham[] = []
   let su: Ham | null = null
   const SORU = /^(?:soru\s*)?(\d{1,3})\s*[.):\-–]\s*(.*)$/i
   const CEVAP = /^(?:cevap|yan[ıi]t|do[ğg]ru\s*cevap)\s*[:：\-–]\s*(.+)$/i
   const SIK = /\(?\b([A-Ea-e])\s*[).]\s+/g
 
-  for (const satir of govde) {
+  for (let sn = 0; sn < govde.length; sn++) {
+    const satir = govde[sn]
     const c = satir.match(CEVAP)
     if (c && su) { su.cevap = temiz(c[1]); continue }
     const s = satir.match(SORU)
@@ -66,7 +72,7 @@ export function sorulariAyir(metin: string): OdevSoru[] {
     const yenidenBasla = !!s && !!su && Number(s[1]) === 1 && !su.sec.length && !su.cevap && ham.length === 1
     if (yenidenBasla) ham.pop()
     if (s && (!su || Number(s[1]) === su.no + 1 || yenidenBasla)) {
-      su = { no: Number(s[1]), soru: s[2] ? [s[2]] : [], sec: [] }
+      su = { no: Number(s[1]), satir: sn, soru: s[2] ? [s[2]] : [], sec: [] }
       ham.push(su)
       // soru satırının devamında şıklar olabilir
       const ilk = s[2].search(/\(?\b[Aa]\s*[).]\s+/)
@@ -89,7 +95,7 @@ export function sorulariAyir(metin: string): OdevSoru[] {
   }
 
   return ham
-    .map((h): OdevSoru | null => {
+    .map((h): (OdevSoru & { satir: number }) | null => {
       const soru = temiz(h.soru.join(' '))
       if (soru.length < 3) return null
       const kaynak = h.cevap ?? anahtar.get(h.no)
@@ -101,11 +107,11 @@ export function sorulariAyir(metin: string): OdevSoru[] {
           const i = harf ? h.sec.findIndex((x) => x.harf === harf) : secenekler.findIndex((x) => x.toLocaleLowerCase('tr') === kaynak.toLocaleLowerCase('tr'))
           if (i >= 0) dogru = i
         }
-        return { soru, secenekler, dogru }
+        return { soru, secenekler, dogru, satir: h.satir }
       }
-      return { soru, cevap: kaynak }
+      return { soru, cevap: kaynak, satir: h.satir }
     })
-    .filter((x): x is OdevSoru => !!x)
+    .filter((x): x is OdevSoru & { satir: number } => !!x)
 }
 
 /** yazmalı cevap karşılaştırması: büyük-küçük harf, noktalama ve boşluk farkı sayılmaz */
@@ -138,7 +144,7 @@ export function odevCoz(veri: string): Odev | null {
     const kes = (s: unknown, n: number) => (typeof s === 'string' ? s.slice(0, n) : '')
     const sorular = j.sorular.slice(0, 60).map((s): OdevSoru => {
       const sec = Array.isArray(s.secenekler) ? s.secenekler.slice(0, 5).map((x) => kes(x, 200)).filter(Boolean) : undefined
-      return { soru: kes(s.soru, 600), secenekler: sec && sec.length >= 2 ? sec : undefined, dogru: typeof s.dogru === 'number' && sec && s.dogru >= 0 && s.dogru < sec.length ? s.dogru : undefined, cevap: s.cevap ? kes(s.cevap, 200) : undefined }
+      return { soru: kes(s.soru, 600), secenekler: sec && sec.length >= 2 ? sec : undefined, dogru: typeof s.dogru === 'number' && sec && s.dogru >= 0 && s.dogru < sec.length ? s.dogru : undefined, cevap: s.cevap ? kes(s.cevap, 200) : undefined, gorsel: gorselGecerli(s.gorsel) ? s.gorsel : undefined }
     }).filter((s) => s.soru)
     if (!sorular.length) return null
     return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), sorular }
@@ -146,3 +152,6 @@ export function odevCoz(veri: string): Odev | null {
     return null
   }
 }
+
+/** yalnızca küçük, gömülü resim kabul edilir (dış adres, betik vb. olamaz) */
+export const gorselGecerli = (g: unknown): g is string => typeof g === 'string' && g.length <= 400_000 && g.startsWith('data:image/') && ['jpeg', 'png', 'webp'].some((t) => g.startsWith(`data:image/${t};base64,`))

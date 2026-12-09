@@ -244,7 +244,13 @@ export const useGame = create<State>()(
       },
       setRol: (r) => set({ rol: r }),
       // aynı kimlikli ödev yeniden gelirse yerine yazılır (bağlantıya iki kez dokunma); en çok 40 ödev tutulur
-      odevEkle: (o) => set((st) => ({ odevler: [o, ...st.odevler.filter((x) => x.id !== o.id)].slice(0, 40) })),
+      odevEkle: (o) =>
+        set((st) => {
+          let l = [o, ...st.odevler.filter((x) => x.id !== o.id)].slice(0, 40)
+          // görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır
+          while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
+          return { odevler: l }
+        }),
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),

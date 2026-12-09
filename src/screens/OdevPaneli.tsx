@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
-import { odevCoz, odevKodla, sorulariAyir, type Odev, type OdevSoru } from '../odev/odev'
+import { odevCoz, odevKodla, type Odev, type OdevSoru } from '../odev/odev'
 import { sfx } from '../audio/sfx'
 import { raporKodla, type Rapor } from '../odev/rapor'
 import { gameById } from '../content/games'
@@ -23,10 +23,12 @@ const MOR = '#5b3fd6'
 const NASIL_OGRETMEN = [
   '“Yeni ödev hazırla”ya dokun, ödeve bir ad ver.',
   'Öğrenci listenden ödevi vereceğin öğrencileri seç (yeni ad ekleyebilirsin).',
-  'Sorularının PDF dosyasını yükle. Sorular “1.”, şıklar “A) B) C)” biçiminde olmalı; cevaplar “Cevap: B” ya da sonda “Cevap Anahtarı” olarak yazılabilir.',
+  'Sorularının PDF dosyasını yükle. Her soru sayfadan olduğu gibi (şekli, kesirleri ve şıklarıyla) kesilip görsel olarak eklenir; iki sütunlu kâğıtlar da tanınır. Sonda “Cevap Anahtarı” varsa doğru şıklar kendiliğinden işaretlenir.',
+  'Soru yanlış ayrıldıysa ya da PDF taranmışsa “Sayfadan elle kes” ile sorunun çevresine dikdörtgen çizerek ekle.',
   'Sistemin bulduğu soruları gözden geçir; doğru şıkkı işaretle, yanlış okunanı sil.',
   'İstediğin soruyu ve şıkkı üstüne dokunup düzelt; şık ya da soru ekleyip silebilirsin.',
   '“Ödevi kaydet” de, sonra ödev dosyasını ya da bağlantısını öğrencilerine gönder. Kaydettiğin ödevi “Düzenle” ile sonradan değiştirebilirsin.',
+  'Sorulardaki fotoğraf ve şekiller PDF’ten kesilip soruya eklenir; yanlış kesileni kaldırabilir ya da kendi resmini ekleyebilirsin. Görselli ödev dosyayla gönderilir.',
   'Taranmış (fotoğraf) PDF’ler okunamaz; yazısı seçilebilen PDF kullan.',
 ]
 const NASIL_OGRENCI = [
@@ -189,6 +191,7 @@ function OgretmenKutusu() {
     setNot('Ödev dosyası indirildi; öğrencilerine gönderebilirsin.')
   }
   const kopyala = async (o: Odev) => {
+    if (o.sorular.some((q) => q.gorsel)) return setNot('Bu ödevde görsel var; bağlantıya sığmaz. “Dosyayı indir” ile gönder.')
     const link = `${location.origin}${location.pathname}#odev=${odevKodla(o)}`
     try {
       await navigator.clipboard.writeText(link)
@@ -244,6 +247,18 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
   const [durum, setDurum] = useState<'bos' | 'okuyor' | 'hazir'>(eski ? 'hazir' : 'bos')
   const [hata, setHata] = useState('')
   const dosya = useRef<HTMLInputElement>(null)
+  const resim = useRef<HTMLInputElement>(null)
+  /** yüklenen PDF'in sayfaları (elle kesim için) */
+  const [sayfalar, setSayfalar] = useState<HTMLCanvasElement[]>([])
+  const [elle, setElle] = useState(false)
+  const resimHedef = useRef(0)
+  const resimSec = async (f: File | undefined) => {
+    if (!f) return
+    const { resmiKucult } = await import('../odev/pdf')
+    const g = await resmiKucult(f)
+    if (!g) return setHata('Bu resim açılamadı. JPG ya da PNG bir resim seç.')
+    degis(resimHedef.current, { gorsel: g })
+  }
 
   const adEkle = () => {
     const a = yeniAd.trim().slice(0, 24)
@@ -257,13 +272,15 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
     setHata('')
     setDurum('okuyor')
     try {
-      const { pdfMetni } = await import('../odev/pdf')
-      const metin = await pdfMetni(f)
-      const s = sorulariAyir(metin)
-      if (!metin.trim()) setHata('Bu PDF’te okunabilir yazı yok. Taranmış (fotoğraf) PDF’ler okunamaz; yazısı seçilebilen bir PDF yükle.')
-      else if (!s.length) setHata('Soru bulunamadı. Sorular “1.” “2.” diye numaralı, şıklar “A) B) C)” biçiminde olmalı.')
-      setSorular(s)
-      setDurum(s.length ? 'hazir' : 'bos')
+      const { pdfSorulari } = await import('../odev/pdf')
+      const sonuc = await pdfSorulari(f)
+      setSayfalar(sonuc.sayfalar.map((x) => x.tuval))
+      if (!sonuc.sorular.length) {
+        setHata(sonuc.yaziVar ? 'Sorular kendiliğinden ayrılamadı (numaralar “1.” “2)” biçiminde değil). “Sayfadan elle kes” ile soruları sen işaretle.' : 'Bu PDF taranmış (fotoğraf) bir belge; yazısı okunamıyor. “Sayfadan elle kes” ile her soruyu sayfadan sen işaretle.')
+        setElle(true)
+      }
+      setSorular(sonuc.sorular)
+      setDurum(sonuc.sorular.length ? 'hazir' : 'bos')
       if (!baslik.trim()) setBaslik(f.name.replace(/\.pdf$/i, '').slice(0, 60))
     } catch {
       setHata('PDF okunamadı. Dosyanın bozuk ya da şifreli olmadığından emin ol.')
@@ -278,13 +295,13 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
     // boş bırakılan soru ve şıklar atılır; doğru şık sırası kalan şıklara göre düzeltilir
     const temiz = sorular
       .map((q): OdevSoru => {
-        if (!q.secenekler) return { soru: q.soru.trim(), cevap: q.cevap?.trim() || undefined }
+        if (!q.secenekler) return { soru: q.soru.trim(), cevap: q.cevap?.trim() || undefined, gorsel: q.gorsel }
         const dolu = q.secenekler.map((x, i) => ({ x: x.trim(), i })).filter((z) => z.x)
-        if (dolu.length < 2) return { soru: q.soru.trim(), cevap: dolu[0]?.x }
+        if (dolu.length < 2) return { soru: q.soru.trim(), cevap: dolu[0]?.x, gorsel: q.gorsel }
         const d = dolu.findIndex((z) => z.i === q.dogru)
-        return { soru: q.soru.trim(), secenekler: dolu.map((z) => z.x), dogru: d >= 0 ? d : undefined }
+        return { soru: q.soru.trim(), secenekler: dolu.map((z) => z.x), dogru: d >= 0 ? d : undefined, gorsel: q.gorsel }
       })
-      .filter((q) => q.soru)
+      .filter((q) => q.soru || q.gorsel)
     if (!temiz.length) return setHata('Ödevde en az bir soru olmalı.')
     const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), sorular: temiz }
     odevEkle(o)
@@ -330,6 +347,7 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
                 {durum === 'okuyor' ? 'PDF okunuyor…' : sorular.length ? 'Başka PDF yükle' : 'PDF yükle'}
               </button>
               <input ref={dosya} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { void yukle(e.target.files?.[0]); e.target.value = '' }} />
+              {sayfalar.length > 0 && <button onClick={() => setElle(true)} className={kucukDugme}>Sayfadan elle kes</button>}
               <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Dosya yalnızca bu cihazda okunur; hiçbir yere gönderilmez.</span>
             </div>
             {hata && <p className="rounded-[14px] bg-[#fdeceb] px-3 py-2 text-[13.5px] font-bold text-[#b8302c]" role="alert">{hata}</p>}
@@ -340,13 +358,21 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
               4. Sorular ({sorular.length}){eksik ? ` · ${eksik} soruda doğru şık işaretlenmedi` : ''}
               <span className="font-semibold opacity-70"> — metne dokunup düzeltebilirsin</span>
             </span>
+            <input ref={resim} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void resimSec(e.target.files?.[0]); e.target.value = '' }} />
             <ol className="flex flex-col gap-2">
               {sorular.map((s, i) => (
                 <li key={i} className="rounded-[18px] border-2 border-[#e6defb] bg-[#faf8fe] p-3">
                   <div className="flex items-start gap-2">
                     <span className="mk-display mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ece6fb] text-[14px]">{i + 1}</span>
-                    <textarea value={s.soru} onChange={(e) => degis(i, { soru: e.target.value.slice(0, 600) })} rows={Math.min(5, Math.max(2, Math.ceil(s.soru.length / 60)))} aria-label={`${i + 1}. sorunun metni`} placeholder="Soruyu yaz" className={girdi + ' min-w-0 flex-1 resize-y py-2 text-[15px] font-bold leading-snug'} />
+                    <textarea value={s.soru} onChange={(e) => degis(i, { soru: e.target.value.slice(0, 600) })} rows={Math.min(5, Math.max(2, Math.ceil(s.soru.length / 60)))} aria-label={`${i + 1}. sorunun metni`} placeholder="Soru metni (görselli soruda kısa bir ad yeter)" className={girdi + ' min-w-0 flex-1 resize-y py-2 text-[15px] font-bold leading-snug'} />
                     <button onClick={() => setSorular((l) => l.filter((_, k) => k !== i))} aria-label={`${i + 1}. soruyu sil`} className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[16px] font-bold text-[#b8302c] shadow">×</button>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-end gap-2 pl-9">
+                    {s.gorsel && <img src={s.gorsel} alt={`${i + 1}. sorunun görseli`} className="max-h-[220px] max-w-full rounded-[12px] border-2 border-[#e0d7f7] bg-white" />}
+                    <span className="flex flex-wrap gap-1.5">
+                      <button onClick={() => { resimHedef.current = i; resim.current?.click() }} className={kucukDugme}>{s.gorsel ? 'Görseli değiştir' : '+ Görsel ekle'}</button>
+                      {s.gorsel && <button onClick={() => degis(i, { gorsel: undefined })} className={kucukDugme + ' border-[#f1b7b4] text-[#b8302c]'}>Görseli kaldır</button>}
+                    </span>
                   </div>
                   {s.secenekler ? (
                     <div className="mt-2 flex flex-col gap-1.5" role="radiogroup" aria-label={`${i + 1}. sorunun şıkları`}>
@@ -390,6 +416,68 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
           </button>
         </footer>
       </motion.div>
+      {elle && sayfalar.length > 0 && (
+        <ElleKes
+          sayfalar={sayfalar}
+          kapat={() => setElle(false)}
+          ekle={(g) => {
+            setSorular((l) => [...l, { soru: `${l.length + 1}. soru`, gorsel: g, secenekler: ['A', 'B', 'C', 'D'] }])
+            setDurum('hazir')
+            setHata('')
+          }}
+        />
+      )}
     </motion.div>
+  )
+}
+
+/** PDF sayfasından elle soru kesme: parmağınla/fareyle sorunun çevresine dikdörtgen çiz, "Soru olarak ekle"ye dokun */
+function ElleKes({ sayfalar, kapat, ekle }: { sayfalar: HTMLCanvasElement[]; kapat: () => void; ekle: (gorsel: string) => void }) {
+  const [no, setNo] = useState(0)
+  const [kutu, setKutu] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
+  const [eklenen, setEklenen] = useState(0)
+  const cerceve = useRef<HTMLDivElement>(null)
+  const surukle = useRef<{ x: number; y: number } | null>(null)
+  const tuval = sayfalar[no]
+  const onizleme = useRef<Record<number, string>>({})
+  onizleme.current[no] ??= tuval.toDataURL('image/jpeg', 0.7)
+  const oran = (e: { clientX: number; clientY: number }) => {
+    const r = cerceve.current!.getBoundingClientRect()
+    return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }
+  }
+  const kes = async () => {
+    if (!kutu) return
+    const { bolgeKes } = await import('../odev/pdf')
+    const g = bolgeKes(tuval, Math.min(kutu.x0, kutu.x1) * tuval.width, Math.min(kutu.y0, kutu.y1) * tuval.height, Math.max(kutu.x0, kutu.x1) * tuval.width, Math.max(kutu.y0, kutu.y1) * tuval.height)
+    if (!g) return
+    ekle(g)
+    setEklenen((n) => n + 1)
+    setKutu(null)
+    sfx('pop')
+  }
+  const dolu = kutu && Math.abs(kutu.x1 - kutu.x0) > 0.04 && Math.abs(kutu.y1 - kutu.y0) > 0.02
+  return (
+    <div className="fixed inset-0 z-[60] flex flex-col bg-[#1b2559]/80 p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Sayfadan elle soru kes">
+      <div className="mx-auto flex w-full max-w-[900px] flex-wrap items-center gap-2 rounded-[18px] bg-white px-3 py-2" style={{ color: INK }}>
+        <span className="mk-display flex-1 text-[clamp(15px,2vw,19px)]">Sorunun çevresine dikdörtgen çiz</span>
+        <button onClick={() => { setNo((n) => Math.max(0, n - 1)); setKutu(null) }} disabled={no === 0} className={dugme} aria-label="Önceki sayfa">‹</button>
+        <span className="text-[14px] font-extrabold">Sayfa {no + 1} / {sayfalar.length}</span>
+        <button onClick={() => { setNo((n) => Math.min(sayfalar.length - 1, n + 1)); setKutu(null) }} disabled={no === sayfalar.length - 1} className={dugme} aria-label="Sonraki sayfa">›</button>
+        <button onClick={() => void kes()} disabled={!dolu} className="mk-display min-h-[40px] rounded-full px-4 text-[15px] text-white disabled:opacity-40" style={{ background: '#22a845' }}>Soru olarak ekle</button>
+        <button onClick={kapat} className="mk-display min-h-[40px] rounded-full px-4 text-[15px] text-white" style={{ background: MOR }}>Bitti{eklenen ? ` (${eklenen})` : ''}</button>
+      </div>
+      <div className="mx-auto mt-2 min-h-0 w-full max-w-[900px] flex-1 overflow-auto rounded-[14px] bg-[#444]">
+        <div
+          ref={cerceve}
+          className="relative mx-auto w-full touch-none select-none"
+          onPointerDown={(e) => { const p = oran(e); surukle.current = p; setKutu({ x0: p.x, y0: p.y, x1: p.x, y1: p.y }); e.currentTarget.setPointerCapture(e.pointerId) }}
+          onPointerMove={(e) => { if (!surukle.current) return; const p = oran(e); setKutu({ x0: surukle.current.x, y0: surukle.current.y, x1: p.x, y1: p.y }) }}
+          onPointerUp={() => { surukle.current = null }}
+        >
+          <img src={onizleme.current[no]} alt={`PDF sayfası ${no + 1}`} draggable={false} className="block w-full" />
+          {kutu && <span className="pointer-events-none absolute border-[3px] border-[#22a845] bg-[#22a845]/15" style={{ left: `${Math.min(kutu.x0, kutu.x1) * 100}%`, top: `${Math.min(kutu.y0, kutu.y1) * 100}%`, width: `${Math.abs(kutu.x1 - kutu.x0) * 100}%`, height: `${Math.abs(kutu.y1 - kutu.y0) * 100}%` }} />}
+        </div>
+      </div>
+    </div>
   )
 }

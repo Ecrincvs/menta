@@ -88,8 +88,9 @@ export function OdevScreen({ id }: { id: string }) {
               <div className="h-full rounded-full" style={{ width: `${((no + 1) / o.sorular.length) * 100}%`, background: MOR }} />
             </div>
             <p className="mk-display rounded-[24px] bg-white p-[clamp(14px,2.4vw,24px)] text-[clamp(17px,2.4vw,24px)] leading-snug shadow-[0_10px_24px_rgba(70,50,140,0.12)]">{s.soru}</p>
+            {s.gorsel && <img src={s.gorsel} alt="Sorunun görseli" className="mx-auto max-h-[min(34dvh,320px)] max-w-full rounded-[18px] border-[3px] border-white bg-white shadow-[0_8px_18px_rgba(70,50,140,0.10)]" />}
             {s.secenekler ? (
-              <div className="flex flex-col gap-2.5" role="radiogroup" aria-label="Şıklar">
+              <div className={s.secenekler.every((x, k) => x.trim().toUpperCase() === 'ABCDE'[k]) ? 'grid gap-2.5 [grid-template-columns:repeat(auto-fit,minmax(64px,1fr))] [&_span.flex-1]:hidden [&>button]:justify-center' : 'flex flex-col gap-2.5'} role="radiogroup" aria-label="Şıklar">
                 {s.secenekler.map((x, k) => (
                   <button key={k} role="radio" aria-checked={c === k} onClick={() => { sfx('tap'); sec(k) }} className={`flex min-h-[54px] items-center gap-3 rounded-[18px] border-[3px] bg-white px-4 text-left text-[clamp(15px,2vw,19px)] font-bold transition ${c === k ? 'border-[#5b3fd6] shadow-[0_0_0_4px_rgba(91,63,214,0.18)]' : 'border-white'}`}>
                     <span className="mk-display grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: c === k ? MOR : '#ece6fb', color: c === k ? '#fff' : INK }}>{'ABCDE'[k]}</span>
@@ -138,6 +139,7 @@ export function OdevScreen({ id }: { id: string }) {
                         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[14px] font-black text-white" style={{ background: d === null ? '#8f84b8' : d ? '#22a845' : '#e0524c' }}>{d === null ? i + 1 : d ? '✓' : '✗'}</span>
                         <p className="min-w-0 flex-1 text-[15px] font-bold leading-snug">{q.soru}</p>
                       </div>
+                      {q.gorsel && <img src={q.gorsel} alt="" className="ml-9 mt-1.5 max-h-[140px] max-w-[calc(100%-36px)] rounded-[10px] border border-[#e0d7f7]" />}
                       <p className="mt-1.5 pl-9 text-[14px] font-semibold" style={{ color: SOFT }}>
                         Cevabın: <b style={{ color: INK }}>{typeof v === 'number' ? (q.secenekler?.[v] ?? '-') : v || '-'}</b>
                         {d === false && <> · Doğrusu: <b className="text-[#1f7a35]">{q.secenekler ? q.secenekler[q.dogru!] : q.cevap}</b></>}
