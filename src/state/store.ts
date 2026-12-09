@@ -110,6 +110,9 @@ interface PersistedState {
 interface State extends PersistedState {
   screen: Screen
   history: Screen[]
+  /** bağlantıyla gelen ödev/rapor için ekranda gösterilen kısa bildirim (kalıcı değil) */
+  bildirim: string | null
+  bildir: (m: string | null) => void
   go: (s: Screen) => void
   back: () => void
   home: () => void
@@ -195,6 +198,8 @@ export const useGame = create<State>()(
       ...initial,
       screen: { name: 'welcome' },
       history: [],
+      bildirim: null,
+      bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
       sinceBreak: 0,
       veil: null,

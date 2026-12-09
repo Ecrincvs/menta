@@ -64,14 +64,21 @@ export default function App() {
     const om = location.hash.match(/^#odev=([\w-]+)/)
     if (om) {
       const o = odevCoz(om[1])
-      if (o) useGame.getState().odevEkle(o)
+      if (o) {
+        useGame.getState().odevEkle(o)
+        useGame.getState().bildir(`“${o.baslik}” ödevi eklendi. Giriş yapınca “Ödevlerim”de göreceksin.`)
+      } else useGame.getState().bildir('Bu ödev bağlantısı açılamadı.')
       history.replaceState(null, '', location.pathname + location.search)
     }
     // ilerleme raporu bağlantısı (#rapor=…): öğretmenin cihazında öğrencinin satırı güncellenir
     const rm = location.hash.match(/^#rapor=([\w-]+)/)
     if (rm) {
       const r = raporCoz(rm[1])
-      if (r) useGame.getState().raporEkle(r)
+      if (r) {
+        useGame.getState().raporEkle(r)
+        const son = r.odevler[r.odevler.length - 1]
+        useGame.getState().bildir(`${r.ad} adlı öğrencinin sonucu alındı${son ? `: ${son.baslik} ${son.puanlanan ? `${son.dogru}/${son.puanlanan} doğru` : 'tamamlandı'}` : ''}. Öğretmen olarak girince “Öğrencilerim”de görünür.`)
+      } else useGame.getState().bildir('Bu sonuç bağlantısı açılamadı.')
       history.replaceState(null, '', location.pathname + location.search)
     }
     const kod = new URLSearchParams(location.search).get('kod')
@@ -154,6 +161,7 @@ export default function App() {
         {/* her ekranın üstünde: yeni rozet kutlaması ve ekran süresi koruyucusu */}
         <Veil />
         <BadgeToast />
+        <Bildirim />
         <ScreenTimeGuard />
       </div>
     </MotionConfig>
@@ -179,5 +187,23 @@ function Veil() {
         />
       )}
     </AnimatePresence>
+  )
+}
+
+/** bağlantıyla gelen ödev/sonuç bildirimi: üstte kısa süre görünür, dokununca kapanır */
+function Bildirim() {
+  const m = useGame((s) => s.bildirim)
+  const bildir = useGame((s) => s.bildir)
+  useEffect(() => {
+    if (!m) return
+    const t = setTimeout(() => bildir(null), 9000)
+    return () => clearTimeout(t)
+  }, [m, bildir])
+  if (!m) return null
+  return (
+    <button onClick={() => bildir(null)} role="status" className="mk-display fixed left-1/2 top-3 z-[70] w-[min(560px,94vw)] -translate-x-1/2 rounded-[22px] border-2 border-[#22a845] bg-white px-4 py-3 text-left text-[clamp(14px,1.7vw,17px)] leading-snug text-[#1b2559] shadow-[0_14px_34px_rgba(40,25,110,0.28)]">
+      <span className="mr-2 inline-grid h-7 w-7 place-items-center rounded-full bg-[#22a845] text-[15px] text-white">✓</span>
+      {m}
+    </button>
   )
 }
