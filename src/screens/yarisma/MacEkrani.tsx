@@ -579,7 +579,7 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
       verildi.current = true
       if (dogruSayi > 0) {
         sfx('coin')
-        finishGame({ gameId: 'yarisma-tekrar', stars: dogruSayi >= sorular.length ? 2 : 1, accuracy: dogruSayi / sorular.length, seconds: 0, coins: dogruSayi * 3, xp: dogruSayi * 5 })
+        finishGame({ gameId: 'yarisma-tekrar', stars: dogruSayi >= sorular.length ? 2 : 1, accuracy: dogruSayi / sorular.length, seconds: 0, coins: Math.floor(dogruSayi / 2), xp: dogruSayi * 5 })
       }
     }
   }, [bitti]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -596,7 +596,7 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
           </Yazi>
           {dogruSayi > 0 && (
             <span className="mk-display rounded-full bg-[#ffd23f] px-4 py-1.5 text-[18px] text-[#3b2400]">
-              +{dogruSayi * 3} çiçek · +{dogruSayi * 5} XP
+              +{Math.floor(dogruSayi / 2)} çiçek · +{dogruSayi * 5} XP
             </span>
           )}
           <ParlakButon onClick={onBitti}>Sonuçlara dön</ParlakButon>

@@ -101,7 +101,8 @@ export function odul(o: Oyuncu, toplam: number, sira: number) {
   const oran = toplam ? o.dogru / toplam : 0
   const yildiz = oran >= 0.9 ? 3 : oran >= 0.6 ? 2 : o.dogru > 0 ? 1 : 0
   const xp = o.dogru * 10 + (sira === 1 ? 30 : sira === 2 ? 20 : sira === 3 ? 10 : 0)
-  const altin = o.dogru * 2 + (sira === 1 ? 10 : sira <= 3 ? 5 : 0)
+  // çiçek az ve değerli (etkinlik ödülleriyle aynı ölçek): iki doğruya 1 çiçek + derece ödülü
+  const altin = Math.floor(o.dogru / 2) + (sira === 1 ? 3 : sira <= 3 ? 1 : 0)
   return { yildiz, xp, altin, oran }
 }
 

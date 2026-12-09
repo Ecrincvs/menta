@@ -451,7 +451,7 @@ function SceneContent({ onSelect, focus, labelRefs }: Omit<WorldSceneProps, 'sho
           position={[0.9, 0, 0.7]}
           opened={found.includes('uzak-ada')}
           onOpen={() => {
-            if (findTreasure('uzak-ada', 15)) sfx('coin')
+            if (findTreasure('uzak-ada', 4)) sfx('coin')
           }}
         />
       </MiniIsland>
@@ -476,7 +476,7 @@ function SceneContent({ onSelect, focus, labelRefs }: Omit<WorldSceneProps, 'sho
         rotation={[0, -0.6, 0]}
         opened={found.includes('agac-arkasi')}
         onOpen={() => {
-          if (findTreasure('agac-arkasi', 15)) sfx('coin')
+          if (findTreasure('agac-arkasi', 4)) sfx('coin')
         }}
       />
       <TreasureChest
@@ -484,7 +484,7 @@ function SceneContent({ onSelect, focus, labelRefs }: Omit<WorldSceneProps, 'sho
         rotation={[0, 0.4, 0]}
         opened={found.includes('kristal-tepe')}
         onOpen={() => {
-          if (findTreasure('kristal-tepe', 15)) sfx('coin')
+          if (findTreasure('kristal-tepe', 4)) sfx('coin')
         }}
       />
 

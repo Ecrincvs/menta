@@ -146,7 +146,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
 }
 
 const OZELLIK: [string, string][] = [[D.kitap, 'Eğlenceli Dersler'], [D.cubuk, 'Kişiselleştirilmiş Plan'], [D.kupa, 'Rozet ve Ödüller']]
-const ALT: [string, string, string][] = [[D.cihaz, 'Tüm Cihazlarda', 'Seninle'], [D.sonsuz, 'Çevrimdışı', 'Çalışma'], [D.kisiler, 'Öğretmen ve', 'Veli Desteği'], [D.kalkan, 'Güvenli ve', 'Reklamsız']]
+const ALT: [string, string, string][] = [[D.cihaz, 'Telefon, Tablet,', 'Bilgisayar'], [D.sonsuz, 'Oyunla', 'Öğrenme'], [D.kisiler, 'Veli', 'Paneli'], [D.kalkan, 'Güvenli ve', 'Reklamsız']]
 function useEkran() {
   const [e, setE] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
   useEffect(() => {

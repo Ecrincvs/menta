@@ -190,7 +190,7 @@ export function KizmaBirader({ rakipler }: { rakipler?: string[] }) {
               const x = k % 11, y = Math.floor(k / 11)
               const tur = kareTur.get(`${x},${y}`)
               const ic = kareIcerik.get(`${x},${y}`)
-              const boy = 'h-[clamp(24px,5.2vh,40px)] w-[clamp(24px,5.2vh,40px)]'
+              const boy = 'h-[clamp(20px,min(5.2vh,7.4vw),40px)] w-[clamp(20px,min(5.2vh,7.4vw),40px)]'
               if (!tur) return <span key={k} className={boy} aria-hidden />
               const h = ic && benim && ic.kose === o ? secenek.find((s) => s.i === ic.i) : undefined
               const zemin = tur.tur === 'yol' ? '#f1edfb' : tur.tur === 'yuva' ? RENK[tur.renk!].acik : tur.tur === 'ev' ? RENK[tur.renk!].acik : RENK[tur.renk!].ana + '55'

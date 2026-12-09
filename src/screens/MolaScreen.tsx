@@ -268,7 +268,7 @@ function Sos() {
                 koy(k, harf, 'ben')
               }}
               aria-label={`${Math.floor(k / N) + 1}. satır ${(k % N) + 1}. sütun: ${v ?? 'boş'}`}
-              className={`grid h-[clamp(48px,10.5vh,78px)] w-[clamp(48px,10.5vh,78px)] place-items-center rounded-[14px] border-2 border-[#e6defb] bg-[#f6f2fd] transition ${!v && sira === 'ben' && !bitti ? 'hover:bg-[#ece6fb]' : ''}`}
+              className={`grid h-[clamp(40px,min(10.5vh,16vw),78px)] w-[clamp(40px,min(10.5vh,16vw),78px)] place-items-center rounded-[14px] border-2 border-[#e6defb] bg-[#f6f2fd] transition ${!v && sira === 'ben' && !bitti ? 'hover:bg-[#ece6fb]' : ''}`}
             >
               {v && (
                 <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 18 }} className="mk-display text-[clamp(26px,5.6vh,44px)] leading-none">

@@ -63,7 +63,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
     }
     const onTreasure = () => {
       setPose('cheer')
-      setMsg('Vay! Gizli bir hazine buldun: +15 çiçek! Dünyada başka sandıklar da saklanıyor olabilir...')
+      setMsg('Vay! Gizli bir hazine buldun: +4 çiçek! Dünyada başka sandıklar da saklanıyor olabilir...')
       setTimeout(() => setPose('idle'), 2500)
     }
     window.addEventListener('mk-select', onSel)

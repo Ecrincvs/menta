@@ -102,7 +102,7 @@ export function SoloTest() {
       <div className="relative rounded-[30px] border-2 border-[#b9a8ee] bg-white p-3 shadow-[0_6px_0_#c3b3ee,0_22px_38px_rgba(70,50,140,0.22)]">
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }} role="grid" aria-label="Solo Test tahtası">
           {tahta.map((dolu, k) => {
-            if (!gecerli(k)) return <span key={k} className="h-[clamp(40px,8.6vh,64px)] w-[clamp(40px,8.6vh,64px)]" aria-hidden />
+            if (!gecerli(k)) return <span key={k} className="h-[clamp(34px,min(8.6vh,11.2vw),64px)] w-[clamp(34px,min(8.6vh,11.2vw),64px)]" aria-hidden />
             const hedef = hedefler.some(([h]) => h === k)
             const oynar = dolu && !bitti && hamleler(tahta, k).length > 0
             return (
@@ -110,7 +110,7 @@ export function SoloTest() {
                 key={k}
                 onClick={() => dokun(k)}
                 aria-label={`${Math.floor(k / N) + 1}. satır ${(k % N) + 1}. sütun: ${dolu ? (k === secili ? 'seçili taş' : 'taş') : hedef ? 'atlanabilecek boş delik' : 'boş delik'}`}
-                className={`grid h-[clamp(40px,8.6vh,64px)] w-[clamp(40px,8.6vh,64px)] place-items-center rounded-full border-2 transition ${hedef ? 'border-[#22a845] bg-[#d9f5dc]' : 'border-[#e0d7f7] bg-[#efeafb]'}`}
+                className={`grid h-[clamp(34px,min(8.6vh,11.2vw),64px)] w-[clamp(34px,min(8.6vh,11.2vw),64px)] place-items-center rounded-full border-2 transition ${hedef ? 'border-[#22a845] bg-[#d9f5dc]' : 'border-[#e0d7f7] bg-[#efeafb]'}`}
               >
                 {dolu && (
                   <motion.span

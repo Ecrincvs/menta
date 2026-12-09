@@ -188,7 +188,7 @@ export function SayiBirlestir({ rakip }: { rakip?: { ad: string; avatar: string 
       >
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${N}, 1fr)` }}>
           {tahta.map((x, i) => (
-            <div key={i} className="grid h-[clamp(58px,12.5vh,96px)] w-[clamp(58px,12.5vh,96px)] place-items-center rounded-[16px] bg-[#efeafb]">
+            <div key={i} className="grid h-[clamp(52px,min(12.5vh,20vw),96px)] w-[clamp(52px,min(12.5vh,20vw),96px)] place-items-center rounded-[16px] bg-[#efeafb]">
               <AnimatePresence mode="popLayout">
                 {x && (
                   <motion.div key={x.id} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 480, damping: 24 }} className="mk-display grid h-full w-full place-items-center rounded-[16px] shadow-[inset_0_-4px_0_rgba(27,37,89,0.12)]" style={{ background: (RENK[x.v] ?? RENK[2048])[0], color: (RENK[x.v] ?? RENK[2048])[1], fontSize: x.v < 100 ? 'clamp(26px,5.6vh,42px)' : x.v < 1000 ? 'clamp(22px,4.6vh,34px)' : 'clamp(17px,3.6vh,26px)' }}>
