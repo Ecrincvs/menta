@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* pc: en az 1024 px genişlik ve yatay oran (yan menülü düzen); dik tabletler alt menülü düzende kalır */
+@custom-variant pc (@media (min-width: 1024px) and (min-aspect-ratio: 6/5));
+
 @theme {
   --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
