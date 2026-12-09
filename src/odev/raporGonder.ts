@@ -9,6 +9,7 @@ import { gameById } from '../content/games'
 import { SUBJECTS } from '../content/subjects'
 import { levelFromXp } from '../learning/mastery'
 import { raporKodla, type Rapor } from './rapor'
+import { soruDurum } from './odev'
 
 export function raporOlustur(): Rapor {
   const st = useGame.getState()
@@ -31,7 +32,7 @@ export function raporOlustur(): Rapor {
     dersler,
     hafta: { oyun: son.length, dakika: Math.round(son.reduce((a, x) => a + x.seconds, 0) / 60) },
     basari: st.sessions.length ? Math.round((st.sessions.reduce((a, x) => a + x.accuracy, 0) / st.sessions.length) * 100) : 0,
-    odevler: st.odevler.filter((o) => st.odevSonuc[o.id]).map((o) => ({ id: o.id, baslik: o.baslik, dogru: st.odevSonuc[o.id].dogru, puanlanan: st.odevSonuc[o.id].puanlanan, tarih: st.odevSonuc[o.id].tarih })),
+    odevler: st.odevler.filter((o) => st.odevSonuc[o.id]).map((o) => ({ id: o.id, baslik: o.baslik, dogru: st.odevSonuc[o.id].dogru, puanlanan: st.odevSonuc[o.id].puanlanan, tarih: st.odevSonuc[o.id].tarih, d: soruDurum(o, st.odevSonuc[o.id].cevaplar) })),
   }
 }
 

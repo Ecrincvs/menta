@@ -10,6 +10,7 @@ import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { raporCoz, type Rapor } from '../odev/rapor'
 import { gecTeslim, kalanGun } from '../odev/odev'
+import { odevDokumu, sonucTablosu } from '../odev/tablo'
 import { OdevPaneli } from './OdevPaneli'
 import { sfx } from '../audio/sfx'
 
@@ -17,6 +18,7 @@ const INK = '#1b2559'
 const SOFT = '#5b6486'
 const MOR = '#5b3fd6'
 const anahtar = (ad: string) => ad.toLocaleLowerCase('tr').trim()
+const cip = (secili: boolean) => `min-h-[38px] rounded-full border-2 px-3 text-[13.5px] font-extrabold transition active:scale-95 ${secili ? 'border-[#5b3fd6] bg-[#5b3fd6] text-white' : 'border-[#b9a8ee] bg-white'}`
 const gunOnce = (t: string) => {
   const g = Math.floor((Date.now() - new Date(t).getTime()) / 86400000)
   return g <= 0 ? 'bugün' : g === 1 ? 'dün' : `${g} gün önce`
@@ -61,13 +63,16 @@ export function OgretmenAna() {
       <div className="grid flex-1 items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.25fr_1fr]">
         <Ogrencilerim />
         <OdevPaneli />
+        <OdevDokumu />
       </div>
     </>
   )
 }
 
 function Ogrencilerim() {
-  const { ogrenciListesi, ogrenciListesiYaz, raporlar, raporEkle, raporSil, odevler, nickname } = useGame()
+  const { ogrenciListesi, ogrenciListesiYaz, raporlar, raporEkle, raporSil, odevler, nickname, gruplar, gruplarYaz } = useGame()
+  const [grup, setGrup] = useState<string | null>(null)
+  const [yeniGrup, setYeniGrup] = useState('')
   const [yeni, setYeni] = useState('')
   const [acik, setAcik] = useState<string | null>(null)
   const [not, setNot] = useState('')
@@ -84,6 +89,27 @@ function Ogrencilerim() {
     setNot(`“${a}” eklendi.`)
     sfx('pop')
   }
+  const grupKur = () => {
+    const a = yeniGrup.trim().slice(0, 16)
+    if (!a) return
+    if (gruplar.some((g) => anahtar(g.ad) === anahtar(a))) return setNot(`“${a}” grubu zaten var.`)
+    if (gruplar.length >= 12) return setNot('En çok 12 grup kurabilirsin.')
+    gruplarYaz([...gruplar, { ad: a, uyeler: [] }])
+    setYeniGrup('')
+    setGrup(a)
+    setNot(`“${a}” grubu kuruldu. Öğrencinin satırını açıp grubuna dokunarak ekle.`)
+    sfx('pop')
+  }
+  const uyeDegistir = (g: string, ad: string) => gruplarYaz(gruplar.map((x) => (x.ad !== g ? x : { ...x, uyeler: x.uyeler.includes(ad) ? x.uyeler.filter((u) => u !== ad) : [...x.uyeler, ad] })))
+  const tabloIndir = () => {
+    // BOM: Excel Türkçe harfleri doğru göstersin
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob(['\uFEFF' + sonucTablosu(sirali, raporlar, benimOdevler, gruplar)], { type: 'text/csv;charset=utf-8' }))
+    a.download = `mentaclass-sonuclar${grup ? `-${grup.replace(/[^\p{L}\p{N}]+/gu, '-')}` : ''}-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    setNot('Sonuç tablosu indirildi; Excel ile açabilirsin.')
+  }
   const raporAc = async (f: File | undefined) => {
     if (!f) return
     const r = raporCoz(await f.text())
@@ -93,7 +119,8 @@ function Ogrencilerim() {
     setNot(`${r.ad} adlı öğrencinin raporu alındı.`)
   }
   // rapor tarihi yeni olan üstte, raporu olmayanlar altta
-  const sirali = [...ogrenciListesi].sort((a, b) => (raporlar[anahtar(b)]?.tarih ?? '').localeCompare(raporlar[anahtar(a)]?.tarih ?? '') || a.localeCompare(b, 'tr'))
+  const grupUye = grup ? (gruplar.find((g) => g.ad === grup)?.uyeler ?? []) : null
+  const sirali = ogrenciListesi.filter((a) => !grupUye || grupUye.includes(a)).sort((a, b) => (raporlar[anahtar(b)]?.tarih ?? '').localeCompare(raporlar[anahtar(a)]?.tarih ?? '') || a.localeCompare(b, 'tr'))
 
   return (
     <Kutu baslik="Öğrencilerim" ikon="friends" sag={<span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold">{ogrenciListesi.length}</span>}>
@@ -105,9 +132,27 @@ function Ogrencilerim() {
           </button>
         </form>
 
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Gruplar">
+          <button aria-pressed={!grup} onClick={() => setGrup(null)} className={cip(!grup)}>Tümü</button>
+          {gruplar.map((g) => (
+            <button key={g.ad} aria-pressed={grup === g.ad} onClick={() => setGrup(grup === g.ad ? null : g.ad)} className={cip(grup === g.ad)}>
+              {g.ad} ({g.uyeler.filter((u) => ogrenciListesi.includes(u)).length})
+            </button>
+          ))}
+          <form onSubmit={(e) => { e.preventDefault(); grupKur() }} className="flex items-center gap-1">
+            <input value={yeniGrup} onChange={(e) => setYeniGrup(e.target.value)} placeholder="Yeni grup (örn. 4-A)" aria-label="Yeni grup adı" className="min-h-[38px] w-[150px] rounded-full border-2 border-[#d8cff3] px-3 text-[13.5px] font-semibold outline-none focus:border-[#7b5fe0]" />
+            <button type="submit" disabled={!yeniGrup.trim()} aria-label="Grup kur" className="mk-display grid h-[38px] w-[38px] place-items-center rounded-full text-[20px] text-white disabled:opacity-40" style={{ background: MOR }}>+</button>
+          </form>
+          {grup && (
+            <button onClick={() => { gruplarYaz(gruplar.filter((g) => g.ad !== grup)); setNot(`“${grup}” grubu silindi; öğrenciler listede duruyor.`); setGrup(null) }} className="min-h-[38px] rounded-full border-2 border-[#f1b7b4] bg-white px-3 text-[13px] font-extrabold text-[#b8302c]">
+              Grubu sil
+            </button>
+          )}
+        </div>
+
         {sirali.length === 0 ? (
           <p className="rounded-[16px] bg-[#f8f5fe] px-3 py-4 text-center text-[14px] font-bold" style={{ color: SOFT }}>
-            Henüz öğrenci eklemedin. Öğrencinin uygulamadaki takma adını yazarak ekle.
+            {grup ? `“${grup}” grubunda henüz öğrenci yok. “Tümü”ne dokun, öğrencinin satırını aç ve grubunu seç.` : 'Henüz öğrenci eklemedin. Öğrencinin uygulamadaki takma adını yazarak ekle.'}
           </p>
         ) : (
           <ul className="flex max-h-[clamp(260px,46vh,520px)] flex-col gap-2 overflow-y-auto pr-0.5">
@@ -188,10 +233,21 @@ function Ogrencilerim() {
                               Bu öğrenciden henüz rapor gelmedi. Öğrenci kendi cihazında “Öğretmenime gönder”e dokunup bağlantıyı sana yollamalı.
                             </p>
                           )}
+                          {gruplar.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`${ad} için grup`}>
+                              <span className="text-[13px] font-extrabold">Grubu:</span>
+                              {gruplar.map((g) => (
+                                <button key={g.ad} aria-pressed={g.uyeler.includes(ad)} onClick={() => { sfx('tap'); uyeDegistir(g.ad, ad) }} className={cip(g.uyeler.includes(ad))}>
+                                  {g.uyeler.includes(ad) ? '✓ ' : ''}{g.ad}
+                                </button>
+                              ))}
+                            </div>
+                          )}
                           <div className="flex flex-wrap gap-2">
                             <button
                               onClick={() => {
                                 ogrenciListesiYaz(ogrenciListesi.filter((x) => x !== ad))
+                                gruplarYaz(gruplar.map((g) => ({ ...g, uyeler: g.uyeler.filter((u) => u !== ad) })))
                                 raporSil(anahtar(ad))
                                 setAcik(null)
                                 setNot(`“${ad}” listeden çıkarıldı.`)
@@ -213,6 +269,7 @@ function Ogrencilerim() {
 
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => dosya.current?.click()} className={dugme}>Rapor dosyası aç</button>
+          <button onClick={tabloIndir} disabled={!sirali.length} className={dugme}>Sonuçları indir (Excel)</button>
           <input ref={dosya} type="file" accept=".mentarapor,.json,application/json" className="hidden" onChange={(e) => { void raporAc(e.target.files?.[0]); e.target.value = '' }} />
           {not && <span className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</span>}
         </div>
@@ -232,6 +289,8 @@ function Ogrencilerim() {
                 'Bağlantıya dokununca ya da “Rapor dosyası aç” ile dosyayı seçince öğrencinin satırı güncellenir.',
                 'Satıra dokununca başarı yüzdesini, derslere göre ilerlemesini ve ödev sonuçlarını görürsün.',
                 'Rapor, gönderildiği andaki durumu gösterir; güncel durum için öğrenci yeniden göndermelidir.',
+                'Grup kurmak için “Yeni grup” kutusuna adını yaz (örn. 4-A); sonra öğrencinin satırını açıp grubuna dokun. Ödev verirken gruba dokununca üyeleri birlikte seçilir.',
+                '“Sonuçları indir (Excel)” seçili gruptaki öğrencilerin ödev sonuçlarını tablo olarak indirir.',
               ].map((m, i) => (
                 <li key={i} className="flex gap-2 text-[13.5px] font-semibold leading-snug first:mt-1">
                   <span className="mk-display grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#ece6fb] text-[12px]">{i + 1}</span>
@@ -243,5 +302,85 @@ function Ogrencilerim() {
         </AnimatePresence>
       </div>
     </Kutu>
+  )
+}
+
+/** ÖDEV DÖKÜMÜ — her ödevde kaç öğrenci teslim etti, ortalama ve hangi sorunun kaç kez yanlış yapıldığı */
+function OdevDokumu() {
+  const { ogrenciListesi, raporlar, odevler, nickname } = useGame()
+  const [acik, setAcik] = useState<string | null>(null)
+  const benim = odevler.filter((o) => o.ogretmen === nickname)
+  if (!benim.length) return null
+  return (
+    <div className="pc:col-span-2">
+      <Kutu baslik="Ödev dökümü" ikon="target">
+        <ul className="flex flex-col gap-2">
+          {benim.map((o) => {
+            const d = odevDokumu(o, ogrenciListesi, raporlar)
+            const ac = acik === o.id
+            const enCok = Math.max(0, ...d.sorular.map((x) => x.yanlis))
+            return (
+              <li key={o.id} className="rounded-[18px] border-2 border-[#e6defb] bg-[#f8f5fe]">
+                <button onClick={() => { sfx('tap'); setAcik(ac ? null : o.id) }} aria-expanded={ac} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-extrabold">{o.baslik}</span>
+                    <span className="block text-[12.5px] font-bold" style={{ color: SOFT }}>
+                      {d.teslim} / {d.hedef.length} öğrenci teslim etti{d.ortalama !== null ? ` · ortalama %${d.ortalama}` : ''}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-[14px] opacity-60" aria-hidden>{ac ? '▲' : '▼'}</span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {ac && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                      <div className="flex flex-col gap-2 border-t-2 border-[#e6defb] px-3 py-3">
+                        {d.teslim === 0 ? (
+                          <p className="text-[13.5px] font-bold" style={{ color: SOFT }}>Bu ödev için henüz sonuç gelmedi.</p>
+                        ) : !d.dokumVar ? (
+                          <p className="text-[13.5px] font-bold" style={{ color: SOFT }}>Soru soru döküm için öğrencilerin sonucu yeniden göndermesi gerekir (eski raporlarda bu bilgi yok ya da ödev sonradan değişti).</p>
+                        ) : (
+                          <ol className="flex flex-col gap-1.5">
+                            {o.sorular.map((q, i) => {
+                              const x = d.sorular[i]
+                              const top = x.dogru + x.yanlis
+                              return (
+                                <li key={i} className="rounded-[12px] bg-white px-2.5 py-1.5">
+                                  <div className="flex items-center gap-2 text-[13.5px] font-bold">
+                                    <span className="w-[62px] shrink-0 font-extrabold">{i + 1}. soru</span>
+                                    <span className="min-w-0 flex-1 truncate" style={{ color: SOFT }}>{q.soru}</span>
+                                    {top > 0 && x.yanlis === enCok && enCok > 0 && <span className="shrink-0 rounded-full bg-[#fde3e1] px-2 py-0.5 text-[12px] font-extrabold text-[#b8302c]">En çok yanlış</span>}
+                                  </div>
+                                  {top === 0 ? (
+                                    <p className="text-[12.5px] font-bold" style={{ color: SOFT }}>Otomatik puanlanmıyor (doğru cevap işaretlenmemiş).</p>
+                                  ) : (
+                                    <div className="mt-1 flex items-center gap-2 text-[12.5px] font-extrabold">
+                                      <span className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-[#d5cdea]">
+                                        <span className="block h-full bg-[#22a845]" style={{ width: `${(x.dogru / top) * 100}%` }} />
+                                        <span className="block h-full bg-[#e0524c]" style={{ width: `${(x.yanlis / top) * 100}%` }} />
+                                      </span>
+                                      <span className="shrink-0 text-[#1f7a35]">{x.dogru} doğru</span>
+                                      <span className="shrink-0 text-[#b8302c]">{x.yanlis} yanlış</span>
+                                    </div>
+                                  )}
+                                </li>
+                              )
+                            })}
+                          </ol>
+                        )}
+                        {d.yapmayan.length > 0 && (
+                          <p className="text-[13px] font-bold" style={{ color: SOFT }}>
+                            <span className="font-extrabold" style={{ color: INK }}>Teslim etmeyenler:</span> {d.yapmayan.join(', ')}
+                          </p>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </li>
+            )
+          })}
+        </ul>
+      </Kutu>
+    </div>
   )
 }

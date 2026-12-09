@@ -24,6 +24,8 @@ export interface Odev {
   tarih: string
   /** son teslim günü (YYYY-AA-GG); yoksa süresiz */
   son?: string
+  /** öğretmenin öğrenciye kısa notu */
+  not?: string
   sorular: OdevSoru[]
 }
 
@@ -143,6 +145,20 @@ export const cevapEsit = (a: string, b: string) => {
   return n(a) === n(b)
 }
 
+/** soru soru durum: '1' doğru, '0' yanlış, '-' otomatik puanlanmayan soru */
+export function soruDurum(o: Odev, cevaplar: (number | string | null)[]): string {
+  return o.sorular
+    .map((s, i) => {
+      const c = cevaplar[i]
+      if (s.secenekler && s.dogru !== undefined) return c === s.dogru ? '1' : '0'
+      if (!s.secenekler && s.cevap) return typeof c === 'string' && cevapEsit(c, s.cevap) ? '1' : '0'
+      return '-'
+    })
+    .join('')
+}
+/** yanlış yapılan soruların sıra numaraları (0'dan) */
+export const yanlislar = (o: Odev, cevaplar: (number | string | null)[]) => [...soruDurum(o, cevaplar)].flatMap((c, i) => (c === '0' ? [i] : []))
+
 export function puanla(o: Odev, cevaplar: (number | string | null)[]): OdevSonuc {
   let dogru = 0, puanlanan = 0
   o.sorular.forEach((s, i) => {
@@ -170,7 +186,7 @@ export function odevCoz(veri: string): Odev | null {
       return { soru: kes(s.soru, 600), secenekler: sec && sec.length >= 2 ? sec : undefined, dogru: typeof s.dogru === 'number' && sec && s.dogru >= 0 && s.dogru < sec.length ? s.dogru : undefined, cevap: s.cevap ? kes(s.cevap, 200) : undefined, gorsel: gorselGecerli(s.gorsel) ? s.gorsel : undefined }
     }).filter((s) => s.soru)
     if (!sorular.length) return null
-    return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), son: typeof j.son === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.son) ? j.son : undefined, sorular }
+    return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), son: typeof j.son === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.son) ? j.son : undefined, not: kes(j.not, 200).trim() || undefined, sorular }
   } catch {
     return null
   }

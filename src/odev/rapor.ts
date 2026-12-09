@@ -18,7 +18,8 @@ export interface Rapor {
   hafta: { oyun: number; dakika: number }
   /** ortalama başarı (0–100) */
   basari: number
-  odevler: { id: string; baslik: string; dogru: number; puanlanan: number; tarih: string }[]
+  /** d: soru soru durum ('1' doğru, '0' yanlış, '-' puanlanmaz); eski raporlarda yoktur */
+  odevler: { id: string; baslik: string; dogru: number; puanlanan: number; tarih: string; d?: string }[]
 }
 
 const b64 = {
@@ -46,7 +47,7 @@ export function raporCoz(veri: string): Rapor | null {
       dersler,
       hafta: { oyun: sayi(j.hafta?.oyun), dakika: sayi(j.hafta?.dakika) },
       basari: sayi(j.basari, 100),
-      odevler: Array.isArray(j.odevler) ? j.odevler.slice(0, 40).map((o) => ({ id: kes(o.id, 40), baslik: kes(o.baslik, 80), dogru: sayi(o.dogru, 60), puanlanan: sayi(o.puanlanan, 60), tarih: kes(o.tarih, 30) })).filter((o) => o.id) : [],
+      odevler: Array.isArray(j.odevler) ? j.odevler.slice(0, 40).map((o) => ({ id: kes(o.id, 40), baslik: kes(o.baslik, 80), dogru: sayi(o.dogru, 60), puanlanan: sayi(o.puanlanan, 60), tarih: kes(o.tarih, 30), d: typeof o.d === 'string' && /^[01-]{1,60}$/.test(o.d) ? o.d : undefined })).filter((o) => o.id) : [],
     }
   } catch {
     return null

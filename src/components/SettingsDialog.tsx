@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useGame } from '../state/store'
 import { CandyButton } from './ui/Controls'
 import { sfx } from '../audio/sfx'
 import { hasTurkishVoice } from '../audio/speech'
+import { yedekCoz, yedekIndir, yedekYukle, type Yedek } from '../state/yedek'
 
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
   return (
@@ -54,6 +55,9 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol } = useGame()
   const cikis = () => useGame.setState({ screen: { name: 'giris' }, history: [] })
   const [gate, setGate] = useState(false)
+  const yedekDosya = useRef<HTMLInputElement>(null)
+  const [bekleyen, setBekleyen] = useState<Yedek | null>(null)
+  const [yedekNot, setYedekNot] = useState('')
   const voiceOk = useMemo(() => hasTurkishVoice(), [])
   return (
     <Modal onClose={onClose} label="Ayarlar">
@@ -84,6 +88,41 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <CandyButton color="green" onClick={onClose}>
               Tamam
             </CandyButton>
+          </div>
+          {/* yedek: ilerleme yalnızca bu cihazda durduğu için dosyaya alınıp başka cihaza taşınabilir */}
+          <div className="flex flex-col items-center gap-1.5 rounded-[18px] bg-[#f3effd] px-3 py-2.5 text-[#1b2559]">
+            <div className="flex flex-wrap justify-center gap-2">
+              <button onClick={() => { sfx('tap'); yedekIndir(); setYedekNot('Yedek dosyası indirildi. Başka cihazda “Yedekten yükle” ile açabilirsin.') }} className="min-h-[42px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14px] font-extrabold transition active:scale-95">İlerlemeyi yedekle</button>
+              <button onClick={() => yedekDosya.current?.click()} className="min-h-[42px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14px] font-extrabold transition active:scale-95">Yedekten yükle</button>
+              <input
+                ref={yedekDosya}
+                type="file"
+                accept=".mentayedek,.json,application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!f) return
+                  void f.text().then((t) => {
+                    const y = yedekCoz(t)
+                    setBekleyen(y)
+                    setYedekNot(y ? '' : 'Bu dosya bir MentaClass yedeği değil.')
+                  })
+                }}
+              />
+            </div>
+            {bekleyen && (
+              <div className="flex flex-col items-center gap-1.5 text-center" role="alertdialog" aria-label="Yedeği yükle">
+                <p className="text-[13.5px] font-bold leading-snug">
+                  {bekleyen.ad ? `“${bekleyen.ad}” adlı` : 'Seçilen'} yedek{bekleyen.tarih ? ` (${new Date(bekleyen.tarih).toLocaleDateString('tr-TR')})` : ''} bu cihazdaki ilerlemenin <b>yerine geçecek</b>. Emin misin?
+                </p>
+                <div className="flex gap-2">
+                  <button onClick={() => { yedekYukle(bekleyen); setBekleyen(null); setYedekNot('Yedek yüklendi.'); sfx('correct') }} className="mk-display min-h-[40px] rounded-full bg-[#22a845] px-4 text-[15px] text-white">Evet, yükle</button>
+                  <button onClick={() => setBekleyen(null)} className="min-h-[40px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14px] font-extrabold">Vazgeç</button>
+                </div>
+              </div>
+            )}
+            {yedekNot && <p className="text-center text-[13px] font-bold text-[#5b6486]" role="status">{yedekNot}</p>}
           </div>
           {/* hesaptan çık: giriş sayfasına döner; ilerleme bu cihazda saklı kalır */}
           <button

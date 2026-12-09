@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useGame } from '../state/store'
 import { BackButton } from '../components/ui/Controls'
-import { cevapEsit, puanla } from '../odev/odev'
+import { cevapEsit, puanla, soruDurum, yanlislar } from '../odev/odev'
 import { ogretmeneGonder } from '../odev/raporGonder'
 import { sfx } from '../audio/sfx'
 
@@ -22,6 +22,9 @@ export function OdevScreen({ id }: { id: string }) {
   const [cevaplar, setCevaplar] = useState<(number | string | null)[]>(() => (o ? o.sorular.map(() => null) : []))
   const [bitti, setBitti] = useState(!!onceki)
   const [not, setNot] = useState('')
+  /** yalnızca yanlışların tekrar çözüldüğü alıştırma turu: sorulacak soruların sıra numaraları */
+  const [yan, setYan] = useState<number[] | null>(null)
+  const [yanNot, setYanNot] = useState('')
 
   if (!o) {
     return (
@@ -35,12 +38,24 @@ export function OdevScreen({ id }: { id: string }) {
   }
   const sonuc = bitti ? (odevSonuc[id] ?? puanla(o, cevaplar)) : null
   const gosterilen = sonuc ? sonuc.cevaplar : cevaplar
-  const s = o.sorular[no]
-  const c = cevaplar[no]
-  const sec = (v: number | string) => setCevaplar((l) => l.map((x, i) => (i === no ? v : x)))
+  const sira = yan ?? o.sorular.map((_, i) => i)
+  const qi = sira[no] ?? 0
+  const s = o.sorular[qi]
+  const c = cevaplar[qi]
+  const sec = (v: number | string) => setCevaplar((l) => l.map((x, i) => (i === qi ? v : x)))
   const ileri = () => {
     sfx('tap')
-    if (no < o.sorular.length - 1) return setNo(no + 1)
+    if (no < sira.length - 1) return setNo(no + 1)
+    if (yan) {
+      // alıştırma turu: ilk sonuç (öğretmene giden) değişmez
+      const d = soruDurum(o, cevaplar)
+      const duzelen = yan.filter((i) => d[i] === '1').length
+      setYanNot(duzelen === yan.length ? `Harika! ${yan.length} yanlışının hepsini düzelttin.` : `Yanlışlarından ${duzelen} / ${yan.length} tanesini düzelttin. İstersen bir daha dene.`)
+      setYan(null)
+      setBitti(true)
+      sfx('correct')
+      return
+    }
     const r = puanla(o, cevaplar)
     odevSonucYaz(id, r)
     setBitti(true)
@@ -51,6 +66,17 @@ export function OdevScreen({ id }: { id: string }) {
     setNo(0)
     setBitti(false)
     setNot('')
+    setYan(null)
+    setYanNot('')
+  }
+  const yanlisListe = sonuc ? yanlislar(o, sonuc.cevaplar) : []
+  const yanlisCoz = () => {
+    sfx('tap')
+    setCevaplar(o.sorular.map(() => null))
+    setYan(yanlisListe)
+    setNo(0)
+    setBitti(false)
+    setYanNot('')
   }
   // sonuç düz yazı olarak değil, öğretmenin paneline işlenen bağlantı olarak gönderilir
   const paylas = async () => setNot(await ogretmeneGonder())
@@ -66,17 +92,22 @@ export function OdevScreen({ id }: { id: string }) {
         <BackButton onClick={back} label="Ödevden çık" />
         <div className="min-w-0 flex-1">
           <h1 className="mk-display truncate text-[clamp(18px,2.6vw,28px)] leading-tight">{o.baslik}</h1>
-          <p className="truncate text-[13px] font-bold" style={{ color: SOFT }}>{o.ogretmen || 'Öğretmen'} · {o.sorular.length} soru</p>
+          <p className="truncate text-[13px] font-bold" style={{ color: SOFT }}>{yan ? 'Yanlışlarımı tekrar çözüyorum' : `${o.ogretmen || 'Öğretmen'} · ${o.sorular.length} soru`}</p>
         </div>
-        {!bitti && <span className="mk-display shrink-0 rounded-full bg-white px-3 py-1.5 text-[15px] shadow">{no + 1} / {o.sorular.length}</span>}
+        {!bitti && <span className="mk-display shrink-0 rounded-full bg-white px-3 py-1.5 text-[15px] shadow">{no + 1} / {sira.length}</span>}
       </header>
 
       <main className="mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col gap-[clamp(10px,2vh,18px)] overflow-y-auto px-[clamp(12px,3vw,28px)] py-[clamp(10px,2vh,20px)]">
         {!bitti ? (
           <motion.div key={no} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} className="flex flex-1 flex-col gap-[clamp(10px,2vh,18px)]">
             <div className="h-2.5 overflow-hidden rounded-full bg-white/70">
-              <div className="h-full rounded-full" style={{ width: `${((no + 1) / o.sorular.length) * 100}%`, background: MOR }} />
+              <div className="h-full rounded-full" style={{ width: `${((no + 1) / sira.length) * 100}%`, background: MOR }} />
             </div>
+            {o.not && no === 0 && !yan && (
+              <p className="rounded-[18px] border-2 border-[#f3d38a] bg-[#fff6dc] px-4 py-2.5 text-[clamp(14px,1.8vw,16px)] font-bold leading-snug">
+                <span className="font-extrabold">📌 Öğretmeninin notu:</span> {o.not}
+              </p>
+            )}
             <p className="mk-display rounded-[24px] bg-white p-[clamp(14px,2.4vw,24px)] text-[clamp(17px,2.4vw,24px)] leading-snug shadow-[0_10px_24px_rgba(70,50,140,0.12)]">{s.soru}</p>
             {s.gorsel && <img src={s.gorsel} alt="Sorunun görseli" className="mx-auto max-h-[min(34dvh,320px)] max-w-full rounded-[18px] border-[3px] border-white bg-white shadow-[0_8px_18px_rgba(70,50,140,0.10)]" />}
             {s.secenekler ? (
@@ -96,8 +127,8 @@ export function OdevScreen({ id }: { id: string }) {
             )}
             <div className="mt-auto flex items-center justify-between gap-2 pt-2">
               <button onClick={() => no > 0 && setNo(no - 1)} disabled={no === 0} className="min-h-[48px] rounded-full border-2 border-[#b9a8ee] bg-white px-5 text-[15px] font-extrabold disabled:opacity-40">← Önceki</button>
-              <button onClick={ileri} disabled={c === null || c === ''} className="mk-display min-h-[52px] rounded-full px-7 text-[19px] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)] disabled:opacity-40" style={{ background: no === o.sorular.length - 1 ? '#22a845' : MOR }}>
-                {no === o.sorular.length - 1 ? 'Bitir ✓' : 'Sonraki →'}
+              <button onClick={ileri} disabled={c === null || c === ''} className="mk-display min-h-[52px] rounded-full px-7 text-[19px] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)] disabled:opacity-40" style={{ background: no === sira.length - 1 ? '#22a845' : MOR }}>
+                {no === sira.length - 1 ? 'Bitir ✓' : 'Sonraki →'}
               </button>
             </div>
           </motion.div>
@@ -115,8 +146,10 @@ export function OdevScreen({ id }: { id: string }) {
                 )}
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
                   <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Öğretmenime gönder</button>
-                  <button onClick={tekrar} className="min-h-[46px] rounded-full border-2 border-[#b9a8ee] bg-white px-5 text-[15px] font-extrabold">Tekrar çöz</button>
+                  {yanlisListe.length > 0 && <button onClick={yanlisCoz} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: '#ff8a1f' }}>Yanlışlarımı tekrar çöz ({yanlisListe.length})</button>}
+                  <button onClick={tekrar} className="min-h-[46px] rounded-full border-2 border-[#b9a8ee] bg-white px-5 text-[15px] font-extrabold">Baştan çöz</button>
                 </div>
+                {yanNot && <p className="mt-2 rounded-[14px] bg-[#e3f5d6] px-3 py-2 text-[14.5px] font-extrabold text-[#1f7a35]" role="status">{yanNot}</p>}
                 {not && <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}
               </div>
               <ol className="flex flex-col gap-2">

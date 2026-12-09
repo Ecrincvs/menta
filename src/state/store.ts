@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
+import type { Grup } from '../odev/tablo'
 import { adBenzersiz, KARAKTERLER } from '../yarisma/motor'
 import { persist } from 'zustand/middleware'
 import type { Grade, SubjectId } from '../content/types'
@@ -95,6 +96,8 @@ interface PersistedState {
   odevSonuc: Record<string, OdevSonuc>
   /** öğretmenin öğrenci listesi (adlar; yalnızca bu cihazda) */
   ogrenciListesi: string[]
+  /** öğretmenin kurduğu gruplar (örn. 4-A): ad + üye adları */
+  gruplar: Grup[]
   /** öğretmene gelen ilerleme raporları: küçük harfli takma ad → rapor */
   raporlar: Record<string, Rapor>
   /** turnuva ilerlemesi: `${kategori}-${sınıf}` → geçilen aşama sayısı (0–3) */
@@ -135,6 +138,7 @@ interface State extends PersistedState {
   odevSil: (id: string) => void
   odevSonucYaz: (id: string, r: OdevSonuc) => void
   ogrenciListesiYaz: (l: string[]) => void
+  gruplarYaz: (g: Grup[]) => void
   /** raporu kaydeder; öğrenci listede yoksa ekler */
   raporEkle: (r: Rapor) => void
   raporSil: (anahtar: string) => void
@@ -178,6 +182,7 @@ const initial: PersistedState = {
   odevler: [],
   odevSonuc: {},
   ogrenciListesi: [],
+  gruplar: [],
   raporlar: {},
   turnuva: {},
   usage: {},
@@ -259,6 +264,7 @@ export const useGame = create<State>()(
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
+      gruplarYaz: (g) => set({ gruplar: g.slice(0, 12) }),
       raporEkle: (r) =>
         set((st) => {
           const k = r.ad.toLocaleLowerCase('tr').trim()

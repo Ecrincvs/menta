@@ -203,10 +203,11 @@ function OgretmenKutusu() {
 
 /* ---------------------------------------------------------------- ödev hazırlama penceresi */
 function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Odev) => void; /** düzenlenen ödev (yoksa yeni) */ eski?: Odev }) {
-  const { nickname, ogrenciListesi, ogrenciListesiYaz, odevEkle } = useGame()
+  const { nickname, ogrenciListesi, ogrenciListesiYaz, odevEkle, gruplar } = useGame()
   const [baslik, setBaslik] = useState(eski?.baslik ?? '')
   const [secili, setSecili] = useState<string[]>(eski?.ogrenciler ?? [])
   const [son, setSon] = useState(eski?.son ?? '')
+  const [ogrNot, setOgrNot] = useState(eski?.not ?? '')
   const [yeniAd, setYeniAd] = useState('')
   const [sorular, setSorular] = useState<OdevSoru[]>(eski?.sorular ?? [])
   const [durum, setDurum] = useState<'bos' | 'okuyor' | 'hazir'>(eski ? 'hazir' : 'bos')
@@ -268,7 +269,7 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
       })
       .filter((q) => q.soru || q.gorsel)
     if (!temiz.length) return setHata('Ödevde en az bir soru olmalı.')
-    const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), son: son || undefined, sorular: temiz }
+    const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), son: son || undefined, not: ogrNot.trim() || undefined, sorular: temiz }
     odevEkle(o)
     sfx('correct')
     bitti(o)
@@ -295,8 +296,27 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
             </div>
           </div>
 
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-extrabold">Öğrenciye not <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></span>
+            <textarea value={ogrNot} onChange={(e) => setOgrNot(e.target.value.slice(0, 200))} rows={2} placeholder="Örn. Önce kitabın 42. sayfasını oku, sonra çöz." className="rounded-[14px] border-2 border-[#d8cff3] px-3 py-2 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
+          </label>
+
           <div className="flex flex-col gap-1.5">
             <span className="text-[14px] font-extrabold">2. Öğrenciler {secili.length ? `(${secili.length} seçili)` : '(seçmezsen herkese)'}</span>
+            {gruplar.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Grupla seç">
+                <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Grupla seç:</span>
+                {gruplar.map((g) => {
+                  const uye = g.uyeler.filter((u) => ogrenciListesi.includes(u))
+                  const hepsi = uye.length > 0 && uye.every((u) => secili.includes(u))
+                  return (
+                    <button key={g.ad} type="button" disabled={!uye.length} aria-pressed={hepsi} onClick={() => setSecili(hepsi ? secili.filter((x) => !uye.includes(x)) : [...new Set([...secili, ...uye])])} className={`min-h-[38px] rounded-full border-2 px-3 text-[13.5px] font-extrabold disabled:opacity-40 ${hepsi ? 'border-[#5b3fd6] bg-[#5b3fd6] text-white' : 'border-[#5b3fd6] bg-white text-[#5b3fd6]'}`}>
+                      {g.ad} ({uye.length})
+                    </button>
+                  )
+                })}
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5" role="group" aria-label="Öğrenci seç">
               {ogrenciListesi.map((a) => {
                 const var_ = secili.includes(a)
