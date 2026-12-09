@@ -427,7 +427,7 @@ const BILMECE6: Q[] = [
   qi('Geceleri gökte parlar, bazen yuvarlak bazen hilal olur. Bu nedir?', ['Ay', 'moon'], [['Güneş', 'sun'], ['Bulut', 'cloud'], ['Gökkuşağı', 'rainbow']], 'Ay bazen dolunay, bazen hilal görünür.'),
   qi('Kanatları renkli, çiçekten çiçeğe konar. Bu kim?', ['Kelebek', 'butterfly'], [['Karınca', 'ant'], ['Salyangoz', 'snail'], ['Solucan', 'worm']], 'Kelebek çiçekten çiçeğe uçar.'),
 ]
-const DIKTE6: [string, string][] = [['kuş', 'bird'], ['ay', 'moon'], ['roket', 'rocket'], ['böcek', 'bug'], ['yıldız', 'star'], ['top', 'ball'], ['gemi', 'ship'], ['yaprak', 'leaf']]
+const DIKTE6: [string, string][] = [['kuş', 'bird'], ['roket', 'rocket'], ['böcek', 'bug'], ['yıldız', 'star'], ['top', 'ball'], ['gemi', 'ship'], ['yaprak', 'leaf']]
 const DIKTE6_C: string[][] = [
   ['Ay', 'çok', 'parlak.'],
   ['Kuş', 'dalda', 'ötüyor.'],

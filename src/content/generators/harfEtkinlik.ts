@@ -7,7 +7,7 @@
 import { pick, shuffle, type Rng } from '../../learning/rng'
 import { choice, input, match, memory, order, type Gen } from './helpers'
 import { LETTER_ORDER, heceler, isAllowed } from '../letters'
-import { STAGES, stageOf } from '../okumaYazma'
+import { STAGES, stageOf, UNLEM_HECE } from '../okumaYazma'
 import { PIC } from './tr1'
 import { LETTER_SOUNDS } from '../../audio/speech'
 import { upperTR } from '../words'
@@ -51,8 +51,9 @@ function ctx(letter: string) {
   const combos = VOWELS.includes(letter)
     ? cs.flatMap((c) => [c + letter, letter + c])
     : vs.flatMap((v) => (letter === 'ğ' ? [v + letter] : [letter + v, v + letter]))
-  const allWords = uniq(st.flatMap((s) => s.kelimeler)).filter(ok)
-  const words = uniq(cur.kelimeler).filter(ok)
+  // tek başına söylenince ünlem gibi duyulan sözcükler (ay, oy…) sözcük etkinliklerine girmez; cümle içinde kalabilir
+  const allWords = uniq(st.flatMap((s) => s.kelimeler)).filter(ok).filter((w) => !UNLEM_HECE.has(lower(w)))
+  const words = uniq(cur.kelimeler).filter(ok).filter((w) => !UNLEM_HECE.has(lower(w)))
   const withL = (w: string) => lower(w).includes(letter)
   const pics = PIC.filter(([w]) => ok(w))
   return {
@@ -60,8 +61,9 @@ function ctx(letter: string) {
     learned,
     cur,
     sound: LETTER_SOUNDS[letter] ?? letter,
-    combos: uniq([...cur.heceler, ...combos]).filter(ok),
-    allHece: uniq([...st.flatMap((s) => s.heceler)]).filter(ok),
+    // ünlem gibi duyulan heceler (ah, oh, ıh, he…) hece etkinliklerine girmez
+    combos: uniq([...cur.heceler, ...combos]).filter(ok).filter((h) => !UNLEM_HECE.has(h)),
+    allHece: uniq([...st.flatMap((s) => s.heceler)]).filter(ok).filter((h) => !UNLEM_HECE.has(h)),
     words: words.filter(withL).length ? words.filter(withL) : words,
     allWords,
     lowerWords: allWords.filter((w) => !isName(w)),
@@ -172,10 +174,11 @@ function make(letter: string, kind: HarfKind, rng: Rng, history: Question[]): Qu
     }
     case 'tablo': {
       const h = fresh(rng, c.combos, used, (x) => x)
-      const [a, b] = [h.slice(0, h.length - 1), h.slice(-1)]
+      // "ho + ş" gibi ünlem duyulan parça oluşmasın: o durumda ilk harf + kalan ("h + oş")
+      const [a, b] = UNLEM_HECE.has(h.slice(0, h.length - 1)) ? [h[0], h.slice(1)] : [h.slice(0, h.length - 1), h.slice(-1)]
       const swap = h.split('').reverse().join('')
       const other = c.combos.filter((x) => x !== h && x !== swap)
-      const wrong = uniq([swap, ...shuffle(rng, other)]).filter((x) => x !== h && isAllowed(x, c.idx)).slice(0, 2)
+      const wrong = uniq([swap, ...shuffle(rng, other)]).filter((x) => x !== h && isAllowed(x, c.idx) && !UNLEM_HECE.has(x)).slice(0, 2)
       return tag(choice(rng, { prompt: `${a} + ${b} = ?`, spoken: `${a} ile ${b} birleşince hangi hece olur?`, visual: { kind: 'equation', text: `${a} + ${b} = ?` }, correct: h, wrong: wrong.length ? wrong : [L + L], max: 3, explain: `${a} ve ${b} sesleri birleşince “${h}” hecesi olur.` }), h)
     }
     case 'hece': {

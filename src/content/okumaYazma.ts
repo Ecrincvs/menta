@@ -13,9 +13,17 @@ export interface LetterStage {
   metin?: { text: string; q: string; a: string; w: string[] }
 }
 
+/**
+ * ÜNLEM HECELERİ — tek başına söylenince iç çekme, inleme ya da bağırma gibi duyulan heceler ("ah", "oh", "ıh", "he", "of"…).
+ * Çocuklara yönelik seslendirmede uygunsuz duyulabildiği için hece etkinliklerinde HİÇ kullanılmaz (ne gösterilir ne okunur).
+ */
+export const UNLEM_HECE = new Set(
+  'ah eh ıh ih oh öh uh üh ha he hı hi ho hö hu hü hah heh hıh hoh hih of öf uf üf ıf ay oy uy ey vah vay hey ya yo'.split(' ').filter((x) => !['ya', 'yo'].includes(x)),
+)
+
 const S = (letter: string, heceler: string, kelimeler: string, cumleler?: string[], metin?: LetterStage['metin']): LetterStage => ({
   letter,
-  heceler: heceler ? heceler.split(' ') : [],
+  heceler: heceler ? heceler.split(' ').filter((h) => !UNLEM_HECE.has(h)) : [],
   kelimeler: kelimeler ? kelimeler.split(' ') : [],
   cumleler,
   metin,
@@ -46,7 +54,7 @@ export const STAGES: LetterStage[] = [
   S('c', 'ca ce cü cı', 'cam cüce baca gece ocak Can eczane tencere oyuncak bilmece', ['Can cam sildi.', 'Gece oldu.', 'Can oyuncak aldı.'], { text: 'Gece oldu. Can odasına girdi. Annesi Can için bir bilmece sordu. Can bilmeceyi bildi.', q: 'Annesi Can için ne sordu?', a: 'bilmece', w: ['oyuncak', 'tencere'] }),
   S('ş', 'şi şa şe şu', 'taş beş şarkı Şule arkadaş şemsiye kuş', ['Şule şarkı söyledi.', 'Arkadaşım beş taş buldu.', 'Kuş şarkı söyledi.'], { text: 'Şule ile arkadaşı dışarıda oynadı. Bir kuş şarkı söyledi. Şule de kuşa eşlik etti.', q: 'Kim şarkı söyledi?', a: 'kuş', w: ['taş', 'şemsiye'] }),
   S('p', 'pa pe pu pi', 'pil top iplik pide paten küpe pasta Pınar portakal pırasa', ['Pınar pasta yedi.', 'Pınar top oynadı.', 'Annem pide aldı.'], { text: 'Pınar parka gitti. Parkta paten kaydı. Sonra arkadaşları ile top oynadı. Akşam yemekte pide yedi.', q: 'Pınar akşam ne yedi?', a: 'pide', w: ['pasta', 'portakal'] }),
-  S('h', 'ha he hi ho', 'halı hala hırka Hülya ıhlamur hediye', ['Hasan halıya oturdu.', 'Hülya hırka giydi.', 'Halam hediye aldı.'], { text: 'Hülya hasta oldu. Halası ona ıhlamur yaptı. Hülya hırkasını giydi. Sonra ıhlamurunu içti.', q: 'Halası Hülya için ne yaptı?', a: 'ıhlamur', w: ['hırka', 'hediye'] }),
+  S('h', 'hal han hem hep her hız hoş hat', 'halı hala hırka Hülya ıhlamur hediye', ['Hasan halıya oturdu.', 'Hülya hırka giydi.', 'Halam hediye aldı.'], { text: 'Hülya hasta oldu. Halası ona ıhlamur yaptı. Hülya hırkasını giydi. Sonra ıhlamurunu içti.', q: 'Halası Hülya için ne yaptı?', a: 'ıhlamur', w: ['hırka', 'hediye'] }),
   S('v', 'av ev va ve vi', 'hava havuz kova ayva manav vişne eldiven voleybol avukat', ['Hava çok güzel.', 'Manav ayva sattı.', 'Kova havuza düştü.'], { text: 'Hava çok güzeldi. Ali ile Veli havuza gitti. Veli kovayı suyla doldurdu. Çok mutlu oldular!', q: 'Ali ile Veli nereye gitti?', a: 'havuza', w: ['manava', 'eve'] }),
   S('ğ', 'ağ öğ ğa ğı', 'dağ bağ yağ ağaç düğün Yağız yağmur poğaça kurbağa öğretmen', ['Yağmur yağdı.', 'Dağda ağaç çok.', 'Yağız poğaça yedi.'], { text: 'Yağmur yağıyordu. Yağız pencereden baktı. Bahçedeki ağacın altında bir kurbağa vardı. Kurbağa yağmurda zıplıyordu.', q: 'Ağacın altında ne vardı?', a: 'kurbağa', w: ['poğaça', 'öğretmen'] }),
   S('f', 'fa fe fi fo', 'fare kafa fidan Efe köfte Fatma defter fasulye', ['Fatma defter aldı.', 'Efe köfte yedi.', 'Fare fidanın altına girdi.'], { text: 'Efe ile Fatma bahçeye fidan dikti. Fidanı her gün suladılar. Bir gün fidanın yanında küçük bir fare gördüler.', q: 'Efe ile Fatma bahçeye ne dikti?', a: 'fidan', w: ['fasulye', 'defter'] }),
@@ -63,3 +71,4 @@ for (const st of STAGES) {
 }
 
 export const stageOf = (l: string) => STAGES.find((s) => s.letter === l)!
+

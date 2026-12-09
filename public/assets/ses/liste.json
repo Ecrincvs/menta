@@ -1,6 +1,6 @@
 {
  "ses": "fM0UmX0B08tG6kSsMe7F",
- "harcanan": 7589,
+ "harcanan": 7737,
  "dosyalar": {
   "691e67c17381e444": {
    "m": "Kaçıncı sınıftasın? Kartına dokun!",
@@ -1097,6 +1097,26 @@
   "3a2e9d6d17b8846d": {
    "m": "Adında le sesi olan resmi bul!",
    "k": 30
+  },
+  "7c71c970b0d31654": {
+   "m": "Bugün “he” sesini öğreniyoruz.",
+   "k": 30
+  },
+  "eac92fc727229cd3": {
+   "m": "Duyduğun heceyi bul: uh",
+   "k": 23
+  },
+  "8c76d96d00322fb1": {
+   "m": "Duyduğun heceyi bul: ha",
+   "k": 23
+  },
+  "5ec38bcec91086e3": {
+   "m": "he ile ı birleşince hangi hece olur?",
+   "k": 36
+  },
+  "68a62b9146a20f9f": {
+   "m": "e ile he birleşince hangi hece olur?",
+   "k": 36
   }
  }
 }
