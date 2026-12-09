@@ -221,6 +221,9 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
 }
 
 /* ================================================================ soru / cevap */
+/** soru metninin yazı boyutu: uzun soru küçük yazılır, kutuya sığar */
+const soruBoy = (metin: string) => (metin.length > 150 ? 'text-[clamp(14px,1.6vw,21px)]' : metin.length > 90 ? 'text-[clamp(15px,1.9vw,24px)]' : metin.length > 45 ? 'text-[clamp(16.5px,2.2vw,27px)]' : 'text-[clamp(18px,2.4vw,30px)]')
+
 function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
   const toplamMs = g.evre === 'soru' ? g.ayar.sure * 1000 : 3200
   const kalan = useKalan(g.kalanMs, `${g.evre}-${g.no}`)
@@ -263,9 +266,9 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
     <div className="mx-auto flex h-full max-w-[1180px] flex-col gap-3">
       <Cam className="flex flex-1 flex-col gap-3 p-3 sm:p-5">
         <div className="flex items-start gap-3">
-          {g.evre !== 'cevap' && <ZamanHalkasi kalan={kalan} toplam={toplamMs} size={g.evre === 'hazir' ? 64 : 84} />}
-          <div className="flex-1 rounded-[24px] border-2 border-[#b9a8ee] bg-white px-4 py-3 shadow-[0_8px_20px_rgba(70,50,140,0.16)]">
-            <p className="mk-display text-center text-[clamp(18px,2.4vw,30px)] leading-snug text-[#1b2559]">{soru.prompt}</p>
+          {g.evre !== 'cevap' && <span className="shrink-0 [zoom:0.72] sm:[zoom:1]"><ZamanHalkasi kalan={kalan} toplam={toplamMs} size={g.evre === 'hazir' ? 64 : 84} /></span>}
+          <div className="min-w-0 flex-1 rounded-[24px] border-2 border-[#b9a8ee] bg-white px-3 py-2.5 shadow-[0_8px_20px_rgba(70,50,140,0.16)] sm:px-4 sm:py-3">
+            <p className={`mk-display text-center leading-snug text-[#1b2559] [overflow-wrap:anywhere] ${soruBoy(soru.prompt)}`}>{soru.prompt}</p>
           </div>
           {ogretmen && g.evre === 'soru' && (
             <span className="mk-display shrink-0 rounded-2xl bg-[#e6defb] px-3 py-2 text-center text-[15px] text-[#1b2559]">
@@ -276,7 +279,7 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
         {g.evre === 'hazir' ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4">
             {soru.visual && (
-              <div className="rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3">
+              <div className="max-w-full overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 [zoom:0.7] sm:[zoom:1]">
                 <VisualView v={soru.visual} />
               </div>
             )}
@@ -290,16 +293,16 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
         ) : (
           <div className={`flex flex-1 flex-col items-stretch gap-3 ${soru.visual && !bolunmus ? 'md:flex-row md:items-center' : ''}`}>
             {soru.visual && (
-              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid place-items-center self-center rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 shadow-lg ${bolunmus ? '[zoom:0.7]' : 'md:w-[34%]'} [@media(max-height:560px)]:[zoom:0.6]`}>
+              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid max-w-full place-items-center self-center overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 shadow-lg ${bolunmus ? '[zoom:0.4] md:[zoom:0.7]' : '[zoom:0.62] sm:[zoom:0.85] md:w-[34%] md:[zoom:1]'} [@media(max-height:560px)]:[zoom:0.55]`}>
                 <VisualView v={soru.visual} />
               </motion.div>
             )}
             {bolunmus ? (
-              <div className="grid flex-1 grid-cols-2 gap-3">
+              <div className="grid flex-1 grid-cols-1 content-start gap-2 md:grid-cols-2 md:gap-3">
                 {mac.yerel.map((pid) => {
                   const o = g.oyuncular.find((x) => x.id === pid)!
                   return (
-                    <div key={pid} className="flex flex-col gap-2 rounded-[22px] bg-white/90 p-2">
+                    <div key={pid} className="flex min-w-0 flex-col gap-1.5 rounded-[22px] bg-white/90 p-2 md:gap-2">
                       <div className="flex items-center gap-2">
                         <Rozet avatar={o.avatar} size={36} renk={o.takim === 1 ? '#5aa8ff' : '#ff6b6b'} />
                         <Yazi className="flex-1 truncate text-[17px]">{o.ad}</Yazi>
@@ -312,7 +315,7 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
                 })}
               </div>
             ) : (
-              <div className="flex flex-1 flex-col justify-center gap-3">
+              <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
                 <Secenekler options={soru.options} onSec={(i) => sec(i)} secilen={mac.benimId ? secim[mac.benimId] : undefined} dogru={g.dogru} acik={acik} kilit={ogretmen || (mac.benimId ? secim[mac.benimId] !== undefined : true) || g.evre !== 'soru'} dagilim={ogretmen || acik ? g.dagilim : undefined} />
                 {!ogretmen && g.evre === 'soru' && mac.benimId && secim[mac.benimId] !== undefined && (
                   <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mk-display text-center text-[18px] text-[#1b2559]">
@@ -327,9 +330,9 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="flex flex-col items-center gap-2">
             {!bolunmus && !ogretmen && <SonucSeridi son={ben?.son} seri={ben?.seri} />}
             {g.aciklama && (
-              <div className="flex w-full max-w-[860px] items-center gap-3 rounded-2xl border-2 border-[#f0d58a] bg-[#fff6d8] px-4 py-2 shadow">
-                <Obj name="bulb" size={34} shadow={false} />
-                <p className="text-[clamp(15px,1.7vw,19px)] font-extrabold text-[#1b2559]">{g.aciklama}</p>
+              <div className="flex w-full max-w-[860px] items-center gap-2 rounded-2xl border-2 border-[#f0d58a] bg-[#fff6d8] px-3 py-2 shadow sm:gap-3 sm:px-4">
+                <span className="shrink-0"><Obj name="bulb" size={30} shadow={false} /></span>
+                <p className="min-w-0 flex-1 text-[clamp(14px,1.7vw,19px)] font-extrabold leading-snug text-[#1b2559] [overflow-wrap:anywhere]">{g.aciklama}</p>
               </div>
             )}
           </motion.div>
@@ -340,8 +343,15 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
 }
 
 function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagilim }: { options: Option[]; onSec: (i: number) => void; secilen?: number; dogru?: number; acik: boolean; kilit: boolean; kucuk?: boolean; dagilim?: number[] }) {
+  // en uzun şıkka göre yazı boyutu; uzun şıklar dar ekranda alt alta dizilir (bölünmüş ekranda yer olmadığı için daha da küçülür)
+  const enUzun = Math.max(0, ...options.map((o) => (o.label ?? '').length))
+  const enUzunSozcuk = Math.max(0, ...options.flatMap((o) => (o.label ?? '').split(/\s+/).map((w) => w.length)))
+  const tekSutun = !kucuk && (enUzun > 22 || enUzunSozcuk > 11)
+  const yaziBoy = kucuk
+    ? enUzun > 30 ? 'text-[clamp(12.5px,1.3vw,17px)]' : enUzun > 12 ? 'text-[clamp(14px,1.6vw,20px)]' : 'text-[clamp(16px,1.9vw,24px)]'
+    : enUzun > 44 ? 'text-[clamp(14px,1.7vw,22px)]' : enUzun > 22 ? 'text-[clamp(15.5px,2vw,27px)]' : enUzun > 10 ? 'text-[clamp(16px,2.3vw,31px)]' : 'text-[clamp(19px,2.7vw,36px)]'
   return (
-    <div className={`grid gap-[clamp(8px,1.2vw,14px)] ${options.length === 2 ? 'grid-cols-2' : 'grid-cols-2'}`} role="group" aria-label="Cevaplar">
+    <div className={`grid gap-[clamp(8px,1.2vw,14px)] ${kucuk ? 'grid-cols-2' : tekSutun ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`} role="group" aria-label="Cevaplar">
       {options.map((o, i) => {
         const r = CEVAP_RENK[i]
         const dogruMu = acik && i === dogru
@@ -356,25 +366,25 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
             whileTap={!kilit ? { scale: 0.96, y: 3 } : {}}
             animate={dogruMu ? { scale: [1, 1.05, 1] } : secilen === i && !acik ? { scale: 0.97 } : { scale: 1 }}
             transition={dogruMu ? { duration: 0.8, repeat: 2 } : { duration: 0.15 }}
-            className={`relative flex items-center gap-3 rounded-[24px] text-left text-white ${options.length === 3 && i === 2 ? 'col-span-2' : ''} ${kucuk ? 'min-h-[clamp(60px,13vh,120px)] px-2 py-1.5' : 'min-h-[clamp(72px,17vh,150px)] px-4 py-2'}`}
+            className={`relative flex min-w-0 items-center gap-2 rounded-[22px] text-left text-white sm:gap-3 sm:rounded-[24px] ${options.length === 3 && i === 2 && !tekSutun ? 'col-span-2' : options.length === 3 && i === 2 ? 'sm:col-span-2' : ''} ${kucuk ? 'min-h-[clamp(44px,7vh,120px)] justify-center px-2.5 py-1.5 text-center md:justify-start md:text-left md:min-h-[clamp(60px,13vh,120px)]' : tekSutun ? 'min-h-[clamp(58px,11vh,150px)] px-3 py-2 sm:min-h-[clamp(72px,17vh,150px)] sm:px-4' : 'min-h-[clamp(72px,17vh,150px)] px-2.5 py-2 sm:px-4'}`}
             style={{ background: r.bg, boxShadow: `inset 0 2px 0 rgba(255,255,255,0.35), 0 6px 0 ${r.alt}, 0 18px 26px rgba(60,40,120,0.22)`, opacity: soluk ? 0.6 : 1, filter: soluk ? 'saturate(0.55)' : undefined, outline: secilen === i ? '4px solid #3a2a8c' : undefined, outlineOffset: 2 }}
           >
-            <span className={`mk-display grid shrink-0 place-items-center rounded-full bg-white/90 ${kucuk ? 'h-10 w-10 text-[20px]' : 'h-14 w-14 text-[28px]'}`} style={{ color: r.alt }} aria-hidden>
+            <span className={`mk-display shrink-0 place-items-center rounded-full bg-white/90 ${kucuk ? 'hidden h-10 w-10 text-[20px] md:grid' : 'grid h-9 w-9 text-[19px] sm:h-14 sm:w-14 sm:text-[28px]'}`} style={{ color: r.alt }} aria-hidden>
               {r.sekil}
             </span>
-            {o.img && <Obj name={o.img} size={kucuk ? 34 : 'clamp(36px,6vh,56px)'} shadow={false} />}
+            {o.img && <span className="shrink-0"><Obj name={o.img} size={kucuk ? 34 : 'clamp(32px,6vh,56px)'} shadow={false} /></span>}
             {o.visual && (
-              <span className="rounded-xl bg-white/90 p-1 [zoom:0.6]">
+              <span className="max-w-full shrink overflow-hidden rounded-xl bg-white/90 p-1 [zoom:0.45] sm:[zoom:0.6]">
                 <VisualView v={o.visual} size="sm" />
               </span>
             )}
-            {o.label && <span className={`mk-display flex-1 leading-tight [text-shadow:0_2px_0_rgba(0,0,0,0.25)] ${kucuk ? 'text-[clamp(15px,1.9vw,24px)]' : 'text-[clamp(20px,2.7vw,36px)]'}`}>{o.label}</span>}
+            {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere] [text-shadow:0_2px_0_rgba(0,0,0,0.25)] ${yaziBoy}`}>{o.label}</span>}
             {dogruMu && (
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[24px] font-black text-[#22a845] shadow">
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[17px] font-black text-[#22a845] shadow sm:h-10 sm:w-10 sm:text-[24px]">
                 ✓
               </motion.span>
             )}
-            {dagilim && <span className="mk-display shrink-0 rounded-full bg-black/25 px-3 py-1 text-[16px]">{dagilim[i]}</span>}
+            {dagilim && <span className="mk-display shrink-0 rounded-full bg-black/25 px-2 py-0.5 text-[14px] sm:px-3 sm:py-1 sm:text-[16px]">{dagilim[i]}</span>}
           </motion.button>
         )
       })}

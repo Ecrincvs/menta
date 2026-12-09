@@ -211,9 +211,9 @@ export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; 
     .slice(0, 3)
   const siradaki = haftalik.filter((x) => !x.done).slice(0, Math.max(0, 3 - bekleyenOdev.length))
   const SEKMELER = [
-    ['bugun', `Bugün (${gunluk.length})`, 'calendar'],
-    ['hafta', `Bu Hafta (${haftalik.length})`, 'calendar'],
-    ['biten', `Tamamlananlar${tamamlananlar.length ? ` (${tamamlananlar.length})` : ''}`, 'target'],
+    ['bugun', `Bugün (${gunluk.length})`, 'calendar', `Bugün (${gunluk.length})`],
+    ['hafta', `Bu Hafta (${haftalik.length})`, 'calendar', `Hafta (${haftalik.length})`],
+    ['biten', `Tamamlananlar${tamamlananlar.length ? ` (${tamamlananlar.length})` : ''}`, 'target', `Biten${tamamlananlar.length ? ` (${tamamlananlar.length})` : ''}`],
   ] as const
   const kart = 'rounded-[26px] border-2 border-[#dccff5] bg-white p-[clamp(14px,1.5vw,22px)] shadow-[0_10px_24px_rgba(70,50,140,0.10)]'
 
@@ -277,8 +277,8 @@ export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; 
       <div className="grid items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.5fr_1fr]">
         {/* görev listesi */}
         <div className="flex min-w-0 flex-col gap-[clamp(10px,1.2vw,16px)]">
-          <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Görev türü">
-            {SEKMELER.map(([id, ad, ikon]) => (
+          <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2" role="tablist" aria-label="Görev türü">
+            {SEKMELER.map(([id, ad, ikon, kisa]) => (
               <button
                 key={id}
                 role="tab"
@@ -287,10 +287,13 @@ export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; 
                   sfx('tap')
                   setSekme(id)
                 }}
-                className={`mk-display flex min-h-[46px] shrink-0 items-center gap-2 rounded-full px-[clamp(12px,1.5vw,22px)] text-[clamp(14px,1.35vw,17px)] transition ${sekme === id ? 'text-white shadow-[0_6px_14px_rgba(91,63,214,0.35)]' : 'border-2 border-[#dccff5] bg-white'}`}
+                aria-label={ad}
+                className={`mk-display flex min-h-[46px] min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[clamp(13px,3.6vw,15px)] transition sm:gap-2 sm:px-[clamp(12px,1.5vw,22px)] sm:text-[clamp(14px,1.35vw,17px)] ${sekme === id ? 'text-white shadow-[0_6px_14px_rgba(91,63,214,0.35)]' : 'border-2 border-[#dccff5] bg-white'}`}
                 style={sekme === id ? { background: MOR } : undefined}
               >
-                <Obj name={ikon} size={20} shadow={false} /> {ad}
+                <span className="hidden shrink-0 min-[400px]:block"><Obj name={ikon} size={20} shadow={false} /></span>
+                <span className="truncate sm:hidden">{kisa}</span>
+                <span className="hidden sm:inline">{ad}</span>
               </button>
             ))}
           </div>

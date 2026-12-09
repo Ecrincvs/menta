@@ -101,8 +101,8 @@ function AnaSayfa({ mod, setMod, git, geri }: { mod: Mod; setMod: (m: Mod) => vo
       </div>
 
       {/* mod sekmeleri */}
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible">
-        {MODLAR.map((x) => {
+      <div className="mt-3 grid grid-cols-2 gap-2 pb-2 sm:mt-4 sm:flex sm:flex-wrap">
+        {MODLAR.map((x, sira) => {
           const aktif = x.id === mod
           return (
             <motion.button
@@ -114,13 +114,13 @@ function AnaSayfa({ mod, setMod, git, geri }: { mod: Mod; setMod: (m: Mod) => vo
                 setMod(x.id)
               }}
               aria-pressed={aktif}
-              className={`flex shrink-0 items-center gap-2 rounded-[22px] border-2 px-4 py-2 text-left ${aktif ? 'border-[#3a2a8c] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)]' : 'border-[#b9a8ee] text-[#1b2559]'}`}
+              className={`flex min-w-0 items-center gap-1.5 rounded-[18px] border-2 px-2.5 py-1.5 text-left sm:shrink-0 sm:gap-2 sm:rounded-[22px] sm:px-4 sm:py-2 ${MODLAR.length % 2 === 1 && sira === MODLAR.length - 1 ? 'col-span-2 justify-center' : ''} ${aktif ? 'border-[#3a2a8c] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)]' : 'border-[#b9a8ee] text-[#1b2559]'}`}
               style={{ background: aktif ? 'linear-gradient(180deg,#7a61ea,#5236c9)' : 'linear-gradient(180deg,#ffffff,#f1ecfc)', boxShadow: aktif ? 'inset 0 2px 0 rgba(255,255,255,0.3), 0 5px 0 #33228a, 0 14px 22px rgba(91,63,214,0.35)' : 'inset 0 2px 0 #ffffff, 0 5px 0 #cdbff0, 0 12px 18px rgba(70,50,140,0.14)' }}
             >
-              <Obj name={x.icon} size={36} shadow={false} />
-              <span className="flex flex-col leading-tight">
-                <span className="mk-display text-[clamp(16px,1.6vw,20px)]">{x.ad}</span>
-                <span className="text-[12px] font-extrabold opacity-75">{x.alt}</span>
+              <span className="shrink-0 [zoom:0.8] sm:[zoom:1]"><Obj name={x.icon} size={36} shadow={false} /></span>
+              <span className="flex min-w-0 flex-col leading-tight">
+                <span className="mk-display truncate text-[clamp(14.5px,1.6vw,20px)]">{x.ad}</span>
+                <span className="truncate text-[11.5px] font-extrabold opacity-75 sm:text-[12px]">{x.alt}</span>
               </span>
             </motion.button>
           )
@@ -133,8 +133,8 @@ function AnaSayfa({ mod, setMod, git, geri }: { mod: Mod; setMod: (m: Mod) => vo
           {mod === 'turnuva' ? (
             <Turnuvalar git={git} />
           ) : (
-            <Cam className="mt-3 flex flex-col items-center gap-4 p-5 md:flex-row">
-              <div className="shrink-0">
+            <Cam className="mt-1 flex flex-col items-center gap-2 p-3 sm:mt-3 sm:gap-4 sm:p-5 md:flex-row">
+              <div className="shrink-0 [zoom:0.5] sm:[zoom:0.8] md:[zoom:1]">
                 <Kim avatar={mod === 'sinif' ? 'robo' : mod === 'duello' ? 'kasif-gezgin' : mod === 'takim' ? 'kasif-bilim' : 'findik'} size={170} pose="wave" />
               </div>
               <div className="flex flex-1 flex-col items-center gap-3 md:items-start">

@@ -232,7 +232,7 @@ export function Secenek<T extends string | number>({ deger, secili, onSec, child
       whileTap={{ scale: 0.95 }}
       onClick={() => onSec(deger)}
       aria-pressed={aktif}
-      className={`mk-display flex min-h-[48px] items-center gap-2 rounded-2xl border-2 px-4 text-[17px] transition-colors ${aktif ? 'border-[#3a2a8c] bg-[linear-gradient(180deg,#7a61ea,#5236c9)] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#33228a]' : 'border-[#b9a8ee] bg-[linear-gradient(180deg,#ffffff,#f1ecfc)] text-[#1b2559] shadow-[0_4px_0_#cdbff0]'}`}
+      className={`mk-display flex min-h-[44px] items-center gap-1.5 rounded-2xl border-2 px-3 text-[15px] transition-colors sm:min-h-[48px] sm:gap-2 sm:px-4 sm:text-[17px] ${aktif ? 'border-[#3a2a8c] bg-[linear-gradient(180deg,#7a61ea,#5236c9)] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#33228a]' : 'border-[#b9a8ee] bg-[linear-gradient(180deg,#ffffff,#f1ecfc)] text-[#1b2559] shadow-[0_4px_0_#cdbff0]'}`}
     >
       {children}
     </motion.button>
