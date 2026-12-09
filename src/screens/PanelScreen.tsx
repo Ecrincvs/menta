@@ -262,7 +262,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden pb-[96px] lg:pb-5">
+      <main className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] lg:pb-5">
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
         <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] lg:hidden">
           <Logo size="sm" />
@@ -325,10 +325,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </main>
 
       {/* ------------------------------------------------ telefon: alt menü */}
-      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-1 py-1.5 sm:py-2.5 lg:hidden" aria-label="Ana menü">
+      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgba(120,90,60,0.08)] sm:pb-4 sm:pt-3.5 lg:hidden" aria-label="Ana menü">
         {menu.map((m) => (
-          <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`flex min-w-[52px] flex-col items-center gap-0.5 rounded-[14px] px-1.5 py-1 text-[11px] font-bold ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
-            {m.ikon}
+          <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`flex min-w-[clamp(62px,17vw,120px)] flex-col items-center gap-1 rounded-[18px] px-2 py-2 text-[clamp(12.5px,3.1vw,16px)] font-bold sm:py-2.5 ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
+            <span className="text-[1.55em] leading-none">{m.ikon}</span>
             {m.ad}
           </button>
         ))}
