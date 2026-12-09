@@ -19,6 +19,7 @@ import { Satranc } from './Satranc'
 import { HazirSohbet } from './HazirSohbet'
 import { KizmaBirader, kizmaRakipleri } from './KizmaBirader'
 import { Kurallar } from './Kurallar'
+import { bosSutunlar, bosTahta, botHamle, dortlu, dusecekYer, dusur, SATIR, SUTUN, type Hucre } from './dortSira'
 export type { MolaOyun }
 const INK = '#1b2559'
 /** rakip: varsayılan Fındık; arkadaşla oynanıyorsa o kaşif karakteri */
@@ -36,7 +37,7 @@ export function MolaScreen({ oyun, rakip }: { oyun: MolaOyun; rakip?: string }) 
       <header className="flex items-start gap-2 px-3 pb-1 pt-2 sm:gap-3 sm:p-4">
         <BackButton />
         <div className="mt-1 min-w-0">
-          <WoodSign icon={oyun === 'xox' ? 'puzzle' : oyun === 'sos' ? 'abc' : oyun === 'solo' ? 'target' : oyun === 'satranc' ? 'trophy' : oyun === 'kizma' ? 'puzzle' : 'abacus'}>{MOLA[oyun].ad}</WoodSign>
+          <WoodSign icon={oyun === 'xox' ? 'puzzle' : oyun === 'sos' ? 'abc' : oyun === 'solo' ? 'target' : oyun === 'satranc' ? 'trophy' : oyun === 'kizma' || oyun === 'dort' ? 'puzzle' : 'abacus'}>{MOLA[oyun].ad}</WoodSign>
         </div>
         <div className="ml-auto mt-1 flex shrink-0 gap-1.5 lg:hidden">
           <button onClick={() => setPanel('kural')} aria-label="Kurallar" className={panelDugme}>
@@ -48,7 +49,7 @@ export function MolaScreen({ oyun, rakip }: { oyun: MolaOyun; rakip?: string }) 
         </div>
       </header>
       <div className="mx-auto flex w-[min(1220px,98vw)] flex-col items-center gap-2.5 px-2 pb-3 sm:gap-4 sm:pb-8 lg:flex-row lg:items-start lg:justify-center">
-        <div className="flex w-[min(880px,96vw)] min-w-0 flex-col items-center gap-2 sm:gap-4 lg:w-auto lg:flex-1">{oyun === 'xox' ? <Xox /> : oyun === 'sos' ? <Sos /> : oyun === 'solo' ? <SoloTest /> : oyun === 'kizma' ? <KizmaBirader rakipler={kizmaRakipleri(rakip)} /> : oyun === 'satranc' ? <Satranc rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} /> : <SayiBirlestir rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} />}</div>
+        <div className="flex w-[min(880px,96vw)] min-w-0 flex-col items-center gap-2 sm:gap-4 lg:w-auto lg:flex-1">{oyun === 'dort' ? <DortSira /> : oyun === 'xox' ? <Xox /> : oyun === 'sos' ? <Sos /> : oyun === 'solo' ? <SoloTest /> : oyun === 'kizma' ? <KizmaBirader rakipler={kizmaRakipleri(rakip)} /> : oyun === 'satranc' ? <Satranc rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} /> : <SayiBirlestir rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} />}</div>
         {panel && <div className="fixed inset-0 z-30 bg-[#1f1a4d]/35 lg:hidden" onClick={() => setPanel(null)} />}
         <div className={`${panel ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[80dvh] flex-col items-center gap-3 overflow-y-auto rounded-t-[28px] bg-[#f3effd] p-4 pb-6 shadow-[0_-12px_40px_rgba(40,25,110,0.3)]' : 'hidden'} lg:static lg:z-auto lg:flex lg:max-h-none lg:shrink-0 lg:flex-col lg:items-center lg:gap-3 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}>
           <button onClick={() => setPanel(null)} className="mk-display self-end rounded-full bg-white px-4 py-1.5 text-[14px] shadow lg:hidden" style={{ color: INK }}>
@@ -307,6 +308,95 @@ function Sos() {
       </div>
       {bitti && <Dugme onClick={yeni}>Yeni Oyun</Dugme>}
       <p className="hidden max-w-[560px] text-center text-[14px] font-bold opacity-70 sm:block">Her hamlede S ya da O koy. Yatay, dikey ya da çapraz “S-O-S” yaparsan 1 puan alır ve bir kez daha oynarsın. Tahta dolunca çok puanı olan kazanır.</p>
+    </>
+  )
+}
+
+/* ================================================================ DÖRT SIRA */
+function DortSira() {
+  const rakip = useContext(RakipCtx)
+  const [tahta, setTahta] = useState<Hucre[]>(bosTahta)
+  const [sira, setSira] = useState<'ben' | 'findik'>('ben')
+  const [skor, setSkor] = useState({ ben: 0, findik: 0 })
+  const [ilk, setIlk] = useState<'ben' | 'findik'>('ben')
+  const [son, setSon] = useState(-1) // en son düşen taş (düşme canlandırması için)
+  const cizgi = useMemo(() => dortlu(tahta), [tahta])
+  const dolu = bosSutunlar(tahta).length === 0
+  const bitti = !!cizgi || dolu
+
+  const birak = (sutun: number, kim: 1 | 2) => {
+    const yer = dusecekYer(tahta, sutun)
+    const yeni = dusur(tahta, sutun, kim)
+    if (!yeni) return
+    setTahta(yeni)
+    setSon(yer)
+    if (dortlu(yeni)) {
+      sfx(kim === 1 ? 'correct' : 'wrong')
+      setSkor((s) => (kim === 1 ? { ...s, ben: s.ben + 1 } : { ...s, findik: s.findik + 1 }))
+    } else setSira(kim === 1 ? 'findik' : 'ben')
+  }
+  useEffect(() => {
+    if (sira !== 'findik' || bitti) return
+    const t = setTimeout(() => {
+      sfx('pop')
+      birak(botHamle(tahta), 2)
+    }, 800)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sira, bitti, tahta])
+
+  const yeniEl = () => {
+    const b = ilk === 'ben' ? 'findik' : 'ben'
+    setIlk(b)
+    setTahta(bosTahta())
+    setSon(-1)
+    setSira(b)
+  }
+  const durum = cizgi ? (tahta[cizgi[0]] === 1 ? 'Kazandın! Dört taşını sıraya dizdin.' : `Bu eli ${rakip.ad} aldı. Bir daha dene!`) : dolu ? 'Berabere! İkiniz de iyi oynadınız.' : sira === 'ben' ? 'Sıra sende: bir sütuna dokun.' : `${rakip.ad} düşünüyor…`
+  const boy = 'clamp(30px,min(11vw,8.6vh),74px)'
+
+  return (
+    <>
+      <Skor ben={skor.ben} findik={skor.findik} sira={sira} bitti={bitti} />
+      <p className="mk-display text-center text-[clamp(17px,2.2vw,22px)]" aria-live="polite">{durum}</p>
+      <div className="flex gap-[clamp(3px,0.8vw,8px)] rounded-[26px] border-2 border-[#b9a8ee] bg-[#5b3fd6] p-[clamp(6px,1.4vw,14px)] shadow-[0_6px_0_#4530a8,0_22px_38px_rgba(70,50,140,0.25)]" role="group" aria-label="Dört Sıra tahtası">
+        {Array.from({ length: SUTUN }, (_, c) => {
+          const doluSutun = !!tahta[c]
+          const oynanir = !doluSutun && sira === 'ben' && !bitti
+          return (
+            <button
+              key={c}
+              disabled={!oynanir}
+              onClick={() => {
+                sfx('tap')
+                birak(c, 1)
+              }}
+              aria-label={`${c + 1}. sütun${doluSutun ? ' (dolu)' : ''}`}
+              className={`flex flex-col gap-[clamp(3px,0.8vw,8px)] rounded-[16px] p-[2px] transition ${oynanir ? 'hover:bg-white/20 active:bg-white/30' : ''}`}
+            >
+              {Array.from({ length: SATIR }, (_, r) => {
+                const i = r * SUTUN + c
+                const v = tahta[i]
+                return (
+                  <span key={r} className="relative grid place-items-center overflow-hidden rounded-full bg-[#e9e3fb] shadow-[inset_0_3px_6px_rgba(40,25,110,0.35)]" style={{ width: boy, height: boy }}>
+                    {v !== 0 && (
+                      <motion.span
+                        initial={i === son ? { y: `-${(r + 1) * 110}%` } : false}
+                        animate={{ y: 0 }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+                        className={`block h-full w-full rounded-full border-[3px] ${cizgi?.includes(i) ? 'border-white ring-4 ring-[#3fe06a]' : 'border-black/10'}`}
+                        style={{ background: v === 1 ? 'radial-gradient(circle at 35% 30%,#ffd76a,#ff9a2e)' : 'radial-gradient(circle at 35% 30%,#7fe0ff,#1f9fe0)' }}
+                      />
+                    )}
+                  </span>
+                )
+              })}
+            </button>
+          )
+        })}
+      </div>
+      {bitti && <Dugme onClick={yeniEl}>Yeni El</Dugme>}
+      <p className="hidden max-w-[520px] text-center text-[14px] font-bold opacity-70 sm:block">Dört taşını yatay, dikey ya da çapraz yan yana ilk dizen kazanır. Senin taşların turuncu, {rakip.ad} mavi.</p>
     </>
   )
 }

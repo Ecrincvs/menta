@@ -102,7 +102,7 @@ export function ArkadasLobi({ ilk, geri, baslat }: { ilk?: string; geri: () => v
             <Cam className="p-4">
               <BolumBaslik no={3}>Masa oyunları · bir arkadaşınla</BolumBaslik>
               <div className="mt-3 flex flex-wrap items-center gap-3">
-                {(['satranc', 'xox', 'sos', 'birlestir'] as const).map((o) => (
+                {(['satranc', 'dort', 'xox', 'sos', 'birlestir'] as const).map((o) => (
                   <ParlakButon key={o} renk="mor" disabled={!tek} onClick={() => st.go({ name: 'mola', oyun: o, rakip: davetli[0] })} ariaLabel={`${MOLA[o].ad} oyna`}>
                     {MOLA[o].ad} oyna
                   </ParlakButon>

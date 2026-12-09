@@ -44,7 +44,7 @@ export function OyunlarSekmesi() {
     sfx('whoosh')
     f()
   }
-  const oyunlar: MolaOyun[] = grade >= 2 ? ['satranc', 'kizma', 'xox', 'sos', 'birlestir', 'solo'] : ['satranc', 'kizma', 'xox', 'sos', 'solo']
+  const oyunlar: MolaOyun[] = grade >= 2 ? ['satranc', 'kizma', 'dort', 'xox', 'sos', 'birlestir', 'solo'] : ['satranc', 'kizma', 'dort', 'xox', 'sos', 'solo']
 
   // profil kartı için haftalık sıra (Görevler'deki sıralamayla aynı hesap)
   const hafta = haftaBasi()

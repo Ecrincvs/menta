@@ -38,7 +38,7 @@ export type Screen =
   | { name: 'ada'; yol: string; ada: string }
   | { name: 'hazine'; tab?: 'rozet' | 'album' | 'sira' }
   /** dersten bağımsız mola oyunları (XOX, SOS) */
-  | { name: 'mola'; oyun: 'xox' | 'sos' | 'birlestir' | 'solo' | 'satranc' | 'kizma'; /** rakip kaşif karakterinin adı (yoksa Fındık) */ rakip?: string }
+  | { name: 'mola'; oyun: 'xox' | 'sos' | 'birlestir' | 'solo' | 'satranc' | 'kizma' | 'dort'; /** rakip kaşif karakterinin adı (yoksa Fındık) */ rakip?: string }
 
 export type Quality = 'low' | 'medium' | 'high'
 
