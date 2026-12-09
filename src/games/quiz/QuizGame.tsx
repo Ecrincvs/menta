@@ -227,7 +227,7 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
             {feedback === 'correct' && <StarBurst />}
           </motion.div>
         )}
-        <div className={wide ? 'flex w-[min(620px,92vw)] flex-col gap-3' : `grid gap-[clamp(10px,1.6vw,20px)] ${q.options.length === 4 && visualOpts ? 'grid-cols-2' : 'grid-flow-col'}`} role="group" aria-label="Cevaplar">
+        <div className={wide ? 'flex w-[min(620px,92vw)] flex-col gap-3' : `grid gap-[clamp(10px,1.6vw,20px)] ${q.options.length === 4 ? (visualOpts ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-4') : q.options.length > 4 ? 'grid-cols-2 sm:grid-cols-3 md:grid-flow-col md:grid-cols-none' : 'grid-flow-col'}`} role="group" aria-label="Cevaplar">
           {q.options.map((o, i) => (
             <OptionTile key={i} o={o} wide={wide} big={allShort} state={state(i)} shake={shake === i} delay={i * 0.07} onClick={() => pickOpt(i)} />
           ))}
@@ -262,7 +262,7 @@ function OptionTile({ o, wide, big: bigProp, state, shake, delay, onClick }: { o
       whileTap={state === 'idle' ? { scale: 0.94 } : {}}
       onClick={onClick}
       disabled={state === 'wrong'}
-      className={`relative flex items-center justify-center gap-2 rounded-[22px] ${wide ? 'min-h-[66px] w-full px-5 py-3 text-left' : big ? 'h-[clamp(84px,10vw,120px)] min-w-[clamp(84px,10vw,120px)] px-4' : 'min-h-[clamp(84px,10vw,120px)] min-w-[clamp(120px,14vw,170px)] flex-col px-4 py-3 [@media(max-height:560px)]:min-h-[64px] [@media(max-height:560px)]:py-1.5'}`}
+      className={`relative flex items-center justify-center gap-2 rounded-[22px] ${wide ? 'min-h-[66px] w-full px-5 py-3 text-left' : big ? 'h-[clamp(84px,10vw,120px)] min-w-[clamp(84px,10vw,120px)] px-4' : 'min-h-[clamp(84px,10vw,120px)] min-w-[clamp(92px,27vw,170px)] flex-col px-2.5 py-3 sm:px-4 [@media(max-height:560px)]:min-h-[64px] [@media(max-height:560px)]:py-1.5'}`}
       style={tileStyle(state)}
     >
       {o.img && <Obj name={o.img} size={wide ? 44 : 'clamp(36px, 9vh, 72px)'} shadow={false} />}

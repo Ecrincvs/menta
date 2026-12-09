@@ -264,7 +264,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
         <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden">
           <Logo size="sm" />
-          <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="rounded-full border-2 border-[#b9a8ee] bg-white px-3 py-1 text-[13px] font-extrabold" style={{ color: INK }}>
+          <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="min-h-[38px] rounded-full border-2 border-[#b9a8ee] bg-white px-3.5 text-[14px] font-extrabold" style={{ color: INK }}>
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
@@ -326,7 +326,7 @@ function Rozetcik({ ikon, deger, alt, onClick }: { ikon: string; deger: string; 
       <Obj name={ikon} size={'clamp(24px,2.6vw,42px)'} shadow={false} />
       <span className="flex flex-col leading-tight">
         <span className="text-[clamp(13px,1.3vw,19px)] font-extrabold">{deger}</span>
-        <span className="hidden text-[clamp(10px,0.85vw,13px)] font-semibold sm:block" style={{ color: '#3a4573' }}>
+        <span className="hidden text-[clamp(11px,0.9vw,13px)] font-semibold sm:block" style={{ color: '#3a4573' }}>
           {alt}
         </span>
       </span>

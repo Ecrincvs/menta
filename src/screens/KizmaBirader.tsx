@@ -152,7 +152,7 @@ export function KizmaBirader({ rakipler }: { rakipler?: string[] }) {
     : d.zar === null ? (benim ? 'Sıra sende: zarı at.' : `${ad(d.sira)} zar atıyor…`)
     : secenek.length === 0 ? `${d.zar} geldi; oynayacak piyon yok.`
     : benim ? `${d.zar} geldi: parlayan piyonlarından birine dokun.` : `${ad(d.sira)} ${d.zar} attı.`
-  const pil = (aktif: boolean) => `rounded-full px-3 py-1 text-[13px] font-extrabold ${aktif ? 'bg-[#5b3fd6] text-white' : ''}`
+  const pil = (aktif: boolean) => `min-h-[36px] rounded-full px-3 text-[13px] font-extrabold ${aktif ? 'bg-[#5b3fd6] text-white' : ''}`
   const NOKTA: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }
 
   return (

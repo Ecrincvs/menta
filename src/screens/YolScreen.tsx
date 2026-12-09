@@ -78,9 +78,9 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
   return (
     <div className="absolute inset-0">
       <Backdrop kind={cfg.backdrop} />
-      <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton />
-        <div className="mt-3 hidden md:block">
+        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
           <WoodSign icon={cfg.icon} color={cfg.color}>
             {cfg.title}
           </WoodSign>
@@ -89,7 +89,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
       </header>
 
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
         {cfg.ustBaglanti && (
           <motion.button
             whileHover={{ y: -3 }}
@@ -244,9 +244,9 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
   return (
     <div className="absolute inset-0">
       <Backdrop kind={cfg.backdrop} />
-      <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton />
-        <div className="mt-3 hidden md:block">
+        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
           <WoodSign icon={t.icon} color={t.color}>
             {`${t.no}. ${t.title}`}
           </WoodSign>
@@ -254,7 +254,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-6 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-6 md:top-[112px]">
         <div className="mx-auto flex max-w-[1080px] flex-col gap-[clamp(14px,2vw,22px)]">
         <aside className="flex shrink-0 flex-row items-center gap-4">
           <motion.div

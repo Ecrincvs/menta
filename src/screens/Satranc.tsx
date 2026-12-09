@@ -145,7 +145,7 @@ export function Satranc({ rakip }: { rakip?: { ad: string; avatar: string } }) {
         </div>
         <div className="flex items-center gap-1 rounded-full border-2 border-[#b9a8ee] bg-white p-1" role="radiogroup" aria-label="Rakip düzeyi">
           {([['Kolay', false], ['Orta', true]] as const).map(([ad, v]) => (
-            <button key={ad} role="radio" aria-checked={zor === v} onClick={() => { sfx('tap'); setZor(v) }} className={`rounded-full px-3 py-1 text-[14px] font-extrabold ${zor === v ? 'bg-[#5b3fd6] text-white' : ''}`}>
+            <button key={ad} role="radio" aria-checked={zor === v} onClick={() => { sfx('tap'); setZor(v) }} className={`min-h-[36px] rounded-full px-3.5 text-[14px] font-extrabold ${zor === v ? 'bg-[#5b3fd6] text-white' : ''}`}>
               {ad}
             </button>
           ))}

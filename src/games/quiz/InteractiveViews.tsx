@@ -244,7 +244,7 @@ export function MemoryView({ q, answer }: { q: MemoryQ; answer: Answer }) {
       <p className="mk-display rounded-full bg-white/80 px-4 py-1 text-[15px] text-[var(--mk-ink-soft)] shadow">
         Bulunan eş: {found.length} / {q.pairs.length} · Hamle: {moves}
       </p>
-      <div className="grid gap-[clamp(8px,1.4vw,16px)]" style={{ gridTemplateColumns: `repeat(${cols}, clamp(90px, 13vw, 150px))` }}>
+      <div className="grid gap-[clamp(8px,1.4vw,16px)]" style={{ gridTemplateColumns: `repeat(${cols}, clamp(64px, ${cols === 4 ? 21 : 28}vw, 150px))` }}>
         {cards.map((c, i) => {
           const up = open.includes(c.id) || found.includes(c.pair)
           return (

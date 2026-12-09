@@ -75,9 +75,9 @@ export function HarfScreen({ letter }: { letter: string }) {
   return (
     <div className="absolute inset-0">
       <Backdrop kind="meadow" />
-      <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton />
-        <div className="mt-3 hidden md:block">
+        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
           <WoodSign icon="abc" color={color}>
             “{letter}” Harf Adası
           </WoodSign>
@@ -85,7 +85,7 @@ export function HarfScreen({ letter }: { letter: string }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[96px] z-10 flex flex-col gap-4 overflow-y-auto px-3 pb-6 md:top-[112px] lg:flex-row lg:px-6">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 flex flex-col gap-4 overflow-y-auto px-3 pb-6 md:top-[112px] lg:flex-row lg:px-6">
         {/* harf kartı + Fındık */}
         <aside className="flex shrink-0 flex-row items-center gap-4 lg:w-[260px] lg:flex-col lg:items-stretch">
           <motion.button

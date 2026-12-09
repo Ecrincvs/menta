@@ -31,9 +31,9 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
   return (
     <div className="absolute inset-0">
       <Backdrop kind="glade" />
-      <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton />
-        <div className="mt-3 hidden md:block">
+        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
           <WoodSign icon="trophy" color="#e8a40c">
             Hazine Odam
           </WoodSign>
@@ -41,14 +41,14 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[92px] z-10 flex flex-col items-center gap-3 px-3 pb-4 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 flex flex-col items-center gap-3 px-3 pb-4 md:top-[112px]">
         {/* sekmeler */}
-        <div className="mk-card flex gap-1 rounded-full p-1.5" role="tablist">
+        <div className="mk-card flex max-w-full gap-1 rounded-full p-1.5" role="tablist">
           {(
             [
-              { id: 'rozet', label: 'Rozetlerim', icon: 'medal', count: `${earnedN}/${list.length}` },
-              { id: 'album', label: 'Çıkartma Albümü', icon: 'book2', count: `${stickersN}/${stickersAll}` },
-              { id: 'sira', label: 'Haftanın Sıralaması', icon: 'trophy', count: '' },
+              { id: 'rozet', label: 'Rozetlerim', kisa: 'Rozetler', icon: 'medal', count: `${earnedN}/${list.length}` },
+              { id: 'album', label: 'Çıkartma Albümü', kisa: 'Albüm', icon: 'book2', count: `${stickersN}/${stickersAll}` },
+              { id: 'sira', label: 'Haftanın Sıralaması', kisa: 'Sıralama', icon: 'trophy', count: '' },
             ] as const
           ).map((t) => (
             <button
@@ -59,11 +59,13 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
                 sfx('tap')
                 setTab(t.id)
               }}
-              className={`mk-display flex min-h-[54px] items-center gap-2 rounded-full px-4 text-[18px] transition ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : ''}`}
+              aria-label={t.label}
+              className={`mk-display flex min-h-[48px] min-w-0 items-center gap-1.5 rounded-full px-3 text-[clamp(14px,3.9vw,18px)] transition sm:min-h-[54px] sm:gap-2 sm:px-4 ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : ''}`}
             >
               <Obj name={t.icon} size={32} shadow={false} />
-              {t.label}
-              {t.count && <span className={`rounded-full px-2 text-[14px] ${tab === t.id ? 'bg-white/25' : 'bg-[#f1e4c8]'}`}>{t.count}</span>}
+              <span className="sm:hidden">{t.kisa}</span>
+              <span className="hidden sm:inline">{t.label}</span>
+              {t.count && <span className={`hidden rounded-full px-2 text-[14px] sm:inline ${tab === t.id ? 'bg-white/25' : 'bg-[#f1e4c8]'}`}>{t.count}</span>}
             </button>
           ))}
         </div>

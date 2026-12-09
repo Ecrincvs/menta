@@ -68,9 +68,9 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
     <div className="absolute inset-0">
       <Backdrop kind={SUBJECT_BG[subject]} />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-3 sm:p-4">
+      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton onClick={serbest ? back : home} label={serbest ? 'Yola dön' : 'Ana sayfaya dön'} />
-        <div className="mt-3 hidden md:block">
+        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
           <WoodSign icon={s.icon} color={s.accent}>
             {serbest ? `${s.short} · Serbest Oyunlar` : s.name}
           </WoodSign>
@@ -214,7 +214,7 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
                         ))}
                       </div>
                       {codes && codes.length > 0 && (
-                        <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[var(--mk-ink-soft)] shadow" title="MEB öğrenme çıktısı">
+                        <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-black text-[var(--mk-ink-soft)] shadow" title="MEB öğrenme çıktısı">
                           {codes[0]}
                         </span>
                       )}

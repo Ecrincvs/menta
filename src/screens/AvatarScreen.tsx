@@ -102,7 +102,7 @@ export function AvatarScreen() {
 
       <div className="absolute inset-x-0 bottom-0 top-[104px] z-10 flex flex-col gap-3 px-3 pb-3 lg:top-[118px] lg:flex-row lg:px-4 lg:pb-4">
         {/* sol menü */}
-        <nav aria-label="Kategoriler" className="flex shrink-0 gap-2 overflow-x-auto rounded-[22px] p-2 lg:w-[178px] lg:flex-col lg:self-start lg:overflow-visible" style={{ background: C.panel, border: `3px solid ${C.panelEdge}` }}>
+        <nav aria-label="Kategoriler" className="grid shrink-0 grid-cols-4 gap-1 rounded-[22px] p-1.5 lg:flex lg:w-[178px] lg:flex-col lg:gap-2 lg:self-start lg:p-2" style={{ background: C.panel, border: `3px solid ${C.panelEdge}` }}>
           {CATS.map((c) => {
             const on = cat === c.id
             return (
@@ -114,15 +114,15 @@ export function AvatarScreen() {
                   setCat(c.id)
                 }}
                 aria-pressed={on}
-                className="mk-display flex min-h-[50px] shrink-0 items-center gap-2 rounded-2xl px-3 text-[17px] transition"
+                className="mk-display flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-center text-[clamp(11.5px,3.1vw,15px)] leading-tight transition lg:min-h-[50px] lg:flex-row lg:justify-start lg:gap-2 lg:px-3 lg:text-left lg:text-[17px]"
                 style={
                   on
                     ? { background: '#e6defb', color: '#3a2a8c' }
                     : { background: 'transparent', color: '#1b2559' }
                 }
               >
-                <Obj name={c.icon} size={30} shadow={false} />
-                <span className="whitespace-nowrap">{c.label}</span>
+                <Obj name={c.icon} size={28} shadow={false} />
+                <span className="lg:whitespace-nowrap">{c.label}</span>
               </motion.button>
             )
           })}
@@ -148,14 +148,14 @@ export function AvatarScreen() {
               <Obj name="flower" size={34} shadow={false} />
               <span className="mk-display text-[22px]">{coins}</span>
             </div>
-            <motion.button whileTap={{ scale: 0.94 }} onClick={surprise} className="mk-display flex min-h-[60px] items-center gap-2 rounded-[20px] px-5 text-[20px] text-white" style={{ background: '#8e6cf0', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}>
+            <motion.button whileTap={{ scale: 0.94 }} onClick={surprise} className="mk-display flex min-h-[54px] shrink-0 items-center gap-1.5 rounded-[20px] px-3.5 text-[17px] text-white sm:min-h-[60px] sm:gap-2 sm:px-5 sm:text-[20px]" style={{ background: '#8e6cf0', boxShadow: '0 6px 16px rgba(90,80,120,0.12)' }}>
               <Obj name="sparkles" size={30} shadow={false} /> Sürpriz
             </motion.button>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.95 }}
               onClick={save}
-              className="mk-display flex min-h-[72px] items-center gap-3 rounded-[24px] px-10 text-[30px] text-white"
+              className="mk-display flex min-h-[58px] min-w-0 flex-1 items-center justify-center gap-2 rounded-[24px] px-5 text-[24px] text-white sm:min-h-[72px] sm:flex-none sm:gap-3 sm:px-10 sm:text-[30px]"
               style={{ background: '#4fbf3a', boxShadow: '0 10px 24px rgba(90,80,120,0.14)', border: '3px solid #c8ff9e' }}
             >
               Kaydet
@@ -205,7 +205,7 @@ function SceneBackground({ bg }: { bg: string }) {
 
 function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: AvatarPose; bump: number; name: string; onTap: () => void }) {
   const pet = useCharacterArt('pet', draft.pet)
-  const size = Math.round(window.innerWidth < 1024 ? Math.min(240, window.innerHeight * 0.24) : Math.min(300, Math.max(170, window.innerWidth * 0.2), window.innerHeight * 0.42))
+  const size = Math.round(window.innerWidth < 640 ? Math.min(170, window.innerHeight * 0.17) : window.innerWidth < 1024 ? Math.min(280, window.innerHeight * 0.22) : Math.min(300, Math.max(170, window.innerWidth * 0.2), window.innerHeight * 0.42))
   return (
     <section aria-label="Önizleme" className="relative flex shrink-0 flex-col items-center justify-end lg:w-[min(32vw,380px)]">
       {/* platform */}
@@ -216,7 +216,7 @@ function Stage({ draft, pose, bump, name, onTap }: { draft: AvatarConfig; pose: 
         <motion.span key={i} className="absolute h-2 w-2 rounded-full bg-[#fff3b0]" style={{ left: `${18 + i * 16}%`, bottom: 90 + (i % 3) * 60, boxShadow: '0 0 10px 3px #ffe27a' }} animate={{ y: [0, -30, 0], opacity: [0, 1, 0] }} transition={{ duration: 2.6, delay: i * 0.5, repeat: Infinity }} />
       ))}
 
-      <div className="relative z-10 flex items-end" style={{ marginBottom: 74 }}>
+      <div className="relative z-10 flex items-end" style={{ marginBottom: 58 }}>
         <motion.button key={bump} onClick={onTap} aria-label="Kaşifine dokun" initial={{ scale: 0.94 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 12 }}>
           <Avatar config={draft} pose={pose} size={size} style={{ filter: 'drop-shadow(0 10px 14px rgba(20,0,50,0.35))' }} />
         </motion.button>

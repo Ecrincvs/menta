@@ -89,14 +89,14 @@ export function HazirSohbet({ rakipAd, rakipResim }: { rakipAd: string; rakipRes
       </div>
       <div className="mt-2 flex justify-between gap-1" role="group" aria-label="Emoji gönder">
         {EMOJI.map(([e, ad]) => (
-          <button key={e} onClick={() => gonder(e)} aria-label={`${ad} emojisi gönder`} className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#e0d7f7] bg-[#faf8fe] text-[17px] transition active:scale-90">
+          <button key={e} onClick={() => gonder(e)} aria-label={`${ad} emojisi gönder`} className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#e0d7f7] bg-[#faf8fe] text-[18px] transition active:scale-90">
             {e}
           </button>
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Hazır mesaj gönder">
         {KALIP.map((k) => (
-          <button key={k} onClick={() => gonder(k)} className="rounded-full border-2 border-[#b9a8ee] bg-white px-2 py-0.5 text-[12px] font-extrabold transition active:scale-95">
+          <button key={k} onClick={() => gonder(k)} className="rounded-full border-2 border-[#b9a8ee] bg-white min-h-[34px] px-2.5 text-[12.5px] font-extrabold transition active:scale-95">
             {k}
           </button>
         ))}

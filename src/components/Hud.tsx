@@ -22,7 +22,7 @@ export function Hud() {
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.2 }}
-        className="flex items-center gap-2 sm:gap-3"
+        className="flex shrink-0 items-center gap-1.5 max-[430px]:[zoom:0.8] sm:gap-3"
       >
         {/* avatar ve sınıf ayrı dokunma hedefleri (iç içe buton yok) */}
         <div className="mk-card flex items-center gap-2 rounded-full py-1 pl-1 pr-3">
@@ -39,7 +39,7 @@ export function Hud() {
           <span className="flex flex-col items-start leading-none">
             <button
               aria-label={`Sınıf: ${gm?.label ?? 'seçilmedi'}. Değiştir`}
-              className="mk-display inline-block rounded-full px-2.5 py-0.5 text-[15px] leading-tight text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)] transition active:scale-90"
+              className="mk-display inline-grid min-h-[34px] place-items-center rounded-full px-3 text-[15px] max-[430px]:min-h-[43px] max-[430px]:text-[17px] leading-tight text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)] transition active:scale-90"
               style={{ background: gm?.color ?? 'var(--mk-sky-dark)' }}
               onClick={() => {
                 sfx('tap')
