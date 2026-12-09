@@ -88,6 +88,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
   // ÖĞRETMEN: görevler, oyunlar ve başarılar yok; panel öğrencilere ve ödevlere ayrılır
   const ogretmen = st.rol === 'ogretmen'
+  const sadeUst = !ogretmen && sekme === 'gorevler'
   const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
@@ -238,14 +239,15 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </button>
         </div>
         <div className="relative">
-          <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[68%_50%] sm:object-[50%_50%]" />
+          {/* Görevlerim sekmesinde büyük resim yok: başlık ve sayaçlar aynı satırda, görevler tek ekrana sığar */}
+          {!sadeUst && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[68%_50%] sm:object-[50%_50%]" />}
           {/* uyarı (ör. "Bu ders 4. sınıfta başlıyor"): yalnızca gerektiğinde, resmin altında küçük etiket */}
           {not && (
             <p className="mk-display absolute bottom-3 left-1/2 z-10 w-max max-w-[92%] -translate-x-1/2 rounded-full bg-white/95 px-4 py-1.5 text-center text-[clamp(14px,1.5vw,18px)] text-[#b8302c] shadow-[0_6px_18px_rgba(60,60,90,0.16)]" role="status">
               {not}
             </p>
           )}
-          <div className="absolute right-[2%] top-[clamp(8px,7%,28px)] flex items-center gap-[clamp(6px,0.9vw,14px)]">
+          <div className={`flex items-center gap-[clamp(6px,0.9vw,14px)] ${sadeUst ? 'relative z-20 justify-end px-[clamp(14px,3vw,28px)] pt-[clamp(6px,1.2vw,16px)]' : 'absolute right-[2%] top-[clamp(8px,7%,28px)]'}`}>
             {!ogretmen && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
             {!ogretmen && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
             {!ogretmen && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
@@ -255,7 +257,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </div>
         </div>
 
-        <div className="relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] pc:-mt-[clamp(6px,1.2vw,18px)]">
+        <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
           {ogretmen && (
             <>
               <OgretmenAna />

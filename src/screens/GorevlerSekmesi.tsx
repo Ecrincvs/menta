@@ -15,6 +15,9 @@ import { Rozet } from './yarisma/parcalar'
 import { sfx } from '../audio/sfx'
 import { levelFromXp } from '../learning/mastery'
 import type { SubjectId } from '../content/types'
+import { SUBJECTS } from '../content/subjects'
+import { Mascot } from '../characters/Mascot'
+import { kalanGun as odevKalanGun, sonYazi } from '../odev/odev'
 
 const INK = '#1b2559'
 const SOFT = '#5b6486'
@@ -94,37 +97,62 @@ function Kart({ baslik, ikon, sag, children }: { baslik: string; ikon: string; s
   )
 }
 
+const MOR = '#5b3fd6'
+const YESIL = '#22a845'
+/** görevin simgesi: ders görevinde dersin simgesi, diğerlerinde işe uygun nesne */
+const GOREV_IKON: Record<string, string> = { bes: 'target', yildiz: 'star', oyun: 'puzzle', sure: 'calendar', 'h-gun': 'calendar', 'h-etkinlik': 'target', 'h-yildiz': 'star', 'h-ders': 'openbook' }
+const gorevIkon = (id: string) => SUBJECTS.find((x) => x.id === id)?.icon ?? GOREV_IKON[id] ?? 'memo'
+const gorevZemin = (id: string) => SUBJECTS.find((x) => x.id === id)?.pastel ?? '#ece6fb'
+/** günün bütün görevleri bitince alınan özel ödül (çiçek) */
+const GUNLUK_ODUL = 10
+const Oynat = () => (
+  <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden>
+    <path d="M1.5 1.2v10.600a.7.700 0 0 0 1.050.6l9-5.300a.7.700 0 0 0 0-1.200l-9-5.300a.7.700 0 0 0-1.050.600z" fill="currentColor" />
+  </svg>
+)
+
 function GorevSatiri({ g }: { g: Gorev }) {
   const alindi = useGame((s) => s.gorevOdul.includes(g.anahtar))
   const odulAl = useGame((s) => s.gorevOdulAl)
+  const yuzde = Math.round((g.ilerleme / g.hedef) * 100)
   return (
-    <li className="flex items-center gap-3 rounded-[18px] border-2 border-[#e6defb] bg-[#f8f5fe] px-3 py-2.5">
-      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[16px] font-black text-white ${g.done ? 'bg-[#22a845]' : 'border-[2.5px] border-[#8f84b8] bg-white'}`}>{g.done ? '✓' : ''}</span>
+    <li className={`flex items-center gap-[clamp(10px,1.2vw,16px)] rounded-[22px] border-2 px-[clamp(10px,1.2vw,18px)] py-[clamp(10px,1.1vw,16px)] shadow-[0_6px_16px_rgba(70,50,140,0.07)] ${alindi ? 'border-[#bfe8c4] bg-[#eefbef]' : 'border-[#e2d9f8] bg-white'}`}>
+      <span className="grid h-[clamp(44px,4.4vw,58px)] w-[clamp(44px,4.4vw,58px)] shrink-0 place-items-center rounded-[16px]" style={{ background: alindi ? '#dff5e1' : gorevZemin(g.id) }}>
+        <Obj name={gorevIkon(g.id)} size={'clamp(28px,3vw,38px)'} shadow={false} />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[clamp(14px,1.3vw,16px)] leading-snug" style={{ color: INK }}>
-          <b className="font-extrabold">{g.ders}:</b> {g.is}
-        </p>
-        <div className="mt-1.5 flex items-center gap-2">
-          <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-[#d5cdea]">
-            <motion.span className="block h-full rounded-full" style={{ background: g.done ? '#2fb84f' : '#7c5ce8' }} initial={{ width: 0 }} animate={{ width: `${(g.ilerleme / g.hedef) * 100}%` }} />
-          </span>
-          <span className="text-[12px] font-extrabold tabular-nums" style={{ color: SOFT }}>
-            {g.ilerleme} / {g.hedef}
-          </span>
-        </div>
+        <p className="mk-display text-[clamp(16px,1.6vw,20px)] leading-tight" style={{ color: INK }}>{g.ders}</p>
+        <p className="text-[clamp(13px,1.2vw,15px)] font-semibold leading-snug" style={{ color: SOFT }}>{g.is}</p>
+        {!alindi && (
+          <div className="mt-1.5 flex items-center gap-2">
+            <span className="h-2.5 max-w-[220px] flex-1 overflow-hidden rounded-full bg-[#e4def5]" role="progressbar" aria-valuenow={g.ilerleme} aria-valuemin={0} aria-valuemax={g.hedef} aria-label={`${g.ilerleme} / ${g.hedef}`}>
+              <motion.span className="block h-full rounded-full" style={{ background: g.done ? YESIL : MOR }} initial={{ width: 0 }} animate={{ width: `${yuzde}%` }} />
+            </span>
+            <span className="shrink-0 text-[12.5px] font-extrabold tabular-nums" style={{ color: INK }}>
+              {g.ilerleme} / {g.hedef}
+            </span>
+            <span className="flex shrink-0 items-center gap-0.5 text-[12.5px] font-extrabold" style={{ color: SOFT }}>
+              <Obj name="flower" size={16} shadow={false} />+{g.odul}
+            </span>
+          </div>
+        )}
       </div>
       {alindi ? (
-        <span className="shrink-0 rounded-full bg-[#e3f5d6] px-3 py-1.5 text-[13px] font-extrabold text-[#1f7a35]">Alındı</span>
+        <span className="flex shrink-0 items-center gap-2 rounded-full border-2 border-[#bfe8c4] bg-white py-1.5 pl-3.5 pr-1.5 text-[clamp(13px,1.2vw,15px)] font-extrabold text-[#1f8a3a]">
+          Tamamlandı
+          <span className="grid h-7 w-7 place-items-center rounded-full text-[15px] text-white" style={{ background: YESIL }}>✓</span>
+        </span>
       ) : g.done ? (
         <button
           onClick={() => {
             sfx('correct')
             odulAl(g.anahtar, g.odul)
           }}
-          className="mk-display flex shrink-0 items-center gap-1 rounded-full bg-[#5b3fd6] px-3 py-1.5 text-[15px] text-white shadow-[0_5px_12px_rgba(91,63,214,0.35)] active:scale-95"
-          aria-label={`Ödülü al: ${g.odul} çiçek`}
+          className="mk-display flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full px-4 text-[clamp(14px,1.3vw,16px)] text-white shadow-[0_6px_14px_rgba(34,168,69,0.35)] active:scale-95"
+          style={{ background: YESIL }}
+          aria-label={`${g.ders} ödülünü al: ${g.odul} çiçek`}
         >
-          <Obj name="flower" size={20} shadow={false} /> +{g.odul} Al
+          <Obj name="flower" size={20} shadow={false} /> Ödülü Al
         </button>
       ) : (
         <button
@@ -132,43 +160,227 @@ function GorevSatiri({ g }: { g: Gorev }) {
             sfx('tap')
             g.ac()
           }}
-          className="flex shrink-0 items-center gap-1 rounded-full border-2 border-[#b9a8ee] bg-white px-3 py-1.5 text-[13px] font-extrabold"
-          style={{ color: INK }}
-          aria-label={`${g.is}. Ödül ${g.odul} çiçek. Başla`}
+          className={`mk-display flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-[clamp(14px,1.4vw,20px)] text-[clamp(14px,1.3vw,16px)] active:scale-95 ${g.ilerleme > 0 ? 'text-white shadow-[0_6px_14px_rgba(91,63,214,0.35)]' : 'border-2 border-[#b9a8ee] bg-white'}`}
+          style={g.ilerleme > 0 ? { background: MOR } : { color: MOR }}
+          aria-label={`${g.ders}: ${g.is}. ${g.ilerleme > 0 ? 'Devam et' : 'Başla'}`}
         >
-          <Obj name="flower" size={18} shadow={false} /> +{g.odul}
+          <Oynat /> {g.ilerleme > 0 ? 'Devam Et' : 'Başla'}
         </button>
       )}
     </li>
   )
 }
 
-export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; haftalik: Gorev[]; hafta: string }) {
-  const kalanGun = 7 - Math.floor((Date.now() - new Date(hafta + 'T00:00:00Z').getTime()) / 86400000)
-  const sayac = (l: Gorev[]) => (
-    <span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold" style={{ color: INK }}>
-      {l.filter((x) => x.done).length} / {l.length}
-    </span>
-  )
+/** yuvarlak ilerleme halkası: ortasında "2/3 Tamamlandı" */
+function Halka({ biten, toplam }: { biten: number; toplam: number }) {
+  const r = 44, cevre = 2 * Math.PI * r
   return (
-    <div className="grid gap-[clamp(12px,1.6vw,20px)] lg:grid-cols-2">
-      <Kart baslik="Bugünkü Görevlerim" ikon="memo" sag={sayac(gunluk)}>
-        <ul className="flex flex-col gap-2">
-          {gunluk.map((g) => (
-            <GorevSatiri key={g.anahtar} g={g} />
-          ))}
-        </ul>
-      </Kart>
-      <Kart baslik="Haftalık Görevler" ikon="calendar" sag={sayac(haftalik)}>
-        <ul className="flex flex-col gap-2">
-          {haftalik.map((g) => (
-            <GorevSatiri key={g.anahtar} g={g} />
-          ))}
-        </ul>
-        <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }}>
-          Haftalık görevler pazartesi yenilenir · {kalanGun} gün kaldı
-        </p>
-      </Kart>
+    <div className="relative grid h-[clamp(96px,11vw,150px)] w-[clamp(96px,11vw,150px)] shrink-0 place-items-center rounded-full bg-white shadow-[0_8px_20px_rgba(70,50,140,0.12)]" role="img" aria-label={`${toplam} görevden ${biten} tanesi tamamlandı`}>
+      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" stroke="#e9e4f7" strokeWidth="7" />
+        <motion.circle cx="50" cy="50" r={r} fill="none" stroke={YESIL} strokeWidth="7" strokeLinecap="round" strokeDasharray={cevre} initial={{ strokeDashoffset: cevre }} animate={{ strokeDashoffset: cevre * (1 - (toplam ? biten / toplam : 0)) }} transition={{ duration: 0.7 }} />
+      </svg>
+      <span className="relative flex flex-col items-center leading-none" style={{ color: INK }}>
+        <span className="mk-display text-[clamp(22px,2.6vw,34px)]">{biten}/{toplam}</span>
+        <span className="mt-1 text-[clamp(10.5px,1vw,13px)] font-bold" style={{ color: SOFT }}>Tamamlandı</span>
+      </span>
+    </div>
+  )
+}
+
+export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; haftalik: Gorev[]; hafta: string }) {
+  const [sekme, setSekme] = useState<'bugun' | 'hafta' | 'biten'>('bugun')
+  const gorevOdul = useGame((s) => s.gorevOdul)
+  const odulAl = useGame((s) => s.gorevOdulAl)
+  const odevler = useGame((s) => s.odevler)
+  const odevSonuc = useGame((s) => s.odevSonuc)
+  const go = useGame((s) => s.go)
+  const kalanGun = 7 - Math.floor((Date.now() - new Date(hafta + 'T00:00:00Z').getTime()) / 86400000)
+  const biten = gunluk.filter((x) => x.done).length
+  const hBiten = haftalik.filter((x) => x.done).length
+  const kalan = gunluk.length - biten
+  // günlük özel ödül: bugünün bütün görevleri bitince bir kez alınır
+  const gunAnahtar = `gunluk-odul:${gunluk[0]?.anahtar.split(':')[1] ?? ''}`
+  const gunOdulAlindi = gorevOdul.includes(gunAnahtar)
+  const tamamlananlar = [...gunluk, ...haftalik].filter((x) => x.done)
+  const liste = sekme === 'bugun' ? gunluk : sekme === 'hafta' ? haftalik : tamamlananlar
+  // sıradaki işler: bekleyen ödevler (son günü yakın olan önce), sonra bitmemiş haftalık görevler
+  const bekleyenOdev = odevler
+    .filter((o) => !odevSonuc[o.id])
+    .sort((x, y) => (odevKalanGun(x.son) ?? 999) - (odevKalanGun(y.son) ?? 999))
+    .slice(0, 3)
+  const siradaki = haftalik.filter((x) => !x.done).slice(0, Math.max(0, 3 - bekleyenOdev.length))
+  const SEKMELER = [
+    ['bugun', `Bugün (${gunluk.length})`, 'calendar'],
+    ['hafta', `Bu Hafta (${haftalik.length})`, 'calendar'],
+    ['biten', `Tamamlananlar${tamamlananlar.length ? ` (${tamamlananlar.length})` : ''}`, 'target'],
+  ] as const
+  const kart = 'rounded-[26px] border-2 border-[#dccff5] bg-white p-[clamp(14px,1.5vw,22px)] shadow-[0_10px_24px_rgba(70,50,140,0.10)]'
+
+  return (
+    <div className="flex flex-col gap-[clamp(12px,1.6vw,20px)]" style={{ color: INK }}>
+      {/* başlık */}
+      <header className="flex items-center gap-[clamp(10px,1.2vw,16px)]">
+        <span className="grid h-[clamp(46px,5vw,64px)] w-[clamp(46px,5vw,64px)] shrink-0 place-items-center rounded-full shadow-[0_8px_18px_rgba(91,63,214,0.30)]" style={{ background: 'linear-gradient(160deg,#8f77ee,#5b3fd6)' }}>
+          <svg width="55%" height="55%" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <rect x="3.500" y="3.500" width="17" height="17" rx="4" fill="#fff" />
+            <path d="M8 12.300l2.800 2.800L16.200 9.500" stroke={MOR} strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <div className="min-w-0">
+          <h1 className="mk-display text-[clamp(24px,3vw,40px)] leading-none">Görevlerim</h1>
+          <p className="mt-1 text-[clamp(13px,1.3vw,16px)] font-semibold" style={{ color: SOFT }}>Bugünkü ve yaklaşan tüm görevlerini burada görebilirsin.</p>
+        </div>
+      </header>
+
+      {/* özet: bugünkü görevler + günlük ödül */}
+      <section className="relative flex flex-col gap-[clamp(12px,1.6vw,24px)] overflow-hidden rounded-[28px] border-2 border-[#dccff5] p-[clamp(14px,2vw,30px)] shadow-[0_10px_24px_rgba(70,50,140,0.10)] sm:flex-row sm:items-center" style={{ background: 'linear-gradient(120deg,#ece6fd 0%,#e3dcfb 55%,#ddd5f9 100%)' }}>
+        <div className="flex items-center gap-[clamp(12px,1.6vw,26px)]">
+          <div className="min-w-0 flex-1 sm:flex-none">
+            <h2 className="mk-display text-[clamp(20px,2.3vw,32px)] leading-tight">Bugünkü Görevlerim</h2>
+            <p className="mt-1 max-w-[260px] text-[clamp(13.5px,1.4vw,18px)] font-semibold leading-snug" style={{ color: SOFT }}>
+              {kalan === 0 ? 'Bugünün bütün görevlerini bitirdin! 🎉' : biten === 0 ? `Günü tamamlamak için ${gunluk.length} görevini bitir! 🚀` : `Harika gidiyorsun! ${kalan} görevin kaldı. 🚀`}
+            </p>
+          </div>
+          <Halka biten={biten} toplam={gunluk.length} />
+        </div>
+        <span className="hidden h-[clamp(70px,8vw,110px)] w-[2px] shrink-0 bg-[#cfc4f1] sm:block" aria-hidden />
+        <div className="flex min-w-0 flex-1 items-center gap-[clamp(10px,1.2vw,18px)]">
+          <span className="grid h-[clamp(52px,6vw,84px)] w-[clamp(52px,6vw,84px)] shrink-0 place-items-center rounded-full bg-white/80 text-[clamp(28px,3.4vw,46px)] shadow-[0_6px_14px_rgba(70,50,140,0.10)]" aria-hidden>🎁</span>
+          <div className="min-w-0">
+            <h3 className="mk-display text-[clamp(17px,1.9vw,25px)] leading-tight">Günlük Ödül</h3>
+            {gunOdulAlindi ? (
+              <p className="text-[clamp(13px,1.3vw,16.5px)] font-bold text-[#1f8a3a]">Bugünün özel ödülünü aldın. Yarın yine gel!</p>
+            ) : kalan === 0 ? (
+              <button
+                onClick={() => {
+                  sfx('correct')
+                  odulAl(gunAnahtar, GUNLUK_ODUL)
+                }}
+                className="mk-display mt-1 flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-[clamp(14px,1.3vw,16px)] text-white shadow-[0_6px_14px_rgba(34,168,69,0.35)] active:scale-95"
+                style={{ background: YESIL }}
+              >
+                <Obj name="flower" size={20} shadow={false} /> +{GUNLUK_ODUL} Özel Ödülü Al
+              </button>
+            ) : (
+              <p className="text-[clamp(13px,1.3vw,16.5px)] font-semibold leading-snug" style={{ color: SOFT }}>
+                Tüm görevleri bitir, özel ödülünü kazan! <span className="whitespace-nowrap font-extrabold" style={{ color: INK }}>+{GUNLUK_ODUL} çiçek</span>
+              </p>
+            )}
+          </div>
+        </div>
+        <div className="pointer-events-none hidden shrink-0 self-end lg:block" style={{ marginBottom: 'calc(-1 * clamp(14px,2vw,30px))' }} aria-hidden>
+          <Mascot pose={kalan === 0 ? 'cheer' : 'wave'} size={150} />
+        </div>
+      </section>
+
+      <div className="grid items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.5fr_1fr]">
+        {/* görev listesi */}
+        <div className="flex min-w-0 flex-col gap-[clamp(10px,1.2vw,16px)]">
+          <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Görev türü">
+            {SEKMELER.map(([id, ad, ikon]) => (
+              <button
+                key={id}
+                role="tab"
+                aria-selected={sekme === id}
+                onClick={() => {
+                  sfx('tap')
+                  setSekme(id)
+                }}
+                className={`mk-display flex min-h-[46px] shrink-0 items-center gap-2 rounded-full px-[clamp(12px,1.5vw,22px)] text-[clamp(14px,1.35vw,17px)] transition ${sekme === id ? 'text-white shadow-[0_6px_14px_rgba(91,63,214,0.35)]' : 'border-2 border-[#dccff5] bg-white'}`}
+                style={sekme === id ? { background: MOR } : undefined}
+              >
+                <Obj name={ikon} size={20} shadow={false} /> {ad}
+              </button>
+            ))}
+          </div>
+          {liste.length === 0 ? (
+            <p className={`${kart} text-center text-[15px] font-bold`} style={{ color: SOFT }}>Henüz tamamlanan görev yok. İlk görevini bitirince burada görünür.</p>
+          ) : (
+            <ul className="flex flex-col gap-[clamp(8px,1vw,14px)]">
+              {liste.map((g) => (
+                <GorevSatiri key={g.anahtar} g={g} />
+              ))}
+            </ul>
+          )}
+          {sekme === 'hafta' && (
+            <p className="text-[13px] font-bold" style={{ color: SOFT }}>
+              Haftalık görevler pazartesi yenilenir · {kalanGun} gün kaldı
+            </p>
+          )}
+        </div>
+
+        {/* yan sütun */}
+        <div className="flex min-w-0 flex-col gap-[clamp(12px,1.6vw,20px)]">
+          <section className={kart}>
+            <h2 className="mk-display flex items-center gap-3 text-[clamp(18px,1.9vw,25px)] leading-tight">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#ece6fb]">
+                <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+                  <rect x="3" y="13" width="4.500" height="8" rx="1.500" fill="#a892f0" />
+                  <rect x="9.800" y="8.500" width="4.500" height="12.500" rx="1.500" fill="#7c5ce8" />
+                  <rect x="16.500" y="4" width="4.500" height="17" rx="1.500" fill={MOR} />
+                </svg>
+              </span>
+              Haftalık İlerlemem
+            </h2>
+            <p className="mt-1.5 text-[clamp(13.5px,1.3vw,16px)] font-semibold" style={{ color: SOFT }}>
+              {haftalik.length} görevden {hBiten} tanesi tamamlandı.
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <span className="h-3.5 flex-1 overflow-hidden rounded-full bg-[#e4def5]">
+                <motion.span className="block h-full rounded-full" style={{ background: 'linear-gradient(90deg,#8f77ee,#5b3fd6)' }} initial={{ width: 0 }} animate={{ width: `${haftalik.length ? (hBiten / haftalik.length) * 100 : 0}%` }} />
+              </span>
+              <span className="mk-display shrink-0 text-[clamp(15px,1.5vw,19px)] tabular-nums">{hBiten}/{haftalik.length}</span>
+            </div>
+          </section>
+
+          <section className={kart}>
+            <h2 className="mk-display flex items-center gap-3 text-[clamp(18px,1.9vw,25px)] leading-tight">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-[#ece6fb]">
+                <Obj name="calendar" size={26} shadow={false} />
+              </span>
+              Sonraki Görevler
+            </h2>
+            {bekleyenOdev.length + siradaki.length === 0 ? (
+              <p className="mt-3 text-[14.5px] font-bold" style={{ color: SOFT }}>Şimdilik sırada bekleyen görev yok. 🎉</p>
+            ) : (
+              <ul className="mt-2 flex flex-col divide-y-2 divide-[#eee8fb]">
+                {bekleyenOdev.map((o) => {
+                  const k = odevKalanGun(o.son)
+                  return (
+                    <li key={o.id}>
+                      <button onClick={() => { sfx('whoosh'); go({ name: 'odev', id: o.id }) }} className="flex w-full items-center gap-3 py-2.5 text-left" aria-label={`Ödev: ${o.baslik}. Aç`}>
+                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px] bg-[#fff1dc]">
+                          <Obj name="memo" size={30} shadow={false} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="mk-display block truncate text-[clamp(15px,1.5vw,18px)] leading-tight">{o.baslik}</span>
+                          <span className="block truncate text-[13px] font-semibold" style={{ color: SOFT }}>Ödev · {o.sorular.length} soru</span>
+                        </span>
+                        <span className={`shrink-0 rounded-full px-3 py-1.5 text-[12.5px] font-extrabold ${k !== null && k <= 1 ? 'bg-[#fde3e1] text-[#b8302c]' : 'bg-[#fff1dc] text-[#a9620c]'}`}>{sonYazi(o.son) || 'Süresiz'}</span>
+                      </button>
+                    </li>
+                  )
+                })}
+                {siradaki.map((g) => (
+                  <li key={g.anahtar}>
+                    <button onClick={() => { sfx('tap'); g.ac() }} className="flex w-full items-center gap-3 py-2.5 text-left" aria-label={`${g.ders}: ${g.is}. Başla`}>
+                      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[14px]" style={{ background: gorevZemin(g.id) }}>
+                        <Obj name={gorevIkon(g.id)} size={30} shadow={false} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="mk-display block truncate text-[clamp(15px,1.5vw,18px)] leading-tight">{g.ders}</span>
+                        <span className="block truncate text-[13px] font-semibold" style={{ color: SOFT }}>{g.is}</span>
+                      </span>
+                      <span className="shrink-0 rounded-full bg-[#ece6fb] px-3 py-1.5 text-[12.5px] font-extrabold" style={{ color: MOR }}>{kalanGun <= 1 ? 'Son gün' : `${kalanGun} gün`}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   )
 }
