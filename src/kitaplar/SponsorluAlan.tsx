@@ -9,6 +9,7 @@ import { useGame } from '../state/store'
 import { sponsorluSirala, type Kitap } from './tipler'
 import { bulutVar, vitrinKitaplari } from './veri'
 import { INK, KitapKarti, SOFT } from './parcalar'
+import { MENTABOOKS_ACIK } from './ayar'
 
 const ADET = 2
 export function SponsorluAlan() {
@@ -17,7 +18,7 @@ export function SponsorluAlan() {
   const [kitaplar, setKitaplar] = useState<Kitap[]>([])
   const [tur, setTur] = useState(() => Math.floor(Date.now() / 86400000)) // her gün başka kitaptan başlar
   useEffect(() => {
-    if (!bulutVar) return
+    if (!bulutVar || !MENTABOOKS_ACIK) return
     let iptal = false
     void vitrinKitaplari().then((r) => {
       if (!iptal && r.ok) setKitaplar(r.veri.filter((k) => k.sponsorlu))

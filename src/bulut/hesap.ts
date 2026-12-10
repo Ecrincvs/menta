@@ -7,6 +7,7 @@
  * Anon anahtar herkese açık olacak biçimde tasarlanmıştır; veriyi satır güvenliği (RLS) korur:
  * her hesap yalnızca kendi satırını okuyup yazabilir (docs/bulut/kurulum.sql).
  */
+import { bulutVar } from './ayar'
 import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useGame } from '../state/store'
@@ -15,7 +16,7 @@ import { rolDenetle, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKil
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const ANAHTAR = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
-export const bulutVar = !!(URL_ && ANAHTAR)
+export { bulutVar }
 
 let istemci: Promise<SupabaseClient> | null = null
 /** istemci ilk gerektiğinde yüklenir (açılış paketini büyütmez) */
@@ -142,6 +143,10 @@ async function esitle(uid: string): Promise<void> {
 }
 
 /* ---------------------------------------------------------------- hesap işlemleri */
+/** onay ve şifre yenileme e-postalarındaki bağlantının döneceği adres.
+ *  Telefon uygulamasında (Capacitor) sayfa adresi "localhost"tur; bağlantı oraya dönerse açılmaz, bu yüzden siteye döner. */
+const donusAdresi = () => ('Capacitor' in window ? 'https://mentaders.com/' : location.origin + location.pathname)
+
 export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
@@ -178,7 +183,7 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<
     const s = sifreDenetle(sifre, eposta)
     if (!s.ok) return s
     const b = await al()
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: location.origin + location.pathname, data: serbestMi(eposta) ? {} : { rol } } })
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: donusAdresi(), data: serbestMi(eposta) ? {} : { rol } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
@@ -195,7 +200,7 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<
 export async function sifreSifirla(eposta: string): Promise<Sonuc> {
   try {
     const b = await al()
-    const { error } = await b.auth.resetPasswordForEmail(eposta.trim(), { redirectTo: location.origin + location.pathname })
+    const { error } = await b.auth.resetPasswordForEmail(eposta.trim(), { redirectTo: donusAdresi() })
     return error ? { ok: false, hata: hataYazi(error) } : { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }

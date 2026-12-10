@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -11,6 +11,8 @@ const paketTemizle = () => ({
   apply: 'build' as const,
   closeBundle() {
     for (const d of ['dist', 'dist-test']) for (const y of ['assets/art/raw', 'assets/art/generation-log.jsonl']) rmSync(`${d}/${y}`, { recursive: true, force: true })
+    // herkese açık gizlilik sayfası: /gizlilik adresi sunucu ayarı gerektirmeden açılsın
+    for (const d of ['dist', 'dist-test']) if (existsSync(`${d}/index.html`)) { mkdirSync(`${d}/gizlilik`, { recursive: true }); copyFileSync(`${d}/index.html`, `${d}/gizlilik/index.html`) }
   },
 })
 

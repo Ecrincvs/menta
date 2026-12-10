@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { yerelOturumKapat } from '../bulut/yerelHesap'
+import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../state/store'
 import { CandyButton } from './ui/Controls'
@@ -69,7 +70,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   // MentaBooks yöneticisi (yetki sunucuda denetlenir; düğme yalnızca yönetici hesabında görünür)
   const [yonetici, setYonetici] = useState(false)
   useEffect(() => {
-    if (bulutVar) void import('../kitaplar/veri').then((m) => m.yoneticiMi()).then(setYonetici)
+    if (bulutVar && MENTABOOKS_ACIK) void import('../kitaplar/veri').then((m) => m.yoneticiMi()).then(setYonetici)
   }, [])
   const sil = async () => {
     if (siliniyor) return

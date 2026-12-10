@@ -56,7 +56,8 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
   const page = await newPage(viewport)
   const s = (ad) => shot(page, `${cihaz}-${ad}`)
   await page.goto(URL)
-  await page.evaluate(() => localStorage.clear())
+  // hesap sunucusu yok sayılır: test gerçek hesap açmaz, onay e-postası göndermez (yalnızca geliştirme sunucusunda geçerli)
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mk-yerel-mod', '1') })
   await page.reload()
   await sleep(3000)
 
@@ -110,6 +111,8 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     await s('05-oyunlar')
   })
   await adim(`${cihaz}: Kitaplar sekmesi (MentaBooks)`, async () => {
+    // MentaBooks arşivdeyken (src/kitaplar/ayar.ts) sekme menüde yoktur: adım atlanır
+    if (!(await page.getByRole('button', { name: /^Kitaplar/ }).first().isVisible().catch(() => false))) return
     await page.getByRole('button', { name: /^Kitaplar/ }).first().click({ force: true })
     await page.getByRole('heading', { name: /MentaBooks/ }).waitFor({ timeout: 5000 })
     await page.getByRole('button', { name: 'Matematik' }).click()

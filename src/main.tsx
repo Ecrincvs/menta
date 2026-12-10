@@ -19,13 +19,14 @@ import '@fontsource/nunito/latin-900.css'
 import '@fontsource/nunito/latin-ext-900.css'
 import './styles/index.css'
 import App from './App'
+import { GizlilikSayfasi } from './components/Gizlilik'
 import { loadArtManifest } from './art/artRegistry'
 
 void loadArtManifest()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {location.pathname.replace(/\/$/, '') === '/gizlilik' ? <GizlilikSayfasi /> : <App />}
   </StrictMode>,
 )
 

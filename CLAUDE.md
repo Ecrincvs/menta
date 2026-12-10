@@ -45,7 +45,7 @@
 
 ## Değişmez kurallar
 - Dış reklam ağı, açık sohbet, çocuğa uygulama içi satın alma, kontrolsüz yapay zekâ sohbeti yok. Kişisel veri: e-posta (hesap) + takma ad + avatar + sınıf; öğretmen mağazası açanlar için mağaza profili.
-- Tek istisna (2026-12-10, proje sahibinin kararı): **MentaBooks** — öğretmen kitapları. Sponsorlu kitaplar YALNIZCA Görevlerim'de, "Sponsorlu" etiketiyle gösterilir; ana sayfaya reklam/sponsorlu alan konmaz. Öğrencide uygulama dışına çıkan her bağlantı ebeveyn kapısından geçer. Ücret yalnızca öğretmen aboneliğidir.
+- Tek istisna (2026-12-10, proje sahibinin kararı): **MentaBooks** — öğretmen kitapları. Sponsorlu kitaplar YALNIZCA Görevlerim'de, "Sponsorlu" etiketiyle gösterilir; ana sayfaya reklam/sponsorlu alan konmaz. Öğrencide uygulama dışına çıkan her bağlantı ebeveyn kapısından geçer. Ücret yalnızca öğretmen aboneliğidir. **Şu an arşivde** (2026-12-10): `src/kitaplar/ayar.ts` içindeki `MENTABOOKS_ACIK = false`; kod ve veritabanı duruyor, kullanıcı sayısı artınca açılacak. Kapalıyken uygulamada hiçbir kitap/sponsorlu alan görünmez.
 - Kazanım kodlarını uydurma (`meb: 'TODO-dogrula'`), bkz. `docs/CURRICULUM.md`.
 - Bilinen karakter/oyunları kopyalama; özgün tasarım.
 - Lisansı belirsiz asset kullanma.

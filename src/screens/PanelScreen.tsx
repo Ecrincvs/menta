@@ -18,6 +18,7 @@ import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
 import { KitaplarSekmesi } from './KitaplarSekmesi'
 import { OgretmenMagaza } from './OgretmenMagaza'
+import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
 import { istekleriGuncelle } from '../state/istekler'
 import { OdevPaneli } from './OdevPaneli'
 import { OgretmenAna } from './OgretmenPaneli'
@@ -111,9 +112,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
   const ozelSekme = sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
-  const menu = ogretmen
+  const menu = (ogretmen
     ? tumMenu.filter((m) => ['ana', 'oyunlar', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
     : tumMenu.filter((m) => m.id !== 'magazam')
+  ).filter((m) => MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam'))
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -287,8 +289,8 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           {!ozelSekme && (ogretmen || sekme !== 'gorevler') && dersKartlari}
 
           {sekme === 'oyunlar' && <OyunlarSekmesi />}
-          {sekme === 'kitaplar' && <KitaplarSekmesi magazamAc={() => setSekme('magazam')} />}
-          {sekme === 'magazam' && ogretmen && <OgretmenMagaza />}
+          {MENTABOOKS_ACIK && sekme === 'kitaplar' && <KitaplarSekmesi magazamAc={() => setSekme('magazam')} />}
+          {MENTABOOKS_ACIK && sekme === 'magazam' && ogretmen && <OgretmenMagaza />}
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
           {!ogretmen && sekme === 'ana' && (

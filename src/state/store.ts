@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { yerelOturumGecerli } from '../bulut/yerelHesap'
+import { bulutVar } from '../bulut/ayar'
 import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
 import type { Grup } from '../odev/tablo'
@@ -395,8 +396,7 @@ export const useGame = create<State>()(
 {
   // hesap sunucusu bağlı değilken: açık görünen oturum bu cihazda açılmış gerçek bir hesaba ait değilse geçersizdir
   // (eski sürümde doğrulanmadan açılmış oturumlar yeniden giriş ister; ilerleme silinmez)
-  const bulutYok = !(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
-  if (bulutYok && useGame.getState().oturum && !yerelOturumGecerli()) useGame.setState({ oturum: false })
+  if (!bulutVar && useGame.getState().oturum && !yerelOturumGecerli()) useGame.setState({ oturum: false })
   const s0 = useGame.getState()
   useGame.setState({ screen: s0.oturum ? (s0.grade !== null ? { name: 'panel' } : { name: 'grade' }) : { name: 'giris' } })
 }
