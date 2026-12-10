@@ -1,0 +1,9 @@
+{
+  "appId": "com.mentaders.app",
+  "appName": "MentaDers",
+  "webDir": "dist",
+  "backgroundColor": "#fbf3ea",
+  "android": {
+    "allowMixedContent": false
+  }
+}

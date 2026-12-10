@@ -22,6 +22,7 @@
 - `src/games/quiz/` — ortak oyun motoru (seçmeli, baloncuk, hikâye, tren, sepetlere ayırma)
 - `src/yarisma/` — Yarışma Modu çekirdeği: `motor.ts` (puan/sıralama/karakter rakip, saf), `sorular.ts` (ders üreticilerinden + Mantık/Genel Kültür havuzu), `oda.ts` (oda yöneticisi + ağ istemcisi); ekranlar `src/screens/yarisma/` (referans `docs/reference/yarisma-modu-referans.png`)
 - `src/art/` — sanat yuvaları (raster illüstrasyon varsa onu, yoksa SVG/3D yedeği gösterir); `src/world/PaintedWorld.tsx` boyanmış ana dünya
+- `src/kitaplar/` — MentaBooks: `tipler.ts` (paketler, sınır, filtre; saf), `veri.ts` (Supabase), `parcalar.tsx`, `SponsorluAlan.tsx`; ekranlar `KitaplarSekmesi`, `KitapEkranlari`, `OgretmenMagaza`, `YoneticiPaneli`; şema `docs/bulut/mentabooks.sql` (yetki ve yükleme sınırı veritabanında)
 - `src/audio/` — sentezlenmiş SFX (Web Audio) + Türkçe TTS (Web Speech)
 - `src/styles/tokens.css` — tasarım tokenları
 - `public/assets/` — görseller; her harici asset `public/assets/LICENSES.md` içine kaydedilir
@@ -43,7 +44,8 @@
 | `skill-forge` | yeni skill gerektiğinde |
 
 ## Değişmez kurallar
-- Reklam, açık sohbet, uygulama içi satın alma, kontrolsüz yapay zekâ sohbeti yok. Kişisel veri: yalnızca takma ad + avatar + sınıf.
+- Dış reklam ağı, açık sohbet, çocuğa uygulama içi satın alma, kontrolsüz yapay zekâ sohbeti yok. Kişisel veri: e-posta (hesap) + takma ad + avatar + sınıf; öğretmen mağazası açanlar için mağaza profili.
+- Tek istisna (2026-12-10, proje sahibinin kararı): **MentaBooks** — öğretmen kitapları. Sponsorlu kitaplar YALNIZCA Görevlerim'de, "Sponsorlu" etiketiyle gösterilir; ana sayfaya reklam/sponsorlu alan konmaz. Öğrencide uygulama dışına çıkan her bağlantı ebeveyn kapısından geçer. Ücret yalnızca öğretmen aboneliğidir.
 - Kazanım kodlarını uydurma (`meb: 'TODO-dogrula'`), bkz. `docs/CURRICULUM.md`.
 - Bilinen karakter/oyunları kopyalama; özgün tasarım.
 - Lisansı belirsiz asset kullanma.

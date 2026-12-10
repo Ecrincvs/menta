@@ -1,5 +1,22 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+// yazı tipleri paketin içinde: internet yokken de doğru görünür (Türkçe harfler latin-ext içinde)
+import '@fontsource/baloo-2/latin-500.css'
+import '@fontsource/baloo-2/latin-ext-500.css'
+import '@fontsource/baloo-2/latin-600.css'
+import '@fontsource/baloo-2/latin-ext-600.css'
+import '@fontsource/baloo-2/latin-700.css'
+import '@fontsource/baloo-2/latin-ext-700.css'
+import '@fontsource/baloo-2/latin-800.css'
+import '@fontsource/baloo-2/latin-ext-800.css'
+import '@fontsource/nunito/latin-600.css'
+import '@fontsource/nunito/latin-ext-600.css'
+import '@fontsource/nunito/latin-700.css'
+import '@fontsource/nunito/latin-ext-700.css'
+import '@fontsource/nunito/latin-800.css'
+import '@fontsource/nunito/latin-ext-800.css'
+import '@fontsource/nunito/latin-900.css'
+import '@fontsource/nunito/latin-ext-900.css'
 import './styles/index.css'
 import App from './App'
 import { loadArtManifest } from './art/artRegistry'
@@ -11,3 +28,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// yayın sürümünde: bir kez açıldıktan sonra internetsiz de açılsın (geliştirmede kapalı; telefon uygulaması kabuğunda gerekmez)
+if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol.startsWith('http') && !('Capacitor' in window)) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}))
+}

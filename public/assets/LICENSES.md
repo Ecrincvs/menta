@@ -27,3 +27,7 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## Kod kitaplığı: pdf.js
 - Ödevlendirmede öğretmenin yüklediği PDF’ten metin çıkarmak için `pdfjs-dist` 4.10 kullanılır (Mozilla, Apache-2.0, ücretsiz). Dosya yalnızca tarayıcıda okunur; hiçbir yere gönderilmez.
+
+## Yazı tipleri (paket içinde)
+- **Baloo 2** — Ek Type; SIL Open Font License 1.1; kaynak: npm `@fontsource/baloo-2`
+- **Nunito** — Vernon Adams ve Nunito Project yazarları; SIL Open Font License 1.1; kaynak: npm `@fontsource/nunito`

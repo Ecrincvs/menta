@@ -48,3 +48,21 @@ Sonra uygulamayı yeniden başlat (`npm run dev`) ya da yeniden derle.
 E-posta ve şifre (şifre Supabase'te özetlenmiş olarak), takma ad, sınıf, avatar, ilerleme, ödevler.
 Çocuk kullanıcılar için hesabı **velinin e-postasıyla** açmak ve yayına çıkmadan önce KVKK aydınlatma
 metni + veli onayı eklemek gerekir.
+
+## MentaBooks (kitaplar, öğretmen mağazaları, abonelikler)
+1. **SQL Editor → New query** → `docs/bulut/mentabooks.sql` dosyasının tamamını yapıştır → **Run**.
+   (Tabloları, güvenlik kurallarını, yükleme sınırını ve `kitaplar` dosya deposunu kurar. Yeniden çalıştırmak güvenlidir.)
+2. Kendi hesabını uygulamadan aç (Hesap Oluştur), sonra SQL Editor'de **bir kez** şunu çalıştır (kendi e-postanı yaz):
+   ```sql
+   insert into public.yoneticiler select id from auth.users where email = 'SENIN-EPOSTAN' on conflict do nothing;
+   ```
+   Artık **Ayarlar → MentaBooks Yönetici Paneli** düğmesi yalnızca senin hesabında görünür.
+3. Akış: öğretmen **Mağazam** sekmesinden mağazasını açar ve paket seçer (abonelik "onay bekliyor" olur) →
+   ödemeyi uygulama dışında aldıktan sonra yönetici panelinde **Abonelikler → "… · 1 ay etkinleştir"** →
+   öğretmen kitap ekler → yönetici **Onay bekleyen** sekmesinden onaylar → kitap öğrencilere görünür.
+4. Sponsorlu / öne çıkan: yalnızca **Pro** paketteki öğretmenin onaylı kitabı için yönetici panelinden işaretlenir.
+   Sponsorlu kitaplar yalnızca **Görevlerim** sayfasında görünür.
+
+**Ödeme altyapısı:** henüz bağlı değil; sahte ödeme yoktur. Bağlanınca ödeme sağlayıcısının bildirimi
+(webhook) bir sunucu işlevinden `abonelik_etkinlestir` mantığını çağıracak şekilde eklenir; tablo yapısı
+(`abonelikler`, `odemeler.kaynak`, `odemeler.dis_kimlik`) buna hazırdır.

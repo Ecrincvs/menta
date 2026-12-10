@@ -7,7 +7,10 @@
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useGame } from '../state/store'
+import { GizlilikMetni } from '../components/Gizlilik'
+import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
+import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
 import { bulutVar, girisYap, kayitOl, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
@@ -51,6 +54,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const grade = useGame((s) => s.grade)
   const setNickname = useGame((s) => s.setNickname)
   const rol = useGame((s) => s.rol)
+  const [gizlilik, setGizlilik] = useState(false)
   const setRol = useGame((s) => s.setRol)
   const [sekme, setSekme] = useState<'giris' | 'yeni'>('giris')
   const [ad, setAd] = useState('')
@@ -78,27 +82,38 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     // bulut kapalıysa (yapılandırılmamış): e-posta/şifre kullanılmaz, uygulama bu cihazdaki kayıtla açılır
     if (!bulutVar) {
       // hesap sunucusu bağlanana kadar bilgiler doğrulanamaz; yine de boş geçilmesin
-      if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
-      if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
+      if (mesgul) return
+      const e0 = epostaDenetle(eposta)
+      if (!e0.ok) return setNot(e0.hata)
       if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
       // rol kilidi (bu cihazdaki kayıtla): aynı e-posta hem öğrenci hem öğretmen olamaz
       const d = rolDenetle(eposta, yerelRol(eposta), rol)
       if (!d.ok) return setNot(d.hata)
+      // yalnızca bu cihazda açılmış hesap, doğru şifreyle girebilir (şifre tuzlu özet olarak saklanır)
+      setMesgul(true)
+      const h = sekme === 'yeni' ? await yerelKayit(eposta, sifre) : await yerelGiris(eposta, sifre)
+      setMesgul(false)
+      if (!h.ok) return setNot(h.hata)
       yerelRolYaz(eposta, rol)
+      yerelOturumYaz(eposta)
       sfx('whoosh')
       useGame.setState({ oturum: true })
       if (sekme === 'yeni' && ad.trim()) setNickname(ad.trim())
       return go(grade !== null && sekme === 'giris' ? { name: 'panel' } : { name: 'grade' })
     }
     if (mesgul) return
-    if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
+    if (sifreYenile || sekme === 'yeni') {
+      const s = sifreDenetle(sifre, eposta)
+      if (!s.ok) return setNot(s.hata)
+    } else if (sifre.length < 6) return setNot('Şifreni yaz.')
     if (sifreYenile) {
       setMesgul(true)
       const r = await yeniSifreKaydet(sifre)
       setMesgul(false)
       return r.ok ? devam() : setNot(r.hata ?? '')
     }
-    if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
+    const e1 = epostaDenetle(eposta)
+    if (!e1.ok) return setNot(e1.hata)
     if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
     setMesgul(true)
     setNot('')
@@ -111,7 +126,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const unuttum = async () => {
     sfx('tap')
     if (!bulutVar) return setNot('Şifre yenileme henüz bağlı değil.')
-    if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('Önce e-posta adresini yaz, sonra “Şifremi unuttum”a dokun.')
+    if (!epostaDenetle(eposta).ok) return setNot('Önce e-posta adresini yaz, sonra “Şifremi unuttum”a dokun.')
     const r = await sifreSifirla(eposta)
     setNot(r.ok ? 'Şifre yenileme bağlantısı e-postana gönderildi.' : (r.hata ?? ''))
   }
@@ -171,13 +186,29 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
             {not}
           </p>
         )}
+        {/* hesap açmadan önce okunabilsin */}
+        <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
+          Gizlilik ve KVKK
+        </button>
       </form>
+      {gizlilik && (
+        <Modal onClose={() => setGizlilik(false)} label="Gizlilik ve KVKK">
+          <div className="flex max-h-[70dvh] flex-col gap-3">
+            <div className="overflow-y-auto pr-1">
+              <GizlilikMetni />
+            </div>
+            <button onClick={() => setGizlilik(false)} className="mk-display mx-auto min-h-[44px] rounded-full bg-[#5b3fd6] px-8 text-[17px] text-white">
+              Kapat
+            </button>
+          </div>
+        </Modal>
+      )}
     </section>
   )
 }
 
 const OZELLIK: [string, string][] = [[D.kitap, 'Eğlenceli Dersler'], [D.cubuk, 'Kişiselleştirilmiş Plan'], [D.kupa, 'Rozet ve Ödüller']]
-const ALT: [string, string, string][] = [[D.cihaz, 'Telefon, Tablet,', 'Bilgisayar'], [D.sonsuz, 'Oyunla', 'Öğrenme'], [D.kisiler, 'Veli', 'Paneli'], [D.kalkan, 'Güvenli ve', 'Reklamsız']]
+const ALT: [string, string, string][] = [[D.cihaz, 'Telefon, Tablet,', 'Bilgisayar'], [D.sonsuz, 'Oyunla', 'Öğrenme'], [D.kisiler, 'Veli', 'Paneli'], [D.kalkan, 'Güvenli', 'Ortam']]
 function useEkran() {
   const [e, setE] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
   useEffect(() => {

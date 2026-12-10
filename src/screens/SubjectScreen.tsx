@@ -213,7 +213,8 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
                           </svg>
                         ))}
                       </div>
-                      {codes && codes.length > 0 && (
+                      {/* doğrulanmamış kazanım kodu ekranda gösterilmez */}
+                      {codes && codes.length > 0 && !codes[0].startsWith('TODO') && (
                         <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-black text-[var(--mk-ink-soft)] shadow" title="MEB öğrenme çıktısı">
                           {codes[0]}
                         </span>

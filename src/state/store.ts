@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { yerelOturumGecerli } from '../bulut/yerelHesap'
 import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
 import type { Grup } from '../odev/tablo'
@@ -19,7 +20,11 @@ export type Screen =
   | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
-  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' }
+  /** MentaBooks: kitap sayfası, öğretmen mağazası sayfası, yönetici paneli */
+  | { name: 'kitap'; id: string }
+  | { name: 'magaza'; id: string }
+  | { name: 'yonetici' }
   /** uçan adalı keşif dünyası (menüde: Keşifler) */
   | { name: 'world' }
   /** serbest: yol haritasındaki "Serbest Oyunlar"dan gelindi → yalnızca oyun kartları gösterilir */
@@ -388,6 +393,10 @@ export const useGame = create<State>()(
 
 // açılış: kayıtlı sınıf varsa doğrudan ana sayfa (eğitim paneli), yoksa sınıf seçimi (eski adalı karşılama ekranı atlanır)
 {
+  // hesap sunucusu bağlı değilken: açık görünen oturum bu cihazda açılmış gerçek bir hesaba ait değilse geçersizdir
+  // (eski sürümde doğrulanmadan açılmış oturumlar yeniden giriş ister; ilerleme silinmez)
+  const bulutYok = !(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY)
+  if (bulutYok && useGame.getState().oturum && !yerelOturumGecerli()) useGame.setState({ oturum: false })
   const s0 = useGame.getState()
   useGame.setState({ screen: s0.oturum ? (s0.grade !== null ? { name: 'panel' } : { name: 'grade' }) : { name: 'giris' } })
 }

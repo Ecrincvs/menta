@@ -7,6 +7,7 @@
  * Anon anahtar herkese açık olacak biçimde tasarlanmıştır; veriyi satır güvenliği (RLS) korur:
  * her hesap yalnızca kendi satırını okuyup yazabilir (docs/bulut/kurulum.sql).
  */
+import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
@@ -19,6 +20,8 @@ export const bulutVar = !!(URL_ && ANAHTAR)
 let istemci: Promise<SupabaseClient> | null = null
 /** istemci ilk gerektiğinde yüklenir (açılış paketini büyütmez) */
 const al = (): Promise<SupabaseClient> => (istemci ??= import('@supabase/supabase-js').then((m) => m.createClient(URL_!, ANAHTAR!)))
+/** MentaBooks gibi diğer bölümler aynı oturumu kullanır (yalnızca bulutVar doğruyken çağır) */
+export const bulutIstemci = al
 
 export interface Sonuc {
   ok: boolean
@@ -141,9 +144,16 @@ async function esitle(uid: string): Promise<void> {
 /* ---------------------------------------------------------------- hesap işlemleri */
 export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
+    const e = epostaDenetle(eposta)
+    if (!e.ok) return e
     const b = await al()
     const { data, error } = await b.auth.signInWithPassword({ email: eposta.trim(), password: sifre })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    // e-postası onaylanmamış hesap içeri alınmaz
+    if (!data.user.email_confirmed_at) {
+      await b.auth.signOut()
+      return { ok: false, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki onay bağlantısına dokun, sonra yeniden gir.' }
+    }
     // rol kilidi: hesap öğrenciyse öğrenci, öğretmense öğretmen olarak girilir
     const kayitliRol = data.user.user_metadata?.rol ?? yerelRol(eposta)
     const d = rolDenetle(eposta, kayitliRol, rol)
@@ -163,6 +173,10 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
 
 export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
+    const e = epostaDenetle(eposta)
+    if (!e.ok) return e
+    const s = sifreDenetle(sifre, eposta)
+    if (!s.ok) return s
     const b = await al()
     const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: location.origin + location.pathname, data: serbestMi(eposta) ? {} : { rol } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
@@ -195,6 +209,38 @@ export async function yeniSifreKaydet(sifre: string): Promise<Sonuc> {
     const { data, error } = await b.auth.updateUser({ password: sifre })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     await esitle(data.user.id)
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/**
+ * Hesabı kalıcı olarak siler: sunucudaki hesap + ilerleme (docs/bulut/kurulum.sql → hesabimi_sil) ve bu cihazdaki kayıt.
+ * Sunucudaki silme başarısız olursa cihazdaki veriye dokunulmaz.
+ */
+export async function hesabiSil(): Promise<Sonuc> {
+  try {
+    if (bulutVar) {
+      const b = await al()
+      const { data } = await b.auth.getSession()
+      if (data.session) {
+        clearTimeout(zaman)
+        const { error } = await b.rpc('hesabimi_sil')
+        if (error) return { ok: false, hata: /function|schema cache|not find/i.test(error.message) ? 'Hesap silme sunucuda henüz kurulmamış. Lütfen daha sonra yeniden dene.' : hataYazi(error) }
+        aktif = null
+        await b.auth.signOut().catch(() => {})
+      }
+    }
+    aktif = null
+    try {
+      localStorage.removeItem('mk-rol-kilidi')
+      yerelHesaplariSil()
+    } catch {
+      /* depolama kapalı */
+    }
+    useGame.getState().resetProgress()
+    useGame.setState({ oturum: false, rol: 'ogrenci', screen: { name: 'giris' }, history: [] })
     return { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }

@@ -10,12 +10,18 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
+    "android": "npm run build && cap sync android",
+    "android:ac": "cap open android",
     "shots": "node scripts/smoke.mjs",
     "art": "node scripts/art/generate.mjs",
     "sinif": "node scripts/yarisma-sunucu.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
     "@elevenlabs/elevenlabs-js": "^2.82.0",
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@react-three/postprocessing": "^3.2.2",
@@ -32,6 +38,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",

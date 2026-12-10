@@ -5,23 +5,17 @@ import { useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
-import { OdevScreen } from './screens/OdevScreen'
 import { odevCoz } from './odev/odev'
 import { raporCoz } from './odev/rapor'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
-import { AvatarScreen } from './screens/AvatarScreen'
-import { ParentScreen } from './screens/ParentScreen'
 import { OkumaYazmaScreen } from './screens/OkumaYazmaScreen'
 import { HarfScreen } from './screens/HarfScreen'
 import { MatYoluScreen, TemaScreen } from './screens/MatYoluScreen'
 import { AlanScreen, HayatYoluScreen } from './screens/HayatYoluScreen'
-import { YarismaScreen } from './screens/yarisma/YarismaScreen'
 import { KitapAdaScreen, KitapYoluScreen } from './screens/KitapYoluScreen'
-import { TreasureScreen } from './screens/TreasureScreen'
 import { PanelScreen } from './screens/PanelScreen'
-import { MolaScreen } from './screens/MolaScreen'
 import { BadgeToast } from './components/BadgeToast'
 import { KasifTepkisi } from './components/KasifTepkisi'
 import { ScreenTimeGuard } from './components/ScreenTimeGuard'
@@ -31,6 +25,16 @@ import { stopSpeaking } from './audio/speech'
 import { useBackgroundArt } from './art/artRegistry'
 import { setLearnedIdx } from './content/letters'
 
+// ikincil ekranlar ayrı parçalarda: ilk açılışta indirilmez, ekran ilk açıldığında yüklenir
+const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
+const ParentScreen = lazy(() => import('./screens/ParentScreen').then((m) => ({ default: m.ParentScreen })))
+const YarismaScreen = lazy(() => import('./screens/yarisma/YarismaScreen').then((m) => ({ default: m.YarismaScreen })))
+const TreasureScreen = lazy(() => import('./screens/TreasureScreen').then((m) => ({ default: m.TreasureScreen })))
+const MolaScreen = lazy(() => import('./screens/MolaScreen').then((m) => ({ default: m.MolaScreen })))
+const AvatarScreen = lazy(() => import('./screens/AvatarScreen').then((m) => ({ default: m.AvatarScreen })))
+const KitapScreen = lazy(() => import('./screens/KitapEkranlari').then((m) => ({ default: m.KitapScreen })))
+const MagazaScreen = lazy(() => import('./screens/KitapEkranlari').then((m) => ({ default: m.MagazaScreen })))
+const YoneticiScreen = lazy(() => import('./screens/YoneticiPaneli').then((m) => ({ default: m.YoneticiScreen })))
 const WorldScene = lazy(() => import('./world/WorldScene'))
 const PaintedWorld = lazy(() => import('./world/PaintedWorld'))
 
@@ -43,6 +47,7 @@ function screenKey(s: Screen) {
   if (s.name === 'yol') return `yol-${s.yol}`
   if (s.name === 'ada') return `ada-${s.yol}-${s.ada}`
   if (s.name === 'odev') return `odev-${s.id}`
+  if (s.name === 'kitap' || s.name === 'magaza') return `${s.name}-${s.id}`
   if (s.name === 'mola') return `mola-${s.oyun}-${s.rakip ?? ''}`
   return s.name
 }
@@ -151,6 +156,7 @@ export default function App() {
           >
             {/* dünya ekranında katman tıklamaları 3D sahneye geçirir; etkileşimli öğeler kendileri 'auto' alır */}
             <div className="absolute inset-0" style={{ pointerEvents: screen.name === 'world' ? 'none' : 'auto' }} data-screen={screen.name}>
+              <Suspense fallback={<LoadingIsland />}>
               {screen.name === 'welcome' && <WelcomeScreen />}
               {screen.name === 'giris' && <GirisScreen />}
               {screen.name === 'odev' && <OdevScreen id={screen.id} />}
@@ -172,6 +178,10 @@ export default function App() {
               {screen.name === 'ada' && <KitapAdaScreen yolId={screen.yol} adaId={screen.ada} />}
               {screen.name === 'hazine' && <TreasureScreen initialTab={screen.tab} />}
               {screen.name === 'mola' && <MolaScreen oyun={screen.oyun} rakip={screen.rakip} />}
+              {screen.name === 'kitap' && <KitapScreen id={screen.id} />}
+              {screen.name === 'magaza' && <MagazaScreen id={screen.id} />}
+              {screen.name === 'yonetici' && <YoneticiScreen />}
+              </Suspense>
             </div>
           </motion.div>
         </AnimatePresence>

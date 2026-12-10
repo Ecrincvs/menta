@@ -1,10 +1,12 @@
 import { motion } from 'framer-motion'
-import { useMemo, useRef, useState } from 'react'
+import { yerelOturumKapat } from '../bulut/yerelHesap'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../state/store'
 import { CandyButton } from './ui/Controls'
 import { sfx } from '../audio/sfx'
 import { hasTurkishVoice } from '../audio/speech'
-import { bulutVar, cikisYap } from '../bulut/hesap'
+import { bulutVar, cikisYap, hesabiSil } from '../bulut/hesap'
+import { GizlilikMetni } from './Gizlilik'
 import { yedekCoz, yedekIndir, yedekYukle, type Yedek } from '../state/yedek'
 
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
@@ -56,16 +58,62 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol } = useGame()
   const cikis = () => {
     void cikisYap()
+    yerelOturumKapat()
     useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
   }
   const [gate, setGate] = useState(false)
+  // hesap silme: ebeveyn kapısı → açık onay → silme; gizlilik metni ayrı sayfa
+  const [adim, setAdim] = useState<null | 'silKapi' | 'silOnay' | 'gizlilik'>(null)
+  const [silNot, setSilNot] = useState('')
+  const [siliniyor, setSiliniyor] = useState(false)
+  // MentaBooks yöneticisi (yetki sunucuda denetlenir; düğme yalnızca yönetici hesabında görünür)
+  const [yonetici, setYonetici] = useState(false)
+  useEffect(() => {
+    if (bulutVar) void import('../kitaplar/veri').then((m) => m.yoneticiMi()).then(setYonetici)
+  }, [])
+  const sil = async () => {
+    if (siliniyor) return
+    setSiliniyor(true)
+    setSilNot('')
+    const r = await hesabiSil()
+    setSiliniyor(false)
+    if (r.ok) onClose()
+    else setSilNot(r.hata ?? 'Hesap silinemedi.')
+  }
   const yedekDosya = useRef<HTMLInputElement>(null)
   const [bekleyen, setBekleyen] = useState<Yedek | null>(null)
   const [yedekNot, setYedekNot] = useState('')
   const voiceOk = useMemo(() => hasTurkishVoice(), [])
   return (
     <Modal onClose={onClose} label="Ayarlar">
-      {gate ? (
+      {adim === 'gizlilik' ? (
+        <div className="flex max-h-[70dvh] flex-col gap-3">
+          <div className="overflow-y-auto pr-1">
+            <GizlilikMetni />
+          </div>
+          <CandyButton color="green" onClick={() => setAdim(null)}>
+            Geri
+          </CandyButton>
+        </div>
+      ) : adim === 'silKapi' ? (
+        <ParentGate onPass={() => setAdim('silOnay')} onCancel={() => setAdim(null)} />
+      ) : adim === 'silOnay' ? (
+        <div className="flex flex-col gap-3 text-center" role="alertdialog" aria-label="Hesabı sil">
+          <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] text-[#b8302c]">Hesap silinsin mi?</h2>
+          <p className="text-[15px] font-bold leading-snug text-[#3b4468]">
+            Hesap, e-posta kaydı ve <b>bütün ilerleme</b> (yıldızlar, çiçekler, rozetler, arkadaşlar) kalıcı olarak silinir. Bu işlem <b>geri alınamaz</b>.
+          </p>
+          {silNot && <p role="alert" className="rounded-[12px] bg-[#fde8e7] px-3 py-2 text-[14px] font-bold text-[#b8302c]">{silNot}</p>}
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <CandyButton color="green" onClick={() => setAdim(null)}>
+              Vazgeç
+            </CandyButton>
+            <CandyButton color="red" onClick={() => void sil()}>
+              {siliniyor ? 'Siliniyor…' : 'Evet, kalıcı olarak sil'}
+            </CandyButton>
+          </div>
+        </div>
+      ) : gate ? (
         <ParentGate
           onPass={() => {
             onClose()
@@ -128,6 +176,11 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             )}
             {yedekNot && <p className="text-center text-[13px] font-bold text-[#5b6486]" role="status">{yedekNot}</p>}
           </div>}
+          {yonetici && (
+            <CandyButton color="purple" onClick={() => { onClose(); go({ name: 'yonetici' }) }}>
+              MentaBooks Yönetici Paneli
+            </CandyButton>
+          )}
           {/* hesaptan çık: giriş sayfasına döner; ilerleme bu cihazda saklı kalır */}
           <button
             onClick={() => {
@@ -139,6 +192,14 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           >
             Hesaptan çık
           </button>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[13.5px] font-extrabold">
+            <button onClick={() => { sfx('tap'); setAdim('gizlilik') }} className="min-h-[36px] px-1 text-[#5b3fd6] underline">
+              Gizlilik ve KVKK
+            </button>
+            <button onClick={() => { sfx('tap'); setSilNot(''); setAdim('silKapi') }} className="min-h-[36px] px-1 text-[#b8302c] underline">
+              Hesabımı sil
+            </button>
+          </div>
         </div>
       )}
     </Modal>

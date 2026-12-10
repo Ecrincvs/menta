@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MentaDers</string>
+    <string name="title_activity_main">MentaDers</string>
+    <string name="package_name">com.mentaders.app</string>
+    <string name="custom_url_scheme">com.mentaders.app</string>
+</resources>

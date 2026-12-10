@@ -1,6 +1,6 @@
 /**
  * Uçtan uca duman testi + ekran görüntüleri.
- * Gerçek Chrome ile uygulamayı açar, ekranları gezer, iki oyunu baştan sona oynar.
+ * Gerçek Chrome ile uygulamayı açar, ekranları gezer, giriş, sınıf seçimi, panel sekmeleri, bir etkinlik, masa oyunu, arkadaş yarışı ve ayarlar.
  *   npm run dev  (ayrı terminalde)  →  npm run smoke
  * Ortam değişkenleri: URL (varsayılan http://localhost:5173), CHROME (chrome.exe yolu)
  */
@@ -41,221 +41,191 @@ const shot = async (page, name) => {
   log('ekran:', name)
 }
 
-/** Oyun döngüsü: tamamlanma ekranı gelene kadar oynar */
-async function playUntilDone(page, stepFn, label) {
-  for (let i = 0; i < 80; i++) {
-    if (await page.getByRole('dialog', { name: 'Görevi tamamladın' }).isVisible().catch(() => false)) return true
-    const devam = page.getByRole('button', { name: 'Devam et', exact: true })
-    if (await devam.isVisible().catch(() => false)) {
-      await devam.click({ force: true, timeout: 2000 }).catch(() => {})
-      await sleep(700)
-      continue
-    }
-    await stepFn(i)
+const adim = async (ad, f) => {
+  try {
+    await f()
+    log('tamam:', ad)
+  } catch (e) {
+    errors.push(`[adım] ${ad}: ${String(e.message ?? e).split('\n')[0]}`)
   }
-  throw new Error(`${label}: oyun tamamlanamadı`)
+}
+const SAYI = { sıfır: 0, bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 }
+const store = (page, f, arg) => page.evaluate(f, arg)
+
+for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['telefon', { width: 360, height: 740 }]]) {
+  const page = await newPage(viewport)
+  const s = (ad) => shot(page, `${cihaz}-${ad}`)
+  await page.goto(URL)
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await sleep(3000)
+
+  await adim(`${cihaz}: giriş ekranı ve gizlilik`, async () => {
+    await s('01-giris')
+    await page.getByRole('button', { name: 'Gizlilik ve KVKK' }).click()
+    await page.getByRole('heading', { name: 'Gizlilik ve KVKK' }).waitFor({ timeout: 4000 })
+    await page.getByRole('button', { name: 'Kapat', exact: true }).click()
+  })
+  await adim(`${cihaz}: giriş yap → sınıf seçimi`, async () => {
+    const dene = async (eposta, sifre) => {
+      await page.locator('input[type=email]').fill(eposta)
+      await page.locator('input[type=password]').first().fill(sifre)
+      await page.locator('input[type=password]').first().press('Enter')
+      await sleep(1500)
+      return store(page, () => window.__mkStore.getState().oturum)
+    }
+    // güvenlik: geçersiz e-posta, kayıtsız hesap ve zayıf şifre içeri alınmaz
+    if (await dene('gecersiz@adres', 'Kelebek42mavi')) throw new Error('geçersiz e-postayla girildi')
+    if (await dene('deneme@ornek.com', 'Kelebek42mavi')) throw new Error('kayıtsız hesapla girildi')
+    await page.getByRole('tab', { name: 'Hesap Oluştur' }).click()
+    await page.getByLabel('Takma adın').fill('Deneme')
+    if (await dene('deneme@ornek.com', '12345678')) throw new Error('zayıf şifreyle hesap açıldı')
+    if (!(await dene('deneme@ornek.com', 'Kelebek42mavi'))) throw new Error('hesap açılamadı')
+    // çıkış yapıp yanlış ve doğru şifreyle giriş
+    await store(page, () => { window.__mkStore.setState({ oturum: false }); window.__mkStore.getState().go({ name: 'giris' }) })
+    await sleep(1500)
+    if (await dene('deneme@ornek.com', 'Yanlis42sifre')) throw new Error('yanlış şifreyle girildi')
+    if (!(await dene('deneme@ornek.com', 'Kelebek42mavi'))) throw new Error('doğru şifreyle girilemedi')
+    await page.getByRole('button', { name: /^2\. Sınıf/ }).waitFor({ timeout: 8000 })
+    await s('02-sinif-secimi')
+    await page.getByRole('button', { name: /^2\. Sınıf/ }).click({ force: true })
+    await sleep(3200)
+    if ((await store(page, () => window.__mkStore.getState().screen.name)) !== 'panel') throw new Error('panel açılmadı')
+    await s('03-panel')
+  })
+  await adim(`${cihaz}: rol kilidi`, async () => {
+    const r = await store(page, async () => {
+      const m = await import('/src/bulut/rolKilidi.ts')
+      return m.rolDenetle('deneme@ornek.com', m.yerelRol('deneme@ornek.com'), 'ogretmen').ok
+    })
+    if (r !== false) throw new Error('öğrenci hesabı öğretmen olarak girebiliyor')
+  })
+  await adim(`${cihaz}: panel sekmeleri`, async () => {
+    await page.getByRole('button', { name: /^Görevler/ }).first().click({ force: true })
+    await sleep(900)
+    await s('04-gorevler')
+    await page.getByRole('button', { name: /^Oyunlar/ }).first().click({ force: true })
+    await sleep(900)
+    await page.getByRole('tab', { name: /Arkadaşlık istekleri/ }).waitFor({ timeout: 4000 })
+    await s('05-oyunlar')
+  })
+  await adim(`${cihaz}: Kitaplar sekmesi (MentaBooks)`, async () => {
+    await page.getByRole('button', { name: /^Kitaplar/ }).first().click({ force: true })
+    await page.getByRole('heading', { name: /MentaBooks/ }).waitFor({ timeout: 5000 })
+    await page.getByRole('button', { name: 'Matematik' }).click()
+    await page.getByRole('button', { name: /Sınıf, tür ve arama filtreleri/ }).click()
+    await page.getByRole('button', { name: '2. Sınıf', exact: true }).click()
+    await sleep(500)
+    await s('05b-kitaplar')
+    if (await page.getByRole('button', { name: /Mağaza Aç/ }).isVisible().catch(() => false)) throw new Error('öğrenciye "Mağaza Aç" gösteriliyor')
+    const t = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    if (t > 1) throw new Error(`Kitaplar ${t}px taşıyor`)
+    await page.getByRole('button', { name: /^Oyunlar/ }).first().click({ force: true })
+    await sleep(600)
+  })
+  await adim(`${cihaz}: arkadaşlık isteğini kabul et`, async () => {
+    await page.getByRole('tab', { name: /Arkadaşlık istekleri/ }).click()
+    await page.getByRole('button', { name: /isteği kabul et/ }).first().click()
+    await sleep(400)
+    if ((await store(page, () => window.__mkStore.getState().arkadaslar.length)) < 1) throw new Error('arkadaş eklenmedi')
+  })
+  await adim(`${cihaz}: ders sayfası`, async () => {
+    await store(page, () => window.__mkStore.getState().go({ name: 'subject', subject: 'turkce' }))
+    await sleep(2200)
+    await s('06-turkce')
+  })
+  await adim(`${cihaz}: bir etkinliği baştan sona oyna`, async () => {
+    await store(page, () => window.__mkStore.getState().go({ name: 'game', gameId: 'kelime-hazinesi' }))
+    await sleep(2500)
+    await page.getByRole('button', { name: /Başla/ }).first().click({ force: true })
+    await sleep(1200)
+    await s('07-etkinlik')
+    let bitti = false
+    for (let i = 0; i < 120 && !bitti; i++) {
+      bitti = await page.getByRole('dialog', { name: 'Görevi tamamladın' }).isVisible().catch(() => false)
+      if (bitti) break
+      const devam = page.getByRole('button', { name: 'Devam et', exact: true })
+      if (await devam.isVisible().catch(() => false)) {
+        await devam.click({ force: true }).catch(() => {})
+        await sleep(700)
+        continue
+      }
+      const t = page.getByRole('group', { name: 'Cevaplar' }).locator('button:not([disabled])')
+      const n = await t.count()
+      if (n) await t.nth(i % n).click({ force: true }).catch(() => {})
+      await sleep(450)
+    }
+    if (!bitti) throw new Error('etkinlik tamamlanamadı')
+    await sleep(2600)
+    await s('08-tamamlandi')
+    await page.getByRole('dialog', { name: 'Görevi tamamladın' }).getByText('Devam Et').click({ force: true, timeout: 5000 })
+    await sleep(900)
+  })
+  await adim(`${cihaz}: XOX oyna, sonuç karneye yazılsın`, async () => {
+    await store(page, () => window.__mkStore.getState().go({ name: 'mola', oyun: 'xox', rakip: window.__mkStore.getState().arkadaslar[0] }))
+    await sleep(1800)
+    if (!/Mesajlar: 1 yeni/.test((await page.getByRole('button', { name: /^Mesajlar/ }).getAttribute('aria-label')) ?? '')) throw new Error('okunmamış mesaj rozeti yok')
+    for (let el = 0; el < 4; el++) {
+      for (let i = 0; i < 12; i++) {
+        const bos = page.locator('button[aria-label*="boş"]:not([disabled])')
+        if (!(await bos.count())) break
+        await bos.first().click({ force: true }).catch(() => {})
+        await sleep(1100)
+      }
+      if (Object.keys(await store(page, () => window.__mkStore.getState().karne)).length) break
+      await page.getByRole('button', { name: /Yeni El/ }).click({ force: true }).catch(() => {})
+      await sleep(600)
+    }
+    await sleep(1200)
+    await s('09-xox')
+    if (!Object.keys(await store(page, () => window.__mkStore.getState().karne)).length) throw new Error('sonuç karneye yazılmadı')
+  })
+  await adim(`${cihaz}: arkadaş bilgi yarışı (soru sınıfı seçimi)`, async () => {
+    await store(page, () => window.__mkStore.getState().go({ name: 'yarisma', arkadas: window.__mkStore.getState().arkadaslar[0] }))
+    await sleep(1800)
+    await page.getByRole('radio', { name: '3. Sınıf' }).click()
+    await s('10-arkadas-lobi')
+    await page.getByRole('button', { name: /Bilgi yarışını başlat/ }).click()
+    await sleep(6000)
+    await s('11-yaris')
+    if (!(await page.getByText(/1 \/ 8/).first().isVisible().catch(() => false))) throw new Error('yarış başlamadı')
+  })
+  await adim(`${cihaz}: diğer ekranlar`, async () => {
+    for (const [ad, ekran] of [['12-hazine', { name: 'hazine', tab: 'rozet' }], ['13-avatar', { name: 'avatar' }], ['14-satranc', { name: 'mola', oyun: 'satranc' }], ['15-kizma', { name: 'mola', oyun: 'kizma' }]]) {
+      await store(page, (e) => window.__mkStore.getState().go(e), ekran)
+      await sleep(2200)
+      await s(ad)
+    }
+    await store(page, () => window.__mkStore.getState().go({ name: 'panel' }))
+    await sleep(1500)
+  })
+  await adim(`${cihaz}: yatay taşma yok`, async () => {
+    const t = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)
+    if (t > 1) throw new Error(`panel ${t}px taşıyor`)
+  })
+  await adim(`${cihaz}: ayarlar → hesabımı sil`, async () => {
+    await page.getByRole('button', { name: /Ayarlar/ }).first().click()
+    await sleep(600)
+    await s('16-ayarlar')
+    await page.getByRole('button', { name: 'Hesabımı sil' }).click()
+    await sleep(400)
+    const m = (await page.locator('[role=dialog]').innerText()).match(/(\S+) çarpı (\S+) kaç/)
+    await page.locator('[role=dialog] input').first().fill(String(SAYI[m[1]] * SAYI[m[2]]))
+    await page.getByRole('button', { name: 'Gir', exact: true }).click()
+    await sleep(500)
+    await s('17-hesap-sil-onay')
+    await page.getByRole('button', { name: /Evet, kalıcı olarak sil/ }).click()
+    await sleep(1500)
+    const d = await store(page, () => { const x = window.__mkStore.getState(); return [x.screen.name, x.oturum, x.stars] })
+    if (d[0] !== 'giris' || d[1] !== false || d[2] !== 0) throw new Error('hesap silinince giriş ekranına dönülmedi: ' + JSON.stringify(d))
+  })
+  await page.context().close()
 }
 
-// ---------------------------------------------------------------- TABLET
-const page = await newPage({ width: 1180, height: 820 })
-await page.goto(URL)
-await page.evaluate(() => localStorage.clear())
-await page.reload()
-await sleep(4200)
-await shot(page, '02-sinif-secimi')
-await page.getByRole('button', { name: /^1\. Sınıf/ }).click({ force: true })
-await sleep(700)
-await shot(page, '02b-sinif-secildi')
-await sleep(2200)
-await shot(page, '02c-panel')
-await page.getByRole('button', { name: 'Görevler' }).first().click({ force: true })
-await sleep(600)
-await shot(page, '02d-panel-gorevler')
-await page.getByRole('button', { name: 'Dersler' }).first().click({ force: true })
-await sleep(600)
-await shot(page, '02e-panel-dersler')
-await page.getByRole('button', { name: 'Keşifler' }).first().click({ force: true })
-await sleep(3200) // kamera girişi
-await shot(page, '03-ana-dunya')
-
-// kilitli bina
-await page.getByRole('button', { name: /Fen Bilimleri Dünyası, bu sınıfta kilitli/ }).click({ force: true })
-await sleep(900)
-await shot(page, '03b-kilitli-bina')
-
-// Türkçe
-// (dersler yan menüden kaldırıldı; haritadaki binaya dokunarak girilir)
-await page.evaluate(() => window.dispatchEvent(new CustomEvent('mk-select', { detail: 'turkce' })))
-await sleep(700)
-await shot(page, '03c-binaya-yaklasma')
-await sleep(1800)
-await shot(page, '04-turkce-dunyasi')
-
-await page.getByRole('button', { name: 'Sesi Bul', exact: true }).click({ force: true })
-await sleep(1500)
-await shot(page, '05-harf-avi-giris')
-await page.getByRole('button', { name: 'Başla' }).click({ force: true })
-await sleep(1500)
-await shot(page, '06-harf-avi-oyun')
-
-let tookWrong = false
-await playUntilDone(
-  page,
-  async () => {
-    const tiles = page.getByRole('group', { name: 'Cevaplar' }).locator('button:not([disabled])')
-    const n = await tiles.count()
-    if (!n) return void (await sleep(500))
-    await tiles.first().click({ force: true })
-    await sleep(350)
-    if (!tookWrong && (await page.getByText(/Bir daha deneyelim|Az kaldı|Hmm/).first().isVisible().catch(() => false))) {
-      tookWrong = true
-      await sleep(250)
-      await shot(page, '07-harf-avi-yanlis')
-    }
-    await sleep(1700)
-  },
-  'Sesi Bul',
-)
-await sleep(2800)
-await shot(page, '08-gorev-tamamlandi')
-await page.getByRole('button', { name: 'Devam et', exact: true }).click({ force: true })
-await sleep(1200)
-await shot(page, '08b-turkce-sonrasi')
-
-// Matematik
-await page.getByRole('button', { name: 'Ana sayfaya dön' }).click({ force: true })
-await sleep(1500)
-await page.getByRole('button', { name: 'Keşifler' }).first().click({ force: true })
-await sleep(2500)
-await page.evaluate(() => window.dispatchEvent(new CustomEvent('mk-select', { detail: 'matematik' })))
-await sleep(5600) // kapıdan giriş geçişi (ENTER_MS) + yol haritası
-await shot(page, '09-matematik-dunyasi')
-await page.getByRole('button', { name: 'Serbest oyunlar' }).click({ force: true })
-await sleep(1500)
-await shot(page, '09b-matematik-serbest')
-await page.getByRole('button', { name: 'Elma Toplama', exact: true }).click({ force: true })
-await sleep(1500)
-await page.getByRole('button', { name: 'Başla' }).click({ force: true })
-await sleep(1500)
-await shot(page, '10-elma-toplama-oyun')
-
-let dragShot = false
-let answerShot = false
-await playUntilDone(
-  page,
-  async () => {
-    const apples = page.getByRole('button', { name: 'Elma', exact: true })
-    if ((await apples.count()) > 0) {
-      const a = await apples.first().boundingBox({ timeout: 2000 }).catch(() => null)
-      const basket = await page.locator('[aria-label^="Sepet"]').boundingBox({ timeout: 2000 }).catch(() => null)
-      if (a && basket) {
-        await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2)
-        await page.mouse.down()
-        const tx = basket.x + basket.width / 2
-        const ty = basket.y + basket.height / 2
-        for (let k = 1; k <= 12; k++) await page.mouse.move(a.x + (tx - a.x) * (k / 12), a.y + (ty - a.y) * (k / 12))
-        if (!dragShot) {
-          dragShot = true
-          await shot(page, '11-elma-surukleniyor')
-        }
-        await page.mouse.up()
-        await sleep(450)
-      }
-      return
-    }
-    const tiles = page.getByRole('group', { name: 'Cevaplar' }).getByRole('button')
-    if ((await tiles.count()) > 0) {
-      if (!answerShot) {
-        answerShot = true
-        await sleep(600)
-        await shot(page, '11b-elma-cevap')
-      }
-      await tiles.first().click({ force: true })
-      await sleep(2900)
-      return
-    }
-    await sleep(500)
-  },
-  'Elma Toplama',
-)
-await sleep(2800)
-await shot(page, '12-elma-tamamlandi')
-await page.getByRole('button', { name: 'Devam et', exact: true }).click({ force: true })
-await sleep(1200)
-await shot(page, '12b-matematik-yildizlar')
-
-// Avatar
-await page.getByRole('button', { name: 'Kaşifimi düzenle' }).first().click({ force: true })
-await sleep(1200)
-await page.getByRole('button', { name: 'Evcil Dost', exact: true }).click({ force: true })
-await sleep(400)
-await page.getByRole('button', { name: 'Kedi', exact: true }).click({ force: true })
-await sleep(500)
-await shot(page, '13-avatar')
-await page.getByRole('button', { name: 'Kaydet' }).click({ force: true })
-await sleep(1200)
-
-// Ebeveyn paneli (ebeveyn kapısı)
-await page.getByRole('button', { name: 'Ayarlar' }).first().click({ force: true })
-await sleep(600)
-await shot(page, '14-ayarlar')
-await page.getByRole('button', { name: 'Ebeveyn Paneli' }).click({ force: true })
-await sleep(500)
-const q = await page.locator('text=/çarpı/').first().innerText()
-const words = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz']
-const m = q.match(/(\S+) çarpı (\S+)/)
-await page.getByLabel('Cevap').fill(String(words.indexOf(m[1]) * words.indexOf(m[2])))
-await page.getByRole('button', { name: 'Gir' }).click({ force: true })
-await sleep(1000)
-await shot(page, '15-ebeveyn-paneli')
-
-// ---------------------------------------------------------------- YARIŞMA MODU (karakterlere karşı hızlı yarış)
-log('Yarışma Modu')
-await page.evaluate(() => window.__mkStore?.getState().go({ name: 'yarisma' }))
-await sleep(1500)
-await shot(page, '16-yarisma-ana')
-await page.getByRole('button', { name: 'Matematik hızlı yarış' }).click({ force: true })
-await sleep(4200)
-await shot(page, '17-yarisma-soru')
-await page.locator('[aria-label^="A:"]').first().click({ force: true })
-await page.getByText(/Doğru!|Bu sefer olmadı|Süre bitti/).first().waitFor({ timeout: 40000 })
-await shot(page, '18-yarisma-cevap')
-
-// ---------------------------------------------------------------- TELEFON
-const phone = await newPage({ width: 390, height: 844 })
-await phone.goto(URL)
-await sleep(4000)
-await shot(phone, '20-telefon-karsilama')
-await phone.evaluate(() => {
-  const s = JSON.parse(localStorage.getItem('minik-kasifler-v1') ?? '{"state":{}}')
-  s.state.grade = 1
-  localStorage.setItem('minik-kasifler-v1', JSON.stringify(s))
-})
-await phone.reload()
-await sleep(1500)
-await sleep(1500)
-await shot(phone, '21a-telefon-panel')
-await phone.evaluate(() => window.__mkStore?.getState().go({ name: 'world' }))
-await sleep(4500)
-await shot(phone, '21-telefon-dunya')
-await phone.evaluate(() => window.dispatchEvent(new CustomEvent('mk-select', { detail: 'turkce' })))
-await sleep(2600)
-await shot(phone, '22-telefon-turkce')
-await phone.getByRole('button', { name: 'Harf Avı', exact: true }).click({ force: true })
-await sleep(1200)
-await phone.getByRole('button', { name: 'Başla' }).click({ force: true })
-await sleep(1500)
-await shot(phone, '23-telefon-harf-avi')
-
-// telefon yatay
-const land = await newPage({ width: 844, height: 390 })
-await land.goto(URL)
-await sleep(3500)
-await shot(land, '24-telefon-yatay')
-
 await browser.close()
-
-const overflow = errors.filter((e) => !/WebGL|GPU stall|swiftshader|Automatic fallback/i.test(e))
-console.log('\n=== Konsol/sayfa hataları:', overflow.length)
-for (const e of [...new Set(overflow)].slice(0, 30)) console.log(e)
-process.exit(overflow.length ? 1 : 0)
+if (errors.length) {
+  console.error(`\n✗ ${errors.length} sorun:`)
+  for (const e of [...new Set(errors)]) console.error('  ', e)
+  process.exit(1)
+}
+console.log('\n✓ Duman testi geçti: hata yok.')

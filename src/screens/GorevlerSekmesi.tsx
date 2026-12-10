@@ -4,6 +4,7 @@
  * Sıralama: uygulamanın sunucusu olmadığı için tabloda çocuğun karşısında KAŞİF KARAKTERLERİ yer alır
  * (gerçek kişi değildir; puanları haftanın gününe göre belirlenir ve ekranda böyle olduğu yazılır).
  */
+import { SponsorluAlan } from '../kitaplar/SponsorluAlan'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
@@ -301,9 +302,12 @@ export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; 
             <p className={`${kart} text-center text-[15px] font-bold`} style={{ color: SOFT }}>Henüz tamamlanan görev yok. İlk görevini bitirince burada görünür.</p>
           ) : (
             <ul className="flex flex-col gap-[clamp(8px,1vw,14px)]">
-              {liste.map((g) => (
-                <GorevSatiri key={g.anahtar} g={g} />
-              ))}
+              {/* görev kartlarının arasında (2. karttan sonra) öğretmenlerden kitap önerileri; kitap yoksa hiçbir şey çizilmez */}
+              {liste.flatMap((g, i) => [
+                ...(sekme !== 'biten' && i === 2 ? [<SponsorluAlan key="kitap-onerileri" />] : []),
+                <GorevSatiri key={g.anahtar} g={g} />,
+              ])}
+              {sekme !== 'biten' && liste.length <= 2 && <SponsorluAlan key="kitap-onerileri" />}
             </ul>
           )}
           {sekme === 'hafta' && (

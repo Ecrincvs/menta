@@ -1,11 +1,21 @@
+import { rmSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 // @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
 import { elevenlabsSes } from './scripts/ses/eklenti.mjs'
 
+/** Yayın paketine girmemesi gerekenleri derleme sonunda çıkarır: ham kaynak görseller ve üretim günlüğü (uygulama kullanmaz) */
+const paketTemizle = () => ({
+  name: 'paket-temizle',
+  apply: 'build' as const,
+  closeBundle() {
+    for (const d of ['dist', 'dist-test']) for (const y of ['assets/art/raw', 'assets/art/generation-log.jsonl']) rmSync(`${d}/${y}`, { recursive: true, force: true })
+  },
+})
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), elevenlabsSes()],
+  plugins: [react(), tailwindcss(), elevenlabsSes(), paketTemizle()],
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
