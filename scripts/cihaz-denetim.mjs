@@ -15,7 +15,7 @@ const secim = (process.argv[3] ?? '').split(',').filter(Boolean)
 const cihazSecim = (process.argv[4] ?? '').split(',').filter(Boolean)
 const TIP = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg' }
 
-export const CIHAZLAR = { tel360: [360, 740], tel414: [414, 896], tab768: [768, 1024], tab1024: [1024, 768], lap1280: [1280, 800], genis1536: [1536, 864] }
+export const CIHAZLAR = { tel320: [320, 568], tel360k: [360, 600], tel360: [360, 740], tel414: [414, 896], tab768: [768, 1024], tab1024: [1024, 768], lap1280: [1280, 800], genis1536: [1536, 864] }
 
 /** [ad, sınıf, ekran, oyun mu] */
 const EKRANLAR = [

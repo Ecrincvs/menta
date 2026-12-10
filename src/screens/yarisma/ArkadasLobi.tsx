@@ -10,8 +10,9 @@ import { BackButton } from '../../components/ui/Controls'
 import { sfx } from '../../audio/sfx'
 import { MOLA } from '../../content/mola'
 import { useGame } from '../../state/store'
+import { sinifaGoreIsabet } from '../../state/karne'
 import { makeRng } from '../../learning/rng'
-import { adTemizle, KARAKTERLER, type Kategori, type Oyuncu } from '../../yarisma/motor'
+import { adTemizle, KARAKTERLER, karakterSinifi, type Kategori, type Oyuncu } from '../../yarisma/motor'
 import { OdaYonetici, avatarTemizle, type Mac } from '../../yarisma/oda'
 import { kategoriBilgi, kategorilerFor, soruSeti } from '../../yarisma/sorular'
 import { BolumBaslik, Cam, ParlakButon, Rozet, Yazi } from './parcalar'
@@ -21,7 +22,13 @@ const EN_COK = 4
 
 export function ArkadasLobi({ ilk, geri, baslat }: { ilk?: string; geri: () => void; baslat: (kur: () => Mac) => void }) {
   const st = useGame()
-  const sinif = (st.grade ?? 1) as Sinif
+  // soruların sınıfını oyuna çağıran seçer (başlangıç: kendi sınıfı)
+  const [sinif, setSinif] = useState<Sinif>((st.grade ?? 1) as Sinif)
+  const sinifSec = (s: Sinif) => {
+    sfx('tap')
+    setSinif(s)
+    setKat((k) => (kategorilerFor(s).some((x) => x.id === k) ? k : kategorilerFor(s)[0].id))
+  }
   const arkadaslar = KARAKTERLER.filter((k) => st.arkadaslar.includes(k.ad))
   const [davetli, setDavetli] = useState<string[]>(() => (ilk && st.arkadaslar.includes(ilk) ? [ilk] : []))
   const [kat, setKat] = useState<Kategori>(() => kategorilerFor(sinif)[0].id)
@@ -36,10 +43,10 @@ export function ArkadasLobi({ ilk, geri, baslat }: { ilk?: string; geri: () => v
       const sorular = soruSeti(kat, sinif, 8)
       const botlar: Oyuncu[] = davetli.map((ad) => {
         const k = KARAKTERLER.find((x) => x.ad === ad)!
-        return { id: `bot-${k.avatar}`, ad: k.ad, avatar: k.avatar, bot: { isabet: 0.62 + rng() * 0.14, hiz: 0.5 + rng() * 0.15 }, puan: 0, seri: 0, dogru: 0, cevaplar: {} }
+        return { id: `bot-${k.avatar}`, ad: k.ad, avatar: k.avatar, bot: { isabet: sinifaGoreIsabet(0.62 + rng() * 0.14, k.ad, sinif), hiz: 0.5 + rng() * 0.15 }, puan: 0, seri: 0, dogru: 0, cevaplar: {} }
       })
       const mac = new OdaYonetici(
-        { ad: `${kategoriBilgi(kat).ad} · Arkadaş Yarışı`, kategori: kat, sinif, soruSayisi: sorular.length, sure: sinif <= 2 ? 30 : 20, mod: 'canli' },
+        { ad: `${kategoriBilgi(kat).ad} · ${sinif}. Sınıf · Arkadaş Yarışı`, kategori: kat, sinif, soruSayisi: sorular.length, sure: sinif <= 2 ? 30 : 20, mod: 'canli' },
         sorular,
         { yerel: [{ id: 'ben', ad: adTemizle(st.nickname), avatar: avatarTemizle(st.avatar.preset ?? 'kasif-maceraci'), puan: 0, seri: 0, dogru: 0, cevaplar: {} }], botlar },
       )
@@ -69,7 +76,7 @@ export function ArkadasLobi({ ilk, geri, baslat }: { ilk?: string; geri: () => v
                   <motion.button key={k.ad} whileTap={{ scale: 0.95 }} onClick={() => degistir(k.ad)} aria-pressed={var_} className={`flex items-center gap-2 rounded-full border-[3px] py-1 pl-1 pr-4 ${var_ ? 'border-[#22a845] bg-[#e3f5d6]' : 'border-[#b9a8ee] bg-white'}`}>
                     <Rozet avatar={k.avatar} size={44} />
                     <span className="flex flex-col items-start leading-tight">
-                      <span className="text-[15px] font-extrabold text-[#1b2559]">{k.ad}</span>
+                      <span className="text-[15px] font-extrabold text-[#1b2559]">{k.ad} <span className="rounded-full bg-[#ece6fb] px-1.5 py-0.5 text-[11px] text-[#3a2a8c]">{karakterSinifi(k.ad)}. sınıf</span></span>
                       <span className="text-[12px] font-extrabold" style={{ color: var_ ? '#1f7a35' : '#5b6486' }}>
                         {var_ ? '✓ Geliyor' : 'Çağır'}
                       </span>
@@ -86,7 +93,16 @@ export function ArkadasLobi({ ilk, geri, baslat }: { ilk?: string; geri: () => v
           <>
             <Cam className="p-4">
               <BolumBaslik no={2}>Bilgi Yarışı · herkes birlikte</BolumBaslik>
-              <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Kategori">
+              <Yazi className="mt-3 text-[14px]">Sorular kaçıncı sınıftan gelsin?</Yazi>
+              <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Soruların sınıfı">
+                {([1, 2, 3, 4] as const).map((s) => (
+                  <button key={s} role="radio" aria-checked={sinif === s} onClick={() => sinifSec(s)} className={`rounded-full border-[3px] px-3.5 py-1.5 text-[15px] font-extrabold ${sinif === s ? 'border-[#5b3fd6] bg-[#5b3fd6] text-white' : 'border-[#dccff5] bg-white text-[#1b2559]'}`}>
+                    {s}. Sınıf
+                  </button>
+                ))}
+              </div>
+              <Yazi className="mt-3 text-[14px]">Konu</Yazi>
+              <div className="mt-1.5 flex flex-wrap gap-2" role="radiogroup" aria-label="Kategori">
                 {kategorilerFor(sinif).map((k) => (
                   <button key={k.id} role="radio" aria-checked={kat === k.id} onClick={() => { sfx('tap'); setKat(k.id) }} className={`flex items-center gap-1.5 rounded-full border-[3px] px-3 py-1.5 text-[15px] font-extrabold text-[#1b2559] ${kat === k.id ? 'border-[#5b3fd6] bg-[#ece6fb]' : 'border-[#dccff5] bg-white'}`}>
                     <Obj name={k.icon} size={22} shadow={false} /> {k.ad}

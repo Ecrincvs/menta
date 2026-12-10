@@ -185,7 +185,7 @@ export function ZiplaView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
           </motion.div>
         </div>
 
-        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-white/85 px-3 py-1 text-[13px] font-extrabold text-[#5b6486]">Kalan kutu: {kalan}</span>
+        <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-[13px] font-extrabold text-[#5b6486]">Kalan kutu: {kalan}</span>
       </div>
       <p className="pb-1 text-center text-[13px] font-bold text-[var(--mk-ink-soft)]">Yanlış cevabın kutusunun üstünden zıpla, doğru cevabın kutusuna koşarak gir! Dokun ya da boşluk tuşuna bas.</p>
     </div>

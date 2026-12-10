@@ -5,7 +5,7 @@
  */
 import { pick, randInt, shuffle, type Rng } from '../../learning/rng'
 import { input, match, memory, type Gen } from './helpers'
-import { heceler, isAllowed, learnedLetters } from '../letters'
+import { heceTemiz, heceler, isAllowed, learnedLetters } from '../letters'
 import { upperTR } from '../words'
 import { PIC } from './tr1'
 import type { Option, ShapeKind } from '../../games/quiz/types'
@@ -167,7 +167,7 @@ export const kayipHarfYaz: Gen = (rng) => {
 
 /** Kelimeyi heceleriyle eşleştir */
 export const heceEsle: Gen = (rng) => {
-  const words = shuffle(rng, picOk().filter(([w]) => heceler(w).length >= 2)).slice(0, 3)
+  const words = shuffle(rng, picOk().filter(([w]) => heceler(w).length >= 2 && heceTemiz(w))).slice(0, 3)
   if (words.length < 2) return buyukKucukEsle(rng, 1, 1, [])
   return match({ prompt: 'Resimleri heceleriyle eşleştir!', pairs: words.map(([w, img]) => ({ left: { img }, right: { label: heceler(w).join(' - ') } })), explain: words.map(([w]) => heceler(w).join('-')).join(' · ') })
 }
@@ -177,5 +177,5 @@ export const heceSayYaz: Gen = (rng) => {
   const [w, img] = pick(rng, PIC)
   const askHece = rng() < 0.5
   const ans = askHece ? heceler(w).length : w.length
-  return input({ prompt: `“${w}” kelimesinde kaç ${askHece ? 'hece' : 'harf'} var? Yaz!`, visual: { kind: 'image', img, size: 120 }, answer: String(ans), keys: 'digits', explain: askHece ? `${heceler(w).join(' - ')} → ${ans} hece.` : `${[...w].join(' - ')} → ${ans} harf.` })
+  return input({ prompt: `“${w}” kelimesinde kaç ${askHece ? 'hece' : 'harf'} var? Yaz!`, spoken: `Bu kelimede kaç ${askHece ? 'hece' : 'harf'} var? ${w}.`, visual: { kind: 'image', img, size: 120 }, answer: String(ans), keys: 'digits', explain: askHece ? `${heceler(w).join(' - ')} → ${ans} hece.` : `${[...w].join(' - ')} → ${ans} harf.` })
 }

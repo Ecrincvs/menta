@@ -38,10 +38,10 @@ export function CompletionScreen({ result, meta, onReplay }: { result: GameResul
   }, [])
 
   useEffect(() => {
-    sfx('fanfare')
+    sfx('zafer')
     const timers = [1, 2, 3].map((k) => setTimeout(() => k <= result.stars && sfx('star'), 500 + k * 340))
-    timers.push(setTimeout(() => sfx('coin'), 1900))
-    const s = setTimeout(() => speak(`Görevi tamamladın! ${line}${levelUp ? ' Seviye atladın!' : ''}`), 600)
+    timers.push(setTimeout(() => sfx('coin'), 2300))
+    const s = setTimeout(() => speak(`Görevi tamamladın! ${line}${levelUp ? ' Seviye atladın!' : ''}`), 2100)
     return () => {
       timers.forEach(clearTimeout)
       clearTimeout(s)

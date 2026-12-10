@@ -1,4 +1,4 @@
--- MentaClass · bulut kurulumu (Supabase → SQL Editor'e yapıştır, "Run")
+-- MentaDers · bulut kurulumu (Supabase → SQL Editor'e yapıştır, "Run")
 -- Her hesabın ilerlemesi tek satırda saklanır. Satır güvenliği (RLS) açıktır:
 -- bir hesap YALNIZCA kendi satırını okuyabilir, yazabilir, silebilir.
 

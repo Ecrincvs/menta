@@ -110,7 +110,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                   void f.text().then((t) => {
                     const y = yedekCoz(t)
                     setBekleyen(y)
-                    setYedekNot(y ? '' : 'Bu dosya bir MentaClass yedeği değil.')
+                    setYedekNot(y ? '' : 'Bu dosya bir MentaDers yedeği değil.')
                   })
                 }}
               />

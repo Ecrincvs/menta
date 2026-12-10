@@ -22,7 +22,7 @@ export function Hud() {
         initial={{ y: -60, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.2 }}
-        className="flex shrink-0 items-center gap-1.5 max-[430px]:[zoom:0.8] sm:gap-3"
+        className="flex shrink-0 items-center gap-1.5 max-[430px]:[zoom:0.8] max-[350px]:[zoom:0.68] sm:gap-3"
       >
         {/* avatar ve sınıf ayrı dokunma hedefleri (iç içe buton yok) */}
         <div className="mk-card flex items-center gap-2 rounded-full py-1 pl-1 pr-3">

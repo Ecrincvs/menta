@@ -11,6 +11,7 @@ import { Avatar } from '../characters/Avatar'
 import { Mascot } from '../characters/Mascot'
 import { Rozet } from './yarisma/parcalar'
 import { sfx } from '../audio/sfx'
+import { sonucYaz } from '../state/karne'
 
 const INK = '#1b2559'
 const SUTUN = 'abcdefgh'
@@ -78,7 +79,11 @@ export function Satranc({ rakip }: { rakip?: { ad: string; avatar: string } }) {
     setSon([m.from, m.to])
     setSecili(null)
     setFen(c.fen())
-    sfx(c.isCheckmate() ? (m.color === 'w' ? 'correct' : 'wrong') : m.captured ? 'pop' : 'tap')
+    sfx(c.isCheckmate() ? (m.color === 'w' ? 'zafer' : 'bitis') : c.isGameOver() ? 'bitis' : m.captured ? 'pop' : 'tap')
+    if (c.isGameOver()) {
+      const s = c.isCheckmate() ? (m.color === 'w' ? 'g' : 'm') : 'b'
+      sonucYaz([[rakipAd, s]], s)
+    }
   }
   // rakibin sırası
   useEffect(() => {

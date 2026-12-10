@@ -10,6 +10,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
+import { rolDenetle, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const ANAHTAR = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -138,27 +139,39 @@ async function esitle(uid: string): Promise<void> {
 }
 
 /* ---------------------------------------------------------------- hesap işlemleri */
-export async function girisYap(eposta: string, sifre: string): Promise<Sonuc> {
+export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
     const b = await al()
     const { data, error } = await b.auth.signInWithPassword({ email: eposta.trim(), password: sifre })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    // rol kilidi: hesap öğrenciyse öğrenci, öğretmense öğretmen olarak girilir
+    const kayitliRol = data.user.user_metadata?.rol ?? yerelRol(eposta)
+    const d = rolDenetle(eposta, kayitliRol, rol)
+    if (!d.ok) {
+      await b.auth.signOut()
+      return { ok: false, hata: d.hata }
+    }
+    if (!serbestMi(eposta) && data.user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } }) // eski hesap: ilk girişte rolü yaz
+    yerelRolYaz(eposta, rol)
     await esitle(data.user.id)
+    useGame.setState({ rol }) // buluttan gelen kayıt rolü değiştirmesin
     return { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
 }
 
-export async function kayitOl(eposta: string, sifre: string): Promise<Sonuc> {
+export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
     const b = await al()
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: location.origin + location.pathname } })
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: location.origin + location.pathname, data: serbestMi(eposta) ? {} : { rol } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
+    yerelRolYaz(eposta, rol)
     if (!data.session) return { ok: true, onayGerek: true }
     await esitle(data.user.id)
+    useGame.setState({ rol })
     return { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -216,6 +229,10 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     if (kurtarma) return 'sifre'
     if (!data.session) return 'yok'
     await esitle(data.session.user.id)
+    // açık oturumda da rol hesabınkiyle aynı kalır (yönetici adresi dışında)
+    const u = data.session.user
+    const r = u.user_metadata?.rol
+    if ((r === 'ogrenci' || r === 'ogretmen') && !serbestMi(u.email ?? '')) useGame.setState({ rol: r })
     return 'acik'
   } catch {
     return 'yok'

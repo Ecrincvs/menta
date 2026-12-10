@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
+import { sonucYaz } from '../state/karne'
 import { Rozet } from './yarisma/parcalar'
 
 const N = 4
@@ -120,8 +121,13 @@ export function SayiBirlestir({ rakip }: { rakip?: { ad: string; avatar: string 
     return () => window.removeEventListener('keydown', k)
   }, [oyna])
   useEffect(() => {
-    if (kazandi) sfx('correct')
-  }, [kazandi])
+    if (kazandi) sfx('zafer'), rakip && rkBuyuk < hedef && sonucYaz([[rakip.ad, 'g']], 'g')
+  }, [kazandi]) // eslint-disable-line react-hooks/exhaustive-deps
+  // hamle kalmadı ya da rakip önce ulaştı: sıcak bir kapanış
+  const kayip = !kazandi && (bitti || rakipKazandi)
+  useEffect(() => {
+    if (kayip) sfx('bitis'), rakip && rakipKazandi && sonucYaz([[rakip.ad, 'm']], 'm')
+  }, [kayip]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // parmakla/fareyle kaydırma
   const bas = useRef<[number, number] | null>(null)

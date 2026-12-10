@@ -21,7 +21,9 @@ export function PopView({ q, answer }: { q: PopQ; answer: Answer }) {
   const isHit = (label: string) => (q.hits ? q.hits.includes(label) : q.target.length === 1 && label.length === 1 ? label === q.target : label.toLocaleLowerCase('tr-TR').includes(q.target.toLocaleLowerCase('tr-TR')))
   const layout = useMemo(() => {
     const r = makeRng(q.items.length * 97 + q.target.charCodeAt(0))
-    const cols = Math.min(5, q.items.length)
+    // dar ekranda (telefon) 5 sütun balon sığmaz: kenardakiler kesilir
+    const dar = typeof window !== 'undefined' && window.innerWidth < 520
+    const cols = Math.min(dar ? (q.imgs || q.items.some((l) => l.length > 3) ? 3 : 4) : 5, q.items.length)
     return q.items.map((label, i) => ({
       id: i,
       label,
@@ -30,7 +32,7 @@ export function PopView({ q, answer }: { q: PopQ; answer: Answer }) {
       delay: Math.floor(i / cols) * 2.6 + r() * 1.2,
       dur: 7.5 + r() * 2.5,
       color: BALLOON[Math.floor(r() * BALLOON.length)],
-      sway: 10 + r() * 16,
+      sway: (10 + r() * 16) * (dar ? 0.35 : 1),
     }))
   }, [q])
   const [popped, setPopped] = useState<number[]>([])
@@ -57,7 +59,7 @@ export function PopView({ q, answer }: { q: PopQ; answer: Answer }) {
     } else {
       sfx('wrong')
       setShake(b.id)
-      speak(`Bu ${b.label}. Biz ${q.target} arıyoruz.`)
+      speak('Bu o değil. Tekrar dene!') // sabit cümle: her balon–hedef çifti için ayrı kayıt gerekmesin
       setTimeout(() => setShake(null), 500)
     }
   }
@@ -79,7 +81,7 @@ export function PopView({ q, answer }: { q: PopQ; answer: Answer }) {
             {!popped.includes(b.id) && (
               <motion.div
                 className="absolute bottom-0"
-                style={{ left: `${((b.col + 0.5) / b.cols) * 100}%`, x: '-50%' }}
+                style={{ left: `calc(8px + (100% - 16px) * ${(b.col + 0.5) / b.cols})`, x: '-50%' }}
                 initial={{ y: '20%' }}
                 animate={{ y: ['20%', '-640%'], x: ['-50%', `calc(-50% + ${b.sway}px)`, `calc(-50% - ${b.sway}px)`, '-50%'] }}
                 transition={{ y: { duration: b.dur, delay: b.delay, repeat: Infinity, ease: 'linear' }, x: { duration: 3.2, repeat: Infinity, ease: 'easeInOut' } }}
@@ -188,7 +190,7 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
     const word = q.words.find((w) => !found.includes(w) && (w === str || w === back))
     if (word) {
       sfx('correct')
-      speak(word)
+      speak(`${word}.`) // kelime kaydı dikte/okuma etkinlikleriyle ortak
       const nh = [...hits, { word, cells }]
       setHits(nh)
       setHint(null)
@@ -213,7 +215,7 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
   }, [found, q.placed])
 
   const selSet = new Set(sel.map(([r, c]) => `${r},${c}`))
-  const cell = 'clamp(40px, min(9vw, 8.4vh), 66px)'
+  const cell = 'clamp(34px, min(9vw, 8.4vh), 66px)'
   return (
     <div className="flex h-full flex-col items-center gap-3 px-3 md:flex-row md:justify-center md:gap-8">
       <div className="flex w-[min(360px,92vw)] flex-col gap-3">
@@ -238,7 +240,7 @@ export function SearchView({ q, answer }: { q: SearchQ; answer: Answer }) {
             const p = q.placed.find((x) => !found.includes(x.word))
             if (p) {
               setHint(p.cells[0])
-              speak(`${p.word} kelimesi parlayan harften başlıyor.`)
+              speak('Kelime parlayan harften başlıyor.')
             }
           }}
           className="mk-display self-center rounded-full bg-white/85 px-4 py-2 text-[16px] shadow-[0_6px_16px_rgba(90,80,120,0.12)]"

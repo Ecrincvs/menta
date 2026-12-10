@@ -122,7 +122,7 @@ export function cumlelereBol(metin: string): string[] {
  *  1) Tek başına yazılmış ünsüz harfler Türkçe adıyla okunur ("l harfi" → "le harfi"); yoksa ses "el" gibi İngilizce okur.
  *  2) Çok kısa parçalar (tek harf, hece, 3 harfe kadar sözcük: "e.", "ı.", "oh.", "ba.") ASLA tek başına seslendirilmez:
  *     ifadeli ses bunları iç çekme / inleme gibi okuyabiliyor. Kısa parça ya atılır (sonraki cümle zaten söylüyorsa),
- *     ya sonraki cümleyle birleştirilir, ya da yalnızsa bir taşıyıcı cümleye konur ("e sesi.").
+ *     ya sonraki cümleyle birleştirilir, ya da yalnızsa kısa bir taşıyıcı cümleye konur ("e sesi.", "Dinle: ba.").
  */
 const HARF_ADI = new Set(Object.values(LETTER_SOUNDS))
 const harfSayisi = (x: string) => x.replace(/[^\p{L}]/gu, '').length
@@ -145,7 +145,7 @@ export function guvenliMetin(metin: string): string[] {
       parcalar[i + 1] = icerir ? sonraki : `${kisa}, ${sonraki}`
       continue
     }
-    out.push(HARF_ADI.has(kisa.toLocaleLowerCase('tr')) ? `${kisa} sesi.` : `Hadi söyleyelim: ${kisa}.`)
+    out.push(HARF_ADI.has(kisa.toLocaleLowerCase('tr')) ? `${kisa} sesi.` : `Dinle: ${kisa}.`)
   }
   return out
 }

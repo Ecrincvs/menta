@@ -93,7 +93,7 @@ function OgrenciKutusu() {
   const ac = async (f: File | undefined) => {
     if (!f) return
     const o = odevCoz(await f.text())
-    if (!o) return setNot('Bu dosya bir MentaClass ödev dosyası değil.')
+    if (!o) return setNot('Bu dosya bir MentaDers ödev dosyası değil.')
     odevEkle(o)
     sfx('correct')
     setNot(`“${o.baslik}” ödevi eklendi.`)

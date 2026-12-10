@@ -152,7 +152,7 @@ export function InputView({ q, feedback, answer }: { q: InputQ; feedback: Feedba
       </div>
       <div className="flex w-full flex-1 flex-col items-center justify-center gap-4 md:flex-row md:gap-8">
         {q.visual && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative grid max-w-[min(520px,90vw)] place-items-center rounded-[28px] bg-white/60 p-4 shadow-lg backdrop-blur-[2px]">
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="relative grid max-w-[min(520px,90vw)] place-items-center rounded-[28px] bg-white/60 p-4 shadow-lg backdrop-blur-[2px] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.6] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.5]">
             <VisualView v={q.visual} />
             {feedback === 'correct' && <StarBurst />}
           </motion.div>

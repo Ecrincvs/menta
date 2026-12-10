@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useGame } from '../state/store'
 import { KARAKTERLER } from '../yarisma/motor'
 import { sfx } from '../audio/sfx'
+import { sonucYaz } from '../state/karne'
 
 const INK = '#1b2559'
 // 11×11 tahtada 40 karelik yol: [sütun, satır]; 0. oyuncunun çıkış karesinden başlar
@@ -129,8 +130,12 @@ export function KizmaBirader({ rakipler }: { rakipler?: string[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d])
   useEffect(() => {
-    if (d.kazanan !== null) sfx(d.kazanan === 0 ? 'correct' : 'wrong')
-  }, [d.kazanan])
+    if (d.kazanan === null) return
+    sfx(d.kazanan === 0 ? 'zafer' : 'bitis')
+    // ben kazandıysam herkese karşı galibiyet; değilse yalnızca kazanan kaşife karşı yenilgi
+    if (d.kazanan === 0) sonucYaz(adlar.slice(1).map((a) => [a, 'g']), 'g')
+    else sonucYaz([[adlar[d.kazanan], 'm']], 'm')
+  }, [d.kazanan]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // kare → içindeki piyon
   const kareIcerik = new Map<string, { kose: number; i: number }>()

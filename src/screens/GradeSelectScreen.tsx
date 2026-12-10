@@ -37,7 +37,7 @@ export function GradeSelectScreen() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 flex-col justify-center gap-[clamp(14px,3.2vh,38px)] px-[clamp(14px,3vw,36px)] pb-[clamp(14px,3vh,34px)]">
+      <main className="mx-auto flex min-h-0 w-full max-w-[1120px] flex-1 flex-col justify-center-safe overflow-y-auto gap-[clamp(14px,3.2vh,38px)] px-[clamp(14px,3vw,36px)] pb-[clamp(14px,3vh,34px)]">
         <div className="text-center">
           <p className="text-[clamp(14px,1.5vw,18px)] font-semibold" style={{ color: MOR }}>
             Hoş geldin{nickname ? `, ${nickname}` : ''}!

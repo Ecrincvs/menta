@@ -90,7 +90,7 @@ export function ModelView({ q, answer }: { q: ModelQ; answer: Answer }) {
               aria-label={dolu ? `${dolu} yerleşti` : 'Boş etiket yeri'}
               className="mk-display absolute grid min-h-[34px] min-w-[84px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-xl border-[3px] px-2 text-[clamp(13px,1.6vw,17px)]"
               style={{
-                left: `${(p.lx / 400) * 100}%`,
+                left: `clamp(46px, ${(p.lx / 400) * 100}%, calc(100% - 46px))`,
                 top: `${(p.ly / 300) * 100}%`,
                 background: dolu ? '#5fe07a' : aktif ? '#fff6c8' : 'rgba(255,255,255,0.95)',
                 borderColor: dolu ? '#22a845' : seciliYuva === y.id ? '#ff9a2e' : '#c9b48c',

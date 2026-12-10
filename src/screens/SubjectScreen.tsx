@@ -56,7 +56,7 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
       sfx('wrong')
       const t = lk === 'j' ? `${game.title} tüm harfleri öğrenince açılacak!` : `${game.title} “${lk}” harfini öğrenince açılacak!`
       setMsg(t)
-      speak(t)
+      speak(lk === 'j' ? 'Bu etkinlik tüm harfleri öğrenince açılacak!' : 'Bu etkinlik yeni harfler öğrenince açılacak!')
       return
     }
     sfx('whoosh')

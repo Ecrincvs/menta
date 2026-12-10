@@ -3,7 +3,7 @@
  * Yol haritalarında adaların arasına ve ana sayfadaki Dersler bölümüne yerleştirilir; puan, yıldız, can yoktur.
  */
 import { motion } from 'framer-motion'
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { KARAKTERLER } from '../yarisma/motor'
 import { Rozet } from './yarisma/parcalar'
 import { Avatar } from '../characters/Avatar'
@@ -11,6 +11,7 @@ import { Mascot } from '../characters/Mascot'
 import { BackButton, WoodSign } from '../components/ui/Controls'
 import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
+import { sonucYaz } from '../state/karne'
 
 import { MOLA, type MolaOyun } from '../content/mola'
 import { SayiBirlestir } from './SayiBirlestir'
@@ -30,6 +31,10 @@ export function MolaScreen({ oyun, rakip }: { oyun: MolaOyun; rakip?: string }) 
   const k = KARAKTERLER.find((x) => x.ad === (rakip ?? '').split(',')[0])
   // dar ekranda kurallar ve mesajlar alttan açılan panelde; geniş ekranda yanda sabit
   const [panel, setPanel] = useState<'kural' | 'sohbet' | null>(null)
+  // okunmamış mesaj: kutu kapalıyken gelenler düğmede kırmızı bildirim olarak görünür
+  const [okunmamis, setOkunmamis] = useState(0)
+  const panelRef = useRef(panel)
+  panelRef.current = panel
   const panelDugme = 'mk-display grid h-11 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white px-3 text-[14px] shadow-[0_4px_10px_rgba(70,50,140,0.12)]'
   return (
     <RakipCtx.Provider value={k ? { ad: k.ad, avatar: k.avatar } : { ad: 'Fındık', avatar: null }}>
@@ -39,28 +44,32 @@ export function MolaScreen({ oyun, rakip }: { oyun: MolaOyun; rakip?: string }) 
         <div className="mt-1 min-w-0">
           <WoodSign icon={oyun === 'xox' ? 'puzzle' : oyun === 'sos' ? 'abc' : oyun === 'solo' ? 'target' : oyun === 'satranc' ? 'trophy' : oyun === 'kizma' || oyun === 'dort' ? 'puzzle' : 'abacus'}>{MOLA[oyun].ad}</WoodSign>
         </div>
-        <div className="ml-auto mt-1 flex shrink-0 gap-1.5 lg:hidden">
-          <button onClick={() => setPanel('kural')} aria-label="Kurallar" className={panelDugme}>
+        <div className="ml-auto mt-1 flex shrink-0 gap-1.5">
+          <button onClick={() => setPanel('kural')} aria-label="Kurallar" className={`${panelDugme} lg:hidden`}>
             ?
           </button>
-          <button onClick={() => setPanel('sohbet')} aria-label="Mesajlar" className={panelDugme}>
-            💬
+          {/* mesajlar her ekranda üstteki düğmeyle açılır (yanda açık durmaz) */}
+          <button onClick={() => { setOkunmamis(0); setPanel(panel === 'sohbet' ? null : 'sohbet') }} aria-label={okunmamis ? `Mesajlar: ${okunmamis} yeni` : 'Mesajlar'} aria-expanded={panel === 'sohbet'} className={`${panelDugme} relative grid-flow-col`}>
+            {okunmamis > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-[22px] min-w-[22px] place-items-center rounded-full border-2 border-white bg-[#ef4444] px-1 text-[12px] font-black leading-none text-white">{okunmamis}</span>}
+            💬<span className="ml-1 hidden sm:inline">Mesajlar</span>
           </button>
         </div>
       </header>
       <div className="mx-auto flex w-[min(1220px,98vw)] flex-col items-center gap-2.5 px-2 pb-3 sm:gap-4 sm:pb-8 lg:flex-row lg:items-start lg:justify-center">
         <div className="flex w-[min(880px,96vw)] min-w-0 flex-col items-center gap-2 sm:gap-4 lg:w-auto lg:flex-1">{oyun === 'dort' ? <DortSira /> : oyun === 'xox' ? <Xox /> : oyun === 'sos' ? <Sos /> : oyun === 'solo' ? <SoloTest /> : oyun === 'kizma' ? <KizmaBirader rakipler={kizmaRakipleri(rakip)} /> : oyun === 'satranc' ? <Satranc rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} /> : <SayiBirlestir rakip={k ? { ad: k.ad, avatar: k.avatar } : undefined} />}</div>
-        {panel && <div className="fixed inset-0 z-30 bg-[#1f1a4d]/35 lg:hidden" onClick={() => setPanel(null)} />}
-        <div className={`${panel ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[80dvh] flex-col items-center gap-3 overflow-y-auto rounded-t-[28px] bg-[#f3effd] p-4 pb-6 shadow-[0_-12px_40px_rgba(40,25,110,0.3)]' : 'hidden'} lg:static lg:z-auto lg:flex lg:max-h-none lg:shrink-0 lg:flex-col lg:items-center lg:gap-3 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}>
+        {panel && <div className={`fixed inset-0 z-30 bg-[#1f1a4d]/35 ${panel === 'kural' ? 'lg:hidden' : 'lg:bg-transparent'}`} onClick={() => setPanel(null)} />}
+        {/* mesajlar: telefonda alttan açılan panel, geniş ekranda düğmenin altında açılan kutu */}
+        <div className={`${panel === 'sohbet' ? 'flex' : 'hidden'} fixed inset-x-0 bottom-0 z-40 max-h-[80dvh] flex-col items-center gap-3 overflow-y-auto rounded-t-[28px] bg-[#f3effd] p-4 pb-6 shadow-[0_-12px_40px_rgba(40,25,110,0.3)] lg:inset-x-auto lg:bottom-auto lg:right-4 lg:top-[72px] lg:max-h-[calc(100dvh-90px)] lg:rounded-[28px] lg:p-3 lg:shadow-[0_18px_44px_rgba(40,25,110,0.3)]`}>
+          <button onClick={() => setPanel(null)} className="mk-display self-end rounded-full bg-white px-4 py-1.5 text-[14px] shadow" style={{ color: INK }}>
+            Kapat ×
+          </button>
+          <HazirSohbet key={oyun} onGelen={() => panelRef.current !== 'sohbet' && setOkunmamis((n) => Math.min(9, n + 1))} rakipAd={k?.ad ?? 'Fındık'} rakipResim={k ? <Rozet avatar={k.avatar} size={36} /> : <Mascot pose="idle" size={34} />} />
+        </div>
+        <div className={`${panel === 'kural' ? 'fixed inset-x-0 bottom-0 z-40 flex max-h-[80dvh] flex-col items-center gap-3 overflow-y-auto rounded-t-[28px] bg-[#f3effd] p-4 pb-6 shadow-[0_-12px_40px_rgba(40,25,110,0.3)]' : 'hidden'} lg:static lg:z-auto lg:flex lg:max-h-none lg:shrink-0 lg:flex-col lg:items-center lg:gap-3 lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none`}>
           <button onClick={() => setPanel(null)} className="mk-display self-end rounded-full bg-white px-4 py-1.5 text-[14px] shadow lg:hidden" style={{ color: INK }}>
             Kapat ×
           </button>
-          <div className={panel === 'sohbet' ? 'hidden lg:block' : ''}>
-            <Kurallar key={`k-${oyun}`} oyun={oyun} zorla={panel === 'kural'} />
-          </div>
-          <div className={panel === 'kural' ? 'hidden lg:block' : ''}>
-          <HazirSohbet key={oyun} rakipAd={k?.ad ?? 'Fındık'} rakipResim={k ? <Rozet avatar={k.avatar} size={36} /> : <Mascot pose="idle" size={34} />} />
-          </div>
+          <Kurallar key={`k-${oyun}`} oyun={oyun} zorla={panel === 'kural'} />
         </div>
       </div>
     </div>
@@ -122,6 +131,9 @@ function Xox() {
   const cizgi = useMemo(() => kazanan(tahta), [tahta])
   const dolu = tahta.every(Boolean)
   const bitti = !!cizgi || dolu
+  useEffect(() => {
+    if (dolu && !cizgi) sfx('bitis'), sonucYaz([[rakip.ad, 'b']], 'b')
+  }, [dolu, cizgi]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const koy = (i: number, tas: 'X' | 'O') => {
     const yeni = [...tahta]
@@ -129,7 +141,8 @@ function Xox() {
     setTahta(yeni)
     const k = kazanan(yeni)
     if (k) {
-      sfx(tas === 'X' ? 'correct' : 'wrong')
+      sfx(tas === 'X' ? 'zafer' : 'bitis')
+      sonucYaz([[rakip.ad, tas === 'X' ? 'g' : 'm']], tas === 'X' ? 'g' : 'm')
       setSkor((s) => (tas === 'X' ? { ...s, ben: s.ben + 1 } : { ...s, findik: s.findik + 1 }))
     } else setSira(tas === 'X' ? 'findik' : 'ben')
   }
@@ -173,10 +186,10 @@ function Xox() {
                 koy(i, 'X')
               }}
               aria-label={`${Math.floor(i / 3) + 1}. satır ${(i % 3) + 1}. sütun: ${v ?? 'boş'}`}
-              className={`grid h-[clamp(78px,17vh,128px)] w-[clamp(78px,17vh,128px)] place-items-center rounded-[20px] border-[3px] transition ${kazandi ? 'border-[#3fb24a] bg-[#e3f5d6]' : 'border-[#e6defb] bg-[#f6f2fd]'} ${!v && sira === 'ben' && !bitti ? 'hover:bg-[#ece6fb]' : ''}`}
+              className={`grid h-[clamp(64px,min(17vh,26vw),128px)] w-[clamp(64px,min(17vh,26vw),128px)] place-items-center rounded-[20px] border-[3px] transition ${kazandi ? 'border-[#3fb24a] bg-[#e3f5d6]' : 'border-[#e6defb] bg-[#f6f2fd]'} ${!v && sira === 'ben' && !bitti ? 'hover:bg-[#ece6fb]' : ''}`}
             >
               {v && (
-                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 16 }} className="mk-display text-[clamp(46px,10vh,78px)] leading-none" style={{ color: v === 'X' ? '#5b3fd6' : '#ff9a2e' }}>
+                <motion.span initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 400, damping: 16 }} className="mk-display text-[clamp(40px,min(10vh,16vw),78px)] leading-none" style={{ color: v === 'X' ? '#5b3fd6' : '#ff9a2e' }}>
                   {v}
                 </motion.span>
               )}
@@ -219,6 +232,14 @@ function Sos() {
   const [skor, setSkor] = useState({ ben: 0, findik: 0 })
   const [cizgiler, setCizgiler] = useState<(Uclu & { kim: 'ben' | 'findik' })[]>([])
   const bitti = tahta.every(Boolean)
+  useEffect(() => {
+    if (bitti) {
+      setTimeout(() => sfx(skor.ben > skor.findik ? 'zafer' : 'bitis'), 350)
+      const s = skor.ben > skor.findik ? 'g' : skor.ben < skor.findik ? 'm' : 'b'
+      sonucYaz([[rakip.ad, s]], s)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bitti])
 
   const koy = (k: number, h: 'S' | 'O', kim: 'ben' | 'findik') => {
     const yeni = olusan(tahta, k, h)
@@ -323,6 +344,9 @@ function DortSira() {
   const cizgi = useMemo(() => dortlu(tahta), [tahta])
   const dolu = bosSutunlar(tahta).length === 0
   const bitti = !!cizgi || dolu
+  useEffect(() => {
+    if (dolu && !cizgi) sfx('bitis'), sonucYaz([[rakip.ad, 'b']], 'b')
+  }, [dolu, cizgi]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const birak = (sutun: number, kim: 1 | 2) => {
     const yer = dusecekYer(tahta, sutun)
@@ -331,7 +355,8 @@ function DortSira() {
     setTahta(yeni)
     setSon(yer)
     if (dortlu(yeni)) {
-      sfx(kim === 1 ? 'correct' : 'wrong')
+      sfx(kim === 1 ? 'zafer' : 'bitis')
+      sonucYaz([[rakip.ad, kim === 1 ? 'g' : 'm']], kim === 1 ? 'g' : 'm')
       setSkor((s) => (kim === 1 ? { ...s, ben: s.ben + 1 } : { ...s, findik: s.findik + 1 }))
     } else setSira(kim === 1 ? 'findik' : 'ben')
   }

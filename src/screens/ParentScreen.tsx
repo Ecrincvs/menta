@@ -257,9 +257,9 @@ function OptionRow<T extends string | number>({ label, value, options, fmt, onPi
 
 function Kpi({ icon, label, value }: { icon: string; label: string; value: string }) {
   return (
-    <div className="mk-card flex items-center gap-3 p-4">
-      <Obj name={icon} size={48} shadow={false} />
-      <div>
+    <div className="mk-card flex min-w-0 items-center gap-2 p-3 sm:gap-3 sm:p-4">
+      <span className="shrink-0 max-[350px]:[zoom:0.75]"><Obj name={icon} size={48} shadow={false} /></span>
+      <div className="min-w-0 [overflow-wrap:anywhere]">
         <p className="mk-display text-[28px] leading-none">{value}</p>
         <p className="text-[14px] font-bold text-[var(--mk-ink-soft)]">{label}</p>
       </div>

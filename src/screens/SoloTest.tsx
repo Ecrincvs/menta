@@ -5,7 +5,7 @@
  * Süre, can, puan yok; "Geri al" sınırsızdır.
  */
 import { motion } from 'framer-motion'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { sfx } from '../audio/sfx'
 
 const N = 7
@@ -45,6 +45,11 @@ export function SoloTest() {
   const [gecmis, setGecmis] = useState<boolean[][]>([])
   const kalan = tahta.filter(Boolean).length
   const bitti = useMemo(() => !tahta.some((_, k) => hamleler(tahta, k).length), [tahta])
+  // oyun bitti: tek taş kaldıysa zafer, yoksa sıcak bir kapanış
+  useEffect(() => {
+    if (bitti) sfx(kalan === 1 ? 'zafer' : 'bitis')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bitti])
   const hedefler = secili === null ? [] : hamleler(tahta, secili)
 
   const dokun = (k: number) => {

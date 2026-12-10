@@ -60,9 +60,9 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
                 setTab(t.id)
               }}
               aria-label={t.label}
-              className={`mk-display flex min-h-[48px] min-w-0 items-center gap-1.5 rounded-full px-3 text-[clamp(14px,3.9vw,18px)] transition sm:min-h-[54px] sm:gap-2 sm:px-4 ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : ''}`}
+              className={`mk-display flex min-h-[48px] min-w-0 items-center gap-1.5 rounded-full px-3 text-[clamp(14px,3.9vw,18px)] transition max-[350px]:gap-1 max-[350px]:px-2 max-[350px]:text-[13px] sm:min-h-[54px] sm:gap-2 sm:px-4 ${tab === t.id ? 'bg-[var(--mk-purple)] text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]' : ''}`}
             >
-              <Obj name={t.icon} size={32} shadow={false} />
+              <span className="shrink-0 max-[350px]:[zoom:0.7]"><Obj name={t.icon} size={32} shadow={false} /></span>
               <span className="sm:hidden">{t.kisa}</span>
               <span className="hidden sm:inline">{t.label}</span>
               {t.count && <span className={`hidden rounded-full px-2 text-[14px] sm:inline ${tab === t.id ? 'bg-white/25' : 'bg-[#f1e4c8]'}`}>{t.count}</span>}

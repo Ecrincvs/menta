@@ -151,7 +151,7 @@ export function GameShell({
               </div>
               <div className="flex flex-1 flex-col items-center gap-4 [@media(max-height:560px)]:gap-2">
                 <div className="grid min-h-[180px] w-full place-items-center rounded-2xl bg-white/70 p-3 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:p-1 [@media(max-height:560px)]:[zoom:0.6]">{phase === 'reteach' ? reteach!.demo : intro.demo}</div>
-                <SpeechBubble autoSpeak tail="none" text={phase === 'reteach' ? reteach!.text : intro.text} className="w-full" />
+                <SpeechBubble autoSpeak tail="none" text={phase === 'reteach' ? reteach!.text : intro.text} spoken={phase === 'reteach' ? (reteach!.text.startsWith('Birlikte bir örneğe bakalım') ? 'Birlikte bir örneğe bakalım.' : reteach!.text) : intro.text.replace(/^“[^”]*” · /, '')} className="w-full" />
                 <CandyButton
                   color="green"
                   className="!min-h-[80px] !px-12 [@media(max-height:560px)]:!min-h-[56px]"

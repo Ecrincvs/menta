@@ -16,6 +16,7 @@ import { badgesFor, streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
+import { istekleriGuncelle } from '../state/istekler'
 import { OdevPaneli } from './OdevPaneli'
 import { OgretmenAna } from './OgretmenPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
@@ -88,15 +89,18 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
 
   // ÖĞRETMEN: görevler, oyunlar ve başarılar yok; panel öğrencilere ve ödevlere ayrılır
   const ogretmen = st.rol === 'ogretmen'
+  // gelen arkadaşlık istekleri: günde bir kez yenilenir, sayısı Oyunlar düğmesinde kırmızı rozetle görünür
+  const istekSayisi = useGame((x) => x.gelenIstekler.length + x.rovans.filter((a) => x.arkadaslar.includes(a)).length)
+  useEffect(() => istekleriGuncelle(), [])
   const sadeUst = !ogretmen && sekme === 'gorevler'
-  const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; ac: () => void }[] = [
+  const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; rozet?: number; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
-    { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', ac: () => setSekme('oyunlar') },
+    { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', rozet: istekSayisi, ac: () => setSekme('oyunlar') },
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
-  const menu = ogretmen ? tumMenu.filter((m) => m.id === 'ana' || m.id === 'profil').map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: true } : m)) : tumMenu
+  const menu = ogretmen ? tumMenu.filter((m) => m.id === 'ana' || m.id === 'oyunlar' || m.id === 'profil').map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: sekme !== 'oyunlar' } : m)) : tumMenu
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -217,6 +221,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             >
               <span className={m.aktif ? 'text-[#5b3fd6]' : ''}>{m.ikon}</span>
               {m.ad}
+              {!!m.rozet && <span className="ml-auto inline-grid h-6 min-w-6 place-items-center rounded-full bg-[#ef4444] px-1.5 text-[13px] font-black leading-none text-white" aria-label={`${m.rozet} yeni arkadaşlık isteği`}>{m.rozet}</span>}
             </button>
           ))}
         </nav>
@@ -258,7 +263,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         </div>
 
         <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
-          {ogretmen && (
+          {ogretmen && sekme !== 'oyunlar' && (
             <>
               <OgretmenAna />
               <h2 className="mk-display -mb-2 mt-1 text-[clamp(17px,1.7vw,22px)]" style={{ color: INK }}>
@@ -266,9 +271,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
               </h2>
             </>
           )}
-          {(ogretmen || (sekme !== 'gorevler' && sekme !== 'oyunlar')) && dersKartlari}
+          {sekme !== 'oyunlar' && (ogretmen || sekme !== 'gorevler') && dersKartlari}
 
-          {!ogretmen && sekme === 'oyunlar' && <OyunlarSekmesi />}
+          {sekme === 'oyunlar' && <OyunlarSekmesi />}
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
           {!ogretmen && sekme === 'ana' && (
@@ -287,7 +292,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgba(120,90,60,0.08)] sm:pb-4 sm:pt-3.5 pc:hidden" aria-label="Ana menü">
         {menu.map((m) => (
           <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`flex min-w-[clamp(62px,17vw,120px)] flex-col items-center gap-1 rounded-[18px] px-2 py-2 text-[clamp(12.5px,3.1vw,16px)] font-bold sm:py-2.5 ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
-            <span className="text-[1.55em] leading-none">{m.ikon}</span>
+            <span className="relative text-[1.55em] leading-none">
+              {m.ikon}
+              {!!m.rozet && <span className="absolute -right-2.5 -top-1.5 inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ef4444] px-1 text-[11px] font-black leading-none text-white" aria-label={`${m.rozet} yeni arkadaşlık isteği`}>{m.rozet}</span>}
+            </span>
             {m.ad}
           </button>
         ))}

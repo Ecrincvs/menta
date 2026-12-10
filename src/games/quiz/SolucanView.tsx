@@ -131,18 +131,18 @@ export function SolucanView({ q, state, pick, feedback }: { q: ChoiceQ; state: (
       </div>
 
       {/* yem tabelaları: hangi renk/harf hangi cevap */}
-      <div className="grid w-[min(820px,96vw)] gap-2" style={{ gridTemplateColumns: `repeat(${secenekler.length}, 1fr)` }} role="group" aria-label="Cevaplar">
+      <div className="grid w-[min(820px,96vw)] gap-1.5 sm:gap-2" style={{ gridTemplateColumns: `repeat(${secenekler.length}, minmax(0, 1fr))` }} role="group" aria-label="Cevaplar">
         {secenekler.map((i, k) => {
           const o = q.options[i]
           const yendi = state(i) === 'wrong'
           const dogruGoster = cozuldu && i === q.answer
           return (
-            <div key={i} aria-label={`${HARF[k]} yemi: ${o.label ?? 'seçenek'}`} className={`flex min-h-[clamp(40px,7vh,58px)] items-center gap-2 rounded-[16px] border-[3px] px-2 py-1 ${yendi ? 'opacity-40 grayscale' : ''}`} style={{ background: dogruGoster ? '#e3f5d6' : RENK[k], borderColor: dogruGoster ? '#3fb24a' : KENAR[k] }}>
-              <span className="mk-display grid h-8 w-8 shrink-0 place-items-center rounded-full text-[17px] text-white" style={{ background: KENAR[k] }}>
+            <div key={i} aria-label={`${HARF[k]} yemi: ${o.label ?? 'seçenek'}`} className={`flex min-h-[clamp(40px,7vh,58px)] min-w-0 items-center gap-1 rounded-[16px] border-[3px] px-1.5 py-1 sm:gap-2 sm:px-2 ${yendi ? 'opacity-40 grayscale' : ''}`} style={{ background: dogruGoster ? '#e3f5d6' : RENK[k], borderColor: dogruGoster ? '#3fb24a' : KENAR[k] }}>
+              <span className="mk-display grid h-6 w-6 shrink-0 place-items-center rounded-full text-[14px] text-white sm:h-8 sm:w-8 sm:text-[17px]" style={{ background: KENAR[k] }}>
                 {HARF[k]}
               </span>
               {o.img && <Obj name={o.img} size={'clamp(24px, 4.4vh, 36px)'} shadow={false} />}
-              {o.label && <span className={`mk-display min-w-0 flex-1 text-[clamp(13px,1.7vw,19px)] leading-tight text-[#1b2559] ${yendi ? 'line-through' : ''}`}>{o.label}</span>}
+              {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto text-[clamp(12px,1.7vw,19px)] leading-tight [overflow-wrap:anywhere] text-[#1b2559] ${yendi ? 'line-through' : ''}`}>{o.label}</span>}
             </div>
           )
         })}

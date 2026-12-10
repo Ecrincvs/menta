@@ -8,6 +8,7 @@ import { Obj } from '../../components/ui/Obj'
 import { VisualView } from '../../games/quiz/Visuals'
 import type { Option } from '../../games/quiz/types'
 import { sfx } from '../../audio/sfx'
+import { sonucYaz } from '../../state/karne'
 import { speak, stopSpeaking } from '../../audio/speech'
 import { useGame } from '../../state/store'
 import { odul, type Gorunum, type YSoru } from '../../yarisma/motor'
@@ -291,14 +292,14 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
             </div>
           </div>
         ) : (
-          <div className={`flex flex-1 flex-col items-stretch gap-3 ${soru.visual && !bolunmus ? 'md:flex-row md:items-center' : ''}`}>
+          <div className={`flex flex-1 flex-col items-stretch gap-3 [@media(max-height:560px)]:flex-row [@media(max-height:560px)]:items-center ${soru.visual && !bolunmus ? 'md:flex-row md:items-center' : ''}`}>
             {soru.visual && (
-              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid max-w-full place-items-center self-center overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 shadow-lg ${bolunmus ? '[zoom:0.4] md:[zoom:0.7]' : '[zoom:0.62] sm:[zoom:0.85] md:w-[34%] md:[zoom:1]'} [@media(max-height:560px)]:[zoom:0.55]`}>
+              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid max-w-full place-items-center self-center overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 shadow-lg ${bolunmus ? '[zoom:0.4] md:[zoom:0.7]' : '[zoom:0.62] sm:[zoom:0.85] md:w-[34%] md:[zoom:1]'} [@media(max-height:560px)]:w-auto [@media(max-height:560px)]:shrink-0 [@media(max-height:560px)]:[zoom:0.45]`}>
                 <VisualView v={soru.visual} />
               </motion.div>
             )}
             {bolunmus ? (
-              <div className="grid flex-1 grid-cols-1 content-start gap-2 md:grid-cols-2 md:gap-3">
+              <div className="grid min-w-0 flex-1 grid-cols-1 content-start gap-2 md:grid-cols-2 md:gap-3">
                 {mac.yerel.map((pid) => {
                   const o = g.oyuncular.find((x) => x.id === pid)!
                   return (
@@ -366,10 +367,10 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
             whileTap={!kilit ? { scale: 0.96, y: 3 } : {}}
             animate={dogruMu ? { scale: [1, 1.05, 1] } : secilen === i && !acik ? { scale: 0.97 } : { scale: 1 }}
             transition={dogruMu ? { duration: 0.8, repeat: 2 } : { duration: 0.15 }}
-            className={`relative flex min-w-0 items-center gap-2 rounded-[22px] text-left text-white sm:gap-3 sm:rounded-[24px] ${options.length === 3 && i === 2 && !tekSutun ? 'col-span-2' : options.length === 3 && i === 2 ? 'sm:col-span-2' : ''} ${kucuk ? 'min-h-[clamp(44px,7vh,120px)] justify-center px-2.5 py-1.5 text-center md:justify-start md:text-left md:min-h-[clamp(60px,13vh,120px)]' : tekSutun ? 'min-h-[clamp(58px,11vh,150px)] px-3 py-2 sm:min-h-[clamp(72px,17vh,150px)] sm:px-4' : 'min-h-[clamp(72px,17vh,150px)] px-2.5 py-2 sm:px-4'}`}
+            className={`relative flex min-w-0 items-center gap-2 rounded-[22px] text-left text-white sm:gap-3 sm:rounded-[24px] ${options.length === 3 && i === 2 && !tekSutun ? 'col-span-2' : options.length === 3 && i === 2 ? 'sm:col-span-2' : ''} ${kucuk ? 'min-h-[clamp(44px,7vh,120px)] justify-center px-2.5 py-1.5 text-center lg:justify-start lg:text-left md:min-h-[clamp(60px,13vh,120px)]' : tekSutun ? 'min-h-[clamp(58px,11vh,150px)] px-3 py-2 sm:min-h-[clamp(72px,17vh,150px)] sm:px-4' : 'min-h-[clamp(72px,17vh,150px)] px-2.5 py-2 sm:px-4'}`}
             style={{ background: r.bg, boxShadow: `inset 0 2px 0 rgba(255,255,255,0.35), 0 6px 0 ${r.alt}, 0 18px 26px rgba(60,40,120,0.22)`, opacity: soluk ? 0.6 : 1, filter: soluk ? 'saturate(0.55)' : undefined, outline: secilen === i ? '4px solid #3a2a8c' : undefined, outlineOffset: 2 }}
           >
-            <span className={`mk-display shrink-0 place-items-center rounded-full bg-white/90 ${kucuk ? 'hidden h-10 w-10 text-[20px] md:grid' : 'grid h-9 w-9 text-[19px] sm:h-14 sm:w-14 sm:text-[28px]'}`} style={{ color: r.alt }} aria-hidden>
+            <span className={`mk-display shrink-0 place-items-center rounded-full bg-white/90 ${kucuk ? 'hidden h-10 w-10 text-[20px] lg:grid' : 'grid h-9 w-9 text-[19px] sm:h-14 sm:w-14 sm:text-[28px]'}`} style={{ color: r.alt }} aria-hidden>
               {r.sekil}
             </span>
             {o.img && <span className="shrink-0"><Obj name={o.img} size={kucuk ? 34 : 'clamp(32px,6vh,56px)'} shadow={false} /></span>}
@@ -380,11 +381,11 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
             )}
             {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere] [text-shadow:0_2px_0_rgba(0,0,0,0.25)] ${yaziBoy}`}>{o.label}</span>}
             {dogruMu && (
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="absolute -right-1 -top-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white text-[17px] font-black text-[#22a845] shadow sm:static sm:h-10 sm:w-10 sm:text-[24px]">
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={`absolute right-1 top-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[15px] font-black text-[#22a845] shadow ${kucuk ? '' : 'lg:static lg:h-10 lg:w-10 lg:text-[24px]'}`}>
                 ✓
               </motion.span>
             )}
-            {dagilim && <span className="mk-display absolute bottom-1 right-1.5 shrink-0 rounded-full bg-black/30 px-2 py-0 text-[13px] sm:static sm:bg-black/25 sm:px-3 sm:py-1 sm:text-[16px]">{dagilim[i]}</span>}
+            {dagilim && <span className="mk-display absolute bottom-1 right-1.5 shrink-0 rounded-full bg-black/30 px-2 py-0 text-[13px] lg:static lg:bg-black/25 lg:px-3 lg:py-1 lg:text-[16px]">{dagilim[i]}</span>}
           </motion.button>
         )
       })}
@@ -463,11 +464,16 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
   const verildi = useRef(false)
   const [tekrar, setTekrar] = useState(false)
   useEffect(() => {
-    sfx('fanfare')
+    sfx('zafer')
     if (verildi.current || !ben || !odulu) return
     verildi.current = true
     finishGame({ gameId: `yarisma-${g.ayar.kategori}`, stars: odulu.yildiz, accuracy: odulu.oran, seconds: g.toplam * g.ayar.sure, coins: odulu.altin, xp: odulu.xp })
     secenek?.turnuva?.onSonuc(sira)
+    // arkadaş yarışı: üstümde biten kaşiflere yenilgi, altımda bitenlere galibiyet
+    if (g.ayar.ad.includes('Arkadaş Yarışı')) {
+      const kayit = g.oyuncular.map((o, i) => [o, i + 1] as const).filter(([o]) => o.id !== benId).map(([o, s]) => [o.ad, s < sira ? 'm' : 'g'] as [string, 'g' | 'm'])
+      sonucYaz(kayit, sira === 1 ? 'g' : 'm')
+    }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // yanlış/cevapsız sorular

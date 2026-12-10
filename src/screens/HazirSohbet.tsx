@@ -43,13 +43,22 @@ const CEVAP: Record<string, string[]> = {
 
 interface Mesaj { id: number; ben: boolean; metin: string }
 
-export function HazirSohbet({ rakipAd, rakipResim }: { rakipAd: string; rakipResim: ReactNode }) {
+export function HazirSohbet({ rakipAd, rakipResim, onGelen }: { rakipAd: string; rakipResim: ReactNode; /** rakipten mesaj geldi (okunmamış sayacı için) */ onGelen?: () => void }) {
   const [mesajlar, setMesajlar] = useState<Mesaj[]>([{ id: 0, ben: false, metin: 'Merhaba! Bol şans!' }])
   const sonGonderim = useRef(0)
   const sayac = useRef(1)
   const son = useRef<HTMLDivElement>(null)
   const zamanlar = useRef<ReturnType<typeof setTimeout>[]>([])
   useEffect(() => () => zamanlar.current.forEach(clearTimeout), [])
+  // açılıştaki selam da okunmamış mesaj sayılır
+  const gelenRef = useRef(onGelen)
+  gelenRef.current = onGelen
+  const selamVerildi = useRef(false)
+  useEffect(() => {
+    if (selamVerildi.current) return
+    selamVerildi.current = true
+    gelenRef.current?.()
+  }, [])
   useEffect(() => {
     son.current?.scrollIntoView({ block: 'nearest' })
   }, [mesajlar])
@@ -64,6 +73,7 @@ export function HazirSohbet({ rakipAd, rakipResim }: { rakipAd: string; rakipRes
     zamanlar.current.push(
       setTimeout(() => {
         ekle(false, c[Math.floor(Math.random() * c.length)])
+        gelenRef.current?.()
         sfx('pop')
       }, 900 + Math.random() * 700),
     )

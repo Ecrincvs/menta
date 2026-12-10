@@ -4,6 +4,7 @@
  * cümle ve metinler özgündür. Tüm öğeler yalnızca o ana kadar öğrenilmiş harflerden oluşur (testli).
  */
 import { WEB_SENTENCES, WEB_WORDS } from './webBank'
+import { UNLEM_HECE } from './letters'
 
 export interface LetterStage {
   letter: string
@@ -17,9 +18,7 @@ export interface LetterStage {
  * ÜNLEM HECELERİ — tek başına söylenince iç çekme, inleme ya da bağırma gibi duyulan heceler ("ah", "oh", "ıh", "he", "of"…).
  * Çocuklara yönelik seslendirmede uygunsuz duyulabildiği için hece etkinliklerinde HİÇ kullanılmaz (ne gösterilir ne okunur).
  */
-export const UNLEM_HECE = new Set(
-  'ah eh ıh ih oh öh uh üh ha he hı hi ho hö hu hü hah heh hıh hoh hih of öf uf üf ıf ay oy uy ey vah vay hey ya yo'.split(' ').filter((x) => !['ya', 'yo'].includes(x)),
-)
+export { UNLEM_HECE }
 
 const S = (letter: string, heceler: string, kelimeler: string, cumleler?: string[], metin?: LetterStage['metin']): LetterStage => ({
   letter,

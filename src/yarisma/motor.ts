@@ -120,6 +120,9 @@ export const KARAKTERLER: { ad: string; avatar: string }[] = [
   { ad: 'Teknoloji Kaşifi', avatar: 'kasif-teknoloji' },
   { ad: 'Doğa Dostu', avatar: 'kasif-doga' },
 ]
+/** Kaşif karakterinin sınıfı (sabit): arkadaş listesinde adının yanında görünür */
+const KARAKTER_SINIF: Record<string, 1 | 2 | 3 | 4> = { Fındık: 1, Robo: 4, Maceracı: 2, Meraklı: 1, 'Bilim İnsanı': 4, Müziksever: 2, Gezgin: 3, Sanatçı: 1, 'Uzay Kaşifi': 4, 'Teknoloji Kaşifi': 3, 'Doğa Dostu': 2 }
+export const karakterSinifi = (ad: string): 1 | 2 | 3 | 4 => KARAKTER_SINIF[ad] ?? 1
 /** zorluk 1 (kolay) – 3 (zor) */
 export function botYap(i: number, zorluk: 1 | 2 | 3, rng: () => number, haric: string[] = []): Oyuncu {
   const havuz = KARAKTERLER.filter((k) => !haric.includes(k.avatar))

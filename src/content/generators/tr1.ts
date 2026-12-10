@@ -6,7 +6,7 @@
  */
 import { pick, randInt, shuffle, type Rng } from '../../learning/rng'
 import { choice, numChoice, order, type Gen } from './helpers'
-import { LETTER_ORDER, MILESTONE, heceler, isAllowed, learnedIdx, learnedLetters, requiredIdx } from '../letters'
+import { LETTER_ORDER, MILESTONE, heceTemiz, heceler, isAllowed, learnedIdx, learnedLetters, requiredIdx } from '../letters'
 import { LETTER_SOUNDS } from '../../audio/speech'
 import { upperTR } from '../words'
 import { WEB_SENTENCES } from '../webBank'
@@ -105,7 +105,7 @@ export const heceBirlestir: Gen = (rng, _g, level) => {
   const cons = letters.filter((c) => !'aeıioöuü'.includes(c))
   if (level >= 2 && rng() < 0.5) {
     // eksik hece: resimli kelime
-    const words = picAllowed().filter(([w]) => heceler(w).length >= 2)
+    const words = picAllowed().filter(([w]) => heceler(w).length >= 2 && heceTemiz(w))
     if (words.length >= 3) {
       const [w, img] = pick(rng, words)
       const h = heceler(w)
@@ -132,7 +132,7 @@ export const heceBirlestir: Gen = (rng, _g, level) => {
 
 /** Hece Treni: resmin adını hecelerle kur (yalnızca öğrenilmiş harfler) */
 export const heceTreni1: Gen = (rng, _g, level, history) => {
-  const words = picAllowed().filter(([w]) => heceler(w).length >= 2 && !w.includes(' '))
+  const words = picAllowed().filter(([w]) => heceler(w).length >= 2 && heceTemiz(w) && !w.includes(' '))
   const recent = new Set(history.map((h) => ('img' in h ? h.img : '')))
   const pool = words.filter(([, i]) => !recent.has(i))
   const [w, img] = pick(rng, pool.length ? pool : words.length ? words : [['elma', 'apple']])
@@ -288,7 +288,7 @@ export const harfHeceSay: Gen = (rng) => {
   const [w, img] = pick(rng, PIC.filter(([x]) => !x.includes(' ')))
   const askHece = rng() < 0.5
   const ans = askHece ? heceler(w).length : w.length
-  return numChoice(rng, { prompt: `“${w}” kelimesinde kaç ${askHece ? 'HECE' : 'HARF'} var?`, visual: { kind: 'image', img, size: 120 }, answer: ans, near: [ans + 1, ans - 1, askHece ? w.length : heceler(w).length].filter((x) => x > 0 && x !== ans), explain: askHece ? `Heceler: ${heceler(w).join(' - ')} → ${heceler(w).length} hece.` : `Harfler: ${[...w].join(' - ')} → ${w.length} harf.` })
+  return numChoice(rng, { prompt: `“${w}” kelimesinde kaç ${askHece ? 'HECE' : 'HARF'} var?`, spoken: `Bu kelimede kaç ${askHece ? 'hece' : 'harf'} var? ${w}.`, visual: { kind: 'image', img, size: 120 }, answer: ans, near: [ans + 1, ans - 1, askHece ? w.length : heceler(w).length].filter((x) => x > 0 && x !== ans), explain: askHece ? `Heceler: ${heceler(w).join(' - ')} → ${heceler(w).length} hece.` : `Harfler: ${[...w].join(' - ')} → ${w.length} harf.` })
 }
 
 /** Olay sıralama (Tema 7) — özgün kısa olaylar */

@@ -9,6 +9,7 @@
  */
 import { pick, shuffle } from '../../learning/rng'
 import { input, order, type Gen } from './helpers'
+import { UNLEM_HECE } from '../letters'
 import type { SortQ } from '../../games/quiz/types'
 import { wordSearch } from './harfEtkinlik'
 import { ch, dinle, fresh, img, karma, mem, mkChoice, mt, ord, pop, rot, srt, tf, type Alan, type Dinleme, type O, type P, type Q, type TF } from './yolKit'
@@ -43,7 +44,9 @@ const cumle = (bank: string[][], im?: string): Gen => (rng, _g, _l, h) => {
 }
 /** Heceleri birleştirip sözcük kur */
 const hece = (bank: string[][], im?: string): Gen => (rng, _g, _l, h) => {
-  const w = tazeOge(rng, bank, h, (x) => x.join('|'), sirasi)
+  // ünlem gibi duyulan hece ("ay", "oh", "ha"…) içeren sözcükler hece trenine girmez
+  const temiz = bank.filter((x) => x.every((p) => !UNLEM_HECE.has(p.toLocaleLowerCase('tr-TR'))))
+  const w = tazeOge(rng, temiz.length ? temiz : bank, h, (x) => x.join('|'), sirasi)
   return order({ prompt: 'Heceleri sırala, sözcüğü bul.', explain: `${w.join('-')}: “${w.join('')}”`, pieces: w, joiner: '', style: 'train', img: im })
 }
 /** Dikte: söylenen cümleyi sözcük kartlarıyla kur (cümle yazılmaz, sesli okunur) (T.Y.1.1.e) */
@@ -58,7 +61,7 @@ const dikte = (bank: [string, string][]): Gen => (rng, _g, l, h) => {
   const [w, im] = tazeOge(rng, bank, h, (x) => x[0], (q) => (q.type === 'input' ? q.answer : ''))
   const harf = [...new Set(w.split(''))]
   const ekstra = shuffle(rng, ABC.filter((c) => !harf.includes(c))).slice(0, l === 1 ? 2 : l === 2 ? 4 : 6)
-  return input({ prompt: 'Dinle! Duyduğun sözcüğü yaz.', spoken: `Dinle ve yaz: ${w}. Bir daha: ${w}.`, answer: w, keys: shuffle(rng, [...harf, ...ekstra]), visual: l === 1 ? img(im) : undefined, explain: `“${w}” böyle yazılır: ${w.split('').join(' - ')}.` })
+  return input({ prompt: 'Dinle! Duyduğun sözcüğü yaz.', spoken: `Dinle ve yaz. ${w}.`, answer: w, keys: shuffle(rng, [...harf, ...ekstra]), visual: l === 1 ? img(im) : undefined, explain: `“${w}” böyle yazılır: ${w.split('').join(' - ')}.` })
 }
 /** Görselden dinleme metni tahmini (T.D.1.2.c): soru aynı, resim değişir */
 const tahmin = (bank: Q[]): Gen => (rng, _g, l, h) =>
@@ -219,7 +222,7 @@ const HECE5_ITEMS: SortQ['items'] = [
   { label: 'top', img: 'ball', bin: 'bir' },
   { label: 'göz', img: 'eye', bin: 'bir' },
   { label: 'süt', img: 'milk', bin: 'bir' },
-  { label: 'ay', img: 'moon', bin: 'bir' },
+  { label: 'at', img: 'horse', bin: 'bir' },
   { label: 'el', img: 'hand', bin: 'bir' },
   { label: 'kedi', img: 'cat', bin: 'iki' },
   { label: 'elma', img: 'apple', bin: 'iki' },
@@ -267,8 +270,8 @@ const MEM5: P[] = [
   ['keman', 'Keman', undefined, 'violin'],
 ]
 const IKI_HECE = ['kedi', 'elma', 'kitap', 'balon', 'davul', 'gitar', 'çiçek']
-const BIR_HECE = ['kuş', 'top', 'göz', 'süt', 'ay']
-const HECE_IMG: Record<string, string> = { kedi: 'cat', elma: 'apple', kitap: 'book', balon: 'balloon', davul: 'drum', gitar: 'guitar', çiçek: 'flower', kuş: 'bird', top: 'ball', göz: 'eye', süt: 'milk', ay: 'moon' }
+const BIR_HECE = ['kuş', 'top', 'göz', 'süt', 'at']
+const HECE_IMG: Record<string, string> = { kedi: 'cat', elma: 'apple', kitap: 'book', balon: 'balloon', davul: 'drum', gitar: 'guitar', çiçek: 'flower', kuş: 'bird', top: 'ball', göz: 'eye', süt: 'milk', at: 'horse' }
 
 /* ================================================================================================
  * TEMA 6 · MİNİK KÂŞİFLER

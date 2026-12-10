@@ -23,6 +23,7 @@ import { TreasureScreen } from './screens/TreasureScreen'
 import { PanelScreen } from './screens/PanelScreen'
 import { MolaScreen } from './screens/MolaScreen'
 import { BadgeToast } from './components/BadgeToast'
+import { KasifTepkisi } from './components/KasifTepkisi'
 import { ScreenTimeGuard } from './components/ScreenTimeGuard'
 import { GameHost } from './games/GameHost'
 import { LoadingIsland } from './components/LoadingIsland'
@@ -177,6 +178,7 @@ export default function App() {
         {/* her ekranın üstünde: yeni rozet kutlaması ve ekran süresi koruyucusu */}
         <Veil />
         <BadgeToast />
+        <KasifTepkisi />
         <Bildirim />
         <ScreenTimeGuard />
       </div>

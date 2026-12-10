@@ -5,7 +5,7 @@
  */
 import { pick, shuffle, type Rng } from '../../learning/rng'
 import { choice, order, type Gen } from './helpers'
-import { LETTER_ORDER, heceler, isAllowed } from '../letters'
+import { LETTER_ORDER, heceTemiz, heceler, isAllowed } from '../letters'
 import { STAGES, stageOf } from '../okumaYazma'
 import { PIC } from './tr1'
 import { LETTER_SOUNDS } from '../../audio/speech'
@@ -36,7 +36,7 @@ export function stationSteps(letter: string): Step[] {
   if (cur.heceler.length) steps.push('hece')
   if (cur.kelimeler.length) steps.push('kelime')
   if (cur.kelimeler.some((w) => w.toLocaleLowerCase('tr-TR').includes(letter) && w.length >= 3)) steps.push('kayip')
-  if (cur.kelimeler.some((w) => heceler(w).length >= 2)) steps.push('tren')
+  if (cur.kelimeler.some((w) => heceler(w).length >= 2 && heceTemiz(w))) steps.push('tren')
   if (cur.cumleler?.length) steps.push('cumle')
   if (cur.metin) steps.push('metin')
   return steps
@@ -82,12 +82,12 @@ function step(rng: Rng, letter: string, s: Step): Question {
       const h = pick(rng, cur.heceler)
       const wrong = shuffle(rng, hecelerHepsi.filter((x) => x !== h && isAllowed(x, idx)))
       const fallback = [h.split('').reverse().join(''), learned[0] + learned[1]].filter((x) => x !== h)
-      return choice(rng, { prompt: 'Duyduğun heceyi bul! 🔊', spoken: `${h}. Duyduğun heceyi bul: ${h}`, correct: h, wrong: wrong.length >= 2 ? wrong : [...wrong, ...fallback], max: 3, explain: `Duyduğun hece “${h}”.` })
+      return choice(rng, { prompt: 'Duyduğun heceyi bul! 🔊', spoken: `Duyduğun heceyi bul. ${h} hecesi.`, correct: h, wrong: wrong.length >= 2 ? wrong : [...wrong, ...fallback], max: 3, explain: `Duyduğun hece “${h}”.` })
     }
     case 'kelime': {
       const w = pick(rng, cur.kelimeler)
       const wrong = shuffle(rng, kelimelerHepsi.filter((x) => lower(x) !== lower(w)))
-      return choice(rng, { prompt: 'Duyduğun kelimeyi bul ve oku! 🔊', spoken: `${w}. Duyduğun kelimeyi bul: ${w}`, correct: w, wrong: wrong.length >= 2 ? wrong : [...wrong, ...cur.heceler], max: 3, explain: `Okuduğun kelime: ${heceler(w).join(' - ')}.` })
+      return choice(rng, { prompt: 'Duyduğun kelimeyi bul ve oku! 🔊', spoken: `Duyduğun kelimeyi bul. ${w}.`, correct: w, wrong: wrong.length >= 2 ? wrong : [...wrong, ...cur.heceler], max: 3, explain: `Okuduğun kelime: ${heceler(w).join(' - ')}.` })
     }
     case 'kayip': {
       const words = cur.kelimeler.filter((w) => lower(w).includes(letter) && w.length >= 3)
@@ -97,7 +97,7 @@ function step(rng: Rng, letter: string, s: Step): Question {
       return choice(rng, { prompt: 'Kelimedeki kayıp harfi bul!', spoken: `${w}. Kayıp harfi bul.`, visual: { kind: 'word', word: lower(w), hide: [i] }, correct: letter, wrong, max: 3, explain: `${w} kelimesinde kayıp harf “${letter}”.` })
     }
     case 'tren': {
-      const words = cur.kelimeler.filter((w) => heceler(w).length >= 2)
+      const words = cur.kelimeler.filter((w) => heceler(w).length >= 2 && heceTemiz(w))
       const w = lower(pick(rng, words))
       const pic = PIC.find(([x]) => x === w)
       return order({ prompt: 'Hece Treni', spoken: `${w}. Heceleri sırayla diz.`, img: pic?.[1], pieces: heceler(w), joiner: '', style: 'train', explain: `${w}: ${heceler(w).join(' - ')}.` })

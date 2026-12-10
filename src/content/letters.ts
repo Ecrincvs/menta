@@ -38,6 +38,16 @@ export const isAllowed = (text: string, idx = current) => requiredIdx(text) <= i
 
 export const learnedLetters = (idx = current) => LETTER_ORDER.slice(0, idx + 1)
 
+/**
+ * ÜNLEM HECELERİ — tek başına söylenince iç çekme, inleme ya da bağırma gibi duyulan heceler ("ah", "oh", "ıh", "he", "of"…).
+ * 1. sınıfın hece etkinliklerinde HİÇ kullanılmaz: ne hece kartı olarak gösterilir ne okunur.
+ */
+export const UNLEM_HECE = new Set(
+  'ah eh ıh ih oh öh uh üh ha he hı hi ho hö hu hü hah heh hıh hoh hih of öf uf üf ıf ay oy uy ey vah vay hey'.split(' '),
+)
+/** Sözcüğün heceleri arasında ünlem hecesi yok mu? (hece etkinliklerine yalnızca böyle sözcükler girer) */
+export const heceTemiz = (word: string): boolean => heceler(word).every((h) => !UNLEM_HECE.has(h))
+
 /* ---------------- Türkçe heceleme (kurallı: her hecede bir ünlü) ---------------- */
 const V = 'aeıioöuü'
 const isV = (c: string) => V.includes(c)

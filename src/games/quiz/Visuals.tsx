@@ -3,6 +3,7 @@
  * Hepsi SVG; hacim için 3 ton (painterly-illustrator skill).
  */
 import { motion } from 'framer-motion'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { ShapeKind, SolidKind, Visual } from './types'
 import { Obj } from '../../components/ui/Obj'
 import { upperTR } from '../../content/words'
@@ -10,7 +11,43 @@ import { ExtraVisual } from './Visuals2'
 
 const INK = '#1b2559'
 
+/**
+ * Görseller sabit piksel ölçüleriyle çizilir; dar ekranda (telefon) kutusundan taşmasın diye
+ * içerik, bulunduğu alanın genişliğine sığana kadar küçültülür. Sığıyorsa hiçbir şey değişmez.
+ */
+export function Sigdir({ children }: { children: ReactNode }) {
+  const ic = useRef<HTMLDivElement>(null)
+  const [z, setZ] = useState(1)
+  const zRef = useRef(1)
+  useLayoutEffect(() => {
+    const olc = () => {
+      const i = ic.current
+      if (!i || i.clientWidth < 8) return
+      if (i.scrollWidth > i.clientWidth + 1) {
+        const yeni = Math.max(0.3, Math.floor(((zRef.current * i.clientWidth) / i.scrollWidth) * 100) / 100)
+        if (yeni < zRef.current) { zRef.current = yeni; setZ(yeni) }
+      }
+    }
+    olc()
+    const ro = new ResizeObserver(olc)
+    if (ic.current) ro.observe(ic.current)
+    // ekran döndü / pencere büyüdü: baştan ölç
+    const bastan = () => { zRef.current = 1; setZ(1); requestAnimationFrame(olc) }
+    window.addEventListener('resize', bastan)
+    return () => { ro.disconnect(); window.removeEventListener('resize', bastan) }
+  }, [])
+  return (
+    <div className="flex min-w-0 max-w-full justify-center">
+      <div ref={ic} className="min-w-0 max-w-full" style={z < 1 ? { zoom: z } : undefined}>{children}</div>
+    </div>
+  )
+}
+
 export function VisualView({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }) {
+  return <Sigdir><VisualIc v={v} size={size} /></Sigdir>
+}
+
+function VisualIc({ v, size = 'lg' }: { v: Visual; size?: 'sm' | 'lg' }) {
   const S = size === 'lg' ? 1 : 0.5
   switch (v.kind) {
     case 'image':

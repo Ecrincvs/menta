@@ -89,8 +89,8 @@ export function AvatarScreen() {
       <header className="absolute left-0 right-0 top-0 z-30 flex items-start gap-3 p-3 sm:p-4 pc:right-auto">
         <BackButton />
         <div className="mt-1 flex flex-col items-center">
-          <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} className="mk-wood rounded-full px-6 py-1.5 sm:px-8">
-            <h1 className="mk-title whitespace-nowrap text-[clamp(22px,3vw,38px)]">Karakterini Özelleştir</h1>
+          <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 240, damping: 14 }} className="mk-wood rounded-full px-4 py-1.5 sm:px-8">
+            <h1 className="mk-title whitespace-nowrap text-[clamp(16px,5.8vw,22px)] sm:text-[clamp(22px,3vw,38px)]">Karakterini Özelleştir</h1>
           </motion.div>
           <p className="mk-display relative z-10 mt-1.5 rounded-full bg-[#ece6fb] px-4 py-0.5 text-[clamp(12px,1.3vw,16px)] text-[#3a2a8c]">Kendi kaşifini oluştur, tarzını yansıt!</p>
         </div>

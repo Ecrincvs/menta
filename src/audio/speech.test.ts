@@ -11,7 +11,7 @@ describe('çocuğa uygun seslendirme — kısa sesler tek başına okunmaz', () 
   it('yalnız harf taşıyıcı cümleyle okunur', () => {
     expect(guvenliMetin('ı')).toEqual(['ı sesi.'])
     expect(guvenliMetin('e')).toEqual(['e sesi.'])
-    expect(guvenliMetin('ba')).toEqual(['Hadi söyleyelim: ba.'])
+    expect(guvenliMetin('ba')).toEqual(['Dinle: ba.'])
   })
   it('sonraki cümle sesi zaten söylüyorsa kısa parça atılır, söylemiyorsa başına eklenir', () => {
     expect(guvenliMetin('ba. Duyduğun heceyi bul: ba')).toEqual(['Duyduğun heceyi bul: ba'])

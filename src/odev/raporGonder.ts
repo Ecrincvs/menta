@@ -1,6 +1,6 @@
 /**
  * ÖĞRETMENE GÖNDER — öğrencinin ilerlemesi ve ödev sonuçları tek bir rapor bağlantısına konur.
- * Bağlantı yalnızca öğretmenin MentaClass'ında anlam taşır: öğretmen dokununca rapor, öğretmen panelindeki
+ * Bağlantı yalnızca öğretmenin MentaDers'ında anlam taşır: öğretmen dokununca rapor, öğretmen panelindeki
  * öğrenci satırına kendiliğinden işlenir (düz yazı olarak okunmaz, başka bir uygulamada işe yaramaz).
  * Sunucu olmadığı için bağlantıyı öğrenci öğretmenine mesajla iletir.
  */
@@ -42,7 +42,7 @@ export async function ogretmeneGonder(): Promise<string> {
   const link = `${location.origin}${location.pathname}#rapor=${raporKodla(r)}`
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'MentaClass · öğretmenime', text: `${r.ad} · MentaClass sonucu (öğretmen bu bağlantıya dokununca paneline işlenir)`, url: link })
+      await navigator.share({ title: 'MentaDers · öğretmenime', text: `${r.ad} · MentaDers sonucu (öğretmen bu bağlantıya dokununca paneline işlenir)`, url: link })
       return 'Bağlantıyı öğretmenine gönder; dokununca sonucun onun paneline işlenir.'
     }
     await navigator.clipboard.writeText(link)

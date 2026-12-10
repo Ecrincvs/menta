@@ -1,5 +1,5 @@
 /**
- * GİRİŞ — MentaClass karşılama sayfası; referansla aynı yerleşim (docs/reference/mentaclass-giris-referans.png).
+ * GİRİŞ — MentaDers karşılama sayfası; referansla aynı yerleşim (docs/reference/mentaclass-giris-referans.png).
  * Geniş ekranda referansın ölçüleriyle (1220×941'lik sahne) kurulur ve ekrana oranlanır; dar ekranda (telefon/tablet)
  * aynı öğeler alt alta dizilir ve tilki resmi + arka plan yine görünür.
  * NOT: Hesap sunucusu yoktur. E-posta ve şifre hiçbir yere gönderilmez, kaydedilmez; "Giriş Yap" uygulamayı bu cihazdaki
@@ -7,6 +7,7 @@
  */
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { useGame } from '../state/store'
+import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { bulutVar, girisYap, kayitOl, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
@@ -80,6 +81,10 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       if (!/^\S+@\S+\.\S+$/.test(eposta.trim())) return setNot('E-posta adresini yaz.')
       if (sifre.length < 6) return setNot('Şifre en az 6 karakter olmalı.')
       if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
+      // rol kilidi (bu cihazdaki kayıtla): aynı e-posta hem öğrenci hem öğretmen olamaz
+      const d = rolDenetle(eposta, yerelRol(eposta), rol)
+      if (!d.ok) return setNot(d.hata)
+      yerelRolYaz(eposta, rol)
       sfx('whoosh')
       useGame.setState({ oturum: true })
       if (sekme === 'yeni' && ad.trim()) setNickname(ad.trim())
@@ -97,7 +102,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
     setMesgul(true)
     setNot('')
-    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre) : await girisYap(eposta, sifre)
+    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol) : await girisYap(eposta, sifre, rol)
     setMesgul(false)
     if (!r.ok) return setNot(r.hata ?? '')
     if (r.onayGerek) return setNot('Hesabın açıldı. E-postana gelen onay bağlantısına dokun, sonra “Giriş Yap” ile gir.')
@@ -223,7 +228,7 @@ function Genis({ w, h }: { w: number; h: number }) {
           eğlen! <span aria-hidden style={{ fontSize: 40 }}>✨</span>
         </h1>
         <p className="font-medium" style={{ ...p(139, 324, 410), fontSize: 18.5, lineHeight: '26px', color: SOFT }}>
-          MentaClass ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
+          MentaDers ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
         </p>
         <ul style={p(124, 428)}>
           {OZELLIK.map(([d, yazi]) => (
@@ -284,7 +289,7 @@ function Dar({ w, h }: { w: number; h: number }) {
           eğlen! <span aria-hidden>✨</span>
         </h1>
         <p className="font-medium" style={{ ...p(yan, tablet ? 174 : 160, Math.min(gw - 2 * yan, 520)), fontSize: tablet ? 16 : 14, lineHeight: tablet ? '22px' : '19px', color: SOFT }}>
-          MentaClass ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
+          MentaDers ile ders çalış, görevleri tamamla, rozetler kazan ve kendi öğrenme yolculuğunda ilerle.
         </p>
         {/* tilki + arka plan: tam genişlikte bant */}
         <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="object-cover" style={{ ...p(0, bantY, gw, bantH), objectPosition: tablet ? '42% 62%' : '42% 78%', maxWidth: 'none', ...solmaz(tablet ? 'linear-gradient(180deg,transparent 0,#000 9%,#000 100%)' : 'linear-gradient(180deg,transparent 0,#000 18%,#000 100%)') }} />

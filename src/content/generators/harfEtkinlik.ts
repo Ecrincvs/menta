@@ -6,7 +6,7 @@
  */
 import { pick, shuffle, type Rng } from '../../learning/rng'
 import { choice, input, match, memory, order, type Gen } from './helpers'
-import { LETTER_ORDER, heceler, isAllowed } from '../letters'
+import { LETTER_ORDER, heceTemiz, heceler, isAllowed } from '../letters'
 import { STAGES, stageOf, UNLEM_HECE } from '../okumaYazma'
 import { PIC } from './tr1'
 import { LETTER_SOUNDS } from '../../audio/speech'
@@ -82,7 +82,7 @@ export function harfEtkinlikleri(letter: string): HarfKind[] {
   if (positionWords(letter).length >= 2) k.push('nerede')
   k.push('avi', 'yaz')
   if (c.combos.length >= 2) k.push('tablo', 'hece')
-  if (c.words.filter((w) => heceler(w).length >= 2).length >= 1) k.push('tren')
+  if (c.words.filter((w) => heceler(w).length >= 2 && heceTemiz(w)).length >= 1) k.push('tren')
   if (c.readPics.length >= 3) k.push('resim')
   if (c.words.some((w) => withLetterIdx(w, letter) >= 0 && w.length >= 3)) k.push('kayip')
   if (dikteItems(letter).length >= 3) k.push('dikte')
@@ -179,15 +179,15 @@ function make(letter: string, kind: HarfKind, rng: Rng, history: Question[]): Qu
       const swap = h.split('').reverse().join('')
       const other = c.combos.filter((x) => x !== h && x !== swap)
       const wrong = uniq([swap, ...shuffle(rng, other)]).filter((x) => x !== h && isAllowed(x, c.idx) && !UNLEM_HECE.has(x)).slice(0, 2)
-      return tag(choice(rng, { prompt: `${a} + ${b} = ?`, spoken: `${a} ile ${b} birleşince hangi hece olur?`, visual: { kind: 'equation', text: `${a} + ${b} = ?` }, correct: h, wrong: wrong.length ? wrong : [L + L], max: 3, explain: `${a} ve ${b} sesleri birleşince “${h}” hecesi olur.` }), h)
+      return tag(choice(rng, { prompt: `${a} + ${b} = ?`, spoken: 'Bu iki ses birleşince hangi hece olur?', visual: { kind: 'equation', text: `${a} + ${b} = ?` }, correct: h, wrong: wrong.length ? wrong : [L + L], max: 3, explain: `${a} ve ${b} sesleri birleşince “${h}” hecesi olur.` }), h)
     }
     case 'hece': {
       const h = fresh(rng, c.combos, used, (x) => x)
       const wrong = shuffle(rng, uniq([...c.combos, ...c.allHece]).filter((x) => x !== h))
-      return tag(choice(rng, { prompt: 'Duyduğun heceyi bul! 🔊', spoken: `${h}. Duyduğun heceyi bul: ${h}`, correct: h, wrong: wrong.length ? wrong : [h.split('').reverse().join('')], max: 3, explain: `Duyduğun hece “${h}”.` }), h)
+      return tag(choice(rng, { prompt: 'Duyduğun heceyi bul! 🔊', spoken: `Duyduğun heceyi bul. ${h} hecesi.`, correct: h, wrong: wrong.length ? wrong : [h.split('').reverse().join('')], max: 3, explain: `Duyduğun hece “${h}”.` }), h)
     }
     case 'tren': {
-      const list = c.words.filter((w) => heceler(w).length >= 2)
+      const list = c.words.filter((w) => heceler(w).length >= 2 && heceTemiz(w))
       const w = fresh(rng, list, used, (x) => x)
       const pic = PIC.find(([x]) => x === lower(w))
       const parts = heceler(w)
@@ -220,7 +220,7 @@ function make(letter: string, kind: HarfKind, rng: Rng, history: Question[]): Qu
       const extra = shuffle(rng, c.learned.filter((x) => !ans.includes(x))).slice(0, Math.max(2, 7 - uniq(ans.split('')).length))
       const keys = shuffle(rng, uniq([...ans.split(''), ...extra])).slice(0, 9)
       for (const ch of ans) if (!keys.includes(ch)) keys.push(ch)
-      return tag(input({ prompt: 'Duyduğunu harflerle yaz! 🔊', spoken: `${ans}. Duyduğunu harflerle yaz: ${ans}`, answer: ans, keys, explain: `Yazılışı: ${ans.split('').join(' - ')}.`, hint: 'Yavaşça söyle ve her sesi sırayla yaz.' }), ans)
+      return tag(input({ prompt: 'Duyduğunu harflerle yaz! 🔊', spoken: `Duyduğunu harflerle yaz. ${ans}.`, answer: ans, keys, explain: `Yazılışı: ${ans.split('').join(' - ')}.`, hint: 'Yavaşça söyle ve her sesi sırayla yaz.' }), ans)
     }
     case 'cumle': {
       const list = uniq([...(c.cur.cumleler ?? []), ...c.sentences]).filter((s) => s.split(' ').length >= 2 && s.split(' ').length <= 6)
@@ -314,7 +314,7 @@ export function wordSearch(rng: Rng, words: string[], letters: string[], prompt:
     if (!ok) continue
     const fillers = letters.length ? letters : ['a']
     const g = grid.map((row) => row.map((ch) => ch ?? pick(rng, fillers)))
-    return { type: 'search', prompt, spoken: `Tabloda saklanan kelimeleri bul: ${words.join(', ')}. Kelimenin ilk harfine dokun ve parmağını kaydır.`, grid: g, words, placed, explain: `Bulduğun kelimeler: ${words.join(', ')}.` }
+    return { type: 'search', prompt, spoken: `Tabloda saklanan kelimeleri bul. Kelimenin ilk harfine dokun ve parmağını kaydır.`, grid: g, words, placed, explain: `Bulduğun kelimeler: ${words.join(', ')}.` }
   }
   throw new Error('kelime avı yerleşmedi')
 }

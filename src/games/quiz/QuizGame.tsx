@@ -222,12 +222,12 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
       </div>
       <div className={`flex w-full flex-1 items-center justify-center gap-6 ${q.visual ? 'flex-col gap-[clamp(16px,3vh,40px)] md:landscape:flex-row' : 'flex-col'}`}>
         {q.visual && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] bg-white/55 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-[2px] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] bg-white/55 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-[2px] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.7] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
             <VisualView v={q.visual} />
             {feedback === 'correct' && <StarBurst />}
           </motion.div>
         )}
-        <div className={wide ? 'flex w-[min(620px,92vw)] flex-col gap-3' : `grid gap-[clamp(10px,1.6vw,20px)] ${q.options.length === 4 ? (visualOpts ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-4') : q.options.length > 4 ? 'grid-cols-2 sm:grid-cols-3 md:grid-flow-col md:grid-cols-none' : 'grid-flow-col'}`} role="group" aria-label="Cevaplar">
+        <div className={wide ? 'flex w-[min(620px,92vw)] flex-col gap-3 [@media(max-height:700px)]:gap-2' : `grid gap-[clamp(10px,1.6vw,20px)] ${q.options.length === 4 ? (visualOpts ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-4') : q.options.length > 4 ? 'grid-cols-2 sm:grid-cols-3 md:grid-flow-col md:grid-cols-none' : 'grid-flow-col'}`} role="group" aria-label="Cevaplar">
           {q.options.map((o, i) => (
             <OptionTile key={i} o={o} wide={wide} big={allShort} state={state(i)} shake={shake === i} delay={i * 0.07} onClick={() => pickOpt(i)} />
           ))}
@@ -262,13 +262,13 @@ function OptionTile({ o, wide, big: bigProp, state, shake, delay, onClick }: { o
       whileTap={state === 'idle' ? { scale: 0.94 } : {}}
       onClick={onClick}
       disabled={state === 'wrong'}
-      className={`relative flex items-center justify-center gap-2 rounded-[22px] ${wide ? 'min-h-[66px] w-full px-5 py-3 text-left' : big ? 'h-[clamp(84px,10vw,120px)] min-w-[clamp(84px,10vw,120px)] px-4' : 'min-h-[clamp(84px,10vw,120px)] min-w-[clamp(92px,27vw,170px)] flex-col px-2.5 py-3 sm:px-4 [@media(max-height:560px)]:min-h-[64px] [@media(max-height:560px)]:py-1.5'}`}
+      className={`relative flex items-center justify-center gap-2 rounded-[22px] ${wide ? 'min-h-[66px] w-full px-5 py-3 text-left [@media(max-height:700px)]:min-h-[54px] [@media(max-height:700px)]:py-2' : big ? 'h-[clamp(84px,10vw,120px)] min-w-[clamp(84px,10vw,120px)] px-2 sm:px-4' : 'min-h-[clamp(84px,10vw,120px)] min-w-[clamp(92px,27vw,170px)] flex-col px-2.5 py-3 sm:px-4 [@media(max-height:560px)]:min-h-[64px] [@media(max-height:560px)]:py-1.5'}`}
       style={tileStyle(state)}
     >
       {o.img && <Obj name={o.img} size={wide ? 44 : 'clamp(36px, 9vh, 72px)'} shadow={false} />}
       {o.visual && <VisualView v={o.visual} size="sm" />}
       {o.label && (
-        <span className={`mk-display leading-tight ${big ? 'text-[clamp(38px,5vw,60px)]' : wide ? 'text-[clamp(18px,2vw,23px)]' : 'text-[clamp(20px,2.3vw,28px)] text-center'}`} style={{ textShadow: state === 'win' ? '0 2px 0 #2f7a16' : undefined }}>
+        <span className={`mk-display leading-tight ${big ? ((o.label?.length ?? 0) <= 2 ? 'text-[clamp(38px,5vw,60px)]' : (o.label?.length ?? 0) === 3 ? 'text-[clamp(31px,5vw,60px)]' : 'text-[clamp(24px,5vw,60px)]') : wide ? 'text-[clamp(18px,2vw,23px)]' : 'text-[clamp(20px,2.3vw,28px)] text-center'}`} style={{ textShadow: state === 'win' ? '0 2px 0 #2f7a16' : undefined }}>
           {o.label}
         </span>
       )}

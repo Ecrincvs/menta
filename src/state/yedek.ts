@@ -32,7 +32,7 @@ export function yedekMetni(): string {
 }
 
 export function yedekIndir(): void {
-  const ad = useGame.getState().nickname.replace(/[^\p{L}\p{N}]+/gu, '-') || 'mentaclass'
+  const ad = useGame.getState().nickname.replace(/[^\p{L}\p{N}]+/gu, '-') || 'mentaders'
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([yedekMetni()], { type: 'application/json' }))
   a.download = `${ad}-${new Date().toISOString().slice(0, 10)}.mentayedek`

@@ -105,7 +105,7 @@ function Ogrencilerim() {
     // BOM: Excel Türkçe harfleri doğru göstersin
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob(['\uFEFF' + sonucTablosu(sirali, raporlar, benimOdevler, gruplar)], { type: 'text/csv;charset=utf-8' }))
-    a.download = `mentaclass-sonuclar${grup ? `-${grup.replace(/[^\p{L}\p{N}]+/gu, '-')}` : ''}-${new Date().toISOString().slice(0, 10)}.csv`
+    a.download = `mentaders-sonuclar${grup ? `-${grup.replace(/[^\p{L}\p{N}]+/gu, '-')}` : ''}-${new Date().toISOString().slice(0, 10)}.csv`
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     setNot('Sonuç tablosu indirildi; Excel ile açabilirsin.')
@@ -113,7 +113,7 @@ function Ogrencilerim() {
   const raporAc = async (f: File | undefined) => {
     if (!f) return
     const r = raporCoz(await f.text())
-    if (!r) return setNot('Bu dosya bir MentaClass ilerleme raporu değil.')
+    if (!r) return setNot('Bu dosya bir MentaDers ilerleme raporu değil.')
     raporEkle(r)
     sfx('correct')
     setNot(`${r.ad} adlı öğrencinin raporu alındı.`)

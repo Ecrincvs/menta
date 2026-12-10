@@ -15,7 +15,7 @@ export type Screen =
   | { name: 'welcome' }
   | { name: 'grade' }
   /** ana sayfa: eğitim paneli */
-  /** MentaClass karşılama sayfası (uygulama bununla açılır) */
+  /** MentaDers karşılama sayfası (uygulama bununla açılır) */
   | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
@@ -88,6 +88,19 @@ interface PersistedState {
   gorevOdul: string[]
   /** arkadaş olunan kaşif karakterleri (ad) — gerçek kişi değildir, veri cihazda kalır */
   arkadaslar: string[]
+  /** GELEN arkadaşlık istekleri: sana istek gönderen kaşif karakterleri (ad) — kabul ya da reddedilene kadar kutuda bekler */
+  gelenIstekler: string[]
+  /** isteklerin en son yenilendiği gün (YYYY-AA-GG): günde bir kez yeni istek gelir */
+  istekGunu: string
+  /** reddedilen kaşifler: bir süre yeniden istek göndermez (son 12) */
+  istekRed: string[]
+  /** arkadaş karnesi: kaşif adı → ona karşı galibiyet / mağlubiyet / beraberlik */
+  karne: Record<string, { g: number; m: number; b: number }>
+  /** üst üste kazanılan oyun sayısı ve en iyi seri */
+  galipSeri: number
+  enIyiSeri: number
+  /** rövanş isteyen kaşifler (son yenildiğin arkadaşlar) */
+  rovans: string[]
   /** girişte seçilen rol: öğretmen ödev hazırlar, öğrenci ödevlerini görür */
   rol: 'ogrenci' | 'ogretmen'
   /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
@@ -137,6 +150,13 @@ interface State extends PersistedState {
   /** tamamlanan görevin çiçek ödülünü bir kez verir */
   gorevOdulAl: (anahtar: string, cicek: number) => void
   arkadasDegistir: (ad: string, ekle: boolean) => void
+  /** günde bir kez: arkadaş olmayan kaşiflerden yeni istek(ler) kutuya düşer */
+  istekleriYenile: (adlar: string[], gun: string) => void
+  /** biten oyunu karneye işle: kaşif başına sonuç + genel sonuç (seri için) */
+  macSonucu: (kayitlar: [string, 'g' | 'm' | 'b'][], genel: 'g' | 'm' | 'b') => void
+  rovansKapat: (ad: string) => void
+  /** gelen isteği kabul et (arkadaş olur) ya da reddet */
+  istekYanitla: (ad: string, kabul: boolean) => void
   setRol: (r: 'ogrenci' | 'ogretmen') => void
   odevEkle: (o: Odev) => void
   odevSil: (id: string) => void
@@ -150,6 +170,8 @@ interface State extends PersistedState {
   checkBadges: (silent?: boolean) => void
   /** gösterilmeyi bekleyen yeni rozetler (kalıcı değil) */
   badgeQueue: string[]
+  /** oyun bitince rakip kaşifin kısa tepkisi (kalıcı değil; sabit cümleler) */
+  tepki: { ad: string; avatar: string; metin: string; seri: number } | null
   popBadge: () => void
   /** son moladan beri geçen saniye (kalıcı değil) */
   sinceBreak: number
@@ -182,6 +204,13 @@ const initial: PersistedState = {
   treasureCount: 0,
   gorevOdul: [],
   arkadaslar: [],
+  gelenIstekler: [],
+  istekGunu: '',
+  istekRed: [],
+  karne: {},
+  galipSeri: 0,
+  enIyiSeri: 0,
+  rovans: [],
   rol: 'ogrenci',
   hesap: null,
   oturum: false,
@@ -212,6 +241,7 @@ export const useGame = create<State>()(
       bildirim: null,
       bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
+      tepki: null,
       sinceBreak: 0,
       veil: null,
       setVeil: (c) => set({ veil: c }),
@@ -278,7 +308,28 @@ export const useGame = create<State>()(
           return { raporlar: { ...st.raporlar, [k]: r }, ogrenciListesi: var_ ? st.ogrenciListesi : [...st.ogrenciListesi, r.ad].slice(0, 60) }
         }),
       raporSil: (k) => set((st) => ({ raporlar: Object.fromEntries(Object.entries(st.raporlar).filter(([a]) => a !== k)) })),
-      arkadasDegistir: (ad, ekle) => set((st) => ({ arkadaslar: ekle ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar.filter((x) => x !== ad) })),
+      arkadasDegistir: (ad, ekle) => set((st) => ({ arkadaslar: ekle ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar.filter((x) => x !== ad), gelenIstekler: st.gelenIstekler.filter((x) => x !== ad) })),
+      istekleriYenile: (adlar, gun) => set((st) => ({ istekGunu: gun, gelenIstekler: [...new Set([...st.gelenIstekler, ...adlar])].filter((x) => !st.arkadaslar.includes(x)).slice(0, 6) })),
+      macSonucu: (kayitlar, genel) =>
+        set((st) => {
+          const karne = { ...st.karne }
+          let rovans = st.rovans
+          for (const [ad, s] of kayitlar) {
+            const k = karne[ad] ?? { g: 0, m: 0, b: 0 }
+            karne[ad] = { ...k, [s]: k[s] + 1 }
+            if (s === 'm' && st.arkadaslar.includes(ad)) rovans = [...rovans.filter((x) => x !== ad), ad].slice(-4)
+            if (s === 'g') rovans = rovans.filter((x) => x !== ad)
+          }
+          const galipSeri = genel === 'g' ? st.galipSeri + 1 : genel === 'm' ? 0 : st.galipSeri
+          return { karne, rovans, galipSeri, enIyiSeri: Math.max(st.enIyiSeri, galipSeri) }
+        }),
+      rovansKapat: (ad) => set((st) => ({ rovans: st.rovans.filter((x) => x !== ad) })),
+      istekYanitla: (ad, kabul) =>
+        set((st) => ({
+          gelenIstekler: st.gelenIstekler.filter((x) => x !== ad),
+          arkadaslar: kabul ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar,
+          istekRed: kabul ? st.istekRed : [...st.istekRed.filter((x) => x !== ad), ad].slice(-12),
+        })),
       gorevOdulAl: (anahtar, cicek) => {
         const st = get()
         if (st.gorevOdul.includes(anahtar)) return
