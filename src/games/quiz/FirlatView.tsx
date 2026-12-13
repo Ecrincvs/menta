@@ -59,9 +59,14 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
   const durumRef = useRef(state)
   durumRef.current = state
 
-  // fizik sabitleri (piksel): tam güçte 45°'de hedef duvarını rahat aşar
+  // fizik sabitleri (piksel): tam güçte 45°'de hedef duvarını rahat aşar.
+  // Dik telefonda alan enine göre yüksektir: hız yalnızca ene bağlı olursa kaşif üst hedefe çıkamaz.
+  // Bu yüzden tam güç, en üst hedefin ortasına (duvarda) rahatça yetecek kadar da olmalıdır:
+  // d uzaklığında H yüksekliğine çıkabilmek için v²/g ≥ H + √(H² + d²).
   const g = boyut.h * 2.0
-  const vmax = Math.sqrt(g * (HEDEF_X - AX) * boyut.w * 2.1)
+  const d = (HEDEF_X - AX) * boyut.w
+  const H = (TAVAN - AY) * boyut.h
+  const vmax = Math.sqrt(g * Math.max(d * 2.1, (H + Math.hypot(H, d)) * 1.12))
   const hiz = useCallback((a: number, p: number) => ({ vx: Math.cos((a * Math.PI) / 180) * vmax * p, vy: Math.sin((a * Math.PI) / 180) * vmax * p }), [vmax])
 
   const firlat = useCallback(() => {
@@ -127,15 +132,20 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
     return () => window.removeEventListener('keydown', tus)
   }, [cozuldu, firlat, ucuyor])
 
-  // sürükleme: çatal noktasından geriye çek → ters yöne fırlar
+  // sürükleme: parmağın bastığı yerden geriye çek → ters yöne fırlar.
+  // Çekme, basılan noktaya göre ölçülür: sapan ekranın sol kenarına yakın olduğundan telefonda
+  // çataldan geriye tam güç için yer kalmıyordu (parmak ekranın dışına çıkıyordu).
+  const basla = useRef<{ x: number; y: number } | null>(null)
   const nisan = (e: React.PointerEvent) => {
     const r = alan.current!.getBoundingClientRect()
-    const dx = AX * r.width - (e.clientX - r.left) // geri çekme vektörü (sağa/yukarı fırlatma yönü)
-    const dy = e.clientY - r.top - (1 - AY) * r.height
+    const b = basla.current
+    if (!b) return
+    const dx = b.x - e.clientX // geri çekme vektörü (sağa/yukarı fırlatma yönü)
+    const dy = e.clientY - b.y
     const uz = Math.hypot(dx, dy)
     if (uz < 8) return
     setAci(Math.max(5, Math.min(80, (Math.atan2(dy, dx) * 180) / Math.PI)))
-    setGuc(Math.max(0.25, Math.min(1, uz / (r.width * 0.2))))
+    setGuc(Math.max(0.25, Math.min(1, uz / Math.max(70, Math.min(r.width * 0.2, r.height * 0.22, 150)))))
   }
 
   // nişan çizgisi: uçuş yolunun ilk bölümü
@@ -171,14 +181,19 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
         onPointerDown={(e) => {
           if (cozuldu || ucuyor) return
           e.currentTarget.setPointerCapture(e.pointerId)
+          basla.current = { x: e.clientX, y: e.clientY }
           setCekiyor(true)
-          nisan(e)
         }}
         onPointerMove={(e) => cekiyor && nisan(e)}
         onPointerUp={() => {
           if (!cekiyor) return
           setCekiyor(false)
+          basla.current = null
           firlat()
+        }}
+        onPointerCancel={() => {
+          setCekiyor(false)
+          basla.current = null
         }}
       >
         {/* bulutlar, tepeler, zemin */}

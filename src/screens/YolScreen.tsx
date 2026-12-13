@@ -89,7 +89,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
       </header>
 
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
         {cfg.ustBaglanti && (
           <motion.button
             whileHover={{ y: -3 }}
@@ -139,21 +139,21 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
                   go(cfg.adaScreen(t.id))
                 }}
                 aria-label={`${t.no}. ${cfg.unit}: ${t.title}, ${p.done} / ${p.total} etkinlik`}
-                className={`relative flex w-[min(560px,100%)] items-center gap-4 rounded-[30px] p-3 pr-5 text-left ${i % 2 ? 'self-end' : 'self-start'}`}
+                className={`relative flex w-[min(560px,100%)] items-center gap-[clamp(10px,3vw,16px)] rounded-[30px] p-3 pr-[clamp(12px,4vw,20px)] text-left ${i % 2 ? 'self-end' : 'self-start'}`}
                 style={{ background: '#fffaf4', boxShadow: isNext ? `0 0 0 4px ${t.color}, 0 14px 26px rgba(90,80,120,0.14)` : '0 12px 22px rgba(90,80,120,0.14)' }}
               >
                 {isNext && <motion.span className="absolute inset-0 rounded-[30px]" animate={{ boxShadow: [`0 0 0 0 ${t.color}66`, `0 0 0 16px ${t.color}00`] }} transition={{ duration: 1.5, repeat: Infinity }} />}
-                <span className="relative grid h-[92px] w-[92px] shrink-0 place-items-center rounded-[26px]" style={{ background: `radial-gradient(circle at 35% 25%, #ffffff88 0%, ${t.color} 50%, ${t.dark} 100%)`, boxShadow: `0 6px 16px rgba(90,80,120,0.12)` }}>
-                  <Obj name={t.icon} size={58} />
+                <span className="relative grid h-[clamp(64px,20vw,92px)] w-[clamp(64px,20vw,92px)] shrink-0 place-items-center rounded-[clamp(20px,6vw,26px)]" style={{ background: `radial-gradient(circle at 35% 25%, #ffffff88 0%, ${t.color} 50%, ${t.dark} 100%)`, boxShadow: `0 6px 16px rgba(90,80,120,0.12)` }}>
+                  <Obj name={t.icon} size={'63%'} />
                   <span className="mk-display absolute -left-2 -top-2 grid h-9 w-9 place-items-center rounded-full border-[3px] border-white text-[18px] text-white" style={{ background: t.dark }}>
                     {t.no}
                   </span>
                 </span>
-                <span className="flex flex-1 flex-col gap-1">
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="text-[12px] font-black uppercase tracking-wider" style={{ color: t.dark }}>
                     {t.no}. {cfg.unit}
                   </span>
-                  <span className="mk-display text-[24px] leading-tight">{t.title}</span>
+                  <span className="mk-display text-[clamp(17px,5.4vw,24px)] leading-tight [overflow-wrap:anywhere]">{t.title}</span>
                   <span className="flex items-center gap-2">
                     <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#ece6f5]">
                       <span className="block h-full rounded-full" style={{ width: `${(p.done / p.total) * 100}%`, background: t.color }} />
@@ -178,12 +178,12 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
                     go({ name: 'mola', oyun: mola })
                   }}
                   aria-label={`Mola oyunu: ${MOLA[mola].ad}`}
-                  className="relative flex items-center gap-3 self-center rounded-full border-[3px] border-[#b9a8ee] bg-white py-1.5 pl-2 pr-6 shadow-[0_5px_0_#cdbff0,0_12px_18px_rgba(70,50,140,0.14)]"
+                  className="relative flex max-w-full items-center gap-3 self-center rounded-full border-[3px] border-[#b9a8ee] bg-white py-1.5 pl-2 pr-6 shadow-[0_5px_0_#cdbff0,0_12px_18px_rgba(70,50,140,0.14)]"
                 >
-                  <span className="mk-display grid h-12 w-12 place-items-center rounded-full bg-[#5b3fd6] text-[16px] tracking-tight text-white">{MOLA[mola].kisa}</span>
-                  <span className="flex flex-col items-start leading-tight">
+                  <span className="mk-display grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#5b3fd6] text-[16px] tracking-tight text-white">{MOLA[mola].kisa}</span>
+                  <span className="flex min-w-0 flex-col items-start text-left leading-tight">
                     <span className="text-[12px] font-black uppercase tracking-wider text-[#5b3fd6]">Mola oyunu</span>
-                    <span className="mk-display text-[20px]">{MOLA[mola].ad} · {MOLA[mola].alt}</span>
+                    <span className="mk-display text-[clamp(16px,4.8vw,20px)]">{MOLA[mola].ad} · {MOLA[mola].alt}</span>
                   </span>
                 </motion.button>
               ),
@@ -254,7 +254,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-6 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-6 md:top-[112px]">
         <div className="mx-auto flex max-w-[1080px] flex-col gap-[clamp(14px,2vw,22px)]">
         <aside className="flex shrink-0 flex-row items-center gap-4">
           <motion.div
@@ -304,7 +304,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   whileTap={!locked ? { scale: 0.96 } : {}}
                   onClick={() => open(g.id, locked)}
                   aria-label={`${k + 1}. ${g.title}${locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
-                  className="relative flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-[24px] p-3 text-center"
+                  className="relative flex min-h-[132px] flex-col items-center justify-start gap-1 rounded-[24px] px-3 pb-3 pt-4 text-center"
                   style={{
                     background: locked ? '#efeaf6' : '#fffaf4',
                     boxShadow: isNext ? `0 0 0 4px ${t.color}` : locked ? '0 4px 0 #d9d4e4' : '0 5px 0 #e7e0f2',
@@ -318,7 +318,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   <span className={locked ? 'grayscale' : ''}>
                     <Obj name={g.icon} size={52} />
                   </span>
-                  <span className="mk-display text-[17px] leading-tight">{g.title}</span>
+                  <span className="mk-display flex min-h-[2.5em] max-w-full items-center text-[17px] leading-tight [overflow-wrap:anywhere]">{g.title}</span>
                   {locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
                   {isDone && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--mk-green)] text-[14px] font-black text-white shadow">✓</span>}
                 </motion.button>

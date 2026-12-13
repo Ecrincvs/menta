@@ -103,7 +103,7 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
       </motion.div>
 
       {/* tema grupları + oyun kartları */}
-      <div className="absolute inset-x-0 bottom-0 top-[150px] z-10 overflow-y-auto px-4 pb-6 sm:left-[230px] sm:right-4 md:top-[112px] lg:left-[260px]">
+      <div className="absolute inset-x-0 bottom-0 top-[150px] z-10 overflow-y-auto overflow-x-hidden px-4 pb-6 sm:left-[230px] sm:right-4 md:top-[112px] lg:left-[260px]">
         <div className="mx-auto flex max-w-[1080px] flex-col gap-4 pt-2">
           {!serbest && g === 1 && subject === 'turkce' && (
             <motion.button
