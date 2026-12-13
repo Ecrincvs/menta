@@ -8,6 +8,7 @@ export function Obj({
   className = '',
   style,
   shadow = true,
+  gri = false,
 }: {
   name: string
   size?: number | string
@@ -15,6 +16,8 @@ export function Obj({
   className?: string
   style?: CSSProperties
   shadow?: boolean
+  /** kilitli/kapalı görünüm: tek bir filtreyle grileştirir (gölge filtresi eklenmez) */
+  gri?: boolean
 }) {
   return (
     <img
@@ -23,8 +26,8 @@ export function Obj({
       width={typeof size === 'number' ? size : undefined}
       height={typeof size === 'number' ? size : undefined}
       draggable={false}
-      className={`${shadow ? 'mk-obj' : ''} ${className}`}
-      style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none', ...style }}
+      className={`${shadow && !gri ? 'mk-obj' : ''} ${className}`}
+      style={{ width: size, height: size, objectFit: 'contain', pointerEvents: 'none', ...(gri ? { filter: 'grayscale(1)', opacity: 0.6 } : null), ...style }}
     />
   )
 }

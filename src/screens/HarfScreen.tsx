@@ -151,7 +151,6 @@ export function HarfScreen({ letter }: { letter: string }) {
                   style={{
                     background: locked ? '#efeaf6' : '#fffaf4',
                     boxShadow: isNext ? `0 0 0 4px ${color}` : locked ? '0 4px 0 #d9d4e4' : '0 5px 0 #e7e0f2',
-                    opacity: locked ? 0.75 : 1,
                   }}
                 >
                   <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#b9b3cc' : color }}>
@@ -160,10 +159,8 @@ export function HarfScreen({ letter }: { letter: string }) {
                   {isNext && (
                     <motion.span className="absolute inset-0 rounded-[24px]" animate={{ boxShadow: [`0 0 0 0 ${color}66`, `0 0 0 14px ${color}00`] }} transition={{ duration: 1.4, repeat: Infinity }} />
                   )}
-                  <span className={locked ? 'grayscale' : ''}>
-                    <Obj name={g.icon} size={54} />
-                  </span>
-                  <span className="mk-display text-[18px] leading-tight">{g.title}</span>
+                  <Obj name={g.icon} size={54} shadow={false} gri={locked} />
+                  <span className={`mk-display text-[18px] leading-tight ${locked ? 'text-[#1b2559]/60' : ''}`}>{g.title}</span>
                   {locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
                   {isDone && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--mk-green)] text-[14px] font-black text-white shadow">✓</span>}
                 </motion.button>
@@ -193,8 +190,8 @@ export function HarfScreen({ letter }: { letter: string }) {
                   transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
                 />
               )}
-              <span className={`relative ${gameOpen ? '' : 'grayscale'}`}>
-                <Obj name={gameOpen ? 'videogame' : 'lock'} size={70} />
+              <span className="relative">
+                <Obj name={gameOpen ? 'videogame' : 'lock'} size={70} shadow={false} gri={!gameOpen} />
               </span>
               <span className="relative flex flex-col items-start">
                 <span className="text-[13px] font-black uppercase tracking-wider opacity-90">Harf Oyunu</span>

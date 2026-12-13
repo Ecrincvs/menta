@@ -264,7 +264,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
             className="relative grid h-[clamp(84px,14vw,120px)] w-[clamp(84px,14vw,120px)] shrink-0 place-items-center rounded-[28px] text-white"
             style={{ background: `radial-gradient(circle at 35% 25%, #ffffff66 0%, ${t.color} 45%, ${t.dark} 100%)`, boxShadow: `0 16px 26px rgba(90,80,120,0.14)`, border: '6px solid #fff' }}
           >
-            <Obj name={t.icon} size={'62%'} />
+            <Obj name={t.icon} size={'62%'} shadow={false} />
             <span className="mk-display absolute left-2.5 top-1.5 text-[clamp(20px,3vw,28px)]" style={{ textShadow: '0 3px 0 rgba(0,0,0,0.2)' }}>
               {t.no}
             </span>
@@ -308,17 +308,15 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   style={{
                     background: locked ? '#efeaf6' : '#fffaf4',
                     boxShadow: isNext ? `0 0 0 4px ${t.color}` : locked ? '0 4px 0 #d9d4e4' : '0 5px 0 #e7e0f2',
-                    opacity: locked ? 0.75 : 1,
                   }}
                 >
                   <span className="mk-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[16px] text-white" style={{ background: locked ? '#b9b3cc' : t.color }}>
                     {k + 1}
                   </span>
                   {isNext && <motion.span className="absolute inset-0 rounded-[24px]" animate={{ boxShadow: [`0 0 0 0 ${t.color}66`, `0 0 0 14px ${t.color}00`] }} transition={{ duration: 1.4, repeat: Infinity }} />}
-                  <span className={locked ? 'grayscale' : ''}>
-                    <Obj name={g.icon} size={52} />
-                  </span>
-                  <span className="mk-display flex min-h-[2.5em] max-w-full items-center text-[17px] leading-tight [overflow-wrap:anywhere]">{g.title}</span>
+                  {/* telefonda iç içe filtre ve saydamlık görseli kaydırıp kaybediyordu: görselde tek filtre, kartta saydamlık yok */}
+                  <Obj name={g.icon} size={52} shadow={false} gri={locked} />
+                  <span className={`mk-display flex min-h-[2.5em] max-w-full items-center text-[17px] leading-tight [overflow-wrap:anywhere] ${locked ? 'text-[#1b2559]/60' : ''}`}>{g.title}</span>
                   {locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
                   {isDone && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--mk-green)] text-[14px] font-black text-white shadow">✓</span>}
                 </motion.button>
@@ -340,8 +338,8 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   className="relative col-span-2 flex min-h-[132px] items-center justify-center gap-4 overflow-hidden rounded-[24px] border-[3px] border-[#f0b25a] p-4 text-left"
                   style={{ background: gamesOpen ? 'linear-gradient(135deg,#fff3d6 0%,#ffe2ad 100%)' : '#ebe7f1', boxShadow: '0 10px 22px rgba(240,160,60,0.22)' }}
                 >
-                  <span className={`relative grid h-[84px] w-[84px] shrink-0 place-items-center rounded-[22px] bg-white/80 ${gamesOpen ? '' : 'grayscale'}`}>
-                    <Obj name={gamesOpen ? (bilgi?.icon ?? game.icon) : 'lock'} size={58} />
+                  <span className="relative grid h-[84px] w-[84px] shrink-0 place-items-center rounded-[22px] bg-white/80">
+                    <Obj name={gamesOpen ? (bilgi?.icon ?? game.icon) : 'lock'} size={58} shadow={false} gri={!gamesOpen} />
                   </span>
                   <span className="relative flex min-w-0 flex-col items-start">
                     <span className="rounded-full bg-[#ff9a2e] px-2.5 py-0.5 text-[12px] font-black uppercase tracking-wider text-white">{bilgi ? `Oyun · ${bilgi.ad}` : 'Oyun'}</span>
