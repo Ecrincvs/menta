@@ -214,9 +214,10 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol, ad) : await girisYap(eposta, sifre, rol)
     if (r.onayGerek && sekme === 'giris') {
       // onaylanmamış hesapla giriş: yeni kod gönderilir, kod ekranı açılır
+      // kod az önce gönderildiyse sunucu yenisini bir dakika bekletir: kod ekranı yine açılır, eski kod geçerlidir
       const g = await onayYenidenGonder(eposta)
       setMesgul(false)
-      return setAdim('kod', g.ok ? 'Hesabın henüz onaylanmamış. E-postana yeni bir kod gönderdik.' : (g.hata ?? ''))
+      return setAdim('kod', g.ok ? 'Hesabın henüz onaylanmamış. E-postana yeni bir kod gönderdik.' : `Hesabın henüz onaylanmamış. ${g.hata ?? ''}`)
     }
     setMesgul(false)
     if (!r.ok) return setNot(r.hata ?? '')

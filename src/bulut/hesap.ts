@@ -37,16 +37,40 @@ export const SITE_ADRESI = ((import.meta.env.VITE_SITE_URL as string | undefined
 /** sunucu hata iletilerini çocuğun/velinin anlayacağı Türkçeye çevirir */
 export function hataYazi(e: unknown): string {
   const m = (e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e)).toLowerCase()
+  // önce sunucunun hata kodu (metinden güvenilir): https://supabase.com/docs/guides/auth/debugging/error-codes
+  const kod = typeof e === 'object' && e && 'code' in e ? String((e as { code: unknown }).code ?? '') : ''
+  const KODLAR: Record<string, string> = {
+    invalid_credentials: 'E-posta ya da şifre yanlış.',
+    email_not_confirmed: 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.',
+    user_already_exists: 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.',
+    email_exists: 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.',
+    weak_password: 'Bu şifre çok zayıf. Harf ve rakam karışık, en az 8 karakterlik bir şifre seç.',
+    same_password: 'Yeni şifren eskisinden farklı olmalı.',
+    otp_expired: 'Kod yanlış ya da süresi dolmuş. Kodu kontrol et ya da “Kodu tekrar gönder”e dokun.',
+    otp_disabled: 'Kodla giriş şu an kapalı. Lütfen bize yaz: dersmenta@gmail.com',
+    over_email_send_rate_limit: 'Kodu az önce gönderdik. E-postana (gereksiz klasörüne de) bak; gelmediyse 1 dakika sonra “Kodu tekrar gönder”e dokun.',
+    over_request_rate_limit: 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.',
+    email_address_invalid: 'E-posta adresi geçerli görünmüyor.',
+    email_address_not_authorized: 'Bu adrese şu an e-posta gönderilemiyor. Lütfen bize yaz: dersmenta@gmail.com',
+    signup_disabled: 'Yeni hesap açma şu an kapalı.',
+    user_not_found: 'Bu e-postayla bir hesap bulunamadı. “Hesap Oluştur” sekmesini kullan.',
+    session_not_found: 'Oturumun sona ermiş. Yeniden giriş yap.',
+  }
+  if (KODLAR[kod]) return KODLAR[kod]
   if (m.includes('invalid login')) return 'E-posta ya da şifre yanlış.'
   if (m.includes('already registered') || m.includes('already been registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.'
-  if (m.includes('not confirmed')) return 'Önce e-postana gelen onay bağlantısına dokunmalısın.'
-  if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'Şifre en az 6 karakter olmalı.'
+  if (m.includes('not confirmed')) return 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.'
+  if (m.includes('password') && m.includes('characters') && m.includes('at least 6')) return 'Şifre en az 6 karakter olmalı.'
+  if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short') || m.includes('should contain'))) return 'Bu şifre çok zayıf. Harf ve rakam karışık, en az 8 karakterlik bir şifre seç.'
   if (m.includes('valid email') || m.includes('invalid email') || m.includes('invalid format')) return 'E-posta adresi geçerli görünmüyor.'
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.'
   if (m.includes('expired') || m.includes('invalid') && (m.includes('otp') || m.includes('token'))) return 'Kod yanlış ya da süresi dolmuş. Kodu kontrol et ya da “Kodu tekrar gönder”e dokun.'
   if (m.includes('sending') && m.includes('email')) return 'Onay e-postası şu an gönderilemedi. Biraz sonra yeniden dene; düzelmezse bize yaz: dersmenta@gmail.com'
   if (m.includes('fetch') || m.includes('network') || m.includes('load failed')) return 'İnternete bağlanılamadı. Bağlantını kontrol et.'
-  return 'İşlem yapılamadı. Biraz sonra yeniden dene.'
+  // tanınmayan hata: nedenini bulabilmek için kısa kodu göster ve konsola yaz
+  console.warn('[hesap] tanınmayan hata', kod, m)
+  const iz = (kod || m.replace(/[^a-z0-9 ]/g, '').trim().split(/\s+/).slice(0, 4).join('_')).slice(0, 40)
+  return `İşlem yapılamadı. Biraz sonra yeniden dene.${iz ? ` (${iz})` : ''}`
 }
 
 /* ---------------------------------------------------------------- eşitleme */
@@ -171,12 +195,12 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
     if (!e.ok) return e
     const b = await al()
     const { data, error } = await b.auth.signInWithPassword({ email: eposta.trim(), password: sifre })
-    if (error && /not confirmed/i.test(error.message)) return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki (ya da gereksiz klasöründeki) onay bağlantısına dokun, sonra yeniden gir.' }
+    if (error && /not confirmed/i.test(error.message)) return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.' }
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     // e-postası onaylanmamış hesap içeri alınmaz
     if (!data.user.email_confirmed_at) {
       await b.auth.signOut()
-      return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki (ya da gereksiz klasöründeki) onay bağlantısına dokun, sonra yeniden gir.' }
+      return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.' }
     }
     // rol kilidi: hesap öğrenciyse öğrenci, öğretmense öğretmen olarak girilir
     const kayitliRol = data.user.user_metadata?.rol ?? yerelRol(eposta)
