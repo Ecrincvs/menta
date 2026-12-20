@@ -35,8 +35,15 @@ Sol menü → **Authentication** → **Sign In / Providers** → **Email**:
   (`src/bulut/hesap.ts` → `donusAdresi`). Adres bu listede yoksa sunucu onu yok sayar ve Site URL'yi kullanır.
   Geliştirirken kendi bilgisayarına dönmesini istersen `.env.local` içine `VITE_SITE_URL=http://localhost:5173/`
   yaz ve bu adresi de listeye ekle.
-- **Email Templates → Confirm signup / Reset password:** bağlantı `{{ .ConfirmationURL }}` olmalı
-  (`{{ .SiteURL }}` ile elle kurulmuş bağlantı yönlendirmeyi atlar).
+
+**Kodla doğrulama (2026-12-20'den beri):** hesap açınca ve şifre unutulunca e-postaya bağlantı değil
+6 haneli **kod** gider; kullanıcı kodu uygulamadaki kod ekranına yazar.
+- **Authentication → Emails → Templates → Confirm signup:** Subject `MentaDers doğrulama kodun: {{ .Token }}`,
+  Message body: `docs/eposta/kayit-kodu.html` dosyasının tamamı.
+- **Reset password:** Subject `MentaDers şifre yenileme kodun: {{ .Token }}`, body: `docs/eposta/sifre-kodu.html`.
+- **Authentication → Sign In / Providers → Email:** "Email OTP Expiration" `600` (10 dakika, şablondaki yazıyla aynı),
+  "Email OTP Length" `6`.
+- Şablon görselleri sitede durur (`public/assets/eposta/`, `public/simge/`); site yayında olmalı.
 
 ## 4. Anahtarları uygulamaya tanıt
 Sol menü → **Project Settings → API** sayfasındaki iki değeri proje klasöründeki `.env.local`

@@ -31,3 +31,6 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 ## Yazı tipleri (paket içinde)
 - **Baloo 2** — Ek Type; SIL Open Font License 1.1; kaynak: npm `@fontsource/baloo-2`
 - **Nunito** — Vernon Adams ve Nunito Project yazarları; SIL Open Font License 1.1; kaynak: npm `@fontsource/nunito`
+
+## E-posta görselleri (`public/assets/eposta/`)
+- `findik-zarf.jpg`, `cayir.jpg` — proje sahibinin Google Gemini ile ürettiği doğrulama e-postası tasarımından (2026-12-20) kesildi; projeye ait özgün maskot Fındık. Kayıt ve şifre yenileme e-posta şablonlarında kullanılır (`docs/eposta/`).

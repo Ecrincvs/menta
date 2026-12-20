@@ -11,7 +11,7 @@ import { GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { bulutVar, girisYap, kayitOl, onayYenidenGonder, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { bulutVar, girisYap, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
 
@@ -48,6 +48,62 @@ function Girdi({ ikon, olcek, children }: { ikon: string; olcek: number; childre
   )
 }
 
+/** 6 haneli kod girişi: görünür 6 kutu + üstünde tek (saydam) alan; yapıştırma ve telefonun "koddan doldur" önerisi çalışır */
+function KodKutusu({ deger, degis, olcek, onTamam }: { deger: string; degis: (k: string) => void; olcek: number; onTamam?: (k: string) => void }) {
+  const [odak, setOdak] = useState(false)
+  const f = (n: number) => n * olcek
+  return (
+    <div className="relative mx-auto flex justify-center" style={{ gap: f(8), width: '100%' }}>
+      {Array.from({ length: 6 }, (_, i) => {
+        const aktif = odak && (i === deger.length || (deger.length === 6 && i === 5))
+        return (
+          <span key={i} aria-hidden className="mk-display grid place-items-center bg-white transition" style={{ width: `min(${f(46)}px, 14.5%)`, aspectRatio: '46 / 56', borderRadius: f(14), fontSize: f(26), border: `2.5px solid ${aktif ? MOR : deger[i] ? '#9d88ec' : '#d5d0ea'}`, boxShadow: aktif ? '0 0 0 4px rgba(106,79,216,0.18)' : `0 ${f(4)}px 0 #ebe6fb`, color: INK }}>
+            {deger[i] ?? ''}
+          </span>
+        )
+      })}
+      <input
+        value={deger}
+        onChange={(e) => {
+          const k = kodTemizle(e.target.value).slice(0, 6)
+          degis(k)
+          if (k.length === 6) onTamam?.(k)
+        }}
+        onFocus={() => setOdak(true)}
+        onBlur={() => setOdak(false)}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        aria-label="E-postana gelen 6 haneli kod"
+        autoFocus
+        className="absolute inset-0 h-full w-full cursor-text opacity-0"
+        style={{ fontSize: 16 /* iOS yakınlaştırmasın */ }}
+      />
+    </div>
+  )
+}
+
+/* bekleyen kod adımı: sayfa yenilense ya da e-postadaki düğmeyle yeniden açılsa da kod ekranı geri gelir */
+type Adim = 'form' | 'kod' | 'unuttum' | 'yeniSifre'
+const BEKLEYEN = 'mk-kod-bekleyen'
+type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; t: number }
+function bekleyenOku(): Bekleyen | null {
+  try {
+    const b = JSON.parse(localStorage.getItem(BEKLEYEN) ?? 'null') as Bekleyen | null
+    return b && Date.now() - b.t < 60 * 60 * 1000 ? b : null
+  } catch {
+    return null
+  }
+}
+function bekleyenYaz(b: Bekleyen | null) {
+  try {
+    if (b) localStorage.setItem(BEKLEYEN, JSON.stringify(b))
+    else localStorage.removeItem(BEKLEYEN)
+  } catch {
+    /* depolama kapalı */
+  }
+}
+const BEKLEME_SN = 45
+
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 function Kart({ olcek = 1 }: { olcek?: number }) {
   const go = useGame((s) => s.go)
@@ -57,15 +113,36 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const [gizlilik, setGizlilik] = useState(false)
   const setRol = useGame((s) => s.setRol)
   const [sekme, setSekme] = useState<'giris' | 'yeni'>('giris')
-  const [ad, setAd] = useState('')
-  const [eposta, setEposta] = useState('')
+  const ilk = bulutVar ? bekleyenOku() : null
+  const [adim, setAdimHam] = useState<Adim>(ilk?.adim ?? 'form')
+  const [kod, setKod] = useState('')
+  /** son kod gönderimi: "Kodu tekrar gönder" kısa süre kilitli kalır */
+  const [gonderim, setGonderim] = useState(() => (ilk ? ilk.t : 0))
+  const [simdi, setSimdi] = useState(() => Date.now())
+  const [ad, setAd] = useState(ilk?.ad ?? '')
+  const [eposta, setEposta] = useState(ilk?.eposta ?? '')
   const [sifre, setSifre] = useState('')
   const [goster, setGoster] = useState(false)
   const [hatirla, setHatirla] = useState(true)
   const [not, setNot] = useState(() => { const s = useGame.getState().screen; return s.name === 'giris' ? (s.bilgi ?? '') : '' })
   const [mesgul, setMesgul] = useState(false)
-  /** onay e-postası beklenen adres: "yeniden gönder" düğmesi görünür */
-  const [onayBekliyor, setOnayBekliyor] = useState(false)
+  const kalan = Math.max(0, BEKLEME_SN - Math.floor((simdi - gonderim) / 1000))
+  useEffect(() => {
+    if (adim === 'form' || adim === 'unuttum' || kalan === 0) return
+    const t = setInterval(() => setSimdi(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [adim, kalan])
+  const setAdim = (a: Adim, bilgi = '') => {
+    setAdimHam(a)
+    setKod('')
+    setNot(bilgi)
+    if (a === 'kod' || a === 'yeniSifre') {
+      const t = Date.now()
+      setGonderim(t)
+      setSimdi(t)
+      bekleyenYaz({ eposta: eposta.trim(), adim: a, ad: ad.trim() || undefined, t })
+    } else bekleyenYaz(null)
+  }
   /** şifre yenileme bağlantısıyla gelindi: yalnızca yeni şifre sorulur */
   const sifreYenile = useGame((s) => s.screen.name === 'giris' && s.screen.sifre === true)
   const f = (n: number) => n * olcek
@@ -120,31 +197,143 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     setMesgul(true)
     setNot('')
     const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol, ad) : await girisYap(eposta, sifre, rol)
-    setMesgul(false)
-    setOnayBekliyor(!!r.onayGerek)
-    if (!r.ok) return setNot(r.hata ?? '')
-    if (r.onayGerek) {
-      setSekme('giris')
-      return setNot('Hesabın açıldı. E-postana gelen onay bağlantısına dokun (gelmediyse gereksiz klasörüne bak), sonra “Giriş Yap” ile gir.')
+    if (r.onayGerek && sekme === 'giris') {
+      // onaylanmamış hesapla giriş: yeni kod gönderilir, kod ekranı açılır
+      const g = await onayYenidenGonder(eposta)
+      setMesgul(false)
+      return setAdim('kod', g.ok ? 'Hesabın henüz onaylanmamış. E-postana yeni bir kod gönderdik.' : (g.hata ?? ''))
     }
+    setMesgul(false)
+    if (!r.ok) return setNot(r.hata ?? '')
+    if (r.onayGerek) return setAdim('kod')
     devam(sekme === 'yeni' ? ad.trim() : undefined)
   }
+  /** kayıt kodunu doğrular (6 hane dolunca kendiliğinden de çağrılır) */
+  const kodDogrula = async (k = kod) => {
+    if (mesgul) return
+    if (kodTemizle(k).length < 6) return setNot('E-postana gelen 6 haneli kodu yaz.')
+    setMesgul(true)
+    setNot('')
+    const r = await kodlaOnayla(eposta, k, rol)
+    setMesgul(false)
+    if (!r.ok) {
+      setKod('')
+      return setNot(r.hata ?? '')
+    }
+    bekleyenYaz(null)
+    devam(ad.trim() || undefined)
+  }
+  /** şifremi unuttum: kod gönder */
   const unuttum = async () => {
     sfx('tap')
     if (!bulutVar) return setNot('Şifre yenileme henüz bağlı değil.')
-    if (!epostaDenetle(eposta).ok) return setNot('Önce e-posta adresini yaz, sonra “Şifremi unuttum”a dokun.')
-    const r = await sifreSifirla(eposta)
-    setNot(r.ok ? 'Şifre yenileme bağlantısı e-postana gönderildi.' : (r.hata ?? ''))
-  }
-  const onayGonder = async () => {
-    sfx('tap')
+    if (adim === 'form') return setAdim('unuttum')
+    const e = epostaDenetle(eposta)
+    if (!e.ok) return setNot(e.hata)
     if (mesgul) return
     setMesgul(true)
-    const r = await onayYenidenGonder(eposta)
+    const r = await sifreSifirla(eposta)
     setMesgul(false)
-    setNot(r.ok ? 'Onay e-postası yeniden gönderildi. Gelen kutuna ve gereksiz klasörüne bak.' : (r.hata ?? ''))
+    if (!r.ok) return setNot(r.hata ?? '')
+    setSifre('')
+    setAdim('yeniSifre')
+  }
+  /** kod + yeni şifre */
+  const sifreKaydet = async () => {
+    if (mesgul) return
+    if (kodTemizle(kod).length < 6) return setNot('E-postana gelen 6 haneli kodu yaz.')
+    const s = sifreDenetle(sifre, eposta)
+    if (!s.ok) return setNot(s.hata)
+    setMesgul(true)
+    setNot('')
+    const r = await sifreKoduyla(eposta, kod, sifre, rol)
+    setMesgul(false)
+    if (!r.ok) return setNot(r.hata ?? '')
+    bekleyenYaz(null)
+    devam()
+  }
+  const tekrarGonder = async () => {
+    sfx('tap')
+    if (mesgul || kalan > 0) return
+    setMesgul(true)
+    const r = adim === 'yeniSifre' ? await sifreSifirla(eposta) : await onayYenidenGonder(eposta)
+    setMesgul(false)
+    if (!r.ok) return setNot(r.hata ?? '')
+    setAdim(adim, 'Yeni kod gönderildi. Gelen kutuna ve gereksiz klasörüne bak.')
   }
   const giris = 'min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-[#5d6088]'
+  const notKutusu = not && (
+    <p role="status" className="rounded-[12px] bg-[#f1edfb] px-3 py-2 text-center font-semibold" style={{ fontSize: f(13), color: INK }}>
+      {not}
+    </p>
+  )
+  const anaDugme = (yazi: string) => (
+    <button type="submit" disabled={mesgul} className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985] disabled:opacity-60" style={{ height: f(46), borderRadius: f(23), fontSize: f(16.5), background: MOR }}>
+      {mesgul ? 'Bekle…' : yazi}
+    </button>
+  )
+  const sifreAlani = (yer: string) => (
+    <Girdi ikon={D.kilit} olcek={olcek}>
+      <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={yer} aria-label={yer} autoComplete="new-password" className={giris} />
+      <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
+        <Ikon d={D.goz} boy={f(21)} renk="#4a4d78" kalin={1.8} />
+      </button>
+    </Girdi>
+  )
+
+  /* kod adımları: kayıt kodu · şifremi unuttum (e-posta) · kod + yeni şifre */
+  if (adim !== 'form' && !sifreYenile)
+    return (
+      <section className="flex w-full flex-col bg-white/90 text-center shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(26)}px ${f(26)}px`, color: INK }} aria-label={adim === 'kod' ? 'E-posta doğrulama' : 'Şifre yenileme'}>
+        <span aria-hidden className="mx-auto grid place-items-center rounded-full bg-[#f1edfb]" style={{ width: f(58), height: f(58), marginBottom: f(10) }}>
+          <Ikon d={adim === 'kod' ? D.posta : D.kilit} boy={f(30)} />
+        </span>
+        <h2 className="mk-display leading-tight" style={{ fontSize: f(24) }}>
+          {adim === 'kod' ? 'E-postanı kontrol et' : adim === 'unuttum' ? 'Şifreni mi unuttun?' : 'Yeni şifreni belirle'} <span aria-hidden>{adim === 'kod' ? '📬' : '🔐'}</span>
+        </h2>
+        <p className="font-medium" style={{ fontSize: f(14.5), lineHeight: 1.45, marginTop: f(6), marginBottom: f(18), color: SOFT }}>
+          {adim === 'unuttum' ? (
+            'E-posta adresini yaz, sana 6 haneli bir kod gönderelim.'
+          ) : (
+            <>
+              <b className="break-all" style={{ color: INK }}>{eposta}</b> adresine 6 haneli bir kod gönderdik. {adim === 'kod' ? 'Kodu aşağıya yaz.' : 'Kodu ve yeni şifreni yaz.'}
+            </>
+          )}
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            void (adim === 'kod' ? kodDogrula() : adim === 'unuttum' ? unuttum() : sifreKaydet())
+          }}
+          className="flex flex-col"
+          style={{ gap: f(14) }}
+        >
+          {adim === 'unuttum' ? (
+            <Girdi ikon={D.posta} olcek={olcek}>
+              <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="email" autoFocus className={giris} />
+            </Girdi>
+          ) : (
+            <KodKutusu deger={kod} degis={setKod} olcek={olcek} onTamam={adim === 'kod' ? (k) => void kodDogrula(k) : undefined} />
+          )}
+          {adim === 'yeniSifre' && sifreAlani('Yeni şifren')}
+          {adim !== 'unuttum' && (
+            <p className="mx-auto w-max rounded-full bg-[#f1edfb] font-medium" style={{ fontSize: f(13), padding: `${f(5)}px ${f(14)}px`, color: INK }}>
+              ⏱ Kod <b>10 dakika</b> geçerlidir · Gereksiz klasörüne de bak
+            </p>
+          )}
+          {anaDugme(adim === 'kod' ? 'Kodu Doğrula' : adim === 'unuttum' ? 'Kod Gönder' : 'Şifreyi Kaydet')}
+          {notKutusu}
+          {adim !== 'unuttum' && (
+            <button type="button" onClick={() => void tekrarGonder()} disabled={mesgul || kalan > 0} className="mx-auto font-semibold disabled:opacity-60" style={{ fontSize: f(14.5), color: MOR, minHeight: 36 }}>
+              {kalan > 0 ? `Kodu tekrar gönder (${kalan} sn)` : 'Kodu tekrar gönder'}
+            </button>
+          )}
+          <button type="button" onClick={() => { sfx('tap'); setAdim('form') }} className="mx-auto font-semibold underline" style={{ fontSize: f(13), color: SOFT, minHeight: 32 }}>
+            {adim === 'kod' ? 'E-postayı değiştir / geri dön' : 'Girişe geri dön'}
+          </button>
+        </form>
+      </section>
+    )
 
   return (
     <section className="flex w-full flex-col bg-white/90 shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(30)}px ${f(30)}px`, color: INK }} aria-label={sekme === 'giris' ? 'Giriş yap' : 'Hesap oluştur'}>
@@ -195,16 +384,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
         <button type="submit" disabled={mesgul} className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985] disabled:opacity-60" style={{ height: f(43), borderRadius: f(22), fontSize: f(16.5), background: MOR, marginTop: f(4) }}>
           {mesgul ? 'Bekle…' : sifreYenile ? 'Şifreyi Kaydet' : sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}
         </button>
-        {not && (
-          <p role="status" className="rounded-[12px] bg-[#f1edfb] px-3 py-2 text-center font-semibold" style={{ fontSize: f(13), color: INK }}>
-            {not}
-          </p>
-        )}
-        {bulutVar && !sifreYenile && (onayBekliyor || /onay/i.test(not)) && (
-          <button type="button" onClick={() => void onayGonder()} disabled={mesgul} className="mx-auto font-semibold underline disabled:opacity-60" style={{ fontSize: f(13.5), color: MOR }}>
-            Onay e-postasını yeniden gönder
-          </button>
-        )}
+        {notKutusu}
         {/* hesap açmadan önce okunabilsin */}
         <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
           Gizlilik ve KVKK

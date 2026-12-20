@@ -43,6 +43,7 @@ export function hataYazi(e: unknown): string {
   if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'Şifre en az 6 karakter olmalı.'
   if (m.includes('valid email') || m.includes('invalid email') || m.includes('invalid format')) return 'E-posta adresi geçerli görünmüyor.'
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.'
+  if (m.includes('expired') || m.includes('invalid') && (m.includes('otp') || m.includes('token'))) return 'Kod yanlış ya da süresi dolmuş. Kodu kontrol et ya da “Kodu tekrar gönder”e dokun.'
   if (m.includes('sending') && m.includes('email')) return 'Onay e-postası şu an gönderilemedi. Biraz sonra yeniden dene; düzelmezse bize yaz: dersmenta@gmail.com'
   if (m.includes('fetch') || m.includes('network') || m.includes('load failed')) return 'İnternete bağlanılamadı. Bağlantını kontrol et.'
   return 'İşlem yapılamadı. Biraz sonra yeniden dene.'
@@ -210,6 +211,56 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd =
     await esitle(data.user.id)
     useGame.setState({ rol })
     return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** kod girişi: yalnızca rakamlar (kopyalarken gelen boşluk/tire atılır) */
+export const kodTemizle = (k: string) => k.replace(/\D/g, '').slice(0, 8)
+
+/** girişten sonra ortak adımlar: rol kilidi + bulut eşitleme */
+async function girisiTamamla(b: SupabaseClient, eposta: string, rol: Rol, user: { id: string; user_metadata?: Record<string, unknown> }): Promise<Sonuc> {
+  const kayitliRol = (user.user_metadata?.rol as Rol | undefined) ?? yerelRol(eposta)
+  const d = rolDenetle(eposta, kayitliRol, rol)
+  if (!d.ok) {
+    await b.auth.signOut()
+    return { ok: false, hata: d.hata }
+  }
+  if (!serbestMi(eposta) && user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } })
+  yerelRolYaz(eposta, rol)
+  await esitle(user.id, user.user_metadata?.takma_ad as string | undefined)
+  useGame.setState({ rol })
+  return { ok: true }
+}
+
+/** e-postaya gelen 6 haneli kodla hesabı onaylar ve içeri alır */
+export async function kodlaOnayla(eposta: string, kod: string, rol: Rol): Promise<Sonuc> {
+  try {
+    const token = kodTemizle(kod)
+    if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }
+    const b = await al()
+    const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'email' })
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
+    return await girisiTamamla(b, eposta, rol, data.user)
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** şifremi unuttum: kodu doğrular, yeni şifreyi kaydeder ve içeri alır */
+export async function sifreKoduyla(eposta: string, kod: string, yeniSifre: string, rol: Rol): Promise<Sonuc> {
+  try {
+    const token = kodTemizle(kod)
+    if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }
+    const s = sifreDenetle(yeniSifre, eposta)
+    if (!s.ok) return s
+    const b = await al()
+    const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'recovery' })
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
+    const g = await b.auth.updateUser({ password: yeniSifre })
+    if (g.error) return { ok: false, hata: /same|different/i.test(g.error.message) ? 'Yeni şifren eskisinden farklı olmalı.' : hataYazi(g.error) }
+    return await girisiTamamla(b, eposta, rol, data.user)
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }

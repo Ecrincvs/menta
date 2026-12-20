@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+  Supabase → Authentication → Emails → Templates → "Reset password"
+  Subject: MentaDers şifre yenileme kodun: {{ .Token }}
+  Bu dosyanın TAMAMINI "Message body" kutusuna yapıştır. {{ .Token }} kodu Supabase doldurur.
+  Görseller mentaders.com üzerinden yüklenir (public/assets/eposta/).
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>MentaDers şifre yenileme kodu</title>
+<style>
+  @media only screen and (max-width: 520px) {
+    .kart { padding: 22px 18px 20px !important; border-radius: 22px !important; }
+    .baslik { font-size: 22px !important; line-height: 28px !important; }
+    .metin { font-size: 15px !important; }
+    .kod { font-size: 32px !important; letter-spacing: 8px !important; padding: 14px 10px 14px 18px !important; }
+    .dugme { font-size: 16px !important; padding: 14px 18px !important; }
+    .logo-yazi { font-size: 26px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#bfe1f8;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Şifre yenileme kodun: {{ .Token }} · 10 dakika geçerlidir.</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#bfe1f8;background-image:linear-gradient(180deg,#bce0fa 0%,#e3effa 55%,#eef4df 100%);">
+  <tr>
+    <td align="center" style="padding:28px 12px 0;">
+      <!-- logo -->
+      <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+        <tr>
+          <td style="padding-right:12px;" valign="middle">
+            <img src="https://mentaders.com/simge/simge-192.png" width="60" height="60" alt="" style="display:block;border:0;border-radius:16px;box-shadow:0 6px 16px rgba(80,60,150,0.18);">
+          </td>
+          <td valign="middle" style="font-family:'Trebuchet MS',Arial,sans-serif;">
+            <div class="logo-yazi" style="font-size:30px;line-height:32px;font-weight:bold;color:#1f1a4d;">Menta<span style="color:#6a4fd8;">Ders</span></div>
+            <div style="font-size:14px;line-height:20px;color:#3f416e;">Öğrenirken eğlen! ✨</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="padding:22px 12px 0;">
+      <!-- kart -->
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;">
+        <tr>
+          <td class="kart" align="center" style="background:#f5f8fd;border-radius:28px;padding:30px 34px 26px;box-shadow:0 18px 40px rgba(80,60,150,0.14);font-family:'Trebuchet MS',Arial,sans-serif;color:#1f1a4d;">
+            <img src="https://mentaders.com/assets/eposta/findik-zarf.jpg" width="330" alt="Fındık elinde bir zarfla sevinçle el sallıyor" style="display:block;width:100%;max-width:330px;height:auto;border:0;margin:0 auto 14px;">
+            <div class="baslik" style="font-size:26px;line-height:32px;font-weight:bold;margin:0 0 10px;">Şifre Yenileme Kodu<br>Şifreni birlikte yenileyelim! 🔐</div>
+            <div class="metin" style="font-size:16px;line-height:23px;color:#3f416e;margin:0 0 20px;">Şifreni unuttun mu? Sorun değil! Aşağıdaki kodu uygulamadaki “Şifremi unuttum” ekranına yaz, sonra yeni şifreni belirle:</div>
+            <!-- kod: tek parça; telefonda uzun basınca tamamı kopyalanır -->
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+              <tr>
+                <td class="kod" style="background:#ffffff;border:2.5px solid #6a4fd8;border-radius:18px;padding:14px 16px 14px 28px;font-family:'Courier New',Consolas,monospace;font-size:40px;line-height:44px;font-weight:bold;letter-spacing:14px;color:#1f1a4d;box-shadow:0 6px 0 #e4ddfb;">{{ .Token }}</td>
+              </tr>
+            </table>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin:20px auto 8px;">
+              <tr>
+                <td style="background:#ebe6fb;border-radius:999px;padding:8px 18px;font-size:14px;color:#1f1a4d;">⏱ Bu kod <b>10 dakika</b> geçerlidir.</td>
+              </tr>
+            </table>
+            <div class="metin" style="font-size:15px;line-height:22px;color:#3f416e;margin:0 0 20px;">Lütfen bu kodu başkalarıyla paylaşma.</div>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td align="center">
+                  <a class="dugme" href="https://mentaders.com/" style="display:block;background:#6a4fd8;color:#ffffff;text-decoration:none;font-weight:bold;font-size:18px;line-height:22px;padding:15px 20px;border-radius:999px;box-shadow:0 8px 18px rgba(106,79,216,0.35);">🔑 MentaDers’i Aç ve Kodu Gir</a>
+                </td>
+              </tr>
+            </table>
+            <div style="font-size:14px;line-height:20px;color:#6a4fd8;margin:14px 0 0;">Kod gelmediyse ya da süresi dolduysa kod ekranındaki <b>“Kodu tekrar gönder”</b>e dokun.</div>
+            <div style="border-top:1.5px solid #ddd6f5;margin:22px 0 14px;font-size:0;line-height:0;">&nbsp;</div>
+            <div style="font-size:13px;line-height:19px;color:#3f416e;">Şifre yenilemeyi sen istemediysen bu e-postayı silebilirsin; şifren değişmez.</div>
+            <div style="font-size:13px;line-height:19px;color:#3f416e;margin-top:4px;"><a href="https://mentaders.com/" style="color:#6a4fd8;text-decoration:none;">mentaders.com</a> • Öğrenmenin En Eğlenceli Hali 🎒</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" style="padding:18px 0 0;line-height:0;font-size:0;">
+      <img src="https://mentaders.com/assets/eposta/cayir.jpg" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+    </td>
+  </tr>
+</table>
+</body>
+</html>

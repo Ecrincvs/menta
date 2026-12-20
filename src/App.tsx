@@ -104,7 +104,7 @@ export default function App() {
       const st = useGame.getState()
       if (d === 'sifre') sifre()
       else if (d === 'gecersiz')
-        useGame.setState({ screen: { name: 'giris', bilgi: 'Bu e-posta bağlantısının süresi dolmuş ya da daha önce kullanılmış. Hesabın onaylandıysa giriş yap; onaylanmadıysa e-postanı yazıp “Onay e-postasını yeniden gönder”e dokun.' }, history: [] })
+        useGame.setState({ screen: { name: 'giris', bilgi: 'Bu e-posta bağlantısının süresi dolmuş ya da daha önce kullanılmış. Giriş yap; hesabın onaylanmadıysa sana yeni bir kod göndereceğiz.' }, history: [] })
       // bulut açıkken oturum sunucuda bitmişse (süresi dolmuş, başka yerden çıkılmış) yeniden giriş istenir
       else if (d === 'yok' && bulutVar && st.oturum) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
       else if (d === 'acik') {
