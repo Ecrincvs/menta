@@ -220,8 +220,10 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd =
 export const kodTemizle = (k: string) => k.replace(/\D/g, '').slice(0, 8)
 
 /** girişten sonra ortak adımlar: rol kilidi + bulut eşitleme */
-async function girisiTamamla(b: SupabaseClient, eposta: string, rol: Rol, user: { id: string; user_metadata?: Record<string, unknown> }): Promise<Sonuc> {
+/** rol null: e-postadaki düğmeyle gelindi, rol seçilmedi → hesabın kendi rolü kullanılır */
+async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | null, user: { id: string; user_metadata?: Record<string, unknown> }): Promise<Sonuc> {
   const kayitliRol = (user.user_metadata?.rol as Rol | undefined) ?? yerelRol(eposta)
+  const rol: Rol = secilen ?? kayitliRol ?? useGame.getState().rol
   const d = rolDenetle(eposta, kayitliRol, rol)
   if (!d.ok) {
     await b.auth.signOut()
@@ -235,7 +237,7 @@ async function girisiTamamla(b: SupabaseClient, eposta: string, rol: Rol, user: 
 }
 
 /** e-postaya gelen 6 haneli kodla hesabı onaylar ve içeri alır */
-export async function kodlaOnayla(eposta: string, kod: string, rol: Rol): Promise<Sonuc> {
+export async function kodlaOnayla(eposta: string, kod: string, rol: Rol | null): Promise<Sonuc> {
   try {
     const token = kodTemizle(kod)
     if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }
@@ -249,7 +251,7 @@ export async function kodlaOnayla(eposta: string, kod: string, rol: Rol): Promis
 }
 
 /** şifremi unuttum: kodu doğrular, yeni şifreyi kaydeder ve içeri alır */
-export async function sifreKoduyla(eposta: string, kod: string, yeniSifre: string, rol: Rol): Promise<Sonuc> {
+export async function sifreKoduyla(eposta: string, kod: string, yeniSifre: string, rol: Rol | null): Promise<Sonuc> {
   try {
     const token = kodTemizle(kod)
     if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }

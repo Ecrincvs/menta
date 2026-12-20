@@ -85,7 +85,22 @@ function KodKutusu({ deger, degis, olcek, onTamam }: { deger: string; degis: (k:
 /* bekleyen kod adımı: sayfa yenilense ya da e-postadaki düğmeyle yeniden açılsa da kod ekranı geri gelir */
 type Adim = 'form' | 'kod' | 'unuttum' | 'yeniSifre'
 const BEKLEYEN = 'mk-kod-bekleyen'
-type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; t: number }
+type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; t: number; /** e-postadaki düğmeden gelen kod */ kod?: string }
+/**
+ * E-postadaki düğme: mentaders.com/?t=kayit|sifre&e=<e-posta>&otp=<kod>. E-posta başka bir tarayıcıda
+ * (telefonun Gmail uygulaması gibi) açılsa da kod ekranı dolu gelir. Adres hemen temizlenir.
+ */
+function linktenOku(): Bekleyen | null {
+  const q = new URLSearchParams(location.search)
+  const t = q.get('t')
+  const e = (q.get('e') ?? '').replace(/ /g, '+').trim() // "+" içeren adresler sorgu dizisinde boşluğa döner
+  const kod = (q.get('otp') ?? '').replace(/\D/g, '')
+  if ((t !== 'kayit' && t !== 'sifre') || !e.includes('@') || kod.length < 6) return null
+  history.replaceState(null, '', location.pathname)
+  const b: Bekleyen = { eposta: e, adim: t === 'kayit' ? 'kod' : 'yeniSifre', t: Date.now(), kod }
+  bekleyenYaz({ ...b, kod: undefined })
+  return b
+}
 function bekleyenOku(): Bekleyen | null {
   try {
     const b = JSON.parse(localStorage.getItem(BEKLEYEN) ?? 'null') as Bekleyen | null
@@ -113,9 +128,9 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const [gizlilik, setGizlilik] = useState(false)
   const setRol = useGame((s) => s.setRol)
   const [sekme, setSekme] = useState<'giris' | 'yeni'>('giris')
-  const ilk = bulutVar ? bekleyenOku() : null
+  const [ilk] = useState(() => (bulutVar ? (linktenOku() ?? bekleyenOku()) : null))
   const [adim, setAdimHam] = useState<Adim>(ilk?.adim ?? 'form')
-  const [kod, setKod] = useState('')
+  const [kod, setKod] = useState(ilk?.kod ?? '')
   /** son kod gönderimi: "Kodu tekrar gönder" kısa süre kilitli kalır */
   const [gonderim, setGonderim] = useState(() => (ilk ? ilk.t : 0))
   const [simdi, setSimdi] = useState(() => Date.now())
@@ -214,7 +229,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (kodTemizle(k).length < 6) return setNot('E-postana gelen 6 haneli kodu yaz.')
     setMesgul(true)
     setNot('')
-    const r = await kodlaOnayla(eposta, k, rol)
+    const r = await kodlaOnayla(eposta, k, null)
     setMesgul(false)
     if (!r.ok) {
       setKod('')
@@ -223,6 +238,12 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     bekleyenYaz(null)
     devam(ad.trim() || undefined)
   }
+  // e-postadaki "Kodu Doğrula" düğmesiyle gelindi: kod dolu, kendiliğinden doğrulanır
+  useEffect(() => {
+    if (ilk?.kod && ilk.adim === 'kod') void kodDogrula(ilk.kod)
+    // yalnızca açılışta bir kez
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   /** şifremi unuttum: kod gönder */
   const unuttum = async () => {
     sfx('tap')
@@ -246,7 +267,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (!s.ok) return setNot(s.hata)
     setMesgul(true)
     setNot('')
-    const r = await sifreKoduyla(eposta, kod, sifre, rol)
+    const r = await sifreKoduyla(eposta, kod, sifre, null)
     setMesgul(false)
     if (!r.ok) return setNot(r.hata ?? '')
     bekleyenYaz(null)
