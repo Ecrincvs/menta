@@ -27,9 +27,12 @@ export const bulutIstemci = al
 export interface Sonuc {
   ok: boolean
   hata?: string
-  /** hesap açıldı ama e-postadaki onay bağlantısına dokunulmalı */
+  /** hesap açıldı (ya da açık) ama e-postadaki onay bağlantısına dokunulmalı */
   onayGerek?: boolean
 }
+
+/** sitenin herkese açık adresi: e-postadaki bağlantılar buraya döner (.env içinde VITE_SITE_URL ile değiştirilebilir) */
+export const SITE_ADRESI = ((import.meta.env.VITE_SITE_URL as string | undefined) || 'https://mentaders.com/').replace(/\/?$/, '/')
 
 /** sunucu hata iletilerini çocuğun/velinin anlayacağı Türkçeye çevirir */
 export function hataYazi(e: unknown): string {
@@ -40,6 +43,7 @@ export function hataYazi(e: unknown): string {
   if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short'))) return 'Şifre en az 6 karakter olmalı.'
   if (m.includes('valid email') || m.includes('invalid email') || m.includes('invalid format')) return 'E-posta adresi geçerli görünmüyor.'
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.'
+  if (m.includes('sending') && m.includes('email')) return 'Onay e-postası şu an gönderilemedi. Biraz sonra yeniden dene; düzelmezse bize yaz: dersmenta@gmail.com'
   if (m.includes('fetch') || m.includes('network') || m.includes('load failed')) return 'İnternete bağlanılamadı. Bağlantını kontrol et.'
   return 'İşlem yapılamadı. Biraz sonra yeniden dene.'
 }
@@ -111,7 +115,7 @@ async function yenilikVarMi(): Promise<void> {
  * Girişten sonra: hesabın buluttaki kaydı varsa bu cihaza yüklenir. Yoksa (yeni hesap) bu cihazdaki
  * hesapsız ilerleme hesaba aktarılır; cihazdaki ilerleme BAŞKA bir hesaba aitse sıfırdan başlanır.
  */
-async function esitle(uid: string): Promise<void> {
+async function esitle(uid: string, takmaAd?: string): Promise<void> {
   aktif = null
   sonGuncel = null
   const st = useGame.getState()
@@ -122,6 +126,8 @@ async function esitle(uid: string): Promise<void> {
       useGame.setState({ rol })
     }
     useGame.setState({ hesap: uid })
+    // kayıtta yazılan takma ad (onay bağlantısıyla dönüldüğünde form artık yoktur)
+    if (takmaAd) useGame.getState().setNickname(takmaAd)
     sonGonderilen = ''
   }
   aktif = uid
@@ -143,9 +149,20 @@ async function esitle(uid: string): Promise<void> {
 }
 
 /* ---------------------------------------------------------------- hesap işlemleri */
-/** onay ve şifre yenileme e-postalarındaki bağlantının döneceği adres.
- *  Telefon uygulamasında (Capacitor) sayfa adresi "localhost"tur; bağlantı oraya dönerse açılmaz, bu yüzden siteye döner. */
-const donusAdresi = () => ('Capacitor' in window ? 'https://mentaders.com/' : location.origin + location.pathname)
+/**
+ * Onay ve şifre yenileme e-postalarındaki bağlantının döneceği adres.
+ * E-posta çoğu zaman başka bir cihazda (velinin telefonu) açılır: bağlantı yalnızca herkese açık bir
+ * https adresine dönebilir. Telefon uygulaması (Capacitor, adresi "localhost"), geliştirme sunucusu
+ * (localhost) ve okuldaki sınıf sunucusu (yerel ağ IP'si) bu yüzden siteye yönlendirilir.
+ * NOT: Supabase → Authentication → URL Configuration → Redirect URLs listesinde bu adres yoksa sunucu
+ * bağlantıyı Site URL'ye çevirir (bkz. docs/bulut/KURULUM.md).
+ */
+export function donusAdresi(): string {
+  if ('Capacitor' in window || location.protocol !== 'https:') return SITE_ADRESI
+  const h = location.hostname
+  const yerel = h === 'localhost' || h.endsWith('.local') || /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(h)
+  return yerel ? SITE_ADRESI : location.origin + location.pathname
+}
 
 export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
   try {
@@ -153,11 +170,12 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
     if (!e.ok) return e
     const b = await al()
     const { data, error } = await b.auth.signInWithPassword({ email: eposta.trim(), password: sifre })
+    if (error && /not confirmed/i.test(error.message)) return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki (ya da gereksiz klasöründeki) onay bağlantısına dokun, sonra yeniden gir.' }
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     // e-postası onaylanmamış hesap içeri alınmaz
     if (!data.user.email_confirmed_at) {
       await b.auth.signOut()
-      return { ok: false, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki onay bağlantısına dokun, sonra yeniden gir.' }
+      return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. Gelen kutundaki (ya da gereksiz klasöründeki) onay bağlantısına dokun, sonra yeniden gir.' }
     }
     // rol kilidi: hesap öğrenciyse öğrenci, öğretmense öğretmen olarak girilir
     const kayitliRol = data.user.user_metadata?.rol ?? yerelRol(eposta)
@@ -168,7 +186,7 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
     }
     if (!serbestMi(eposta) && data.user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } }) // eski hesap: ilk girişte rolü yaz
     yerelRolYaz(eposta, rol)
-    await esitle(data.user.id)
+    await esitle(data.user.id, data.user.user_metadata?.takma_ad)
     useGame.setState({ rol }) // buluttan gelen kayıt rolü değiştirmesin
     return { ok: true }
   } catch (e) {
@@ -176,14 +194,14 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
   }
 }
 
-export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
+export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd = ''): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
     if (!e.ok) return e
     const s = sifreDenetle(sifre, eposta)
     if (!s.ok) return s
     const b = await al()
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: donusAdresi(), data: serbestMi(eposta) ? {} : { rol } } })
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
@@ -192,6 +210,19 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol): Promise<
     await esitle(data.user.id)
     useGame.setState({ rol })
     return { ok: true }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** onay e-postası gelmediyse / süresi dolduysa yeniden gönderir */
+export async function onayYenidenGonder(eposta: string): Promise<Sonuc> {
+  try {
+    const e = epostaDenetle(eposta)
+    if (!e.ok) return e
+    const b = await al()
+    const { error } = await b.auth.resend({ type: 'signup', email: eposta.trim(), options: { emailRedirectTo: donusAdresi() } })
+    return error ? { ok: false, hata: hataYazi(error) } : { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
@@ -266,11 +297,18 @@ export async function cikisYap(): Promise<void> {
 
 /**
  * Açılış: kayıtlı oturum varsa ilerlemeyi eşitler. Dönen değer:
- * 'acik' oturum var · 'sifre' şifre yenileme bağlantısıyla gelindi · 'yok' oturum yok / bulut kapalı
+ * 'acik' oturum var · 'sifre' şifre yenileme bağlantısıyla gelindi · 'yok' oturum yok / bulut kapalı ·
+ * 'gecersiz' e-postadaki bağlantı kullanılmış ya da süresi dolmuş
  */
-export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok'> {
+export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok' | 'gecersiz'> {
   if (!bulutVar) return 'yok'
   try {
+    // bağlantı hatalıysa (süresi dolmuş, iki kez dokunulmuş) sunucu adrese #error=... ekler
+    const ek = new URLSearchParams(location.hash.slice(1) || location.search.slice(1))
+    if (ek.get('error') || ek.get('error_code')) {
+      history.replaceState(null, '', location.pathname)
+      return 'gecersiz'
+    }
     const kurtarma = /type=recovery/.test(location.hash)
     const b = await al()
     b.auth.onAuthStateChange((olay) => {
@@ -279,7 +317,7 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     const { data } = await b.auth.getSession()
     if (kurtarma) return 'sifre'
     if (!data.session) return 'yok'
-    await esitle(data.session.user.id)
+    await esitle(data.session.user.id, data.session.user.user_metadata?.takma_ad)
     // açık oturumda da rol hesabınkiyle aynı kalır (yönetici adresi dışında)
     const u = data.session.user
     const r = u.user_metadata?.rol

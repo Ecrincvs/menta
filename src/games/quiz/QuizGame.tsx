@@ -475,12 +475,15 @@ function OrderView({ q, feedback, answer }: { q: OrderQ; feedback: Feedback; ans
     } else {
       setShake(key)
       setTimeout(() => setShake(null), 420)
-      answer(false, { explain: q.explain, hint: `Bir daha deneyelim! Sıradaki parça “${expected.slice(0, 1)}” ile başlıyor.` })
+      // tek harflik parçada (ör. kalem A/B/C) ilk harfi söylemek cevabı verir
+      answer(false, { explain: q.explain, hint: expected.length > 1 ? `Bir daha deneyelim! Sıradaki parça “${expected.slice(0, 1)}” ile başlıyor.` : 'Bir daha deneyelim! Resme dikkatle bak.' })
     }
   }
   const textOf = (key: string) => tiles.find((t) => t.key === key)!.p
 
   const train = q.style === 'train'
+  /** görseldeki nesnenin rengi (ör. kalem B mavi): harf düğmesi aynı renkle çerçevelenir */
+  const renkOf = (p: string) => (q.visual?.kind === 'lengths' ? q.visual.items.find((it) => it.label === p)?.color : undefined)
   /* parçalar (zincirde boşlukların üstünde, trende altında) */
   const tilesRow = (
       <div className="mt-1 flex flex-wrap justify-center gap-2.5" role="group" aria-label="Parçalar">
@@ -497,7 +500,7 @@ function OrderView({ q, feedback, answer }: { q: OrderQ; feedback: Feedback; ans
               whileHover={!used ? { y: -6 } : {}}
               whileTap={!used ? { scale: 0.92 } : {}}
               className={`mk-display rounded-[18px] ${train ? 'min-w-[86px] px-5 py-3 text-[clamp(26px,3vw,38px)]' : 'px-4 py-2 text-[clamp(15px,1.8vw,20px)]'}`}
-              style={tileStyle('idle')}
+              style={{ ...tileStyle('idle'), ...(renkOf(t.p) ? { borderColor: renkOf(t.p), boxShadow: `inset 0 -6px 0 ${renkOf(t.p)}, 0 10px 24px rgba(90,80,120,0.14)` } : {}) }}
             >
               {t.p}
             </motion.button>
@@ -515,6 +518,11 @@ function OrderView({ q, feedback, answer }: { q: OrderQ; feedback: Feedback; ans
           <div className="rounded-xl bg-[#fff8e9] p-2">
             <Obj name={q.img} size={'clamp(80px,11vw,130px)'} />
           </div>
+        </motion.div>
+      )}
+      {q.visual && (
+        <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="flex w-[min(640px,92vw)] justify-center">
+          <VisualView v={q.visual} />
         </motion.div>
       )}
       {!train && tilesRow}

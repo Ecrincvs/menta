@@ -11,7 +11,7 @@ import { GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { bulutVar, girisYap, kayitOl, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { bulutVar, girisYap, kayitOl, onayYenidenGonder, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
 
@@ -62,8 +62,10 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const [sifre, setSifre] = useState('')
   const [goster, setGoster] = useState(false)
   const [hatirla, setHatirla] = useState(true)
-  const [not, setNot] = useState('')
+  const [not, setNot] = useState(() => { const s = useGame.getState().screen; return s.name === 'giris' ? (s.bilgi ?? '') : '' })
   const [mesgul, setMesgul] = useState(false)
+  /** onay e-postası beklenen adres: "yeniden gönder" düğmesi görünür */
+  const [onayBekliyor, setOnayBekliyor] = useState(false)
   /** şifre yenileme bağlantısıyla gelindi: yalnızca yeni şifre sorulur */
   const sifreYenile = useGame((s) => s.screen.name === 'giris' && s.screen.sifre === true)
   const f = (n: number) => n * olcek
@@ -117,10 +119,14 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
     setMesgul(true)
     setNot('')
-    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol) : await girisYap(eposta, sifre, rol)
+    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol, ad) : await girisYap(eposta, sifre, rol)
     setMesgul(false)
+    setOnayBekliyor(!!r.onayGerek)
     if (!r.ok) return setNot(r.hata ?? '')
-    if (r.onayGerek) return setNot('Hesabın açıldı. E-postana gelen onay bağlantısına dokun, sonra “Giriş Yap” ile gir.')
+    if (r.onayGerek) {
+      setSekme('giris')
+      return setNot('Hesabın açıldı. E-postana gelen onay bağlantısına dokun (gelmediyse gereksiz klasörüne bak), sonra “Giriş Yap” ile gir.')
+    }
     devam(sekme === 'yeni' ? ad.trim() : undefined)
   }
   const unuttum = async () => {
@@ -129,6 +135,14 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (!epostaDenetle(eposta).ok) return setNot('Önce e-posta adresini yaz, sonra “Şifremi unuttum”a dokun.')
     const r = await sifreSifirla(eposta)
     setNot(r.ok ? 'Şifre yenileme bağlantısı e-postana gönderildi.' : (r.hata ?? ''))
+  }
+  const onayGonder = async () => {
+    sfx('tap')
+    if (mesgul) return
+    setMesgul(true)
+    const r = await onayYenidenGonder(eposta)
+    setMesgul(false)
+    setNot(r.ok ? 'Onay e-postası yeniden gönderildi. Gelen kutuna ve gereksiz klasörüne bak.' : (r.hata ?? ''))
   }
   const giris = 'min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-[#5d6088]'
 
@@ -185,6 +199,11 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
           <p role="status" className="rounded-[12px] bg-[#f1edfb] px-3 py-2 text-center font-semibold" style={{ fontSize: f(13), color: INK }}>
             {not}
           </p>
+        )}
+        {bulutVar && !sifreYenile && (onayBekliyor || /onay/i.test(not)) && (
+          <button type="button" onClick={() => void onayGonder()} disabled={mesgul} className="mx-auto font-semibold underline disabled:opacity-60" style={{ fontSize: f(13.5), color: MOR }}>
+            Onay e-postasını yeniden gönder
+          </button>
         )}
         {/* hesap açmadan önce okunabilsin */}
         <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>

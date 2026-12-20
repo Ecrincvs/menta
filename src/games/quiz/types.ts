@@ -69,6 +69,8 @@ export interface ChoiceQ extends Base {
 export interface OrderQ extends Base {
   type: 'order'
   img?: string
+  /** sıralanacak nesnelerin görseli (ör. boylarına göre dizilecek kalemler) */
+  visual?: Visual
   /** doğru sıra */
   pieces: string[]
   /** çeldirici parçalar */

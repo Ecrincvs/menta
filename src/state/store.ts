@@ -18,7 +18,7 @@ export type Screen =
   | { name: 'grade' }
   /** ana sayfa: eğitim paneli */
   /** MentaDers karşılama sayfası (uygulama bununla açılır) */
-  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean }
+  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' }

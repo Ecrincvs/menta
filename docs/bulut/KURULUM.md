@@ -18,8 +18,25 @@ Sol menü → **Authentication** → **Sign In / Providers** → **Email**:
   e-posta (SMTP) servisini bağlamak gerekir.
 - **Kapalı** olursa: hesap açılır açılmaz giriş yapılır (deneme için kolay).
 
-**Authentication → URL Configuration → Site URL** alanına sitenin adresini yaz
-(geliştirirken `http://localhost:5173`). Şifre yenileme ve onay bağlantıları bu adrese döner.
+**Onay e-postaları `dersmenta@gmail.com` adresinden gitsin** (yoksa Supabase'in kendi adresinden gider):
+1. Google hesabında (dersmenta@gmail.com) **2 adımlı doğrulamayı** aç → <https://myaccount.google.com/apppasswords>
+   → "Supabase" adıyla bir **uygulama şifresi** oluştur (16 harf). Gmail'in normal şifresi çalışmaz.
+2. Supabase → **Authentication → Emails → SMTP Settings** → "Enable custom SMTP" aç:
+   - Sender email: `dersmenta@gmail.com` · Sender name: `MentaDers`
+   - Host: `smtp.gmail.com` · Port: `465` · Username: `dersmenta@gmail.com` · Password: uygulama şifresi
+3. **Authentication → Rate Limits** bölümünde saatlik e-posta sınırını ihtiyaca göre yükselt
+   (Gmail günde yaklaşık 500 e-posta gönderir).
+4. İsteğe bağlı: **Email Templates** içindeki onay e-postasını Türkçe yaz; bağlantı `{{ .ConfirmationURL }}` kalmalı.
+
+**Authentication → URL Configuration** (onay bağlantısı localhost'a gidiyorsa sebep buradadır):
+- **Site URL:** `https://mentaders.com` — `localhost` YAZMA. E-posta çoğu zaman başka bir cihazda açılır;
+  localhost oradan açılmaz.
+- **Redirect URLs:** `https://mentaders.com/**` ekle. Uygulama bağlantıyı bu adrese yönlendirir
+  (`src/bulut/hesap.ts` → `donusAdresi`). Adres bu listede yoksa sunucu onu yok sayar ve Site URL'yi kullanır.
+  Geliştirirken kendi bilgisayarına dönmesini istersen `.env.local` içine `VITE_SITE_URL=http://localhost:5173/`
+  yaz ve bu adresi de listeye ekle.
+- **Email Templates → Confirm signup / Reset password:** bağlantı `{{ .ConfirmationURL }}` olmalı
+  (`{{ .SiteURL }}` ile elle kurulmuş bağlantı yönlendirmeyi atlar).
 
 ## 4. Anahtarları uygulamaya tanıt
 Sol menü → **Project Settings → API** sayfasındaki iki değeri proje klasöründeki `.env.local`

@@ -318,7 +318,7 @@ export const uzunluk: Gen = (rng, _g, level) => {
   }
   if (t < 0.6 && level >= 2) {
     const sorted = [...items].sort((a, b) => a.len - b.len).map((x) => x.label)
-    return order({ prompt: 'Kalemleri KISADAN UZUNA sırala!', pieces: sorted, joiner: ' ', style: 'chain', explain: `En kısadan en uzuna: ${sorted.join(', ')}.` })
+    return order({ prompt: 'Kalemlere bak! Harflerine dokunarak KISADAN UZUNA sırala.', spoken: 'Kalemlere bak. Harflerine dokunarak kalemleri kısadan uzuna sırala.', visual: { kind: 'lengths', items }, pieces: sorted, joiner: ' ', style: 'chain', explain: `En kısadan en uzuna: ${sorted.join(', ')}.` })
   }
   if (t < 0.8) {
     const k = randInt(rng, 3, 8)

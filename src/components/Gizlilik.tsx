@@ -5,7 +5,7 @@ import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
  * VERI_SORUMLUSU ve ILETISIM yayından önce doldurulmalıdır (boşken ilgili satır "yayından önce eklenecek" yazar).
  */
 export const VERI_SORUMLUSU = 'Ecrin Çavuş'
-export const ILETISIM = 'ecrincavus07@gmail.com'
+export const ILETISIM = 'dersmenta@gmail.com'
 export const GIZLILIK_TARIHI = '10 Aralık 2026'
 
 const B = ({ children }: { children: React.ReactNode }) => <h3 className="mk-display mt-3 text-[17px] text-[#1b2559]">{children}</h3>
