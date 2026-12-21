@@ -32,6 +32,7 @@ import { setLearnedIdx } from './content/letters'
 const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
 // ödeme yayına alınana kadar uyarının kodu yayın paketine girmez (docs/ODEME.md)
 const PaketUyarisi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./components/PaketUyarisi').then((m) => ({ default: m.PaketUyarisi }))) : null
+const DeneyScreen = lazy(() => import('./lab/DeneyScreen').then((m) => ({ default: m.DeneyScreen })))
 const ParentScreen = lazy(() => import('./screens/ParentScreen').then((m) => ({ default: m.ParentScreen })))
 const YarismaScreen = lazy(() => import('./screens/yarisma/YarismaScreen').then((m) => ({ default: m.YarismaScreen })))
 const TreasureScreen = lazy(() => import('./screens/TreasureScreen').then((m) => ({ default: m.TreasureScreen })))
@@ -46,6 +47,7 @@ const PaintedWorld = lazy(() => import('./world/PaintedWorld'))
 function screenKey(s: Screen) {
   if (s.name === 'subject') return `subject-${s.subject}${s.serbest ? '-serbest' : ''}`
   if (s.name === 'game') return `game-${s.gameId}`
+  if (s.name === 'deney') return `deney-${s.id}`
   if (s.name === 'harf') return `harf-${s.letter}`
   if (s.name === 'tema') return `tema-${s.tema}`
   if (s.name === 'hb-alan') return `hb-alan-${s.alan}`
@@ -108,19 +110,13 @@ export default function App() {
   // kayıtlı oturum varsa ilerlemeyi buluttan al ve giriş sayfasını atla; şifre yenileme bağlantısıysa yeni şifre sor
   useEffect(() => {
     const sifre = () => useGame.setState({ screen: { name: 'giris', sifre: true }, history: [] })
-    // e-postadaki "Şifremi Yenile" düğmesi (?t=sifre&e=…&otp=…): açık oturum olsa da yeni şifre ekranı açılır
-    // (giriş kartı adresteki kodu okur; şifre kaydedilince o hesapla girilir)
-    const q = new URLSearchParams(location.search)
-    const sifreLinki = bulutVar && q.get('t') === 'sifre' && !!q.get('otp')
-    if (sifreLinki) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
     void oturumuAc(sifre).then((d) => {
-      if (sifreLinki) return
       const st = useGame.getState()
       if (d === 'sifre') sifre()
       else if (d === 'gecersiz')
         useGame.setState({ screen: { name: 'giris', bilgi: 'Bu e-posta bağlantısının süresi dolmuş ya da daha önce kullanılmış. Giriş yap; hesabın onaylanmadıysa sana yeni bir kod göndereceğiz.' }, history: [] })
       // bulut açıkken oturum sunucuda bitmişse (süresi dolmuş, başka yerden çıkılmış) yeniden giriş istenir
-      else if (d === 'yok' && bulutVar && st.oturum) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
+      else if (d === 'yok' && bulutVar && st.oturum && !st.misafir) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
       else if (d === 'acik') {
         if (!st.oturum) useGame.setState({ oturum: true })
         const s2 = useGame.getState()
@@ -181,6 +177,7 @@ export default function App() {
               {screen.name === 'world' && <WorldOverlay focus={focus} setFocus={setFocus} />}
               {screen.name === 'subject' && <SubjectScreen subject={screen.subject} serbest={screen.serbest} />}
               {screen.name === 'game' && <GameHost gameId={screen.gameId} />}
+              {screen.name === 'deney' && <DeneyScreen id={screen.id} />}
               {screen.name === 'avatar' && <AvatarScreen />}
               {screen.name === 'parent' && <ParentScreen />}
               {screen.name === 'okuma-yazma' && <OkumaYazmaScreen />}

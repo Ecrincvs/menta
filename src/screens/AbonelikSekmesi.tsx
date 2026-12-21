@@ -5,6 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Obj } from '../components/ui/Obj'
 import { sfx } from '../audio/sfx'
+import { misafirdenCik, useGame } from '../state/store'
 import { erisimYenile } from '../odeme/erisim'
 import { aboneligiYonet, odemeDonusu, odemeDonusuTemizle, odemeyeGit, OdemeHatasi, type Abonelik } from '../odeme/odeme'
 import { PLANLAR, paketBul, YILLIK_INDIRIM, type Donem, type Plan } from '../odeme/paketler'
@@ -127,11 +128,13 @@ export function AbonelikSekmesi({ anaSayfa }: { anaSayfa: () => void }) {
             const bu = !!simdiki && simdiki.plan === k.id && simdiki.donem === donem
             const bas = () => {
               if (k.id === 'ucretsiz') { sfx('tap'); return anaSayfa() }
+              // paket bir hesaba bağlanır: misafir önce hesap açar
+              if (useGame.getState().misafir) { sfx('tap'); return misafirdenCik('Paket almak için önce bir büyüğünle hesap aç.') }
               // abonesi olan ikinci kez ödemez: paket değişikliği Stripe'ın müşteri sayfasında yapılır
               void yap(k.id, ab?.premium ? aboneligiYonet : () => odemeyeGit(`${k.id as Plan}_${donem}`))
             }
             return (
-              <section key={k.id} aria-label={k.ad} className={`relative flex flex-col rounded-[clamp(24px,2.2vw,36px)] border-[3px] bg-[linear-gradient(180deg,#fff,#fcf8ff)] ${k.id === 'plus' ? 'shadow-[0_12px_30px_rgba(242,106,15,0.2)]' : 'shadow-[0_12px_28px_rgba(120,85,210,0.15)]'}`} style={{ borderColor: k.kenar }}>
+              <section key={k.id} id={`paket-${k.id}`} aria-label={k.ad} className={`relative scroll-mt-7 flex flex-col rounded-[clamp(24px,2.2vw,36px)] border-[3px] bg-[linear-gradient(180deg,#fff,#fcf8ff)] ${k.id === 'plus' ? 'shadow-[0_12px_30px_rgba(242,106,15,0.2)]' : 'shadow-[0_12px_28px_rgba(120,85,210,0.15)]'}`} style={{ borderColor: k.kenar }}>
                 {k.id === 'plus' && (
                   <span className="mk-display absolute left-1/2 top-0 z-10 flex w-max -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#ff8b28,#f86508)] px-[clamp(12px,1.3vw,22px)] py-1.5 text-[clamp(14px,1.25vw,20px)] font-bold leading-none text-white shadow-[0_4px_10px_rgba(242,106,15,0.35)]">
                     <Obj name="star" size={'1.3em'} shadow={false} /> EN POPÜLER

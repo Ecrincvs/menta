@@ -6,7 +6,8 @@ import { create } from 'zustand'
 import { sfx } from '../audio/sfx'
 import { bulutVar } from '../bulut/ayar'
 import type { Grade } from '../content/types'
-import { useGame } from '../state/store'
+import { deneyKaydi } from '../lab/experimentsData'
+import { useGame, type Screen } from '../state/store'
 import { ODEME_ACIK } from './ayar'
 import { harfinUcretsiziBitti, planYeter, ucretliMi, type ErisimPlani } from './kural'
 import { aboneligiGetir, type Abonelik } from './odeme'
@@ -19,7 +20,7 @@ interface Erisim {
   /** paket sunucudan okundu mu? */
   hazir: boolean
   /** açık uyarı: kilitli etkinliğe dokunuldu */
-  uyari: 'paket' | 'baglanti' | null
+  uyari: 'paket' | 'deney' | 'baglanti' | null
 }
 const BOS: Erisim = { plan: 'ucretsiz', tam: false, hazir: false, uyari: null }
 export const useErisim = create<Erisim>()(() => BOS)
@@ -93,21 +94,25 @@ export function useKilit() {
 }
 
 /** Etkinliği açar; paket dışındaysa uyarı gösterir. Bütün ekranlar etkinliği bununla açar. */
-export async function etkinlikAc(gameId: string) {
+export const etkinlikAc = (gameId: string) => kilitliAc(gameId, { name: 'game', gameId }, 'paket')
+/** Menta Lab deneyini açar (aynı paket kuralı) */
+export const deneyAc = (id: string) => kilitliAc(deneyKaydi(id), { name: 'deney', id }, 'deney')
+
+async function kilitliAc(gameId: string, hedef: Screen, uyari: 'paket' | 'deney') {
   let sorun = false
   // paket henüz okunmadıysa önce sorulur: abone olana yanlışlıkla uyarı çıkmasın
-  if (simdiKilitli(gameId) && !useErisim.getState().hazir && bulutVar) {
+  if (simdiKilitli(gameId) && !useErisim.getState().hazir && bulutVar && !useGame.getState().misafir) {
     const ekran = useGame.getState().screen
     await Promise.race([erisimYenile(), new Promise((_, r) => setTimeout(() => r(new Error('süre')), 6000))]).catch(() => (sorun = true))
     if (useGame.getState().screen !== ekran) return // beklerken başka sayfaya geçti
   }
   if (simdiKilitli(gameId)) {
     sfx('wrong')
-    useErisim.setState({ uyari: sorun ? 'baglanti' : 'paket' })
+    useErisim.setState({ uyari: sorun ? 'baglanti' : uyari })
     return
   }
   sfx('whoosh')
-  useGame.getState().go({ name: 'game', gameId })
+  useGame.getState().go(hedef)
 }
 
 /** harf adası bitti mi? Oyunu pakette kilitliyse ücretsiz etkinlikler yeter. */

@@ -18,6 +18,19 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 - `art/characters/kasif-*.webp` (9 kaşif, tam boy + baş-omuz) ← `docs/reference/karakter-seti-referans.png` (`node scripts/art/karakter-kirp.mjs`)
 - Kaynak: proje sahibinin kendi ürettirdiği görseller; düşük çözünürlüklü kırpmalar, ayrı ve temiz dosyalar gelince değiştirilecek.
 
+## Menta Lab
+- `art/lab/01/*.webp` ← `docs/reference/lab-01-fasulye.jpg` (`python scripts/art/lab-01-fasulye.py`): proje sahibinin Gemini görselinden kesildi (2026-12-21).
+- `art/lab/02/*` ← `docs/reference/lab-02-yuzme.jpg` ve `lab-02-yuzme-sade.jpg` (`python scripts/art/lab-02-yuzme.py`): proje sahibinin Gemini görsellerinden kesildi (2026-12-21); `top.svg` kodla çizildi.
+- `art/lab/03/*.webp` ← `docs/reference/lab-03-renkler.jpg` (`python scripts/art/lab-03-renkler.py`): proje sahibinin Gemini görselinden kesildi (2026-12-21).
+- `art/lab/04/*.webp` ← `docs/reference/lab-04-besinler-bos.png`, `art/lab/05/*.webp` ← `docs/reference/lab-05-trafik.jpg` (`python scripts/art/lab-04-besinler.py`, `lab-05-trafik.py`): proje sahibinin Gemini görsellerinden kesildi (2026-12-21).
+- `art/lab/06/*.webp` ← `docs/reference/lab-06-gizemli-kutu.png`, `art/lab/07/*.webp` ← `docs/reference/lab-07-valizler.png` (`scripts/art/lab-06-gizemli-kutu.py`, `lab-07-mevsimler.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/09/*.webp` ← `docs/reference/lab-09-pusula.jpg` (`scripts/art/lab-09-pusula.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/10/*.webp` ← `docs/reference/lab-10-dogal-yapay.jpg` (`scripts/art/lab-10-dogal-yapay.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/08/*.webp` ← `docs/reference/lab-08-geri-donusum.jpg` (`scripts/art/lab-08-geri-donusum.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/11/*.webp` ← `docs/reference/lab-11-tatlar.jpg` (`scripts/art/lab-11-tatlar.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/12/*.webp` ← `docs/reference/lab-12-kuvvet.jpg` (`scripts/art/lab-12-kuvvet.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/*.webp` ← `docs/reference/menta-lab-referans.jpg` (`node scripts/art/lab-kirp.mjs`): proje sahibinin Gemini ile ürettirdiği görselden kırpıldı (2026-12-21). Pusula harfleri ve geri dönüşüm kutusu renkleri doğru bilgiye göre düzeltildi.
+
 ## Kod kitaplığı: chess.js
 - Satranç kuralları (geçerli hamle, şah, mat, pat) için `chess.js` 1.4.0 kullanılır. Lisans: BSD-2-Clause, ücretsiz. Kaynak: https://github.com/jhlywa/chess.js
 - Satranç taşları görsel dosya değil, yazı tipindeki standart Unicode satranç simgeleridir.

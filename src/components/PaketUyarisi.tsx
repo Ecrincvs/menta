@@ -4,8 +4,14 @@ import { useErisim } from '../odeme/erisim'
 import { UCRETSIZ_ETKINLIK } from '../odeme/kural'
 import { useGame } from '../state/store'
 import { Mascot } from '../characters/Mascot'
-import { Modal } from './SettingsDialog'
-import { CandyButton } from './ui/Controls'
+import { Modal, PanelDugme } from './SettingsDialog'
+
+/** Abonelik sayfasını açar; telefonda paketler alt alta olduğu için Menta Plus kartına kaydırır */
+function plusaGit(kalan = 25) {
+  const kart = document.getElementById('paket-plus')
+  if (!kart) return void (kalan > 0 && setTimeout(() => plusaGit(kalan - 1), 120))
+  if (window.innerWidth < 768) setTimeout(() => kart.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
+}
 
 export function PaketUyarisi() {
   const uyari = useErisim((s) => s.uyari)
@@ -14,25 +20,25 @@ export function PaketUyarisi() {
   return (
     <AnimatePresence>
       {uyari && (
-        <Modal onClose={kapat} label={uyari === 'paket' ? 'Menta Plus gerekli' : 'Paket okunamadı'}>
+        <Modal onClose={kapat} label={uyari !== 'baglanti' ? 'Menta Plus gerekli' : 'Paket okunamadı'}>
           <div className="flex flex-col items-center gap-3 text-center text-[#1b2559]">
-            <Mascot pose="think" size={120} />
-            {uyari === 'paket' ? (
+            <span className="[@media(max-height:480px)]:hidden"><Mascot pose="think" size={120} /></span>
+            {uyari !== 'baglanti' ? (
               <>
-                <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] leading-tight">Bu etkinlik Menta Plus ve Menta Pro’da!</h2>
+                <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] leading-tight">Bu {uyari === 'deney' ? 'deney' : 'etkinlik'} Menta Plus ve Menta Pro’da!</h2>
                 <p className="text-[16px] font-bold leading-snug">
-                  Her konunun ilk {UCRETSIZ_ETKINLIK} etkinliği ücretsiz. Devamını açmak için <b>Menta Plus</b> ya da <b>Menta Pro</b>’ya geçmek gerekir. Paketlere bir büyüğünle birlikte bak.
+                  {uyari === 'deney' ? `Her sınıfın ilk ${UCRETSIZ_ETKINLIK} deneyi ücretsiz.` : `Her konunun ilk ${UCRETSIZ_ETKINLIK} etkinliği ücretsiz.`} Devamını açmak için <b>Menta Plus</b> ya da <b>Menta Pro</b>’ya geçmek gerekir. Paketlere bir büyüğünle birlikte bak.
                 </p>
                 <div className="grid w-full gap-2.5 sm:grid-cols-2">
-                  <CandyButton color="orange" onClick={() => { kapat(); go({ name: 'panel', sekme: 'abonelik' }) }}>Paketleri gör</CandyButton>
-                  <CandyButton color="sky" onClick={kapat}>Şimdi değil</CandyButton>
+                  <PanelDugme tur="ana" onClick={() => { kapat(); go({ name: 'panel', sekme: 'abonelik' }); plusaGit() }}>{uyari === 'deney' ? 'Menta Plus’a Geç' : 'Paketleri gör'}</PanelDugme>
+                  <PanelDugme onClick={kapat}>Şimdi değil</PanelDugme>
                 </div>
               </>
             ) : (
               <>
                 <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] leading-tight">Paketin şu an okunamadı</h2>
                 <p className="text-[16px] font-bold leading-snug">İnternet bağlantını kontrol edip yeniden dene.</p>
-                <CandyButton color="green" onClick={kapat}>Tamam</CandyButton>
+                <PanelDugme tur="ana" onClick={kapat}>Tamam</PanelDugme>
               </>
             )}
           </div>

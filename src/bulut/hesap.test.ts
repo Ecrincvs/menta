@@ -1,8 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
-import { hataYazi, kodTemizle } from './hesap'
+import { beklemeSuresi, hataYazi, kodTemizle } from './hesap'
 
 /** Supabase AuthApiError benzeri nesne */
 const hata = (message: string, code?: string) => Object.assign(new Error(message), { code })
+
+describe('beklemeSuresi', () => {
+  it('sunucunun bekletme süresini okur', () => {
+    expect(beklemeSuresi(new Error('For security purposes, you can only request this after 27 seconds.'))).toBe(27)
+    expect(beklemeSuresi(new Error('email rate limit exceeded'))).toBeUndefined()
+    expect(beklemeSuresi(null)).toBeUndefined()
+  })
+})
 
 describe('hataYazi', () => {
   it('sunucu hata kodunu metinden önce tanır', () => {

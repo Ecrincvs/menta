@@ -24,6 +24,7 @@ Bildirimleri (webhook) da denemek için Stripe CLI: `stripe listen --forward-to 
 Yerel abonelik kayıtları `.odeme-yerel/abonelikler.json` dosyasındadır; gerçek veritabanına yazılmaz.
 
 ## Paket kuralları
+- Menta Lab: her sınıfın ilk 4 deneyi ücretsiz, 5. deneyi Menta Plus/Pro (`src/lab/experimentsData.ts` sırası belirler).
 - Ücretsiz: her konunun (ada, tema) ilk 4 etkinliği; 5. ve sonrası ile adanın oyunları kilitli (`src/odeme/kural.ts`).
 - Plus: bütün etkinlikler + veli panelinde haftalık rapor. Pro: + ayrıntılı rapor bölümleri.
 - Tam erişim: `.env.local` → `ODEME_TAM_ERISIM=eposta1,eposta2` (yayında Cloudflare değişkeni). Bu hesaplarda hiçbir kilit yoktur. E-posta koda yazılmaz.

@@ -6,7 +6,7 @@
 import { useGame } from '../state/store'
 
 let ctx: AudioContext | null = null
-function ac(): AudioContext | null {
+export function ac(): AudioContext | null {
   if (typeof window === 'undefined') return null
   if (!ctx) {
     const C = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
@@ -27,7 +27,7 @@ function ac(): AudioContext | null {
 
 /** Bütün sesler tek bir sıkıştırıcıdan geçer: üst üste binen notalar cızırdamadan daha dolgun duyulur */
 let cikisDugumu: AudioNode | null = null
-function cikis(c: AudioContext): AudioNode {
+export function cikis(c: AudioContext): AudioNode {
   if (!cikisDugumu) {
     const k = c.createDynamicsCompressor()
     k.threshold.value = -16
@@ -51,7 +51,7 @@ if (typeof window !== 'undefined') {
 
 type Wave = OscillatorType
 
-function tone(freq: number, start: number, dur: number, type: Wave = 'sine', gain = 0.18, slideTo?: number) {
+export function tone(freq: number, start: number, dur: number, type: Wave = 'sine', gain = 0.18, slideTo?: number) {
   const c = ac()
   if (!c) return
   const t0 = c.currentTime + start
@@ -94,7 +94,7 @@ function parlak(freq: number, start: number, dur: number, gain = 0.1, kesim = 26
   }
 }
 
-function noise(start: number, dur: number, gain = 0.08, hp = 1200) {
+export function noise(start: number, dur: number, gain = 0.08, hp = 1200) {
   const c = ac()
   if (!c) return
   const t0 = c.currentTime + start

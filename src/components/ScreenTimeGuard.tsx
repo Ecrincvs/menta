@@ -22,7 +22,7 @@ export function ScreenTimeGuard() {
   const [overlay, setOverlay] = useState<null | 'break' | 'limit' | 'bedtime'>(null)
   const [warn, setWarn] = useState(false)
   const warned = useRef('')
-  const inGame = st.screen.name === 'game'
+  const inGame = (st.screen.name === 'game' || st.screen.name === 'deney')
   const inParent = st.screen.name === 'parent'
 
   // süre sayacı

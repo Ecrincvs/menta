@@ -45,6 +45,7 @@ export function GizlilikMetni() {
       <B>Bilgiler nerede durur?</B>
       <L>
         <li>Bu cihazda (tarayıcının ya da uygulamanın kendi deposunda).</li>
+        <li>Misafir olarak girildiyse ilerleme kaydedilmez; yalnızca günlük kullanım süresi ve ebeveyn süre ayarı cihazda tutulur.</li>
         <li>Hesapla giriş yapıldıysa, ilerlemenin bir kopyası hesap sunucumuzda (Supabase, Avrupa bölgesi) durur; her hesap yalnızca kendi kaydını okuyabilir.</li>
       </L>
 
