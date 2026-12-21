@@ -11,7 +11,8 @@
  * ortam: { stripeAnahtar, webhookSirri, siteAdresi, supabaseUrl, supabaseAnon, depo, fetch? }
  * depo:  { al(uid) → kayıt | null, yaz(uid, kayıt) }
  */
-export const PAKETLER = { aylik: 'menta_veli_aylik', yillik: 'menta_veli_yillik' }
+import { PAKETLER, paketBul } from '../../src/odeme/paketler.ts'
+
 export const YOL = '/api/odeme'
 const GUN = 86400_000
 /** yenileme bildirimi gecikirse erişim hemen kesilmesin */
@@ -79,12 +80,13 @@ export const premiumMu = (k, simdi = Date.now()) => !!k && ['active', 'trialing'
 export function kayitYap(a) {
   const kalem = a.items?.data?.[0]
   const bitis = kalem?.current_period_end ?? a.current_period_end // alanın yeri Stripe API sürümüne göre değişir
-  const paket = Object.entries(PAKETLER).find(([, k]) => k === kalem?.price?.lookup_key)?.[0]
+  // fiyat değişince lookup_key yeni fiyata taşınır; eski abonenin paketi fiyatın üstündeki etiketten okunur
+  const paket = paketBul(kalem?.price?.metadata?.paket) ?? PAKETLER.find((p) => p.anahtar === kalem?.price?.lookup_key)
   return {
     musteri: typeof a.customer === 'string' ? a.customer : a.customer?.id,
     abonelik: a.id,
     durum: a.status,
-    paket: paket ?? (kalem?.price?.recurring?.interval === 'year' ? 'yillik' : 'aylik'),
+    paket: paket?.kod ?? null,
     bitis: bitis ? new Date(bitis * 1000).toISOString() : null,
     iptal_edilecek: !!(a.cancel_at_period_end || a.cancel_at),
   }
@@ -125,23 +127,22 @@ async function musteriBul(ortam, u) {
   return m.id
 }
 
-async function fiyatlar(ortam) {
-  const { data } = await stripe(ortam, 'GET', '/prices', { active: true, lookup_keys: Object.values(PAKETLER) })
-  return Object.entries(PAKETLER).flatMap(([kod, anahtar]) => {
-    const f = data.find((x) => x.lookup_key === anahtar)
-    return f ? [{ kod, id: f.id, tutar: f.unit_amount, birim: f.currency.toUpperCase() }] : []
-  })
+/** paketin Stripe'taki fiyatı; ekranda yazan tutarla aynı değilse ödeme açılmaz */
+async function fiyatBul(ortam, p) {
+  const { data } = await stripe(ortam, 'GET', '/prices', { active: true, lookup_keys: [p.anahtar] })
+  const f = data.find((x) => x.lookup_key === p.anahtar)
+  if (!f || f.unit_amount !== p.tutar || f.currency !== 'try') throw new Hata(503, 'fiyat_yok')
+  return f.id
 }
 
 async function baslat(istek, ortam) {
   const u = await kullanici(istek, ortam)
-  const { paket } = await istek.json().catch(() => ({}))
-  if (!Object.hasOwn(PAKETLER, paket ?? '')) throw new Hata(400, 'paket_yok')
+  const paket = paketBul((await istek.json().catch(() => null))?.paket)
+  if (!paket) throw new Hata(400, 'paket_yok')
   const customer = await musteriBul(ortam, u)
   const k = await tazele(ortam, u.id)
   if (k?.abonelik && !bitmis(k.durum)) throw new Hata(409, 'zaten_abone')
-  const fiyat = (await fiyatlar(ortam)).find((f) => f.kod === paket)
-  if (!fiyat) throw new Hata(503, 'fiyat_yok')
+  const price = await fiyatBul(ortam, paket)
   // yarım kalmış ödeme sayfaları kapatılır: iki sekmeden iki kez ödenmesin
   const acik = await stripe(ortam, 'GET', '/checkout/sessions', { customer, status: 'open', limit: 20 })
   for (const s of acik.data) await stripe(ortam, 'POST', `/checkout/sessions/${s.id}/expire`)
@@ -149,7 +150,7 @@ async function baslat(istek, ortam) {
     mode: 'subscription',
     customer,
     client_reference_id: u.id,
-    line_items: [{ price: fiyat.id, quantity: 1 }],
+    line_items: [{ price, quantity: 1 }],
     subscription_data: { metadata: { user_id: u.id } },
     locale: 'tr',
     success_url: `${ortam.siteAdresi}/?odeme=tamam`,
@@ -158,7 +159,7 @@ async function baslat(istek, ortam) {
   return json({ adres: o.url })
 }
 
-/** fatura, kart değiştirme ve iptal: Stripe'ın müşteri sayfası */
+/** paket değiştirme, fatura, kart değiştirme ve iptal: Stripe'ın müşteri sayfası */
 async function yonet(istek, ortam) {
   const u = await kullanici(istek, ortam)
   const k = await ortam.depo.al(u.id)
@@ -205,7 +206,6 @@ async function bildirim(istek, ortam) {
 }
 
 const ISLER = {
-  'GET /paketler': async (_i, ortam) => json({ paketler: (await fiyatlar(ortam)).map(({ kod, tutar, birim }) => ({ kod, tutar, birim })) }),
   'GET /durum': async (istek, ortam) => {
     const u = await kullanici(istek, ortam)
     const tazeMi = new URL(istek.url).searchParams.get('tazele') === '1'

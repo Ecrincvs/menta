@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { BackButton, CandyButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { useGame } from '../state/store'
+import { ODEME_ACIK } from '../odeme/ayar'
 import { GAMES, gameById } from '../content/games'
 import { mastery } from '../learning/mastery'
 import { GRADES } from '../content/grades'
@@ -101,7 +102,7 @@ export function ParentScreen() {
             </ul>
           )}
           <p className="mt-3 text-[13px] font-bold text-[var(--mk-ink-soft)]">
-            Önerilen kullanım: günde 15–20 dakika. Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.
+            Önerilen kullanım: günde 15–20 dakika. {ODEME_ACIK ? 'Uygulamada reklam ve açık sohbet yoktur; abonelik yalnızca ebeveyn kontrolünün arkasındadır.' : 'Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.'}
           </p>
         </Bolum>
 

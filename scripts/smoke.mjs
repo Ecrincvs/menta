@@ -126,6 +126,30 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     await page.getByRole('button', { name: /^Oyunlar/ }).first().click({ force: true })
     await sleep(600)
   })
+  await adim(`${cihaz}: Abonelik (ebeveyn kapısı arkasında)`, async () => {
+    // ödeme kapalıyken (src/odeme/ayar.ts) menüde yoktur: adım atlanır
+    const dugme = page.getByRole('button', { name: 'Abonelik', exact: true }).filter({ visible: true }).first()
+    if (!(await dugme.isVisible().catch(() => false))) return
+    await dugme.click()
+    await page.getByRole('heading', { name: 'Ebeveyn Kontrolü' }).waitFor({ timeout: 4000 })
+    if (await page.getByText('200 TL').isVisible().catch(() => false)) throw new Error('fiyat ebeveyn kapısından önce görünüyor')
+    const m = (await page.getByText(/çarpı .* kaç eder/).last().innerText()).match(/(\S+) çarpı (\S+) kaç/)
+    await page.getByLabel('Cevap').fill(String(SAYI[m[1]] * SAYI[m[2]]))
+    await page.getByRole('button', { name: 'Gir', exact: true }).click()
+    await page.getByRole('heading', { name: /Abonelik Paketleri/ }).waitFor({ timeout: 8000 })
+    await sleep(900)
+    await s('05c-abonelik-aylik')
+    await page.getByRole('radio', { name: /Yıllık/ }).click()
+    await page.getByText('1.680 TL').waitFor({ timeout: 3000 })
+    await page.getByText('5.460 TL').waitFor({ timeout: 3000 })
+    await s('05d-abonelik-yillik')
+    const t = await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll('main')].map((x) => x.scrollWidth - x.clientWidth)))
+    if (t > 1) throw new Error(`Abonelik ${t}px taşıyor`)
+    await page.getByRole('button', { name: /Menta Plus’a Geç/ }).click()
+    await page.getByText(/giriş yapmalısın/).waitFor({ timeout: 4000 }) // yerel modda hesap sunucusu yok
+    await page.getByRole('button', { name: /^Oyunlar/ }).filter({ visible: true }).first().click()
+    await sleep(700)
+  })
   await adim(`${cihaz}: arkadaşlık isteğini kabul et`, async () => {
     await page.getByRole('tab', { name: /Arkadaşlık istekleri/ }).click()
     await page.getByRole('button', { name: /isteği kabul et/ }).first().click()

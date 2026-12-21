@@ -46,7 +46,7 @@
 ## Değişmez kurallar
 - Dış reklam ağı, açık sohbet, çocuğa uygulama içi satın alma, kontrolsüz yapay zekâ sohbeti yok. Kişisel veri: e-posta (hesap) + takma ad + avatar + sınıf; öğretmen mağazası açanlar için mağaza profili.
 - Tek istisna (2026-12-10, proje sahibinin kararı): **MentaBooks** — öğretmen kitapları. Sponsorlu kitaplar YALNIZCA Görevlerim'de, "Sponsorlu" etiketiyle gösterilir; ana sayfaya reklam/sponsorlu alan konmaz. Öğrencide uygulama dışına çıkan her bağlantı ebeveyn kapısından geçer. Bu bölümde ücret yalnızca öğretmen aboneliğidir. **Şu an arşivde** (2026-12-10): `src/kitaplar/ayar.ts` içindeki `MENTABOOKS_ACIK = false`; kod ve veritabanı duruyor, kullanıcı sayısı artınca açılacak. Kapalıyken uygulamada hiçbir kitap/sponsorlu alan görünmez.
-- **Veli Premium** (2026-12-21, proje sahibinin kararı): ödeme yalnızca velidendir; fiyat ve satın alma yalnızca ebeveyn kapısının arkasında görünür, çocuğa asla gösterilmez. Dersler ve oyunlar ücretsiz kalır. **Yalnızca yerelde**: `odeme` dalı, proje sahibi söyleyene kadar GitHub'a gönderilmez ve ana dala birleştirilmez (`src/odeme/ayar.ts`, `docs/ODEME.md`).
+- **Veli Premium** (2026-12-21, proje sahibinin kararı): ödeme yalnızca velidendir; fiyat ve satın alma yalnızca ebeveyn kapısının arkasında görünür, çocuğa asla gösterilmez. Paketler proje sahibinin tasarımına göredir: Ücretsiz (her konunun ilk 4 etkinliği), Menta Plus, Menta Pro (`src/odeme/paketler.ts`). **Yalnızca yerelde**: `odeme` dalı, proje sahibi söyleyene kadar GitHub'a gönderilmez ve ana dala birleştirilmez (`src/odeme/ayar.ts`, `docs/ODEME.md`).
 - Kazanım kodlarını uydurma (`meb: 'TODO-dogrula'`), bkz. `docs/CURRICULUM.md`.
 - Bilinen karakter/oyunları kopyalama; özgün tasarım.
 - Lisansı belirsiz asset kullanma.

@@ -1,12 +1,13 @@
 import { createHmac } from 'node:crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { formla, imzaGecerli, kayitYap, odemeIstegi, premiumMu } from './cekirdek.mjs'
+import { PLANLAR, YILLIK_INDIRIM } from '../../src/odeme/paketler.ts'
 
 const SIR = 'whsec_deneme'
 const ileri = () => Math.floor(Date.now() / 1000) + 30 * 86400
 let kayitlar, abonelikler, cagrilar, ortam
 
-const abone = (ek = {}) => ({ id: 'sub_1', customer: 'cus_1', status: 'active', metadata: { user_id: 'u1' }, items: { data: [{ current_period_end: ileri(), price: { lookup_key: 'menta_veli_aylik' } }] }, ...ek })
+const abone = (ek = {}) => ({ id: 'sub_1', customer: 'cus_1', status: 'active', metadata: { user_id: 'u1' }, items: { data: [{ current_period_end: ileri(), price: { lookup_key: 'menta_plus_aylik' } }] }, ...ek })
 const cevap = (v, status = 200) => new Response(JSON.stringify(v), { status })
 
 /** sahte Stripe + Supabase */
@@ -17,7 +18,7 @@ async function sahte(adres, secenek = {}) {
   const yol = u.pathname.replace('/v1', '')
   cagrilar.push({ is: `${yontem} ${yol}`, veri: Object.fromEntries(new URLSearchParams(secenek.body ?? '')) })
   if (yol === '/customers') return cevap({ id: 'cus_1' })
-  if (yol === '/prices') return cevap({ data: [{ id: 'price_a', lookup_key: 'menta_veli_aylik', unit_amount: 9900, currency: 'try' }] })
+  if (yol === '/prices') return cevap({ data: [{ id: 'price_a', lookup_key: 'menta_plus_aylik', unit_amount: 20000, currency: 'try' }, { id: 'price_b', lookup_key: 'menta_pro_aylik', unit_amount: 1, currency: 'try' }] })
   if (yol === '/checkout/sessions' && yontem === 'GET') return cevap({ data: [{ id: 'cs_eski' }] })
   if (yol === '/checkout/sessions') return cevap({ url: 'https://checkout.stripe.com/x' })
   if (yol === '/subscriptions') return cevap({ data: abonelikler })
@@ -46,12 +47,12 @@ beforeEach(() => {
 
 describe('ödeme başlatma', () => {
   it('girişsiz ya da geçersiz oturumla ödeme açılmaz', async () => {
-    expect((await iste('POST', '/baslat', { yetki: null, govde: '{"paket":"aylik"}' })).status).toBe(401)
-    expect((await iste('POST', '/baslat', { yetki: 'kotu', govde: '{"paket":"aylik"}' })).status).toBe(401)
+    expect((await iste('POST', '/baslat', { yetki: null, govde: '{"paket":"plus_aylik"}' })).status).toBe(401)
+    expect((await iste('POST', '/baslat', { yetki: 'kotu', govde: '{"paket":"plus_aylik"}' })).status).toBe(401)
     expect(cagrilar).toHaveLength(0)
   })
   it('fiyat istemciden alınmaz, kullanıcı aboneliğe bağlanır, yarım ödeme kapatılır', async () => {
-    const y = await iste('POST', '/baslat', { govde: '{"paket":"aylik","tutar":1}' })
+    const y = await iste('POST', '/baslat', { govde: '{"paket":"plus_aylik","tutar":1}' })
     expect(await y.json()).toEqual({ adres: 'https://checkout.stripe.com/x' })
     const c = cagrilar.find((x) => x.is === 'POST /checkout/sessions').veri
     expect(c['line_items[0][price]']).toBe('price_a')
@@ -61,10 +62,20 @@ describe('ödeme başlatma', () => {
   it('bilinmeyen paket reddedilir', async () => {
     for (const p of ['bedava', 'toString']) expect((await iste('POST', '/baslat', { govde: JSON.stringify({ paket: p }) })).status).toBe(400)
   })
+  it('Stripe’taki tutar ekrandakinden farklıysa ödeme açılmaz', async () => {
+    expect((await iste('POST', '/baslat', { govde: '{"paket":"pro_aylik"}' })).status).toBe(503)
+    expect(cagrilar.some((x) => x.is === 'POST /checkout/sessions')).toBe(false)
+  })
+  it('yıllık fiyat, 12 ayın %30 indirimlisidir', () => {
+    for (const p of Object.values(PLANLAR)) expect(p.yillik).toBe((p.aylik * 12 * (100 - YILLIK_INDIRIM)) / 100)
+  })
+  it('fiyat değişse de eski abonenin paketi tanınır', () => {
+    expect(kayitYap(abone({ items: { data: [{ current_period_end: ileri(), price: { metadata: { paket: 'pro_aylik' } } }] } })).paket).toBe('pro_aylik')
+  })
   it('abone olan ikinci kez ödeyemez (bildirim henüz gelmemiş olsa da)', async () => {
     kayitlar.u1 = { musteri: 'cus_1', durum: 'yok' }
     abonelikler = [abone()]
-    const y = await iste('POST', '/baslat', { govde: '{"paket":"aylik"}' })
+    const y = await iste('POST', '/baslat', { govde: '{"paket":"plus_aylik"}' })
     expect(y.status).toBe(409)
     expect(cagrilar.some((x) => x.is === 'POST /checkout/sessions')).toBe(false)
   })
@@ -76,7 +87,7 @@ describe('durum', () => {
     expect((await (await iste('GET', '/durum')).json()).premium).toBe(false)
     abonelikler = [abone()]
     const d = await (await iste('GET', '/durum?tazele=1')).json()
-    expect(d).toMatchObject({ premium: true, paket: 'aylik', faturaVar: true })
+    expect(d).toMatchObject({ premium: true, paket: 'plus_aylik', faturaVar: true })
     expect(JSON.stringify(d)).not.toMatch(/cus_|sub_/)
   })
   it('iptal ve süre bitimi', () => {
@@ -90,7 +101,7 @@ describe('durum', () => {
   })
   it('dönem sonu alanını iki API biçiminde de okur', () => {
     expect(kayitYap(abone()).bitis).toBeTruthy()
-    expect(kayitYap(abone({ current_period_end: ileri(), items: { data: [{ price: { lookup_key: 'menta_veli_yillik' } }] } }))).toMatchObject({ paket: 'yillik', bitis: expect.any(String) })
+    expect(kayitYap(abone({ current_period_end: ileri(), items: { data: [{ price: { lookup_key: 'menta_pro_yillik' } }] } }))).toMatchObject({ paket: 'pro_yillik', bitis: expect.any(String) })
   })
 })
 

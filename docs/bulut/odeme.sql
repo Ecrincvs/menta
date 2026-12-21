@@ -5,7 +5,7 @@ create table if not exists public.veli_abonelikleri (
   musteri        text unique,
   abonelik       text unique,
   durum          text not null default 'yok',
-  paket          text check (paket in ('aylik', 'yillik')),
+  paket          text check (paket in ('plus_aylik', 'plus_yillik', 'pro_aylik', 'pro_yillik')),
   bitis          timestamptz,
   iptal_edilecek boolean not null default false,
   guncel         timestamptz not null default now()

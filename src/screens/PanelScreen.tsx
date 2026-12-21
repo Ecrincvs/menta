@@ -4,10 +4,10 @@
  * Görseller referanstan kırpılır: `node scripts/art/panel-kirp.mjs` → public/assets/art/panel/
  */
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
-import { SettingsDialog } from '../components/SettingsDialog'
+import { Modal, ParentGate, SettingsDialog } from '../components/SettingsDialog'
 import { Logo } from '../components/Logo'
 import { SUBJECTS, subjectOpenFor } from '../content/subjects'
 import { GRADES } from '../content/grades'
@@ -24,8 +24,15 @@ import { OdevPaneli } from './OdevPaneli'
 import { OgretmenAna } from './OgretmenPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
+import { ODEME_ACIK } from '../odeme/ayar'
+import { odemeDonusu } from '../odeme/odeme'
+
+// DEV koşulu: sayfanın kodu (fiyatlar) yayın paketine hiç girmez. Yayına alırken bu koşul kaldırılır (docs/ODEME.md)
+const AbonelikSekmesi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
 export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam'
+/** Abonelik ekran kaydına yazılmaz: başka sayfadan "geri" gelen çocuk ebeveyn kapısını atlayıp fiyatları göremesin */
+type IcSekme = PanelSekme | 'abonelik'
 
 const ART = '/assets/art/panel'
 const INK = '#1b2559'
@@ -43,10 +50,12 @@ const KARTLAR: { id: SubjectId; ad: string; bg: string; ink: string; golge: stri
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<PanelSekme>(ilk === 'dersler' ? 'ana' : ilk)
+  const [sekme, setSekme] = useState<IcSekme>(() => (odemeDonusu() ? 'abonelik' : ilk === 'dersler' ? 'ana' : ilk))
+  const [abonelikKapisi, setAbonelikKapisi] = useState(false)
   // açık sekme ekran kaydına da yazılır: kitap ya da mağaza sayfasından "geri" gelince aynı sekme açılır
   useEffect(() => {
-    useGame.setState((x) => (x.screen.name === 'panel' && x.screen.sekme !== sekme ? { screen: { name: 'panel', sekme } } : {}))
+    const kayit = sekme === 'abonelik' ? 'ana' : sekme
+    useGame.setState((x) => (x.screen.name === 'panel' && x.screen.sekme !== kayit ? { screen: { name: 'panel', sekme: kayit } } : {}))
   }, [sekme])
   const [ayar, setAyar] = useState(false)
   const [not, setNot] = useState<string | null>(null)
@@ -109,13 +118,14 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'kitaplar', ad: 'Kitaplar', ikon: <IkonKitap />, aktif: sekme === 'kitaplar', ac: () => setSekme('kitaplar') },
     { id: 'magazam', ad: 'Mağazam', ikon: <IkonMagaza />, aktif: sekme === 'magazam', ac: () => setSekme('magazam') },
+    { id: 'abonelik', ad: 'Abonelik', ikon: <IkonTac />, aktif: sekme === 'abonelik', ac: () => sekme !== 'abonelik' && setAbonelikKapisi(true) },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
   const ozelSekme = sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
   const menu = (ogretmen
     ? tumMenu.filter((m) => ['ana', 'oyunlar', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
     : tumMenu.filter((m) => m.id !== 'magazam')
-  ).filter((m) => MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam'))
+  ).filter((m) => (ODEME_ACIK || m.id !== 'abonelik') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -250,7 +260,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className="relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5">
+      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ${sekme === 'abonelik' ? 'bg-[#fbf4f3]' : ''}`}>
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
         <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden">
           <Logo size="sm" />
@@ -258,6 +268,11 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
+        {AbonelikSekmesi && sekme === 'abonelik' ? (
+          <Suspense fallback={null}>
+            <AbonelikSekmesi anaSayfa={() => setSekme('ana')} />
+          </Suspense>
+        ) : (<>
         <div className="relative">
           {/* Görevlerim sekmesinde büyük resim yok: başlık ve sayaçlar aynı satırda, görevler tek ekrana sığar */}
           {!sadeUst && !ustsuz && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[68%_50%] sm:object-[50%_50%]" />}
@@ -303,6 +318,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             <GorevlerSekmesi gunluk={gv.gunluk} haftalik={gv.haftalik} hafta={gv.hafta} />
           )}
         </div>
+        </>)}
       </main>
 
       {/* ------------------------------------------------ telefon: alt menü */}
@@ -318,6 +334,13 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         ))}
       </nav>
 
+      <AnimatePresence>
+        {abonelikKapisi && (
+          <Modal onClose={() => setAbonelikKapisi(false)} label="Ebeveyn Kontrolü">
+            <ParentGate onPass={() => { setAbonelikKapisi(false); setSekme('abonelik') }} onCancel={() => setAbonelikKapisi(false)} />
+          </Modal>
+        )}
+      </AnimatePresence>
       <AnimatePresence>{ayar && <SettingsDialog onClose={() => setAyar(false)} />}</AnimatePresence>
     </div>
   )
@@ -406,6 +429,11 @@ const IkonKitap = () => (
 const IkonMagaza = () => (
   <Svg>
     <path d="M4 10v9h16v-9M3 6l1.500-2h15L21 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 19v-5h4v5" />
+  </Svg>
+)
+const IkonTac = () => (
+  <Svg>
+    <path d="M4 17 3 7l5 4 4-6 4 6 5-4-1 10zM5 20.500h14" />
   </Svg>
 )
 const IkonKisi = () => (
