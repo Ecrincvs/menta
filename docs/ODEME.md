@@ -23,8 +23,14 @@ Bildirimleri (webhook) da denemek için Stripe CLI: `stripe listen --forward-to 
 
 Yerel abonelik kayıtları `.odeme-yerel/abonelikler.json` dosyasındadır; gerçek veritabanına yazılmaz.
 
+## Paket kuralları
+- Ücretsiz: her konunun (ada, tema) ilk 4 etkinliği; 5. ve sonrası ile adanın oyunları kilitli (`src/odeme/kural.ts`).
+- Plus: bütün etkinlikler + veli panelinde haftalık rapor. Pro: + ayrıntılı rapor bölümleri.
+- Tam erişim: `.env.local` → `ODEME_TAM_ERISIM=eposta1,eposta2` (yayında Cloudflare değişkeni). Bu hesaplarda hiçbir kilit yoktur. E-posta koda yazılmaz.
+- Kilit uygulamanın içindedir (içerik zaten cihazda durur); paketi her zaman sunucu söyler.
+
 ## Yayına almadan önce (hiçbiri yapılmadı)
-- [ ] Paket sayfasında yazan ama uygulamada HENÜZ OLMAYAN özellikler yapılır ya da listeden çıkarılır: ücretsizde ilk 4 etkinlik sınırı, Menta AI soru hakları (3 / 12 / 100), haftalık ve detaylı veli raporu, kişisel çalışma programı
+- [ ] Paket sayfasında yazan ama uygulamada HENÜZ OLMAYAN özellikler yapılır ya da listeden çıkarılır: Soru Kutusu, Menta AI soru hakları (3 / 12 / 100), kişisel çalışma programı
 - [ ] Stripe hesabı işletme adına, işletmenin yetkilisi tarafından açılıp onaylanır; ülke desteği kontrol edilir
 - [ ] Gerçek fiyat, vergi/fatura düzeni (mali müşavir)
 - [ ] Mesafeli satış sözleşmesi, ön bilgilendirme, iptal/iade koşulları ve satıcı bilgisi sayfaları
@@ -33,4 +39,4 @@ Yerel abonelik kayıtları `.odeme-yerel/abonelikler.json` dosyasındadır; ger�
 - [ ] Worker girişi `scripts/odeme/worker.mjs` bağlanır; gizli değerler Cloudflare Secret olarak girilir
 - [ ] Canlı ürün/fiyatlar (`menta_plus_aylik`, `menta_plus_yillik`, `menta_pro_aylik`, `menta_pro_yillik`) ve müşteri sayfası ayarı (metadata `uygulama=mentaders`) açılır
 - [ ] Webhook `https://mentaders.com/api/odeme/bildirim`: `checkout.session.completed`, `customer.subscription.*`, `invoice.paid`, `invoice.payment_failed`
-- [ ] `src/odeme/ayar.ts` açılır, `PanelScreen.tsx` içindeki `import.meta.env.DEV` koşulu kaldırılır, gerçek kartla küçük bir ödeme ve iade denenir
+- [ ] `src/odeme/ayar.ts` açılır, `PanelScreen.tsx` ve `App.tsx` içindeki `import.meta.env.DEV` koşulu kaldırılır, gerçek kartla küçük bir ödeme ve iade denenir

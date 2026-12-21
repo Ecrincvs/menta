@@ -17,6 +17,9 @@ import { AlanScreen, HayatYoluScreen } from './screens/HayatYoluScreen'
 import { KitapAdaScreen, KitapYoluScreen } from './screens/KitapYoluScreen'
 import { PanelScreen } from './screens/PanelScreen'
 import { BadgeToast } from './components/BadgeToast'
+import { LETTER_ORDER } from './content/letters'
+import { ODEME_ACIK } from './odeme/ayar'
+import { erisimIzle, useErisim } from './odeme/erisim'
 import { KasifTepkisi } from './components/KasifTepkisi'
 import { ScreenTimeGuard } from './components/ScreenTimeGuard'
 import { GameHost } from './games/GameHost'
@@ -27,6 +30,8 @@ import { setLearnedIdx } from './content/letters'
 
 // ikincil ekranlar ayrı parçalarda: ilk açılışta indirilmez, ekran ilk açıldığında yüklenir
 const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
+// ödeme yayına alınana kadar uyarının kodu yayın paketine girmez (docs/ODEME.md)
+const PaketUyarisi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./components/PaketUyarisi').then((m) => ({ default: m.PaketUyarisi }))) : null
 const ParentScreen = lazy(() => import('./screens/ParentScreen').then((m) => ({ default: m.ParentScreen })))
 const YarismaScreen = lazy(() => import('./screens/yarisma/YarismaScreen').then((m) => ({ default: m.YarismaScreen })))
 const TreasureScreen = lazy(() => import('./screens/TreasureScreen').then((m) => ({ default: m.TreasureScreen })))
@@ -60,7 +65,10 @@ export default function App() {
   const world3d = useGame((s) => s.settings.world3d)
   const letterIdx = useGame((s) => s.letterIdx)
   // soru üreticileri öğrenilen harfi buradan okur
-  setLearnedIdx(letterIdx ?? 11)
+  // (tam erişim hesabında bütün harfler öğrenilmiş sayılır)
+  const tam = useErisim((s) => s.tam)
+  setLearnedIdx(ODEME_ACIK && tam ? LETTER_ORDER.length - 1 : (letterIdx ?? 11))
+  useEffect(() => erisimIzle(), [])
   const select = (s: SubjectId) => window.dispatchEvent(new CustomEvent('mk-select', { detail: s }))
   const worldVisible = screen.name === 'welcome' || screen.name === 'world'
   const stepIn = ['subject', 'yol', 'matematik-yolu', 'hayat-yolu'].includes(screen.name) && !!useGame.getState().veil
@@ -196,6 +204,7 @@ export default function App() {
         {/* her ekranın üstünde: yeni rozet kutlaması ve ekran süresi koruyucusu */}
         <Veil />
         <BadgeToast />
+        {PaketUyarisi && <Suspense fallback={null}><PaketUyarisi /></Suspense>}
         <KasifTepkisi />
         <Bildirim />
         <ScreenTimeGuard />

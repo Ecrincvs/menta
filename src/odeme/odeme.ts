@@ -1,9 +1,9 @@
 /** Veli Premium: ödeme sunucusuyla konuşan istemci. */
 import { bulutVar } from '../bulut/ayar'
 import { ODEME_ACIK } from './ayar'
-import type { PaketKodu } from './paketler'
+import type { PaketKodu, Plan } from './paketler'
 
-export interface Abonelik { premium: boolean; durum: string; paket: PaketKodu | null; bitis: string | null; iptalEdilecek: boolean; faturaVar: boolean }
+export interface Abonelik { premium: boolean; plan: 'ucretsiz' | Plan; /** ödeme olmadan her şeye erişen hesap */ tamErisim: boolean; durum: string; paket: PaketKodu | null; bitis: string | null; iptalEdilecek: boolean; faturaVar: boolean }
 
 const YAZI: Record<string, string> = {
   giris_gerekli: 'Premium için önce hesabınla giriş yapmalısın.',

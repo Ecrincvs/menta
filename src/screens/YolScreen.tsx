@@ -17,6 +17,8 @@ import { gamesFor } from '../content/games'
 import { OYUN_BILGI, oyunTuruKimlikten } from '../content/oyunTuru'
 import type { Screen } from '../state/store'
 import { useGame } from '../state/store'
+import { etkinlikAc, useKilit } from '../odeme/erisim'
+import { PaketEtiketi } from '../components/PaketUyarisi'
 import { sfx } from '../audio/sfx'
 import { speak } from '../audio/speech'
 
@@ -215,7 +217,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
 
 // ───────────────────────── TEMA ADASI
 export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
-  const { gameResults, go } = useGame()
+  const { gameResults } = useGame()
   const { tema: t, acts, games } = cfg.oyunlari(temaId)
   const done = (id: string) => !!gameResults[id]
   const doneN = acts.filter((g) => done(g.id)).length
@@ -223,22 +225,24 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
   const allDone = nextIdx === -1
   // oyunlar etkinlikleri beklemeden her zaman açık
   const gamesOpen = true
-  const msg = allDone
+  const { tam, paketKilidi } = useKilit()
+  const msg = !allDone && paketKilidi(acts[nextIdx].id)
+    ? 'Ücretsiz etkinlikleri bitirdin, harikasın! Bu adanın devamı Menta Plus’ta. Diğer adaların ilk 4 etkinliği de seni bekliyor.'
+    : allDone
     ? games.every((g) => done(g.id))
       ? `Bu adayı tamamladın! İstediğin etkinliği tekrar oynayabilirsin.`
       : `Bütün etkinlikleri bitirdin! Şimdi oyun zamanı: ${games.map((g) => g.title).join(' ve ')}!`
     : doneN === 0
       ? `${t.title} adasına hoş geldin! İlk etkinlikle başlayalım.`
-      : `Harika gidiyorsun! Sıradaki: ${acts[nextIdx].title}. Oyunlar da açık!`
+      : `Harika gidiyorsun! Sıradaki: ${acts[nextIdx].title}.${games.some((g) => paketKilidi(g.id)) ? '' : ' Oyunlar da açık!'}`
 
   const open = (id: string, locked: boolean) => {
-    if (locked) {
+    if (locked && !paketKilidi(id)) {
       sfx('wrong')
       speak('Önce sıradaki etkinliği bitirelim!')
       return
     }
-    sfx('whoosh')
-    go({ name: 'game', gameId: id })
+    void etkinlikAc(id) // paket dışındaysa uyarı gösterir
   }
 
   return (
@@ -291,7 +295,8 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {acts.map((g, k) => {
               const isDone = done(g.id)
-              const locked = nextIdx !== -1 && k > nextIdx
+              const ucretli = paketKilidi(g.id)
+              const locked = ucretli || (!tam && nextIdx !== -1 && k > nextIdx)
               const isNext = k === nextIdx
               const best = gameResults[g.id]?.best ?? 0
               return (
@@ -303,7 +308,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   whileHover={!locked ? { y: -4 } : {}}
                   whileTap={!locked ? { scale: 0.96 } : {}}
                   onClick={() => open(g.id, locked)}
-                  aria-label={`${k + 1}. ${g.title}${locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
+                  aria-label={`${k + 1}. ${g.title}${ucretli ? ', Menta Plus ile açılır' : locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
                   className="relative flex min-h-[132px] flex-col items-center justify-start gap-1 rounded-[24px] px-3 pb-3 pt-4 text-center"
                   style={{
                     background: locked ? '#efeaf6' : '#fffaf4',
@@ -317,7 +322,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                   {/* telefonda iç içe filtre ve saydamlık görseli kaydırıp kaybediyordu: görselde tek filtre, kartta saydamlık yok */}
                   <Obj name={g.icon} size={52} shadow={false} gri={locked} />
                   <span className={`mk-display flex min-h-[2.5em] max-w-full items-center text-[17px] leading-tight [overflow-wrap:anywhere] ${locked ? 'text-[#1b2559]/60' : ''}`}>{g.title}</span>
-                  {locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
+                  {ucretli ? <PaketEtiketi /> : locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
                   {isDone && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--mk-green)] text-[14px] font-black text-white shadow">✓</span>}
                 </motion.button>
               )
@@ -345,7 +350,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
                     <span className="rounded-full bg-[#ff9a2e] px-2.5 py-0.5 text-[12px] font-black uppercase tracking-wider text-white">{bilgi ? `Oyun · ${bilgi.ad}` : 'Oyun'}</span>
                     <span className="mk-title mt-1 text-[clamp(22px,2.6vw,28px)] leading-tight">{game.title}</span>
                     {bilgi && <span className="text-[14px] font-extrabold text-[var(--mk-ink-soft)]">{bilgi.nasil}</span>}
-                    {gamesOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
+                    {paketKilidi(game.id) ? <PaketEtiketi /> : gamesOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
                   </span>
                 </motion.button>
               )

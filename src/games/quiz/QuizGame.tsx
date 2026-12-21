@@ -25,6 +25,7 @@ import { SolucanView } from './SolucanView'
 import { Obj } from '../../components/ui/Obj'
 import { SpeechBubble } from '../../components/ui/SpeechBubble'
 import { StarBurst } from '../../components/fx/Confetti'
+import { harfTamam } from '../../odeme/erisim'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
 import { speak, useSesli } from '../../audio/speech'
@@ -49,10 +50,12 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
   const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: meta.total ?? 6, make })
   const q = eng.question
 
-  // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun)
+  // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun);
+  // ücretsiz pakette oyun kilitliyse ücretsiz etkinliklerin bitmesi yeter
   useEffect(() => {
-    if (!eng.result || !/^oy-.+-oyun$/.test(gameId)) return
-    const i = LETTER_ORDER.indexOf(gameId.split('-')[1])
+    const harf = eng.result ? harfTamam(gameId) : null
+    if (!harf) return
+    const i = LETTER_ORDER.indexOf(harf)
     const st = useGame.getState()
     if (i > st.letterIdx) st.setLetterIdx(i)
   }, [eng.result, gameId])

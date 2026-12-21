@@ -8,7 +8,8 @@
  *  - Bildirimin (webhook) içeriğine değil Stripe'taki GÜNCEL aboneliğe bakılır; bildirim iki kez ya da
  *    ters sırada gelse de sonuç aynıdır.
  *
- * ortam: { stripeAnahtar, webhookSirri, siteAdresi, supabaseUrl, supabaseAnon, depo, fetch? }
+ * ortam: { stripeAnahtar, webhookSirri, siteAdresi, supabaseUrl, supabaseAnon, depo, tamErisim?, fetch? }
+ * tamErisim: ödeme yapmadan her şeye erişen hesapların e-postaları (küçük harf); yalnızca sunucu ayarında durur
  * depo:  { al(uid) → kayıt | null, yaz(uid, kayıt) }
  */
 import { PAKETLER, paketBul } from '../../src/odeme/paketler.ts'
@@ -93,7 +94,8 @@ export function kayitYap(a) {
 }
 
 /** istemciye giden özet: Stripe kimlikleri gönderilmez */
-const ozet = (k) => ({ premium: premiumMu(k), durum: k?.durum ?? 'yok', paket: k?.paket ?? null, bitis: k?.bitis ?? null, iptalEdilecek: !!k?.iptal_edilecek, faturaVar: !!k?.musteri })
+const tamMi = (u, ortam) => !!u.email && !!u.email_confirmed_at && (ortam.tamErisim ?? []).includes(u.email.toLowerCase())
+const ozet = (k, tamErisim) => ({ premium: premiumMu(k), plan: tamErisim ? 'pro' : premiumMu(k) ? (paketBul(k.paket)?.plan ?? 'plus') : 'ucretsiz', tamErisim, durum: k?.durum ?? 'yok', paket: k?.paket ?? null, bitis: k?.bitis ?? null, iptalEdilecek: !!k?.iptal_edilecek, faturaVar: !!k?.musteri })
 
 async function kullanici(istek, ortam) {
   const yetki = istek.headers.get('authorization') ?? ''
@@ -209,13 +211,16 @@ const ISLER = {
   'GET /durum': async (istek, ortam) => {
     const u = await kullanici(istek, ortam)
     const tazeMi = new URL(istek.url).searchParams.get('tazele') === '1'
-    return json(ozet(tazeMi ? await tazele(ortam, u.id) : await ortam.depo.al(u.id)))
+    return json(ozet(tazeMi ? await tazele(ortam, u.id) : await ortam.depo.al(u.id), tamMi(u, ortam)))
   },
   'POST /baslat': baslat,
   'POST /yonet': yonet,
   'POST /kapat': kapat,
   'POST /bildirim': bildirim,
 }
+
+/** "a@x.com, b@y.com" → liste */
+export const epostaListesi = (s) => (s ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)
 
 export async function odemeIstegi(istek, ortam) {
   const yol = new URL(istek.url).pathname

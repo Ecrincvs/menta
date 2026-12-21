@@ -8,6 +8,8 @@ import { BackButton, CandyButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { useGame } from '../state/store'
 import { ODEME_ACIK } from '../odeme/ayar'
+import { useKilit } from '../odeme/erisim'
+import { PLANLAR, type Plan } from '../odeme/paketler'
 import { GAMES, gameById } from '../content/games'
 import { mastery } from '../learning/mastery'
 import { GRADES } from '../content/grades'
@@ -64,12 +66,12 @@ export function ParentScreen() {
 
         <ScreenTimeSection />
 
-        <Bolum baslik="Ders performansı" ikon="target" ozet={`Türkçe %${Math.round(tr.acc * 100)} · Matematik %${Math.round(mat.acc * 100)}`}>
+        <Bolum gerek="pro" baslik="Ders performansı" ikon="target" ozet={`Türkçe %${Math.round(tr.acc * 100)} · Matematik %${Math.round(mat.acc * 100)}`}>
           <Bar label="Türkçe" sub={`${tr.n} oyun`} value={tr.acc} color="var(--mk-red)" />
           <Bar label="Matematik" sub={`${mat.n} oyun`} value={mat.acc} color="var(--mk-purple)" />
         </Bolum>
 
-        <Bolum baslik="Son 7 gün" ikon="calendar" ozet={`${days.reduce((a, d) => a + d.n, 0)} oyun`}>
+        <Bolum gerek="plus" baslik="Son 7 gün" ikon="calendar" ozet={`${days.reduce((a, d) => a + d.n, 0)} oyun`}>
           <div className="flex h-[120px] items-end gap-2" role="img" aria-label="Son yedi günde oynanan oyun sayısı">
             {days.map((d) => (
               <div key={d.key} className="flex flex-1 flex-col items-center gap-1">
@@ -81,14 +83,14 @@ export function ParentScreen() {
           </div>
         </Bolum>
 
-        <Bolum baslik="Beceri ustalığı" ikon="star" ozet={`${skillRows.length} beceri`}>
+        <Bolum gerek="pro" baslik="Beceri ustalığı" ikon="star" ozet={`${skillRows.length} beceri`}>
           {skillRows.length === 0 && <p className="font-bold text-[var(--mk-ink-soft)]">Henüz veri yok. Birkaç oyun oynandıktan sonra burada görünecek.</p>}
           {skillRows.map((r) => (
             <Bar key={r.key} label={r.label} sub={`Seviye ${r.stat.level} · ${r.stat.correct}/${r.stat.attempts} doğru`} value={r.m} color="var(--mk-green)" />
           ))}
         </Bolum>
 
-        <Bolum baslik="Zorlanılan konular ve öneriler" ikon="bulb" ozet={struggling.length ? `${struggling.length} konu` : 'Sorun yok'}>
+        <Bolum gerek="pro" baslik="Zorlanılan konular ve öneriler" ikon="bulb" ozet={struggling.length ? `${struggling.length} konu` : 'Sorun yok'}>
           {struggling.length === 0 ? (
             <p className="font-bold text-[var(--mk-green-dark)]">Şu an belirgin bir zorlanma görünmüyor. Harika gidiyor!</p>
           ) : (
@@ -106,7 +108,7 @@ export function ParentScreen() {
           </p>
         </Bolum>
 
-        <Bolum baslik="Oyunlar" ikon="puzzle" ozet={`${Object.keys(st.gameResults).length} oyun oynandı`}>
+        <Bolum gerek="pro" baslik="Oyunlar" ikon="puzzle" ozet={`${Object.keys(st.gameResults).length} oyun oynandı`}>
           <div className="grid max-h-[60dvh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
             {GAMES.filter((g) => g.available && st.gameResults[g.id]).length === 0 && <p className="font-bold text-[var(--mk-ink-soft)]">Henüz oynanan oyun yok.</p>}
             {GAMES.filter((g) => g.available && st.gameResults[g.id]).map((g) => {
@@ -148,8 +150,11 @@ export function ParentScreen() {
 }
 
 /** Açılır bölüm: başlık satırına dokununca içerik açılır/kapanır (uzun sayfa yerine menü) */
-function Bolum({ baslik, ikon, ozet, acikBasla = false, children }: { baslik: string; ikon: string; ozet?: string; acikBasla?: boolean; children: ReactNode }) {
+function Bolum({ baslik, ikon, ozet, acikBasla = false, gerek, children }: { /** bu bölümü açan en düşük paket (haftalık rapor: Plus, ayrıntılı rapor: Pro) */ gerek?: Plan; baslik: string; ikon: string; ozet?: string; acikBasla?: boolean; children: ReactNode }) {
   const [acik, setAcik] = useState(acikBasla)
+  const { yeter } = useKilit()
+  const go = useGame((s) => s.go)
+  const kilit = gerek && !yeter(gerek) ? PLANLAR[gerek].ad : null
   return (
     <section className="mk-card overflow-hidden md:col-span-4">
       <button onClick={() => setAcik((a) => !a)} aria-expanded={acik} className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2.5 text-left">
@@ -158,7 +163,7 @@ function Bolum({ baslik, ikon, ozet, acikBasla = false, children }: { baslik: st
         </span>
         <span className="min-w-0 flex-1">
           <span className="mk-display block text-[clamp(17px,2.2vw,22px)] leading-tight">{baslik}</span>
-          {ozet && <span className="block truncate text-[13px] font-bold text-[var(--mk-ink-soft)]">{ozet}</span>}
+          {(kilit || ozet) && <span className="block truncate text-[13px] font-bold text-[var(--mk-ink-soft)]">{kilit ? `${kilit} ile açılır` : ozet}</span>}
         </span>
         <span className="mk-display grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3effd] text-[16px] transition" style={{ transform: acik ? 'rotate(180deg)' : undefined }} aria-hidden>
           ▾
@@ -167,7 +172,16 @@ function Bolum({ baslik, ikon, ozet, acikBasla = false, children }: { baslik: st
       <AnimatePresence initial={false}>
         {acik && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-            <div className="px-4 pb-4 pt-1">{children}</div>
+            <div className="px-4 pb-4 pt-1">
+              {kilit ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="font-bold">Bu rapor {kilit} paketinde.</p>
+                  <CandyButton color="orange" onClick={() => go({ name: 'panel', sekme: 'abonelik' })} className="!min-h-[48px] !text-[17px]">Paketleri gör</CandyButton>
+                </div>
+              ) : (
+                children
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

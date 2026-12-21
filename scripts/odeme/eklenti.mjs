@@ -5,7 +5,7 @@
  */
 import path from 'node:path'
 import { loadEnv } from 'vite'
-import { odemeIstegi, YOL } from './cekirdek.mjs'
+import { epostaListesi, odemeIstegi, YOL } from './cekirdek.mjs'
 import { dosyaDeposu } from './depolar.mjs'
 import { stripeKur } from './kur.mjs'
 
@@ -27,6 +27,7 @@ export const odemeSunucusu = () => ({
       webhookSirri: env.STRIPE_WEBHOOK_SECRET?.trim(),
       supabaseUrl: env.VITE_SUPABASE_URL,
       supabaseAnon: env.VITE_SUPABASE_ANON_KEY,
+      tamErisim: epostaListesi(env.ODEME_TAM_ERISIM),
       depo: await dosyaDeposu(path.join(server.config.root, '.odeme-yerel', 'abonelikler.json')),
     }
     // ilk ödeme isteği kurulumun bitmesini bekler; kurulum başarısızsa sonraki istekte yeniden denenir

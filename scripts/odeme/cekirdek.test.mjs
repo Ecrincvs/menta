@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { formla, imzaGecerli, kayitYap, odemeIstegi, premiumMu } from './cekirdek.mjs'
+import { epostaListesi, formla, imzaGecerli, kayitYap, odemeIstegi, premiumMu } from './cekirdek.mjs'
 import { stripeKur } from './kur.mjs'
 import { PLANLAR, YILLIK_INDIRIM } from '../../src/odeme/paketler.ts'
 
@@ -15,7 +15,7 @@ const cevap = (v, status = 200) => new Response(JSON.stringify(v), { status })
 async function sahte(adres, secenek = {}) {
   const u = new URL(adres)
   const yontem = secenek.method ?? 'GET'
-  if (u.pathname === '/auth/v1/user') return secenek.headers.authorization === 'Bearer iyi' ? cevap({ id: 'u1', email: 'veli@ornek.com' }) : cevap({}, 401)
+  if (u.pathname === '/auth/v1/user') return secenek.headers.authorization === 'Bearer iyi' ? cevap({ id: 'u1', email: 'Veli@ornek.com', email_confirmed_at: '2026-01-01' }) : cevap({}, 401)
   const yol = u.pathname.replace('/v1', '')
   cagrilar.push({ is: `${yontem} ${yol}`, veri: Object.fromEntries(new URLSearchParams(secenek.body ?? '')) })
   if (yol === '/customers') return cevap({ id: 'cus_1' })
@@ -90,6 +90,17 @@ describe('durum', () => {
     const d = await (await iste('GET', '/durum?tazele=1')).json()
     expect(d).toMatchObject({ premium: true, paket: 'plus_aylik', faturaVar: true })
     expect(JSON.stringify(d)).not.toMatch(/cus_|sub_/)
+  })
+  it('paket: ücretsiz → plus; tam erişim listesindeki hesap ödemeden pro sayılır, başkası sayılmaz', async () => {
+    const oku = async () => (await iste('GET', '/durum')).json()
+    expect(await oku()).toMatchObject({ plan: 'ucretsiz', tamErisim: false })
+    kayitlar.u1 = kayitYap(abone())
+    expect(await oku()).toMatchObject({ plan: 'plus', tamErisim: false })
+    kayitlar = {}
+    ortam.tamErisim = epostaListesi('baska@ornek.com')
+    expect((await oku()).plan).toBe('ucretsiz')
+    ortam.tamErisim = epostaListesi(' baska@ornek.com, VELI@ornek.com ')
+    expect(await oku()).toMatchObject({ plan: 'pro', tamErisim: true, premium: false })
   })
   it('iptal ve süre bitimi', () => {
     const gecmis = new Date(Date.now() - 10 * 86400_000).toISOString()

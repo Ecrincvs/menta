@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { Obj } from '../../components/ui/Obj'
 import { ParentGate } from '../../components/SettingsDialog'
+import { useKilit } from '../../odeme/erisim'
 import { sfx } from '../../audio/sfx'
 import { useGame } from '../../state/store'
 import { makeRng } from '../../learning/rng'
@@ -428,6 +429,7 @@ const ASAMALAR = [
 ]
 function Turnuvalar({ git }: { git: (s: Sayfa) => void }) {
   const st = useGame()
+  const { tam } = useKilit()
   const sinif = (st.grade ?? 1) as Sinif
   const basla = (kat: Kategori, asama: number) => {
     const key = `${kat}-${sinif}`
@@ -465,7 +467,7 @@ function Turnuvalar({ git }: { git: (s: Sayfa) => void }) {
             </div>
             <div className="flex items-center gap-1">
               {ASAMALAR.map((a, i) => {
-                const acik = i <= gecilen
+                const acik = tam || i <= gecilen
                 const bitti = i < gecilen
                 return (
                   <motion.button

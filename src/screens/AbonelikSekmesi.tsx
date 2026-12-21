@@ -5,7 +5,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Obj } from '../components/ui/Obj'
 import { sfx } from '../audio/sfx'
-import { aboneligiGetir, aboneligiYonet, odemeDonusu, odemeDonusuTemizle, odemeyeGit, OdemeHatasi, type Abonelik } from '../odeme/odeme'
+import { erisimYenile } from '../odeme/erisim'
+import { aboneligiYonet, odemeDonusu, odemeDonusuTemizle, odemeyeGit, OdemeHatasi, type Abonelik } from '../odeme/odeme'
 import { PLANLAR, paketBul, YILLIK_INDIRIM, type Donem, type Plan } from '../odeme/paketler'
 
 const tl = (n: number) => `${n.toLocaleString('tr-TR')} TL`
@@ -40,7 +41,7 @@ export function AbonelikSekmesi({ anaSayfa }: { anaSayfa: () => void }) {
   useEffect(() => {
     let acik = true
     odemeDonusuTemizle()
-    aboneligiGetir(donus === 'tamam' || donus === 'yonet').then(
+    erisimYenile(donus === 'tamam' || donus === 'yonet').then(
       (a) => {
         if (!acik) return
         setAb(a)
@@ -106,6 +107,7 @@ export function AbonelikSekmesi({ anaSayfa }: { anaSayfa: () => void }) {
         {not && (
           <p role="status" className={`mx-auto mt-4 rounded-[16px] px-5 py-2.5 text-center text-[16px] font-bold ${not.iyi ? 'bg-[#dcf5df] text-[#17632b]' : 'bg-[#fff0d6] text-[#7a3b00]'}`}>{not.yazi}</p>
         )}
+        {ab?.tamErisim && <p className="mx-auto mt-4 rounded-[16px] bg-[#dcf5df] px-5 py-2.5 text-center text-[16px] font-bold text-[#17632b]">Bu hesapta bütün özellikler açık, paket almana gerek yok.</p>}
         {ab?.premium && (
           <div className="mx-auto mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-[18px] border-2 border-[#cdbbf6] bg-white px-5 py-2.5 text-center text-[16px] font-bold">
             <span>

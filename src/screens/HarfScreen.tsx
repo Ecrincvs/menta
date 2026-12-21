@@ -15,6 +15,8 @@ import { LETTER_ORDER } from '../content/letters'
 import { upperTR } from '../content/words'
 import { LETTER_SOUNDS, speak } from '../audio/speech'
 import { useGame } from '../state/store'
+import { etkinlikAc, useKilit } from '../odeme/erisim'
+import { PaketEtiketi } from '../components/PaketUyarisi'
 import { sfx } from '../audio/sfx'
 
 const GROUP_COLORS = [
@@ -39,7 +41,7 @@ function Stars({ n, size = 18 }: { n: number; size?: number }) {
 }
 
 export function HarfScreen({ letter }: { letter: string }) {
-  const { gameResults, go } = useGame()
+  const { gameResults } = useGame()
   const i = LETTER_ORDER.indexOf(letter)
   const [color, dark] = GROUP_COLORS[groupOf(i)]
   const U = upperTR(letter)
@@ -54,7 +56,10 @@ export function HarfScreen({ letter }: { letter: string }) {
   const allDone = nextIdx === -1
   // oyun etkinlikleri beklemeden her zaman açık
   const gameOpen = true
-  const msg = allDone
+  const { tam, paketKilidi } = useKilit()
+  const msg = paketKilidi(allDone ? game.id : acts[nextIdx].id)
+    ? `Ücretsiz etkinlikleri bitirdin, harikasın! Sıradaki harfe geçebilirsin. Bu harfin devamı Menta Plus’ta.`
+    : allDone
     ? done(game.id)
       ? `Harika! “${letter}” harfini öğrendin. İstediğin etkinliği tekrar oynayabilirsin.`
       : `Bütün etkinlikleri bitirdin! Şimdi ödül oyunu: ${game.title}!`
@@ -63,13 +68,12 @@ export function HarfScreen({ letter }: { letter: string }) {
       : `Süper gidiyorsun! Sıradaki etkinlik: ${acts[nextIdx].title}.`
 
   const open = (id: string, locked: boolean) => {
-    if (locked) {
+    if (locked && !paketKilidi(id)) {
       sfx('wrong')
       speak('Önce sıradaki etkinliği bitirelim!')
       return
     }
-    sfx('whoosh')
-    go({ name: 'game', gameId: id })
+    void etkinlikAc(id) // paket dışındaysa uyarı gösterir
   }
 
   return (
@@ -134,7 +138,8 @@ export function HarfScreen({ letter }: { letter: string }) {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
             {acts.map((g, k) => {
               const isDone = done(g.id)
-              const locked = nextIdx !== -1 && k > nextIdx
+              const ucretli = paketKilidi(g.id)
+              const locked = ucretli || (!tam && nextIdx !== -1 && k > nextIdx)
               const isNext = k === nextIdx
               const best = gameResults[g.id]?.best ?? 0
               return (
@@ -146,7 +151,7 @@ export function HarfScreen({ letter }: { letter: string }) {
                   whileHover={!locked ? { y: -4 } : {}}
                   whileTap={!locked ? { scale: 0.96 } : {}}
                   onClick={() => open(g.id, locked)}
-                  aria-label={`${k + 1}. ${g.title}${locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
+                  aria-label={`${k + 1}. ${g.title}${ucretli ? ', Menta Plus ile açılır' : locked ? ', kilitli' : isDone ? `, ${best} yıldız` : ''}`}
                   className="relative flex min-h-[132px] flex-col items-center justify-center gap-1 rounded-[24px] p-3 text-center"
                   style={{
                     background: locked ? '#efeaf6' : '#fffaf4',
@@ -161,7 +166,7 @@ export function HarfScreen({ letter }: { letter: string }) {
                   )}
                   <Obj name={g.icon} size={54} shadow={false} gri={locked} />
                   <span className={`mk-display text-[18px] leading-tight ${locked ? 'text-[#1b2559]/60' : ''}`}>{g.title}</span>
-                  {locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
+                  {ucretli ? <PaketEtiketi /> : locked ? <Obj name="lock" size={22} shadow={false} /> : <Stars n={best} />}
                   {isDone && <span className="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-[var(--mk-green)] text-[14px] font-black text-white shadow">✓</span>}
                 </motion.button>
               )
@@ -196,7 +201,7 @@ export function HarfScreen({ letter }: { letter: string }) {
               <span className="relative flex flex-col items-start">
                 <span className="text-[13px] font-black uppercase tracking-wider opacity-90">Harf Oyunu</span>
                 <span className="mk-title text-[30px] leading-tight">{game.title}</span>
-                {gameOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
+                {paketKilidi(game.id) ? <PaketEtiketi /> : gameOpen ? <Stars n={gameResults[game.id]?.best ?? 0} size={20} /> : <span className="text-[14px] font-extrabold opacity-90">Bütün etkinlikleri bitirince açılır</span>}
               </span>
             </motion.button>
           </div>

@@ -2,7 +2,7 @@
  * YAYIN GİRİŞİ (Cloudflare Worker) — HENÜZ BAĞLI DEĞİL. /api/odeme/* isteklerini karşılar, gerisi siteye gider.
  * Gizli değerler Cloudflare'de "Secret" olarak tutulur; bkz. docs/ODEME.md.
  */
-import { odemeIstegi, YOL } from './cekirdek.mjs'
+import { epostaListesi, odemeIstegi, YOL } from './cekirdek.mjs'
 import { supabaseDeposu } from './depolar.mjs'
 
 export default {
@@ -14,6 +14,7 @@ export default {
       siteAdresi: 'https://mentaders.com',
       supabaseUrl: env.SUPABASE_URL,
       supabaseAnon: env.SUPABASE_ANON_KEY,
+      tamErisim: epostaListesi(env.ODEME_TAM_ERISIM),
       depo: supabaseDeposu(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
     })
   },
