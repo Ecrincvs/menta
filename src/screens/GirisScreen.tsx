@@ -11,7 +11,7 @@ import { GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { bulutVar, girisYap, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreSifirla, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { BEKLEYEN_ANAHTAR, bulutVar, girisYap, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
 
@@ -83,13 +83,15 @@ function KodKutusu({ deger, degis, olcek, onTamam }: { deger: string; degis: (k:
 }
 
 /* bekleyen kod adımı: sayfa yenilense de kod ekranı geri gelir (kod yalnızca elle yazılır, e-postada bağlantı yoktur) */
-type Adim = 'form' | 'kod' | 'unuttum' | 'yeniSifre'
-const BEKLEYEN = 'mk-kod-bekleyen'
-type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; /** son gönderim anı */ t: number }
+/* sifreOlustur: kod doğrulandı, hesaba şifre konmadan içeri alınmaz */
+type Adim = 'form' | 'kod' | 'unuttum' | 'yeniSifre' | 'sifreOlustur'
+const BEKLEYEN = BEKLEYEN_ANAHTAR
+type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre' | 'sifreOlustur'; ad?: string; /** son gönderim anı */ t: number }
 function bekleyenOku(): Bekleyen | null {
   try {
     const b = JSON.parse(localStorage.getItem(BEKLEYEN) ?? 'null') as Bekleyen | null
-    return b && Date.now() - b.t < 60 * 60 * 1000 ? b : null
+    // şifre oluşturma adımı süresiz bekler: kodla açılan oturum şifresiz içeri almasın
+    return b && (b.adim === 'sifreOlustur' || Date.now() - b.t < 60 * 60 * 1000) ? b : null
   } catch {
     return null
   }
@@ -130,7 +132,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const [mesgul, setMesgul] = useState(false)
   const kalan = Math.max(0, BEKLEME_SN - Math.floor((simdi - gonderim) / 1000))
   useEffect(() => {
-    if (adim === 'form' || adim === 'unuttum' || kalan === 0) return
+    if (adim === 'form' || adim === 'unuttum' || adim === 'sifreOlustur' || kalan === 0) return
     const t = setInterval(() => setSimdi(Date.now()), 1000)
     return () => clearInterval(t)
   }, [adim, kalan])
@@ -139,7 +141,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     setAdimHam(a)
     setKod('')
     setNot(bilgi)
-    if (a === 'kod' || a === 'yeniSifre') {
+    if (a === 'kod' || a === 'yeniSifre' || a === 'sifreOlustur') {
       const t = Date.now()
       const g = t - (BEKLEME_SN - bekle) * 1000
       setGonderim(g)
@@ -221,8 +223,14 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (kodTemizle(k).length < 6) return setNot('E-postana gelen 6 haneli kodu yaz.')
     setMesgul(true)
     setNot('')
-    const r = await kodlaOnayla(eposta, k, null)
+    // şifre yalnızca az önce "Hesap Oluştur" formunda yazıldıysa kullanılır; yoksa kodun ardından şifre oluşturulur
+    const hazir = sekme === 'yeni' && sifreDenetle(sifre, eposta).ok ? sifre : undefined
+    const r = await kodlaOnayla(eposta, k, null, hazir)
     setMesgul(false)
+    if (r.sifreGerek) {
+      setSifre('')
+      return setAdim('sifreOlustur', r.hata ?? '')
+    }
     if (!r.ok) {
       setKod('')
       return setNot(r.hata ?? '')
@@ -255,9 +263,24 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     setNot('')
     const r = await sifreKoduyla(eposta, kod, sifre, null)
     setMesgul(false)
+    if (r.sifreGerek) return setAdim('sifreOlustur', r.hata ?? '')
     if (!r.ok) return setNot(r.hata ?? '')
     bekleyenYaz(null)
     devam()
+  }
+  /** kod doğrulandıktan sonra şifre oluştur */
+  const sifreyiOlustur = async () => {
+    if (mesgul) return
+    const s = sifreDenetle(sifre, eposta)
+    if (!s.ok) return setNot(s.hata)
+    setMesgul(true)
+    setNot('')
+    const r = await sifreOlustur(eposta, sifre, null)
+    setMesgul(false)
+    if (r.oturumYok) return setAdim('form', r.hata ?? '')
+    if (!r.ok) return setNot(r.hata ?? '')
+    bekleyenYaz(null)
+    devam(ad.trim() || undefined)
   }
   const tekrarGonder = async () => {
     sfx('tap')
@@ -304,16 +327,20 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   /* kod adımları: kayıt kodu · şifremi unuttum (e-posta) · kod + yeni şifre */
   if (adim !== 'form' && !sifreYenile)
     return (
-      <section className="flex w-full flex-col bg-white/90 text-center shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(26)}px ${f(26)}px`, color: INK }} aria-label={adim === 'kod' ? 'E-posta doğrulama' : 'Şifre yenileme'}>
+      <section className="flex w-full flex-col bg-white/90 text-center shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(26)}px ${f(26)}px`, color: INK }} aria-label={adim === 'kod' ? 'E-posta doğrulama' : adim === 'sifreOlustur' ? 'Şifre oluşturma' : 'Şifre yenileme'}>
         <span aria-hidden className="mx-auto grid place-items-center rounded-full bg-[#f1edfb]" style={{ width: f(58), height: f(58), marginBottom: f(10) }}>
           <Ikon d={adim === 'kod' ? D.posta : D.kilit} boy={f(30)} />
         </span>
         <h2 className="mk-display leading-tight" style={{ fontSize: f(24) }}>
-          {adim === 'kod' ? 'E-postanı kontrol et' : adim === 'unuttum' ? 'Şifreni mi unuttun?' : 'Yeni şifreni belirle'} <span aria-hidden>{adim === 'kod' ? '📬' : '🔐'}</span>
+          {adim === 'kod' ? 'E-postanı kontrol et' : adim === 'unuttum' ? 'Şifreni mi unuttun?' : adim === 'sifreOlustur' ? 'Şifreni oluştur' : 'Yeni şifreni belirle'} <span aria-hidden>{adim === 'kod' ? '📬' : '🔐'}</span>
         </h2>
         <p className="font-medium" style={{ fontSize: f(14.5), lineHeight: 1.45, marginTop: f(6), marginBottom: f(18), color: SOFT }}>
           {adim === 'unuttum' ? (
             'E-posta adresini yaz, sana 6 haneli bir kod gönderelim.'
+          ) : adim === 'sifreOlustur' ? (
+            <>
+              <b className="break-all" style={{ color: INK }}>{eposta}</b> doğrulandı. Girmeden önce hesabın için bir şifre belirle (en az 8 karakter, harf ve rakam).
+            </>
           ) : (
             <>
               <b className="break-all" style={{ color: INK }}>{eposta}</b> adresine 6 haneli bir kod gönderdik. {adim === 'kod' ? 'Kodu aşağıya yaz.' : 'Kodu ve yeni şifreni yaz.'}
@@ -323,7 +350,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            void (adim === 'kod' ? kodDogrula() : adim === 'unuttum' ? unuttum() : sifreKaydet())
+            void (adim === 'kod' ? kodDogrula() : adim === 'unuttum' ? unuttum() : adim === 'sifreOlustur' ? sifreyiOlustur() : sifreKaydet())
           }}
           className="flex flex-col"
           style={{ gap: f(14) }}
@@ -332,23 +359,24 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
             <Girdi ikon={D.posta} olcek={olcek}>
               <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="email" autoFocus className={giris} />
             </Girdi>
-          ) : (
+          ) : adim === 'sifreOlustur' ? null : (
             <KodKutusu deger={kod} degis={setKod} olcek={olcek} onTamam={adim === 'kod' ? (k) => void kodDogrula(k) : undefined} />
           )}
           {adim === 'yeniSifre' && sifreAlani('Yeni şifren')}
-          {adim !== 'unuttum' && (
+          {adim === 'sifreOlustur' && sifreAlani('Yeni şifren')}
+          {(adim === 'kod' || adim === 'yeniSifre') && (
             <p className="mx-auto w-max rounded-full bg-[#f1edfb] font-medium" style={{ fontSize: f(13), padding: `${f(5)}px ${f(14)}px`, color: INK }}>
               ⏱ Kod <b>10 dakika</b> geçerlidir · Gereksiz klasörüne de bak
             </p>
           )}
-          {anaDugme(adim === 'kod' ? 'Kodu Doğrula' : adim === 'unuttum' ? 'Kod Gönder' : 'Şifreyi Kaydet')}
+          {anaDugme(adim === 'kod' ? 'Kodu Doğrula' : adim === 'unuttum' ? 'Kod Gönder' : adim === 'sifreOlustur' ? 'Şifreyi Oluştur' : 'Şifreyi Kaydet')}
           {notKutusu}
-          {adim !== 'unuttum' && (
+          {(adim === 'kod' || adim === 'yeniSifre') && (
             <button type="button" onClick={() => void tekrarGonder()} disabled={mesgul || kalan > 0} className="mx-auto font-semibold disabled:opacity-60" style={{ fontSize: f(14.5), color: MOR, minHeight: 36 }}>
               {kalan > 0 ? `Kodu tekrar gönder (${kalan} sn)` : 'Kodu tekrar gönder'}
             </button>
           )}
-          <button type="button" onClick={() => { sfx('tap'); setAdim('form') }} className="mx-auto font-semibold underline" style={{ fontSize: f(13), color: SOFT, minHeight: 32 }}>
+          <button type="button" onClick={() => { sfx('tap'); if (adim === 'sifreOlustur') void sifresizOturumuKapat(); setAdim('form') }} className="mx-auto font-semibold underline" style={{ fontSize: f(13), color: SOFT, minHeight: 32 }}>
             {adim === 'kod' ? 'E-postayı değiştir / geri dön' : 'Girişe geri dön'}
           </button>
         </form>
