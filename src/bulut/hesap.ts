@@ -31,6 +31,21 @@ export interface Sonuc {
   onayGerek?: boolean
   /** sunucu yeni kod için bu kadar saniye bekletiyor (az önce gönderilen kod geçerlidir) */
   bekle?: number
+  /** kod doğrulandı (oturum açık) ama hesabın şifresi henüz belirlenmedi: içeri almadan önce şifre sorulmalı */
+  sifreGerek?: boolean
+  /** oturum yok (süresi dolmuş / başka yerden çıkılmış): baştan giriş gerekir */
+  oturumYok?: boolean
+}
+
+/** giriş sayfasının yarım kalan kod/şifre adımı (sayfa yenilense de geri gelir) */
+export const BEKLEYEN_ANAHTAR = 'mk-kod-bekleyen'
+/** kodla doğrulanmış ama şifresi belirlenmemiş oturum var mı */
+function sifreBekleniyor(): boolean {
+  try {
+    return (JSON.parse(localStorage.getItem(BEKLEYEN_ANAHTAR) ?? 'null') as { adim?: string } | null)?.adim === 'sifreOlustur'
+  } catch {
+    return false
+  }
 }
 
 /** "you can only request this after 27 seconds" → 27 */
@@ -269,17 +284,50 @@ async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | n
   return { ok: true }
 }
 
-/** e-postaya gelen 6 haneli kodla hesabı onaylar ve içeri alır */
-export async function kodlaOnayla(eposta: string, kod: string, rol: Rol | null): Promise<Sonuc> {
+/**
+ * e-postaya gelen 6 haneli kodla hesabı onaylar.
+ * sifre verilirse (hesap az önce bu formda şifreyle açıldı) şifre hesaba yazılır ve içeri alınır;
+ * verilmezse (sayfa yenilendi, girişten koda gelindi) içeri ALINMAZ: { sifreGerek } döner, önce şifre oluşturulur.
+ */
+export async function kodlaOnayla(eposta: string, kod: string, rol: Rol | null, sifre?: string): Promise<Sonuc> {
   try {
     const token = kodTemizle(kod)
     if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }
     const b = await al()
     const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'email' })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
+    if (!sifre) return { ok: false, sifreGerek: true }
+    const g = await b.auth.updateUser({ password: sifre })
+    if (g.error && !/same|different/i.test(g.error.message)) return { ok: false, sifreGerek: true, hata: hataYazi(g.error) }
     return await girisiTamamla(b, eposta, rol, data.user)
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** kodla doğrulanmış oturumda şifreyi belirler ve içeri alır */
+export async function sifreOlustur(eposta: string, sifre: string, rol: Rol | null): Promise<Sonuc> {
+  try {
+    const s = sifreDenetle(sifre, eposta)
+    if (!s.ok) return s
+    const b = await al()
+    if (!(await b.auth.getSession()).data.session) return { ok: false, oturumYok: true, hata: 'Oturumun sona ermiş. Yeniden giriş yap; hesabın onaylıysa şifreni “Şifremi unuttum” ile belirleyebilirsin.' }
+    const { data, error } = await b.auth.updateUser({ password: sifre })
+    if (error && !/same|different/i.test(error.message)) return { ok: false, hata: hataYazi(error) }
+    const user = data.user ?? (await b.auth.getUser()).data.user
+    if (!user) return { ok: false, hata: hataYazi({ code: 'session_not_found' }) }
+    return await girisiTamamla(b, eposta, rol, user)
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
+/** şifre oluşturmadan vazgeçildi: kodla açılan oturum kapatılır */
+export async function sifresizOturumuKapat(): Promise<void> {
+  try {
+    await (await al()).auth.signOut()
+  } catch {
+    /* çevrimdışı */
   }
 }
 
@@ -294,7 +342,8 @@ export async function sifreKoduyla(eposta: string, kod: string, yeniSifre: strin
     const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'recovery' })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
     const g = await b.auth.updateUser({ password: yeniSifre })
-    if (g.error) return { ok: false, hata: /same|different/i.test(g.error.message) ? 'Yeni şifren eskisinden farklı olmalı.' : hataYazi(g.error) }
+    // kod kullanıldı ve oturum açıldı: şifre kaydedilemediyse içeri alınmaz, şifre yeniden sorulur
+    if (g.error) return { ok: false, sifreGerek: true, hata: /same|different/i.test(g.error.message) ? 'Yeni şifren eskisinden farklı olmalı.' : hataYazi(g.error) }
     return await girisiTamamla(b, eposta, rol, data.user)
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -384,9 +433,9 @@ export async function cikisYap(): Promise<void> {
 /**
  * Açılış: kayıtlı oturum varsa ilerlemeyi eşitler. Dönen değer:
  * 'acik' oturum var · 'sifre' şifre yenileme bağlantısıyla gelindi · 'yok' oturum yok / bulut kapalı ·
- * 'gecersiz' e-postadaki bağlantı kullanılmış ya da süresi dolmuş
+ * 'gecersiz' e-postadaki bağlantı kullanılmış ya da süresi dolmuş · 'sifreOlustur' kod doğrulandı, şifre bekleniyor
  */
-export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok' | 'gecersiz'> {
+export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok' | 'gecersiz' | 'sifreOlustur'> {
   if (!bulutVar) return 'yok'
   try {
     // bağlantı hatalıysa (süresi dolmuş, iki kez dokunulmuş) sunucu adrese #error=... ekler
@@ -402,7 +451,12 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     })
     const { data } = await b.auth.getSession()
     if (kurtarma) return 'sifre'
-    if (!data.session) return 'yok'
+    if (!data.session) {
+      if (sifreBekleniyor()) localStorage.removeItem(BEKLEYEN_ANAHTAR)
+      return 'yok'
+    }
+    // kodla doğrulandı ama şifre henüz oluşturulmadı: giriş sayfasındaki "Şifreni oluştur" adımı tamamlanmadan içeri alınmaz
+    if (sifreBekleniyor()) return 'sifreOlustur'
     await esitle(data.session.user.id, data.session.user.user_metadata?.takma_ad)
     // açık oturumda da rol hesabınkiyle aynı kalır (yönetici adresi dışında)
     const u = data.session.user

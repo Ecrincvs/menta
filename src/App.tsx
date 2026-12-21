@@ -105,6 +105,8 @@ export default function App() {
     void oturumuAc(sifre).then((d) => {
       const st = useGame.getState()
       if (d === 'sifre') sifre()
+      // kod doğrulandı ama şifre oluşturulmadı: giriş sayfası "Şifreni oluştur" adımını gösterir
+      else if (d === 'sifreOlustur') useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
       else if (d === 'gecersiz')
         useGame.setState({ screen: { name: 'giris', bilgi: 'Bu e-posta bağlantısının süresi dolmuş ya da daha önce kullanılmış. Giriş yap; hesabın onaylanmadıysa sana yeni bir kod göndereceğiz.' }, history: [] })
       // bulut açıkken oturum sunucuda bitmişse (süresi dolmuş, başka yerden çıkılmış) yeniden giriş istenir
