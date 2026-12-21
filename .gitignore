@@ -15,4 +15,6 @@ public/assets/art/raw
 docs/meb-kitaplar/**/*.pdf
 *.tsbuildinfo
 dist-test
+# yerel ödeme denemeleri
+.odeme-yerel
 !.env.production

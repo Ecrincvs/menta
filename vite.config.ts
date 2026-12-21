@@ -18,6 +18,8 @@ const paketTemizle = () => ({
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), elevenlabsSes(), paketTemizle()],
+  // yalnızca geliştirme: ödeme istekleri yerel ödeme sunucusuna (npm run odeme) gider
+  server: { proxy: { '/api/odeme': 'http://127.0.0.1:5175' } },
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {

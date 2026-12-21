@@ -14,7 +14,9 @@
     "android:ac": "cap open android",
     "shots": "node scripts/smoke.mjs",
     "art": "node scripts/art/generate.mjs",
-    "sinif": "node scripts/yarisma-sunucu.mjs"
+    "sinif": "node scripts/yarisma-sunucu.mjs",
+    "odeme": "node scripts/odeme-sunucu.mjs",
+    "odeme:kur": "node scripts/odeme/kur.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",

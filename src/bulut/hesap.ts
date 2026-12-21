@@ -12,6 +12,7 @@ import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
+import { ODEME_ACIK } from '../odeme/ayar'
 import { rolDenetle, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -339,6 +340,8 @@ export async function hesabiSil(): Promise<Sonuc> {
       const { data } = await b.auth.getSession()
       if (data.session) {
         clearTimeout(zaman)
+        // önce abonelik biter: silinmiş hesaptan ödeme alınmaya devam edilmesin (olmazsa hesap da silinmez)
+        if (ODEME_ACIK) await (await import('../odeme/odeme')).aboneligiKapat()
         const { error } = await b.rpc('hesabimi_sil')
         if (error) return { ok: false, hata: /function|schema cache|not find/i.test(error.message) ? 'Hesap silme sunucuda henüz kurulmamış. Lütfen daha sonra yeniden dene.' : hataYazi(error) }
         aktif = null
