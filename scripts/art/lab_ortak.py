@@ -39,3 +39,45 @@ class Kesim:
             if x + i.width > 1790: x = 4; y += 300
             t.paste(i, (x, y), i); x += i.width + 8
         t.save(dosya)
+
+class Sahne16(Kesim):
+    """17. deneyden başlayarak: koordinatlar referansın 1600x900 görünümüne göredir"""
+    k = 1.68
+    def n(s, *v): return [int(round(q * s.k)) for q in v]
+    def sat(s, x0, y0, x1, y1, w=4): a, u, b, d = s.n(x0, y0, x1, y1); s.satir(a, u, b, d, w)
+    def dikey(s, x0, y0, x1, y1, v0, v1): a, u, b, d, v, w = s.n(x0, y0, x1, y1, v0, v1); s.im[u:d, a:b] = np.median(s.im[v:w, a:b], axis=0)[None] + s.rng.normal(0, 1, (d - u, b - a, 1))
+    def dgecis(s, x0, y0, x1, y1, w=4):
+        a, u, b, d = s.n(x0, y0, x1, y1); U = np.median(s.im[u - w:u, a:b], axis=0)[None]; D = np.median(s.im[d:d + w, a:b], axis=0)[None]; t = np.linspace(0, 1, d - u)[:, None, None]; s.im[u:d, a:b] = U * (1 - t) + D * t + s.rng.normal(0, 1, (d - u, b - a, 1))
+    def tekyan(s, x0, y0, x1, y1, kay, w=4):
+        """yalnızca kay sütunundan doldurur"""
+        a, u, b, d, c = s.n(x0, y0, x1, y1, kay); s.im[u:d, a:b] = np.median(s.im[u:d, c - w:c + w], axis=1)[:, None] + s.rng.normal(0, 1, (d - u, b - a, 1))
+    def kopya(s, x0, y0, x1, y1, dx, dy=0): a, u, b, d, p, q = s.n(x0, y0, x1, y1, dx, dy); s.im[u:d, a:b] = s.im[u + q:d + q, a + p:b + p].copy()
+    def ince(s, pts, kal=5, r=4):
+        """çizgi ya da nokta: çevresinden doldurulur"""
+        m = np.zeros(s.im.shape[:2], np.uint8); cv2.polylines(m, [np.round(np.array(pts, float) * s.k).astype(int)], False, 255, int(kal * s.k)); s.sil(m, r)
+    def ayir(s, ad, kutu, kesin=(), olmaz=(), f=2, tur=8, kaynak=None):
+        """GrabCut: kesin nesne ve kesin zemin çokgenleriyle"""
+        x0, y0, x1, y1 = kutu; a, u, b, d = s.n(*kutu); p = (s.ham if kaynak is None else kaynak)[u:d, a:b]; m = np.full(p.shape[:2], cv2.GC_PR_FGD, np.uint8); m[:3] = m[-3:] = 0; m[:, :3] = m[:, -3:] = 0
+        for L, v in ((olmaz, 0), (kesin, 1)):
+            for q in L: cv2.fillPoly(m, [np.round((np.array(q, float) - (x0, y0)) * s.k).astype(int)], v)
+        cv2.grabCut(p, m, None, np.zeros((1, 65)), np.zeros((1, 65)), tur, cv2.GC_INIT_WITH_MASK); al = tek(((m == 1) | (m == 3)).astype(np.uint8)).astype(np.float32)
+        return s._yaz(ad, p, al, (a, u), f)
+    def cokgen(s, ad, pts, f=3, delik=(), acik=None):
+        """elle çizilen sınır; acik: kenardan içeri bu parlaklıktan açık zemin de atılır"""
+        P = np.array(pts, float); x0, y0 = np.floor(P.min(0) - 3); x1, y1 = np.ceil(P.max(0) + 3); a, u, b, d = s.n(x0, y0, x1, y1); m = np.zeros(((d - u) * 4, (b - a) * 4), np.uint8); cv2.fillPoly(m, [np.round((P * s.k - (a, u)) * 4).astype(int)], 1)
+        for q in delik: cv2.fillPoly(m, [np.round((np.array(q, float) * s.k - (a, u)) * 4).astype(int)], 0)
+        if acik:
+            g = cv2.resize(cv2.GaussianBlur(s.ham[u:d, a:b], (0, 0), .6), (m.shape[1], m.shape[0]), interpolation=cv2.INTER_CUBIC); bos = np.where((m == 0) | (g.min(-1) > acik), 1, 0).astype(np.uint8); mk = np.zeros((m.shape[0] + 2, m.shape[1] + 2), np.uint8); cv2.floodFill(bos, mk, (0, 0), 2); m = tek(cv2.morphologyEx((bos != 2).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)))
+        return s._yaz(ad, s.ham[u:d, a:b], cv2.resize(m.astype(np.float32), (b - a, d - u), interpolation=cv2.INTER_AREA), (a, u), f)
+    def _yaz(s, ad, p, al, bas, f):
+        g = keskin(buyut(p.astype(np.float32), f), .4); al = np.clip((cv2.GaussianBlur(cv2.resize(al, None, fx=f, fy=f, interpolation=cv2.INTER_LINEAR), (0, 0), 1.5) - .5) * 2.4 + .35, 0, 1); yy, xx = np.where(al > .03); c = (slice(yy.min(), yy.max() + 1), slice(xx.min(), xx.max() + 1)); s.webp(ad, g[c], (al[c] * 255).astype(np.uint8))
+        print(ad, *[round(float(v), 1) for v in ((bas[0] + xx.min() / f) / s.k, (bas[1] + yy.min() / f) / s.k - 84, (xx.max() - xx.min()) / f / s.k, (yy.max() - yy.min()) / f / s.k)])
+    def sahne(s, ad, ust=84, alt=900):
+        u, d = s.n(ust, alt); i = cv2.resize(s.im[u:d], (2200, int((d - u) * 2200 / s.im.shape[1])), interpolation=cv2.INTER_AREA); s.webp(ad, keskin(i, .2), q=88)
+    def onizle(s, dosya, sahne, parcalar):
+        t = Image.new('RGB', (1900, 1560), '#ff9ad5'); i = Image.open(s.OUT + sahne + '.webp'); t.paste(i.resize((1900, i.height * 1900 // 2200)), (0, 0)); x, y = 0, 975
+        for f in parcalar:
+            q = Image.open(s.OUT + f + '.webp').convert('RGBA'); q.thumbnail((460, 285))
+            if x + q.width > 1890: x = 0; y += 292
+            t.paste(q, (x, y), q); x += q.width + 8
+        t.save(dosya)

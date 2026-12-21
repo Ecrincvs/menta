@@ -7,7 +7,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { AnaDugme, Onay } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Hedef, Tasi, TasimaAlani, useSonra } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -97,7 +96,7 @@ export function RenklerDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak} tekHedef="kap">
-      <div className="relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+      <div className="lab-dik [--tepsi:28vh] relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
         <div className="relative order-3 max-h-[92vw] min-h-[180px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:rounded-none gen:border-0">
           <Sahne kap={kap} sulu={sulu} karisti={karisti} is={is} olan={olan} hedef={hedef} bitti={bitti} ipucu={p.adim === 0 && !kap.length && !is} />
         </div>
@@ -114,12 +113,12 @@ export function RenklerDeneyi(p: YeniDeneyProps) {
         </div>
 
         {/* Menta Rehberi + yapılanlar */}
-        <aside aria-label="Menta Rehberi" className="relative z-10 order-1 gen:absolute gen:right-[1.900%] pc:bottom-[5%] pc:top-[14%] pc:flex pc:w-[clamp(222px,17%,440px)] pc:flex-col pc:justify-start pc:gap-[2.500%] ks:bottom-[4%] ks:top-[4%] ks:w-[min(200px,25%)] ks:rounded-[16px] ks:border-2 ks:border-[#f3cfae] ks:bg-[#fffaf1] ks:p-1.5">
+        <aside aria-label="Menta Rehberi" className="relative z-10 order-1 gen:absolute gen:right-[1.900%] pc:bottom-[5%] pc:top-[14%] pc:flex pc:w-[clamp(222px,17%,440px)] pc:flex-col pc:justify-start pc:gap-[2.500%] ks:bottom-[4%] ks:top-[4%] ks:w-[min(168px,21%)] ks:rounded-[16px] ks:border-2 ks:border-[#f3cfae] ks:bg-[#fffaf1] ks:p-1.5">
           <div className={`${KART} ks:h-full`}>
             <h2 className="hidden rounded-t-[15px] bg-[#fbe6cc] px-[clamp(10px,1vw,24px)] py-[clamp(3px,0.5vw,12px)] text-[clamp(16px,1.35vw,28px)] font-extrabold text-[#7a4314] pc:block">Menta Rehberi</h2>
             <div className="flex items-center gap-1.5 pc:-ml-[26%] pc:items-end pc:gap-0 pc:pt-[clamp(6px,0.8vw,18px)] ks:h-full ks:flex-col ks:justify-between">
-              <p aria-live="polite" className="relative order-2 flex min-h-[62px] min-w-0 flex-1 items-center rounded-[16px] border-[2.500px] bg-white px-[clamp(9px,0.9vw,20px)] py-1.5 text-[clamp(16px,2.400vw,21px)] font-semibold leading-snug shadow-[0_4px_12px_rgba(140,80,30,0.16)] pc:order-1 pc:mb-[clamp(10px,1.4vw,34px)] pc:min-h-[6.200em] pc:text-[clamp(15px,1.150vw,24px)] ks:order-1 ks:w-full ks:flex-none ks:px-2 ks:text-[14px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f3dcc0', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
-              <img src={`${P}tilki.webp`} alt="Fırçalı Menta" draggable={false} className="order-1 h-[clamp(74px,16vw,130px)] w-auto shrink-0 pc:order-2 pc:h-auto pc:w-[46%] ks:order-2 ks:h-auto ks:min-h-0 ks:w-auto ks:flex-1 ks:object-contain ks:object-bottom" />
+              <p aria-live="polite" className="relative order-2 flex min-h-[42px] min-w-0 flex-1 items-center rounded-[16px] border-[2.500px] bg-white px-[clamp(9px,0.9vw,20px)] py-1 text-[clamp(13.500px,1.900vw,17px)] font-semibold leading-snug shadow-[0_4px_12px_rgba(140,80,30,0.16)] pc:order-1 pc:mb-[clamp(10px,1.4vw,34px)] pc:min-h-[6.200em] pc:text-[clamp(13.500px,1.150vw,24px)] ks:order-1 ks:w-full ks:flex-none ks:px-1.5 ks:text-[12.500px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f3dcc0', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
+              <img src={`${P}tilki.webp`} alt="Fırçalı Menta" draggable={false} className="order-1 h-[clamp(46px,8.500vw,80px)] w-auto shrink-0 pc:order-2 pc:h-auto pc:w-[46%] ks:order-2 ks:h-auto ks:min-h-0 ks:w-auto ks:flex-1 ks:object-contain ks:object-bottom" />
             </div>
           </div>
           <span className="sr-only" role="img" aria-label={`3 adımın ${p.adim} tanesi bitti`} />
@@ -131,7 +130,7 @@ export function RenklerDeneyi(p: YeniDeneyProps) {
         </aside>
 
         <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 flex-col items-center gap-[clamp(5px,0.7vw,14px)] pc:absolute pc:bottom-[6%] pc:left-1/2 pc:-translate-x-1/2 ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
-          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
         </div>
       </div>
     </TasimaAlani>

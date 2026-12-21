@@ -245,3 +245,70 @@
   outline-offset: 2px;
   border-radius: 16px;
 }
+
+/* Menta Lab, dik ekran (telefon, dik tablet): sahne kenarlara kadar büyür, kalan yer önce eşya tepsisine verilir, artan boşluk üstte ve altta eşit kalır */
+@media not ((min-width: 1024px) and (min-aspect-ratio: 6/5)) {
+  @media not ((min-width: 560px) and (max-height: 520px) and (orientation: landscape)) {
+    .lab-dik {
+      justify-content: center;
+      gap: clamp(8px, 1.6vh, 20px);
+    }
+    .lab-dik > .order-3 {
+      flex-grow: 1000;
+      width: auto;
+      margin-inline: calc(-1 * clamp(4px, 1.4vw, 14px));
+    }
+    .lab-dik > .order-4 {
+      flex: 1 0 auto;
+      min-height: max-content;
+      max-height: var(--tepsi, 26vh);
+    }
+    .lab-dik > .order-4.flex-col > * {
+      flex: 1 1 auto;
+    }
+    .lab-dik > .order-4.flex-col > .flex-col {
+      flex-grow: 3;
+    }
+    .lab-dik > .order-4.flex-col > .flex-col > * {
+      flex: 1 1 auto;
+    }
+    .lab-dik > .order-5 {
+      margin-top: clamp(0px, 0.8vh, 10px);
+    }
+    /* dik tablet: kartlar genişler, içindeki resim ve yazı da onunla büyür */
+    @media (min-width: 700px) {
+      .lab-dik > .order-4 :is(button, [role='button'], h3) {
+        font-size: 19px;
+      }
+      .lab-dik > .order-4 :is(button, [role='button']) > span:not([aria-hidden]) {
+        font-size: 18px;
+      }
+      .lab-dik > .order-4 :is(button, [role='button']) > img {
+        scale: 1.3;
+        margin-block: 6px;
+      }
+      .lab-dik > .order-4 :is(button, [role='button']) > svg {
+        zoom: 1.4;
+      }
+    }
+    /* kısa ekranda bitiş düğmesi hep görünür */
+    @media (max-height: 700px) {
+      .lab-dik > .order-5 {
+        position: sticky;
+        bottom: 8px;
+        z-index: 30;
+      }
+    }
+    @media (max-height: 620px) {
+      .lab-dik > .order-3 {
+        min-height: 135px;
+      }
+    }
+    @media (min-height: 780px) and (max-width: 699px) {
+      .lab-dik > .order-4 button > img,
+      .lab-dik > .order-4 [role='button'] > img {
+        scale: 1.15;
+      }
+    }
+  }
+}

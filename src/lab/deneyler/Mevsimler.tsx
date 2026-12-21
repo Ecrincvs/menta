@@ -6,7 +6,6 @@
 import { motion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { AnaDugme } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Hedef, Tasi, TasimaAlani } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -82,7 +81,7 @@ export function MevsimlerDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak}>
-      <div className="relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+      <div className="lab-dik [--tepsi:25vh] relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
         <div ref={kadraj.ref} className="relative order-3 max-h-[112vw] min-h-[250px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:min-h-0 gen:rounded-none gen:border-0">
           <svg viewBox={kadraj.viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 h-full w-full"><image href={`${P}park.webp`} width="1351" height="656" /></svg>
           {/* valizler: geniş ekranda masada yan yana, telefonda ikişer ikişer */}
@@ -131,7 +130,7 @@ export function MevsimlerDeneyi(p: YeniDeneyProps) {
         />
 
         <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`} style={kadraj.sigan(TEPSI)}>
-          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
         </div>
       </div>
     </TasimaAlani>

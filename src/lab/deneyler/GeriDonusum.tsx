@@ -6,7 +6,6 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { AnaDugme } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Hedef, Tasi, TasimaAlani } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -59,7 +58,7 @@ export function GeriDonusumDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak}>
-      <div className="relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+      <div className="lab-dik [--tepsi:28vh] relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
         <div ref={kadraj.ref} className="relative order-3 max-h-[92vw] min-h-[190px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:min-h-0 gen:rounded-none gen:border-0">
           <svg viewBox={kadraj.viewBox} preserveAspectRatio="xMidYMid slice" role="group" aria-label={`Dört geri dönüşüm kutusu. ${atilan.length} atık ayrıştırıldı`} className="absolute inset-0 h-full w-full select-none" fontFamily="Nunito, sans-serif">
             <image href={`${P}park.webp`} width="1600" height="778" />
@@ -92,7 +91,7 @@ export function GeriDonusumDeneyi(p: YeniDeneyProps) {
             <span key={a.id} className="min-h-[86px] min-w-0 rounded-[12px] border-2 border-dashed border-[#c98f55]/60 gen:min-h-0 pc:border-transparent" aria-hidden />
           ) : (
             <Tasi key={a.id} id={a.id} ad={a.ad} sinif="relative flex min-h-[86px] min-w-0 cursor-grab touch-none flex-col items-center justify-end gap-1 rounded-[12px] border-2 border-[#f3dcc0] bg-[#fffaf0] px-0.5 py-1 shadow-[0_3px_8px_rgba(120,70,30,.24)] active:cursor-grabbing aria-pressed:border-[#f08a1c] aria-pressed:bg-[#ffeccb] aria-pressed:shadow-[0_0_0_3px_rgba(255,160,50,.45)] gen:min-h-0 pc:border-transparent pc:bg-transparent pc:p-0 pc:shadow-none pc:aria-pressed:bg-[#fff3d6]/80 ks:gap-0 ks:py-0.5" stil={{}}>
-              <span className="pointer-events-none flex h-[54px] w-full items-end justify-center gen:h-0 gen:min-h-0 gen:flex-1">
+              <span className="pointer-events-none flex h-[54px] [@media(min-width:700px)_and_(orientation:portrait)]:h-[84px] w-full items-end justify-center gen:h-0 gen:min-h-0 gen:flex-1">
                 <img src={`${P}${a.id}.webp`} alt="" draggable={false} className="max-w-[96%] object-contain drop-shadow-[0_3px_2px_rgba(90,50,20,0.35)]" style={{ height: `${a.boy}%` }} />
               </span>
               <span className="pointer-events-none flex min-h-[2.100em] items-center rounded-[8px] text-center text-[clamp(12px,2.200vw,16px)] font-bold leading-[1.050] text-[#3a2413] pc:min-h-[2.300em] pc:w-[96%] pc:justify-center pc:bg-[#fff3df] pc:px-0.5 pc:text-[clamp(12px,0.980vw,19px)] pc:shadow-[0_2px_5px_rgba(120,70,30,.25)] ks:min-h-0 ks:text-[11.500px]">{a.ad}</span>
@@ -110,7 +109,7 @@ export function GeriDonusumDeneyi(p: YeniDeneyProps) {
         />
 
         <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`} style={kadraj.sigan(TEPSI)}>
-          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
         </div>
       </div>
     </TasimaAlani>

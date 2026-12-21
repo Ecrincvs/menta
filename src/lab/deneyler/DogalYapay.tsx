@@ -54,9 +54,9 @@ export function DogalYapayDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak}>
-      <div className="relative flex flex-1 flex-col gap-2 pc:min-h-[480px] pc:gap-[clamp(8px,1.300vh,18px)] pc:overflow-hidden pc:pb-[1.300%] pc:pl-[1.800%] pc:pr-[calc(clamp(222px,17.500%,440px)+3.200%)] pc:pt-[clamp(56px,5.200vw,96px)] ks:block ks:min-h-[250px]">
+      <div className="lab-dik [--tepsi:26vh] relative flex flex-1 flex-col gap-2 pc:min-h-[480px] pc:gap-[clamp(8px,1.300vh,18px)] pc:overflow-hidden pc:pb-[1.300%] pc:pl-[1.800%] pc:pr-[calc(clamp(222px,17.500%,440px)+3.200%)] pc:pt-[clamp(56px,5.200vw,96px)] ks:block ks:min-h-[250px]">
         {/* iki manzara: geniş ekranda yan yana, telefonda alt alta */}
-        <div className="order-3 grid min-h-[300px] flex-1 grid-rows-2 gap-2 pc:order-1 pc:min-h-0 pc:grid-cols-2 pc:grid-rows-1 pc:gap-[1.800%] ks:absolute ks:bottom-[4%] ks:left-[calc(1.200%+212px)] ks:right-[calc(1.700%+min(210px,26%)+8px)] ks:top-[4%] ks:min-h-0">
+        <div className="order-3 grid min-h-[300px] flex-1 grid-rows-2 gap-2 pc:order-1 pc:min-h-0 pc:grid-cols-2 pc:grid-rows-1 pc:gap-[1.800%] ks:absolute ks:bottom-[4%] ks:left-[calc(1.200%+212px)] ks:right-[calc(1.700%+min(168px,21%)+8px)] ks:top-[4%] ks:min-h-0">
           {CEVRE.map((c) => (
             <section key={c.id} aria-label={c.ad} className="relative min-h-0 overflow-hidden rounded-[clamp(16px,1.300vw,26px)] border-[3px] shadow-[0_5px_16px_rgba(90,60,30,0.18)]" style={{ borderColor: c.kenar }}>
               <img src={`${P}${c.id}.webp`} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover object-[50%_70%] pc:object-[50%_100%]" />
@@ -105,7 +105,7 @@ export function DogalYapayDeneyi(p: YeniDeneyProps) {
         />
 
         <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:static pc:order-3 pc:flex ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
-          <AnaDugme hazir={bitti} nabiz={bitti} onClick={tamamla}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+          <AnaDugme hazir={bitti} nabiz={bitti} onClick={tamamla}>Deneyi Tamamla</AnaDugme>
         </div>
       </div>
     </TasimaAlani>
