@@ -36,7 +36,7 @@ const TEPSI = { x: 276, y: 548, w: 872, h: 152 }
 
 export function GeriDonusumDeneyi(p: YeniDeneyProps) {
   const [atilan, setAtilan] = useState<string[]>([])
-  const kadraj = useKadraj({ w: 1600, h: 778 }, { x: 306, y: 205, w: 756, h: 340 }, true)
+  const kadraj = useKadraj({ w: 1600, h: 778 }, { x: 306, y: 205, w: 756, h: 340 }, true, 0, undefined, 400)
   const kac = (t: Tur, l = atilan) => ATIK.filter((a) => a.tur === t && l.includes(a.id)).length
   const biten = (l = atilan) => KUTU.filter((k) => kac(k.id, l) === 2).length
   const bitti = atilan.length === ATIK.length
@@ -62,6 +62,7 @@ export function GeriDonusumDeneyi(p: YeniDeneyProps) {
         <div ref={kadraj.ref} className="relative order-3 max-h-[92vw] min-h-[190px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:min-h-0 gen:rounded-none gen:border-0">
           <svg viewBox={kadraj.viewBox} preserveAspectRatio="xMidYMid slice" role="group" aria-label={`Dört geri dönüşüm kutusu. ${atilan.length} atık ayrıştırıldı`} className="absolute inset-0 h-full w-full select-none" fontFamily="Nunito, sans-serif">
             <image href={`${P}park.webp`} width="1600" height="778" />
+            <image href={`${P}park.webp`} width="1600" height="778" transform="scale(-1 1)" />
             <defs>{KUTU.map((k) => <clipPath key={k.id} id={`gd-${k.id}`}><path d={`M${k.x - 90} 60H${k.x + 90}V250H${k.x + 50}L${k.x + 52} 282Q${k.x + 52} 285 ${k.x + 48} 285H${k.x - 48}Q${k.x - 52} 285 ${k.x - 52} 282L${k.x - 50} 250H${k.x - 90}Z`} /></clipPath>)}</defs>
             {KUTU.map((k) => {
               const n = kac(k.id)

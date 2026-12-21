@@ -6,7 +6,7 @@ const sinirla = (v: number, max: number) => Math.min(Math.max(0, v), Math.max(0,
 
 /** yakin: yatay telefonda da odağa yaklaşılır (panellerin arasına sığacak kadar) */
 /** sahne: resmin boyu · odak: her zaman görünmesi gereken bölge. Üstte duran paneller `data-yan` ile işaretlenir. */
-export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = false, /** yatay tablette odak yan panelin altında kalmasın: sahne küçülür, altı `uzat` kadar tamamlanır (SahneAlti) ; değer: sığması gereken genişlik */ sigdir = 0, /** telefonda ve dik tablette kesilmeden görünmesi gereken yatay aralık (verilmezse odağın ortasından sigdir kadar) */ dar: { x: number; w: number } = { x: odak.x + (odak.w - sigdir) / 2, w: sigdir }) {
+export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = false, /** yatay tablette odak yan panelin altında kalmasın: sahne küçülür, altı `uzat` kadar tamamlanır (SahneAlti) ; değer: sığması gereken genişlik */ sigdir = 0, /** telefonda ve dik tablette kesilmeden görünmesi gereken yatay aralık (verilmezse odağın ortasından sigdir kadar) */ dar: { x: number; w: number } = { x: odak.x + (odak.w - sigdir) / 2, w: sigdir }, /** yatay telefonda sahne en çok bu kadar sola taşabilir (orası resmin aynasıyla dolar) */ tasma = 0) {
   const ref = useRef<HTMLDivElement>(null)
   const [k, setK] = useState({ x: 0, y: 0, w: sahne.w, h: sahne.h, olcek: 1, sag: 0 })
   useLayoutEffect(() => {
@@ -31,7 +31,8 @@ export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = f
       const en = panelsiz ? Math.max(w, dar.w) : w
       const h = en / oran
       const orta = panelsiz ? dar.x + dar.w / 2 : odak.x + odak.w / 2
-      setK({ x: sinirla(orta - (en * (sol + r.width - sag)) / 2 / r.width, sahne.w - en), y: sinirla(odak.y + odak.h / 2 - h / 2, sahne.h - h), w: en, h, olcek: r.width / en, sag })
+      const x = orta - (en * (sol + r.width - sag)) / 2 / r.width
+      setK({ x: x < 0 && tasma && r.height < 480 ? Math.max(-tasma, x) : sinirla(x, sahne.w - en), y: sinirla(odak.y + odak.h / 2 - h / 2, sahne.h - h), w: en, h, olcek: r.width / en, sag })
     }
     olc()
     const g = new ResizeObserver(olc)
