@@ -9,6 +9,7 @@
 - `npm run typecheck` / `npm run build`
 - `npm run art -- --only <id>` — OpenAI ile referans kalitesinde görsel üretimi (ücretli; önce kullanıcıya tutarı bildir, bkz. raster-art-pipeline skill)
 - `npm run build && npm run sinif` — Yarışma Modu sınıf sunucusu (okul ağında, port 5174): uygulamayı ve yarışma odalarını açar; öğrenciler aynı Wi-Fi'den kodla/QR ile katılır. Veri okul dışına çıkmaz, sohbet yok (`scripts/yarisma-sunucu.mjs`)
+- `npm run lab-test` — dev sunucusu açıkken Menta Lab’daki 20 deneyi baştan sona çözer (`CIHAZ=telefon`, `SADECE=id,id`)
 - `npm run smoke` — dev sunucusu açıkken gerçek Chrome ile uçtan uca test: tüm ekranları gezer, iki oyunu baştan sona oynar, `screenshots/` klasörüne görüntü alır, konsol hatası varsa başarısız olur. **Her geliştirme aşamasından sonra çalıştır ve görüntülere bak.**
 
 ## Mimari
@@ -23,6 +24,7 @@
 - `src/yarisma/` — Yarışma Modu çekirdeği: `motor.ts` (puan/sıralama/karakter rakip, saf), `sorular.ts` (ders üreticilerinden + Mantık/Genel Kültür havuzu), `oda.ts` (oda yöneticisi + ağ istemcisi); ekranlar `src/screens/yarisma/` (referans `docs/reference/yarisma-modu-referans.png`)
 - `src/art/` — sanat yuvaları (raster illüstrasyon varsa onu, yoksa SVG/3D yedeği gösterir); `src/world/PaintedWorld.tsx` boyanmış ana dünya
 - `src/kitaplar/` — MentaBooks: `tipler.ts` (paketler, sınır, filtre; saf), `veri.ts` (Supabase), `parcalar.tsx`, `SponsorluAlan.tsx`; ekranlar `KitaplarSekmesi`, `KitapEkranlari`, `OgretmenMagaza`, `YoneticiPaneli`; şema `docs/bulut/mentabooks.sql` (yetki ve yükleme sınırı veritabanında)
+- `src/lab/` — **Menta Lab** (20 deney): `experimentsData.ts` (liste, adımlar, açıklama, MEB kodu/notu), `soundEffects.ts`, `parcalar.tsx` (sürükle-bırak, kaydırıcı, sahne, efekt), `deneyler/` (referans resmi gelen deneyler kendi dosyasında: `Fasulye`…`Kuvvet`; kalanlar `sinif2–4.tsx`; ortak `kadraj.ts`, `Rehber.tsx`; resimler `scripts/art/lab-NN-*.py` ile kesilir), `DeneyScreen` (Deneyi Yap → Neden Böyle Oldu?; başta tahmin sorusu yok, proje sahibi 2026-12-21), `LabSekmesi`; referans `docs/reference/menta-lab-referans.jpg`
 - `src/audio/` — sentezlenmiş SFX (Web Audio) + Türkçe TTS (Web Speech)
 - `src/styles/tokens.css` — tasarım tokenları
 - `public/assets/` — görseller; her harici asset `public/assets/LICENSES.md` içine kaydedilir

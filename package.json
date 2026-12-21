@@ -10,6 +10,7 @@
     "typecheck": "tsc -b",
     "test": "vitest run --testTimeout=30000",
     "smoke": "node scripts/smoke.mjs",
+    "lab-test": "node scripts/lab-test.mjs",
     "android": "npm run build && cap sync android",
     "android:ac": "cap open android",
     "shots": "node scripts/smoke.mjs",

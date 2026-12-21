@@ -27,6 +27,7 @@ import { setLearnedIdx } from './content/letters'
 
 // ikincil ekranlar ayrı parçalarda: ilk açılışta indirilmez, ekran ilk açıldığında yüklenir
 const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
+const DeneyScreen = lazy(() => import('./lab/DeneyScreen').then((m) => ({ default: m.DeneyScreen })))
 const ParentScreen = lazy(() => import('./screens/ParentScreen').then((m) => ({ default: m.ParentScreen })))
 const YarismaScreen = lazy(() => import('./screens/yarisma/YarismaScreen').then((m) => ({ default: m.YarismaScreen })))
 const TreasureScreen = lazy(() => import('./screens/TreasureScreen').then((m) => ({ default: m.TreasureScreen })))
@@ -41,6 +42,7 @@ const PaintedWorld = lazy(() => import('./world/PaintedWorld'))
 function screenKey(s: Screen) {
   if (s.name === 'subject') return `subject-${s.subject}${s.serbest ? '-serbest' : ''}`
   if (s.name === 'game') return `game-${s.gameId}`
+  if (s.name === 'deney') return `deney-${s.id}`
   if (s.name === 'harf') return `harf-${s.letter}`
   if (s.name === 'tema') return `tema-${s.tema}`
   if (s.name === 'hb-alan') return `hb-alan-${s.alan}`
@@ -173,6 +175,7 @@ export default function App() {
               {screen.name === 'world' && <WorldOverlay focus={focus} setFocus={setFocus} />}
               {screen.name === 'subject' && <SubjectScreen subject={screen.subject} serbest={screen.serbest} />}
               {screen.name === 'game' && <GameHost gameId={screen.gameId} />}
+              {screen.name === 'deney' && <DeneyScreen id={screen.id} />}
               {screen.name === 'avatar' && <AvatarScreen />}
               {screen.name === 'parent' && <ParentScreen />}
               {screen.name === 'okuma-yazma' && <OkumaYazmaScreen />}

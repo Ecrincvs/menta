@@ -16,6 +16,8 @@ import { badgesFor, streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
+import { LabSekmesi } from '../lab/LabSekmesi'
+import { SesDugmesi } from '../lab/SesDugmesi'
 import { KitaplarSekmesi } from './KitaplarSekmesi'
 import { OgretmenMagaza } from './OgretmenMagaza'
 import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
@@ -25,7 +27,7 @@ import { OgretmenAna } from './OgretmenPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
 
-export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam'
+export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab'
 
 const ART = '/assets/art/panel'
 const INK = '#1b2559'
@@ -99,21 +101,23 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   // gelen arkadaşlık istekleri: günde bir kez yenilenir, sayısı Oyunlar düğmesinde kırmızı rozetle görünür
   const istekSayisi = useGame((x) => x.gelenIstekler.length + x.rovans.filter((a) => x.arkadaslar.includes(a)).length)
   useEffect(() => istekleriGuncelle(), [])
+  const sayacli = !ogretmen && sekme !== 'lab'
   const sadeUst = !ogretmen && sekme === 'gorevler'
   // Kitaplar ve Mağazam: büyük tilki görseli yok, üstte yalnızca sayaçlar (referans: MentaBooks sayfası)
-  const ustsuz = sekme === 'kitaplar' || sekme === 'magazam'
+  const ustsuz = sekme === 'kitaplar' || sekme === 'magazam' || sekme === 'lab'
   const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; rozet?: number; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
     { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', rozet: istekSayisi, ac: () => setSekme('oyunlar') },
+    { id: 'lab', ad: 'Menta Lab', ikon: <IkonDeney />, aktif: sekme === 'lab', ac: () => setSekme('lab') },
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'kitaplar', ad: 'Kitaplar', ikon: <IkonKitap />, aktif: sekme === 'kitaplar', ac: () => setSekme('kitaplar') },
     { id: 'magazam', ad: 'Mağazam', ikon: <IkonMagaza />, aktif: sekme === 'magazam', ac: () => setSekme('magazam') },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
-  const ozelSekme = sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
+  const ozelSekme = sekme === 'lab' || sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
   const menu = (ogretmen
-    ? tumMenu.filter((m) => ['ana', 'oyunlar', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
+    ? tumMenu.filter((m) => ['ana', 'oyunlar', 'lab', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
     : tumMenu.filter((m) => m.id !== 'magazam')
   ).filter((m) => MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam'))
   const tikla = (f: () => void) => () => {
@@ -268,16 +272,18 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </p>
           )}
           <div className={`flex items-center gap-[clamp(6px,0.9vw,14px)] ${sadeUst || ustsuz ? 'relative z-20 justify-end px-[clamp(14px,3vw,28px)] pt-[clamp(6px,1.2vw,16px)]' : 'absolute right-[2%] top-[clamp(8px,7%,28px)]'}`}>
-            {!ogretmen && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
-            {!ogretmen && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
-            {!ogretmen && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
+            {/* Menta Lab'da sayaç yok */}
+            {sayacli && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
+            {sayacli && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
+            {sayacli && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
+            {sekme === 'lab' && <SesDugmesi />}
             <button onClick={tikla(() => setAyar(true))} aria-label="Ayarlar" className="grid h-[clamp(44px,4.4vw,70px)] w-[clamp(44px,4.4vw,70px)] place-items-center rounded-full bg-white/90 shadow-[0_6px_16px_rgba(60,60,90,0.12)]">
               <Obj name="gear" size={'55%'} shadow={false} />
             </button>
           </div>
         </div>
 
-        <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
+        <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : sekme === 'lab' ? 'pc:-mt-[clamp(44px,4.7vw,74px)]' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
           {ogretmen && !ozelSekme && (
             <>
               <OgretmenAna />
@@ -289,6 +295,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           {!ozelSekme && (ogretmen || sekme !== 'gorevler') && dersKartlari}
 
           {sekme === 'oyunlar' && <OyunlarSekmesi />}
+          {sekme === 'lab' && <LabSekmesi />}
           {MENTABOOKS_ACIK && sekme === 'kitaplar' && <KitaplarSekmesi magazamAc={() => setSekme('magazam')} />}
           {MENTABOOKS_ACIK && sekme === 'magazam' && ogretmen && <OgretmenMagaza />}
 
@@ -390,6 +397,11 @@ const IkonGorev = () => (
   <Svg>
     <rect x="4" y="4" width="16" height="16" rx="3" />
     <path d="m8.500 12 2.500 2.500 4.500-5" />
+  </Svg>
+)
+const IkonDeney = () => (
+  <Svg>
+    <path d="M9 3.500h6M10 3.500v6L4.800 18.300A1.800 1.800 0 0 0 6.400 21h11.200a1.800 1.800 0 0 0 1.600-2.700L14 9.500v-6M7.500 14.500h9" />
   </Svg>
 )
 const IkonKupa = () => (
