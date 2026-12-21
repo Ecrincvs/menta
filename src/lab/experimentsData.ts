@@ -23,7 +23,7 @@ export interface Deney {
   mebNot?: string
 }
 
-/** Kayıtlarda kullanılan kimlik (yıldız, ilerleme, paket kuralı) */
+/** Kayıtlarda kullanılan kimlik (yıldız, ilerleme) */
 export const deneyKaydi = (id: string) => `lab-${id}`
 
 export const DENEYLER: Deney[] = [
@@ -116,61 +116,63 @@ export const DENEYLER: Deney[] = [
   },
   {
     no: 13, id: 'haller', sinif: 3, ad: 'Maddenin Hâlleri (Isı Etkisi)', renk: 'mavi', arka: 'lab',
-    adimlar: ['Isıyı artır: buz erisin.', 'Daha da ısıt: su kaynasın, buhar olsun!', 'Isıyı azalt: buhar soğuk kapakta damlaya dönsün.', 'İyice soğut: su yeniden buz olsun.'],
+    adimlar: ['Buz küplerini incele.', 'Isıtıcıyı aç, buzu erit ve suyu dök.', 'Suyu 100 dereceye kadar ısıt, buharı izle.', 'Termometre değerlerini kaydet.'],
     neden: { baslik: 'Su nasıl kılık değiştirdi?', metin: 'Buz, su ve su buharı aynı maddedir. Isı alınca ya da verince hâl değiştirir.', maddeler: ['Buz katı, su sıvı, su buharı gazdır.', 'Buz 0 derecede erir, su yaklaşık 100 derecede kaynar.', 'Buhar soğuyunca su, su soğuyunca buz olur.'] },
     evde: 'Ocak ve sıcak suyla ASLA yalnız deneme. Buzun erimesini tabakta izleyebilirsin.',
     meb: ['FB.3.4.1'], mebNot: 'Hâller 3. sınıf (FB.3.4.1), hâl değişimi 4. sınıf (FB.4.4.1) çıktısıdır; burada ön hazırlık.',
   },
   {
-    no: 14, id: 'bardak-telefon', sinif: 3, ad: 'Sesin Yayılması (Bardak Telefon)', renk: 'mor', arka: 'park',
-    adimlar: ['İp gevşekken “Konuş” düğmesine bas. Ne oluyor?', 'Kaydırıcıyla ipi iyice ger, sonra yeniden konuş.', 'İpin ortasına dokunup tut, sonra konuş.', 'Peki ses nasıl oluştu?'],
-    neden: { baslik: 'Ses ipten nasıl geçti?', metin: 'Ses titreşimle oluşur. Konuşunca bardak titredi, gergin ip bu titreşimi öbür bardağa taşıdı.', maddeler: ['Gevşek ip titreşimi iyi taşımaz.', 'İpi tutunca titreşim durur, ses kesilir.', 'Ses katıda, sıvıda ve havada yayılır.'] },
-    evde: 'İki kâğıt bardak ve bir iple yapabilirsin. Delikleri bir büyüğün açsın.',
+    no: 14, id: 'bardak-telefon', sinif: 3, ad: 'Sesin Kaynağı ve Yayılması', renk: 'mor', arka: 'park',
+    adimlar: ['Diyapazona vur, titreşimi gör.', 'Masanın sesini dinle: ses katıda yayılır.', 'Suda taşları vur: ses sıvıda yayılır.', 'Fanusun havasını boşalt: ses gazda yayılır.'],
+    neden: { baslik: 'Ses nasıl oluşur, nasıl yayılır?', metin: 'Bir cisim titreşince ses çıkarır. Titreşim masada, suda ve havada yayılarak kulağımıza gelir.', maddeler: ['Ses en hızlı katılarda, en yavaş gazlarda yayılır.', 'Su da sesi taşır, taşların sesini suyun içinde duyarız.', 'Hava olmayan yerde ses yayılamaz.'] },
+    evde: 'İki kâğıt bardak ve bir iple telefon yapabilirsin. Delikleri bir büyüğün açsın.',
     meb: [], mebNot: 'Ses konusu güncel 3. ve 4. sınıf Fen programında ayrı bir çıktı değildir; zenginleştirme.',
   },
   {
     no: 15, id: 'golge', sinif: 3, ad: 'Işık Kaynakları ve Gölge Boyu', renk: 'altin', arka: 'lab',
-    adimlar: ['Oda karanlık! Işık kaynağını masaya koy.', 'Elmayı kaydır: gölgesini KOCAMAN yap.', 'Şimdi gölgeyi KÜÇÜCÜK yap.', 'Gölge neden oluştu?'],
-    neden: { baslik: 'Gölge neden büyüdü?', metin: 'Işık düz gider. Elma ışığı geçirmediği için arkasında karanlık bir alan, yani gölge kaldı.', maddeler: ['Elma ışığa yaklaşınca daha çok ışığı keser, gölge büyür.', 'Işıktan uzaklaşınca gölge küçülür.', 'Güneş ve fener ışık kaynağıdır. Ay ise Güneş’in ışığını yansıtır.'] },
+    adimlar: ['Feneri aç.', 'Işığı yaklaştır, gölgeyi büyüt.', 'Işığı uzaklaştır, gölgeyi küçült.', 'Opak dinozorun gölgesini ölç.'],
+    neden: { baslik: 'Gölge neden büyüdü?', metin: 'Işık düz gider. Tahta dinozor ışığı geçirmediği için perdede karanlık bir alan, yani gölge kaldı.', maddeler: ['Işık cisme yaklaşınca gölge büyür, uzaklaşınca küçülür.', 'Opak cisimlerin gölgesi koyudur. Saydam cisimlerin gölgesi çok açıktır.', 'Güneş ve fener ışık kaynağıdır. Ay ise Güneş’in ışığını yansıtır.'] },
     evde: 'Fenerle duvarda el gölgeleri yap. Işığı kimsenin gözüne tutma.',
     meb: ['FB.4.7.2'], mebNot: 'Işık kaynakları programda 4. sınıf (FB.4.7.2), gölge 5. sınıf konusudur; burada ön hazırlık.',
   },
   /* ------------------------------------------------ 4. sınıf */
   {
     no: 16, id: 'miknatis', sinif: 4, ad: 'Mıknatıs Hangisini Çeker?', renk: 'mor', arka: 'lab',
-    adimlar: ['Eşyaları birer birer mıknatısa yaklaştır.', 'Mıknatısın çektiği eşyaların ortak özelliği ne?', 'Sağdaki mıknatısı çevir: iki mıknatıs birbirini ÇEKSİN.', 'Yeniden çevir: bu kez birbirini İTSİN.'],
-    neden: { baslik: 'Mıknatıs neden seçici?', metin: 'Mıknatıs demir, nikel ve kobalt içeren maddeleri çeker. Tahta, plastik ve camı çekmez.', maddeler: ['Her metal çekilmez: altın, bakır ve alüminyum çekilmez.', 'Zıt kutuplar (N–S) birbirini çeker.', 'Aynı kutuplar (N–N, S–S) birbirini iter.'] },
+    adimlar: ['Mıknatısın çektiği ilk nesneyi bul.', 'İkinci nesneyi bul.', 'Üçüncü nesneyi bul.', 'Mıknatısın çektiği bütün nesneleri topla.'],
+    neden: { baslik: 'Mıknatıs neden seçici?', metin: 'Mıknatıs demir, nikel ve kobalt içeren maddeleri çeker. Tahta, plastik ve camı çekmez.', maddeler: ['Her metal çekilmez: altın, bakır ve alüminyum çekilmez.', 'Çelikte demir vardır, bu yüzden mıknatıs çeliği de çeker.', 'Mıknatısın iki kutbu vardır: N ve S.'] },
     evde: 'Küçük mıknatısları asla ağzına alma. Telefon ve kartlardan uzak tut.',
-    meb: ['FB.4.5.1', 'FB.4.5.2'],
+    meb: ['FB.4.5.2'],
   },
   {
     no: 17, id: 'surtunme', sinif: 4, ad: 'Yüzeylerde Sürtünme Kuvveti', renk: 'mor', arka: 'lab',
-    adimlar: ['Arabayı üç yüzeyde de bırak ve ne kadar gittiğini ölç.', 'Ölçümlere bak: Sürtünme en çok hangi yüzeyde?', 'Yol buzlandı! Buza kum dök, sonra arabayı yeniden bırak.'],
-    neden: { baslik: 'Araba halıda neden durdu?', metin: 'Sürtünme, hareketi zorlaştıran bir kuvvettir. Pürüzlü yüzeylerde daha büyüktür.', maddeler: ['Halı pürüzlüdür: çok sürtünme, kısa yol.', 'Buz kaygandır: az sürtünme, uzun yol.', 'Buzlu yola kum dökülür ki araçlar ve yayalar kaymasın.'] },
-    evde: 'Aynı oyuncak arabayı halıda ve parkede bırak, cetvelle ölç.',
+    adimlar: ['Cam, ahşap ve halı yollara birer araba koy.', 'Arabaları aynı anda fırlat.', 'Dinamometrelerle sürtünme kuvvetini ölç.', 'Durma mesafelerini karşılaştır.'],
+    neden: { baslik: 'Araba halıda neden durdu?', metin: 'Sürtünme, hareketi zorlaştıran bir kuvvettir. Pürüzlü yüzeylerde daha büyüktür.', maddeler: ['Halı pürüzlüdür: çok sürtünme, kısa yol.', 'Cam pürüzsüzdür: az sürtünme, uzun yol.', 'Buzlu yola kum dökülür: sürtünme artar, kimse kaymaz.'] },
+    evde: 'Aynı oyuncak arabayı halıda ve parkede bırak, ne kadar gittiğini cetvelle ölç.',
     meb: [], mebNot: 'Sürtünme kuvveti programda 5. sınıf çıktısıdır (FB.5.2.4); burada ileri düzey hazırlık.',
   },
   {
     no: 18, id: 'besin-testi', sinif: 4, ad: 'Besin İçerikleri Testi', renk: 'mavi', arka: 'lab',
-    adimlar: ['Damlalıkla üç besine de iyot damlat. Rengi izle!', 'Besinleri kâğıda sür. Hangisi yağ izi bırakıyor?', 'Kâğıt kuruyunca da geçmeyen saydam iz neyi gösterir?'],
-    neden: { baslik: 'Renk bize ne söyledi?', metin: 'Bilim insanları besinlerin içindekileri belirteçlerle bulur. İyot, nişastayla buluşunca koyu maviye döner.', maddeler: ['Ekmek ve patateste nişasta (karbonhidrat) vardır.', 'Çikolata ve peynirdeki yağ, kâğıtta saydam iz bırakır.', 'Elma ve havucun izi sudur; kuruyunca kaybolur.'] },
+    adimlar: ['Ekmeğe ve patatese iyot damlat: karbonhidrat testi.', 'Yumurta akına ve süte biüret damlat: protein testi.', 'Cevizi ve tereyağını kâğıda sür: yağ testi.', 'Sonuçları karşılaştır.'],
+    neden: { baslik: 'Renk bize ne söyledi?', metin: 'Bilim insanları besinlerin içindekileri ayıraçlarla bulur. Ayıraç, aradığı maddeyle buluşunca renk değiştirir.', maddeler: ['İyot, nişastayla mavi-mor olur: ekmek ve patateste karbonhidrat var.', 'Mavi biüret, proteinle mora döner: yumurta akı ve sütte protein var.', 'Yağ, kâğıtta saydam leke bırakır: ceviz ve tereyağında yağ var.'] },
     evde: 'İyotla yalnızca öğretmenin ya da bir büyüğün yanında çalış. Test edilen besin yenmez!',
     meb: ['FB.4.2.1'],
   },
   {
     no: 19, id: 'devre', sinif: 4, ad: 'Basit Elektrik Devresi Kurma', renk: 'mavi', arka: 'lab',
-    adimlar: ['Pili, ampulü ve anahtarı devredeki yerlerine tak.', 'Anahtara dokun ve devreyi kapat!', 'Kabloya dokunup çıkar. Ampule ne oldu?', 'Kabloyu yeniden tak, ışık geri gelsin.'],
+    adimlar: ['Pil yatağı, pil, duy, ampul ve anahtarı yerlerine yerleştir.', 'Bağlantı kablolarıyla elemanları birleştir.', 'Anahtarı kapat, ampul yansın.', 'Anahtarı aç, ampul sönsün.'],
     neden: { baslik: 'Ampul neden yandı?', metin: 'Pil elektrik enerjisi verir. Elektrik, kesintisiz bir yoldan dolaşınca ampul yanar.', maddeler: ['Anahtar kapalıysa devre tamamdır, ampul yanar.', 'Anahtar açıksa ya da kablo kopuksa ampul söner.', 'Basit devrede pil, ampul, anahtar, kablo ve duy vardır.'] },
     evde: 'Yalnızca küçük pillerle dene. Prizdeki elektriğe ASLA dokunma!',
     meb: ['FB.4.6.1'],
   },
   {
     no: 20, id: 'dunya', sinif: 4, ad: 'Dünya’nın Dönme ve Dolanması', renk: 'mavi', arka: 'lab',
-    adimlar: ['Dünya’yı döndür: Türkiye geceye girsin.', 'Döndürmeye devam et: 24 saati tamamla.', 'Şimdi Dünya’yı Güneş’in çevresinde tam bir tur dolandır.', 'Peki gece ve gündüzü hangi hareket oluşturdu?'],
-    neden: { baslik: 'Gün ve yıl nasıl oluşur?', metin: 'Dünya aynı anda iki hareket yapar: kendi ekseni etrafında döner ve Güneş’in çevresinde dolanır.', maddeler: ['Dönme 24 saat sürer; gece ve gündüz oluşur.', 'Dolanma 365 gün 6 saat sürer; bir yıl geçer.', 'Dünya’nın Güneş’e bakan yarısı gündüz, öbür yarısı gecedir.'] },
+    adimlar: ['Dünya’yı kendi ekseninde döndür, gece ve gündüzü izle.', 'Dünya’yı Güneş’in çevresinde bir yıl dolandır.', 'Zamanı ilerlet, dört mevsimi gez.', 'Dönme ile dolanmanın sürelerini karşılaştır.'],
+    neden: { baslik: 'Gün ve yıl nasıl oluşur?', metin: 'Dünya aynı anda iki hareket yapar: kendi ekseni etrafında döner ve Güneş’in çevresinde dolanır.', maddeler: ['Dönme 24 saat sürer; gece ve gündüz oluşur.', 'Dolanma 365 gün 6 saat sürer; eksen eğik olduğu için mevsimler oluşur.', 'Dünya’nın Güneş’e bakan yarısı gündüz, öbür yarısı gecedir.'] },
     evde: 'Karanlık odada bir top ve fenerle gece ile gündüzü canlandır.',
     meb: ['FB.4.3.3'],
   },
 ]
 
+/** listedeki bir sonraki deney; sınıfın son deneyinden sonra sıradaki sınıfla sürer, 20. deneyden sonra yoktur */
+export const sonrakiDeney = (d: Deney): Deney | undefined => DENEYLER[DENEYLER.findIndex((x) => x.id === d.id) + 1]
 export const deneyBul = (id: string) => DENEYLER.find((d) => d.id === id)

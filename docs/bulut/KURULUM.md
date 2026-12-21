@@ -41,6 +41,8 @@ Sol menü → **Authentication** → **Sign In / Providers** → **Email**:
 - **Authentication → Emails → Templates → Confirm signup:** Subject `MentaDers doğrulama kodun: {{ .Token }}`,
   Message body: `docs/eposta/kayit-kodu.html` dosyasının tamamı.
 - **Reset password:** Subject `MentaDers şifre yenileme kodun: {{ .Token }}`, body: `docs/eposta/sifre-kodu.html`.
+- E-postalarda düğme/bağlantı yoktur (2026-12-21): kod yalnızca sitedeki kod ekranına yazılır. Şablon dosyası
+  değişince Supabase'e yeniden yapıştırılmalıdır, kendiliğinden güncellenmez.
 - **Authentication → Sign In / Providers → Email:** "Email OTP Expiration" `600` (10 dakika, şablondaki yazıyla aynı),
   "Email OTP Length" `6`.
 - Şablon görselleri sitede durur (`public/assets/eposta/`, `public/simge/`); site yayında olmalı.

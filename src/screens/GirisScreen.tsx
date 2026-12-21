@@ -5,8 +5,8 @@
  * NOT: Hesap sunucusu yoktur. E-posta ve şifre hiçbir yere gönderilmez, kaydedilmez; "Giriş Yap" uygulamayı bu cihazdaki
  * kayıtla açar. Google/Apple ve "Şifremi unuttum" henüz bağlı değildir (dokununca bunu söyler).
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
-import { useGame } from '../state/store'
+import { useEffect, useState, type CSSProperties, type ReactNode, useRef, useLayoutEffect } from 'react'
+import { misafirBasla, misafirBitir, useGame } from '../state/store'
 import { GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
@@ -82,25 +82,10 @@ function KodKutusu({ deger, degis, olcek, onTamam }: { deger: string; degis: (k:
   )
 }
 
-/* bekleyen kod adımı: sayfa yenilense ya da e-postadaki düğmeyle yeniden açılsa da kod ekranı geri gelir */
+/* bekleyen kod adımı: sayfa yenilense de kod ekranı geri gelir (kod yalnızca elle yazılır, e-postada bağlantı yoktur) */
 type Adim = 'form' | 'kod' | 'unuttum' | 'yeniSifre'
 const BEKLEYEN = 'mk-kod-bekleyen'
-type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; t: number; /** e-postadaki düğmeden gelen kod */ kod?: string }
-/**
- * E-postadaki düğme: mentaders.com/?t=kayit|sifre&e=<e-posta>&otp=<kod>. E-posta başka bir tarayıcıda
- * (telefonun Gmail uygulaması gibi) açılsa da kod ekranı dolu gelir. Adres hemen temizlenir.
- */
-function linktenOku(): Bekleyen | null {
-  const q = new URLSearchParams(location.search)
-  const t = q.get('t')
-  const e = (q.get('e') ?? '').replace(/ /g, '+').trim() // "+" içeren adresler sorgu dizisinde boşluğa döner
-  const kod = (q.get('otp') ?? '').replace(/\D/g, '')
-  if ((t !== 'kayit' && t !== 'sifre') || !e.includes('@') || kod.length < 6) return null
-  history.replaceState(null, '', location.pathname)
-  const b: Bekleyen = { eposta: e, adim: t === 'kayit' ? 'kod' : 'yeniSifre', t: Date.now(), kod }
-  bekleyenYaz({ ...b, kod: undefined })
-  return b
-}
+type Bekleyen = { eposta: string; adim: 'kod' | 'yeniSifre'; ad?: string; /** son gönderim anı */ t: number }
 function bekleyenOku(): Bekleyen | null {
   try {
     const b = JSON.parse(localStorage.getItem(BEKLEYEN) ?? 'null') as Bekleyen | null
@@ -117,7 +102,8 @@ function bekleyenYaz(b: Bekleyen | null) {
     /* depolama kapalı */
   }
 }
-const BEKLEME_SN = 45
+/** sunucu aynı adrese yeni kodu en erken bir dakika sonra yollar: sayaç ondan önce bitmez */
+const BEKLEME_SN = 61
 
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 function Kart({ olcek = 1 }: { olcek?: number }) {
@@ -127,10 +113,11 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const rol = useGame((s) => s.rol)
   const [gizlilik, setGizlilik] = useState(false)
   const setRol = useGame((s) => s.setRol)
-  const [sekme, setSekme] = useState<'giris' | 'yeni'>('giris')
-  const [ilk] = useState(() => (bulutVar ? (linktenOku() ?? bekleyenOku()) : null))
+  const [sekme, setSekme] = useState<'giris' | 'yeni'>(() => { const s = useGame.getState().screen; return s.name === 'giris' && s.yeni ? 'yeni' : 'giris' })
+  useEffect(() => misafirBitir(), []) // giriş sayfasına dönen misafirin yaptıkları silinir
+  const [ilk] = useState(() => (bulutVar ? bekleyenOku() : null))
   const [adim, setAdimHam] = useState<Adim>(ilk?.adim ?? 'form')
-  const [kod, setKod] = useState(ilk?.kod ?? '')
+  const [kod, setKod] = useState('')
   /** son kod gönderimi: "Kodu tekrar gönder" kısa süre kilitli kalır */
   const [gonderim, setGonderim] = useState(() => (ilk ? ilk.t : 0))
   const [simdi, setSimdi] = useState(() => Date.now())
@@ -147,15 +134,17 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     const t = setInterval(() => setSimdi(Date.now()), 1000)
     return () => clearInterval(t)
   }, [adim, kalan])
-  const setAdim = (a: Adim, bilgi = '') => {
+  /** bekle: yeni kod istenebilmesi için kalan saniye (0 = hemen istenebilir) */
+  const setAdim = (a: Adim, bilgi = '', bekle = BEKLEME_SN) => {
     setAdimHam(a)
     setKod('')
     setNot(bilgi)
     if (a === 'kod' || a === 'yeniSifre') {
       const t = Date.now()
-      setGonderim(t)
+      const g = t - (BEKLEME_SN - bekle) * 1000
+      setGonderim(g)
       setSimdi(t)
-      bekleyenYaz({ eposta: eposta.trim(), adim: a, ad: ad.trim() || undefined, t })
+      bekleyenYaz({ eposta: eposta.trim(), adim: a, ad: ad.trim() || undefined, t: g })
     } else bekleyenYaz(null)
   }
   /** şifre yenileme bağlantısıyla gelindi: yalnızca yeni şifre sorulur */
@@ -217,9 +206,11 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       // kod az önce gönderildiyse sunucu yenisini bir dakika bekletir: kod ekranı yine açılır, eski kod geçerlidir
       const g = await onayYenidenGonder(eposta)
       setMesgul(false)
-      return setAdim('kod', g.ok ? 'Hesabın henüz onaylanmamış. E-postana yeni bir kod gönderdik.' : `Hesabın henüz onaylanmamış. ${g.hata ?? ''}`)
+      return setAdim('kod', g.ok ? 'Hesabın henüz onaylanmamış. E-postana yeni bir kod gönderdik.' : `Hesabın henüz onaylanmamış. ${g.hata ?? ''}`, g.ok ? BEKLEME_SN : (g.bekle ?? 0))
     }
     setMesgul(false)
+    // aynı adrese az önce kod gitti: formda takılmasın, o kodu yazabileceği ekran açılsın
+    if (!r.ok && sekme === 'yeni' && r.bekle) return setAdim('kod', r.hata, r.bekle)
     if (!r.ok) return setNot(r.hata ?? '')
     if (r.onayGerek) return setAdim('kod')
     devam(sekme === 'yeni' ? ad.trim() : undefined)
@@ -239,12 +230,6 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     bekleyenYaz(null)
     devam(ad.trim() || undefined)
   }
-  // e-postadaki "Kodu Doğrula" düğmesiyle gelindi: kod dolu, kendiliğinden doğrulanır
-  useEffect(() => {
-    if (ilk?.kod && ilk.adim === 'kod') void kodDogrula(ilk.kod)
-    // yalnızca açılışta bir kez
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   /** şifremi unuttum: kod gönder */
   const unuttum = async () => {
     sfx('tap')
@@ -256,9 +241,9 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     setMesgul(true)
     const r = await sifreSifirla(eposta)
     setMesgul(false)
-    if (!r.ok) return setNot(r.hata ?? '')
+    if (!r.ok && !r.bekle) return setNot(r.hata ?? '')
     setSifre('')
-    setAdim('yeniSifre')
+    setAdim('yeniSifre', r.ok ? '' : r.hata, r.ok ? BEKLEME_SN : r.bekle)
   }
   /** kod + yeni şifre */
   const sifreKaydet = async () => {
@@ -278,10 +263,23 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     sfx('tap')
     if (mesgul || kalan > 0) return
     setMesgul(true)
+    setNot('')
+    // Hesap bu arada onaylandıysa sunucu yeni kod YOLLAMAZ ama yine "tamam" der. Şifre biliniyorsa önce giriş
+    // denenir: onaylı hesap doğrudan içeri girer, onaysız hesaba yeni kod gider.
+    if (adim === 'kod' && sifre.length >= 6) {
+      const g = await girisYap(eposta, sifre, rol)
+      if (g.ok) {
+        setMesgul(false)
+        bekleyenYaz(null)
+        return devam(ad.trim() || undefined)
+      }
+    }
     const r = adim === 'yeniSifre' ? await sifreSifirla(eposta) : await onayYenidenGonder(eposta)
     setMesgul(false)
-    if (!r.ok) return setNot(r.hata ?? '')
-    setAdim(adim, 'Yeni kod gönderildi. Gelen kutuna ve gereksiz klasörüne bak.')
+    if (!r.ok) return r.bekle ? setAdim(adim, r.hata, r.bekle) : setNot(r.hata ?? '')
+    setAdim(adim, adim === 'kod' && sifre.length < 6
+      ? 'Yeni kod istendi, en son gelen kodu yaz. Kod gelmezse hesabın onaylanmış olabilir: geri dönüp “Giriş Yap”ı dene.'
+      : 'Yeni kod gönderildi. Gereksiz klasörüne de bak ve en son gelen kodu yaz.')
   }
   const giris = 'min-w-0 flex-1 bg-transparent font-semibold outline-none placeholder:font-medium placeholder:text-[#5d6088]'
   const notKutusu = not && (
@@ -358,8 +356,8 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     )
 
   return (
-    <section className="flex w-full flex-col bg-white/90 shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(26)}px ${f(30)}px ${f(30)}px`, color: INK }} aria-label={sekme === 'giris' ? 'Giriş yap' : 'Hesap oluştur'}>
-      <div className="grid grid-cols-2" role="tablist" style={{ fontSize: f(16), marginBottom: f(30) }}>
+    <section className="flex w-full flex-col bg-white/90 shadow-[0_20px_50px_rgba(80,60,150,0.16)]" style={{ borderRadius: f(38), padding: `${f(22)}px ${f(30)}px ${f(20)}px`, color: INK }} aria-label={sekme === 'giris' ? 'Giriş yap' : 'Hesap oluştur'}>
+      <div className="grid grid-cols-2" role="tablist" style={{ fontSize: f(16), marginBottom: f(sekme === 'giris' ? 26 : 16) }}>
         {([['giris', 'Giriş Yap'], ['yeni', 'Hesap Oluştur']] as const).map(([id, yazi]) => (
           <button key={id} role="tab" aria-selected={sekme === id} onClick={() => { sfx('tap'); setSekme(id); setNot('') }} className="font-bold transition" style={{ height: f(40), borderRadius: f(20), color: sekme === id ? MOR : INK, background: sekme === id ? '#fff' : 'transparent', boxShadow: sekme === id ? `0 ${f(3)}px 0 ${MOR}, 0 6px 14px rgba(80,60,150,0.12)` : 'none' }}>
             {yazi}
@@ -394,7 +392,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
             <Ikon d={D.goz} boy={f(21)} renk="#4a4d78" kalin={1.8} />
           </button>
         </Girdi>
-        <div className="flex items-center justify-between" style={{ fontSize: f(15), marginTop: f(8), marginBottom: f(2) }}>
+        {(sekme === 'giris' || sifreYenile) && <div className="flex items-center justify-between" style={{ fontSize: f(15), marginTop: f(8), marginBottom: f(2) }}>
           <label className="flex cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[#6a4fd8]" style={{ width: f(19), height: f(19) }} />
             Beni hatırla
@@ -402,10 +400,16 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
           <button type="button" onClick={() => void unuttum()} className="font-medium" style={{ color: MOR }}>
             Şifremi unuttum?
           </button>
-        </div>
+        </div>}
         <button type="submit" disabled={mesgul} className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985] disabled:opacity-60" style={{ height: f(43), borderRadius: f(22), fontSize: f(16.5), background: MOR, marginTop: f(4) }}>
           {mesgul ? 'Bekle…' : sifreYenile ? 'Şifreyi Kaydet' : sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}
         </button>
+        {!sifreYenile && rol === 'ogrenci' && (
+          <button type="button" onClick={() => { if (mesgul) return; sfx('whoosh'); misafirBasla() }} className="flex flex-col items-center justify-center border-[1.5px] border-[#cdbbf6] bg-white leading-tight transition active:scale-[0.985]" style={{ minHeight: f(46), borderRadius: f(23), color: MOR }}>
+            <span className="font-bold" style={{ fontSize: f(15.5) }}>Misafir olarak dene</span>
+            <span className="font-semibold" style={{ fontSize: f(12), color: SOFT }}>Hesap gerekmez, yaptıkların kaydedilmez</span>
+          </button>
+        )}
         {notKutusu}
         {/* hesap açmadan önce okunabilsin */}
         <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
@@ -438,6 +442,22 @@ function useEkran() {
     return () => window.removeEventListener('resize', f)
   }, [])
   return e
+}
+
+/** Kart ayrılan yüksekliğe sığmazsa (uyarı yazısı, kısa ekran) sığacak kadar küçültülür: sayfada kaydırma yok */
+function Sigdir({ yer, children }: { yer: number; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [oran, setOran] = useState(1)
+  useLayoutEffect(() => {
+    const e = ref.current
+    if (!e) return
+    const olc = () => setOran(Math.min(1, yer / Math.max(1, e.offsetHeight)))
+    olc()
+    const g = new ResizeObserver(olc)
+    g.observe(e)
+    return () => g.disconnect()
+  }, [yer])
+  return <div ref={ref} style={{ transform: oran < 1 ? `scale(${oran})` : undefined, transformOrigin: '50% 0' }}>{children}</div>
 }
 
 export function GirisScreen() {
@@ -492,7 +512,7 @@ function Genis({ w, h }: { w: number; h: number }) {
         </ul>
 
         <div style={p(kartX, 84, 388 * KO)}>
-          <Kart olcek={KO} />
+          <Sigdir yer={SH - 84 - 18}><Kart olcek={KO} /></Sigdir>
         </div>
 
         {/* alt şerit: alttaki beyaz dalganın üstünde, köşe bitkilerinin arasında dört eşit sütun */}
@@ -546,7 +566,7 @@ function Dar({ w, h }: { w: number; h: number }) {
         {/* tilki + arka plan: tam genişlikte bant */}
         <img src={`${ART}/arka-dar.webp`} alt="Gözlüklü tilki Fındık bir tepenin önünde kitap okuyor" draggable={false} className="object-cover" style={{ ...p(0, bantY, gw, bantH), objectPosition: tablet ? '42% 62%' : '42% 78%', maxWidth: 'none', ...solmaz(tablet ? 'linear-gradient(180deg,transparent 0,#000 9%,#000 100%)' : 'linear-gradient(180deg,transparent 0,#000 18%,#000 100%)') }} />
         <div style={tablet ? { position: 'absolute', left: (gw - kartW) / 2, bottom: 60, width: kartW } : p((gw - kartW) / 2, kartY, kartW)}>
-          <Kart olcek={KO} />
+          <Sigdir yer={tablet ? DH - 60 - bantY : DH - kartY - 12}><Kart olcek={KO} /></Sigdir>
         </div>
         {tablet && (
         <ul className="grid grid-cols-4" style={p(yan - 6, DH - 46, gw - 2 * yan + 12, 40)}>

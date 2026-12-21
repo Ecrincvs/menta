@@ -29,6 +29,14 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 - `art/lab/08/*.webp` ← `docs/reference/lab-08-geri-donusum.jpg` (`scripts/art/lab-08-geri-donusum.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
 - `art/lab/11/*.webp` ← `docs/reference/lab-11-tatlar.jpg` (`scripts/art/lab-11-tatlar.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
 - `art/lab/12/*.webp` ← `docs/reference/lab-12-kuvvet.jpg` (`scripts/art/lab-12-kuvvet.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/13/*` ← `docs/reference/lab-13-haller.jpg` (`scripts/art/lab-13-haller.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/14/*` ← `docs/reference/lab-14-ses.jpg` (`scripts/art/lab-14-ses.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/15/*` ← `docs/reference/lab-15-golge.jpg` (`scripts/art/lab-15-golge.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/16/*` ← `docs/reference/lab-16-miknatis.jpg` (`scripts/art/lab-16-miknatis.py`): proje sahibinin görsellerinden kesildi (2026-12-21); `atac.svg` kodla çizildi.
+- `art/lab/17/*` ← `docs/reference/lab-17-surtunme.jpg` (`scripts/art/lab-17-surtunme.py`): proje sahibinin görsellerinden kesildi (2026-12-21).
+- `art/lab/18/*` ← `docs/reference/lab-18-besin-testi.jpg` (`scripts/art/lab-18-besin.py`): proje sahibinin görsellerinden kesildi (2026-12-21); `kagit.svg` kodla çizildi.
+- `art/lab/19/*` ← `docs/reference/lab-19-devre.jpg` (`scripts/art/lab-19-devre.py`): proje sahibinin görsellerinden kesildi (2026-12-21); `i-ampul.svg` ve `i-kablo.svg` kodla çizildi, masa kenarı 18. deneyin resminden.
+- `art/lab/20/uzay.webp`, `ay.webp`, `tilki.webp` ← `docs/reference/lab-20-dunya.jpg` (`scripts/art/lab-20-dunya.py`): proje sahibinin görsellerinden kesildi (2026-12-21). `art/lab/20/dunya.webp`: NASA Blue Marble, “Land shallow topo 2048.jpg” haritasından küreye çevrildi — kamu malı (Public domain), https://commons.wikimedia.org/wiki/File:Land_shallow_topo_2048.jpg
 - `art/lab/*.webp` ← `docs/reference/menta-lab-referans.jpg` (`node scripts/art/lab-kirp.mjs`): proje sahibinin Gemini ile ürettirdiği görselden kırpıldı (2026-12-21). Pusula harfleri ve geri dönüşüm kutusu renkleri doğru bilgiye göre düzeltildi.
 
 ## Kod kitaplığı: chess.js

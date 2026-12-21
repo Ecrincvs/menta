@@ -6,12 +6,12 @@
 import { motion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { AnaDugme } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { useSonra } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
 import { useKadraj } from './kadraj'
 import { Rehber } from './Rehber'
+import { SahneAlti } from './SahneAlti'
 
 const P = '/assets/art/lab/12/'
 type Yuzey = 'ahsap' | 'hali' | 'cam'
@@ -38,7 +38,7 @@ export function KuvvetDeneyi(p: YeniDeneyProps) {
   const [hareket, setHareket] = useState<Tur | null>(null)
   const [kayit, setKayit] = useState<Partial<Record<Tur, Kayit>>>({})
   const sonra = useSonra()
-  const kadraj = useKadraj({ w: 1600, h: 816 }, { x: 96, y: 236, w: 1000, h: 290 })
+  const kadraj = useKadraj({ w: 1600, h: 816 }, { x: 96, y: 236, w: 1000, h: 290 }, false, 1220, { x: 8, w: 1304 })
   const bitti = p.adim >= 4
 
   const uygula = (tur: Tur) => {
@@ -80,10 +80,11 @@ export function KuvvetDeneyi(p: YeniDeneyProps) {
   )
 
   return (
-    <div className="relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
-      <div ref={kadraj.ref} className="relative order-3 max-h-[64vw] min-h-[150px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] pc:absolute pc:inset-0 pc:max-h-none pc:min-h-0 pc:rounded-none pc:border-0 ks:absolute ks:bottom-[4%] ks:left-[calc(1.200%+210px)] ks:right-[calc(1.700%+min(210px,26%)+6px)] ks:top-[4%] ks:max-h-none ks:min-h-0 ks:w-auto ks:rounded-[16px]">
+    <div className="lab-dik [--tepsi:38vh] relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+      <div ref={kadraj.ref} className="relative order-3 max-h-[61vw] min-h-[150px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] pc:absolute pc:inset-0 pc:max-h-none pc:min-h-0 pc:rounded-none pc:border-0 ks:absolute ks:bottom-[4%] ks:left-[calc(1.200%+210px)] ks:right-[calc(1.700%+min(168px,21%)+6px)] ks:top-[4%] ks:max-h-none ks:min-h-0 ks:w-auto ks:rounded-[16px]">
         <svg viewBox={kadraj.viewBox} preserveAspectRatio="xMidYMid slice" role="group" aria-label={`Ölçüm pistinde araba. Yük ${agirlik} gram, kuvvet ${kuvvet} newton, gidilen yol ${yol} santimetre`} className="absolute inset-0 h-full w-full select-none" fontFamily="Nunito, sans-serif">
           <image href={`${P}lab.webp`} width="1600" height="816" />
+          <SahneAlti resim={`${P}lab.webp`} h={816} uzat={kadraj.uzat} />
           <Duzenek agirlik={agirlik} yuzey={yuzey} kuvvet={kuvvet} yol={yol} hareket={hareket} />
         </svg>
       </div>
@@ -108,9 +109,9 @@ export function KuvvetDeneyi(p: YeniDeneyProps) {
         alt={`${Math.min(p.adim, 4)}/4 adım bitti`}
       />
 
-      <div className="z-20 order-5 flex flex-wrap items-center justify-center gap-2 pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] pc:flex-nowrap pc:gap-[2%] ks:absolute ks:bottom-[calc(4%+7px)] ks:left-[calc(1.200%+216px)] ks:right-[calc(1.700%+min(210px,26%)+12px)]" style={kadraj.sigan(KARTLAR)}>
+      <div className="z-20 order-5 flex flex-wrap items-center justify-center gap-2 pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] pc:flex-nowrap pc:gap-[2%] ks:absolute ks:bottom-[calc(4%+7px)] ks:left-[calc(1.200%+216px)] ks:right-[calc(1.700%+min(168px,21%)+12px)]" style={kadraj.sigan(KARTLAR)}>
         <div className={`${bitti ? 'hidden' : 'flex'} w-full gap-2 pc:flex pc:w-auto pc:gap-3`}>{eylem('it', 'Yayı İt!', p.adim === 1)}{eylem('cek', 'İpi Çek!', p.adim === 2)}</div>
-        <div className={bitti ? '' : 'hidden'}><AnaDugme nabiz onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme></div>
+        <div className={bitti ? '' : 'hidden'}><AnaDugme nabiz onClick={p.sonuca}>Deneyi Tamamla</AnaDugme></div>
       </div>
     </div>
   )

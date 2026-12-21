@@ -6,7 +6,6 @@
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnaDugme } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
 import { useKadraj } from './kadraj'
@@ -76,7 +75,7 @@ export function PusulaDeneyi(p: YeniDeneyProps) {
   const istek = bitti ? 'Harika! Sekiz yönü de buldun.' : evre === 'doner' ? 'Pusula çarkı dönüyor…' : sec ? `Türkiye’nin ${yon.nerede} ülkeyi seç!` : sira ? 'Yeni bir yön için pusulayı döndür!' : 'Pusulayı döndür. Bakalım hangi yönü gösterecek?'
 
   return (
-    <div className="relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+    <div className="lab-dik [--tepsi:26vh] relative flex flex-1 flex-col gap-2 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
       <div ref={kadraj.ref} className="relative order-3 max-h-[104vw] min-h-[270px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:min-h-0 gen:rounded-none gen:border-0">
         <svg viewBox={kadraj.viewBox} preserveAspectRatio="xMidYMid slice" role="group" aria-label={sec ? `Pusula ${yon.ad} yönünü gösteriyor` : 'Pusula çarkı'} className="absolute inset-0 h-full w-full select-none">
           <image href={`${P}masa.webp`} width="1900" height="969" />
@@ -110,7 +109,7 @@ export function PusulaDeneyi(p: YeniDeneyProps) {
           const bulundu = y < sira
           return (
             <button key={u.id} onClick={() => ulkeSec(u.id, u.ad)} aria-label={u.ad} aria-pressed={bulundu} className={`relative flex min-h-[78px] min-w-0 flex-col items-center justify-center gap-[2px] rounded-[14px] border-[2.500px] px-0.5 py-1 text-[#3a2413] shadow-[0_4px_10px_rgba(90,50,20,0.28)] active:scale-95 gen:min-h-0 ks:gap-0 ks:py-0 ${bulundu ? 'border-[#eda62b] bg-[#ffe7a6]' : 'border-[#f0d3ad] bg-[#fffaf0]'}`}>
-              <span className="flex h-[30px] items-end justify-center gap-1 pc:h-0 pc:min-h-0 pc:w-full pc:flex-1 ks:h-[24px]">
+              <span className="flex h-[30px] [@media(min-width:700px)_and_(orientation:portrait)]:h-[46px] items-end justify-center gap-1 pc:h-0 pc:min-h-0 pc:w-full pc:flex-1 ks:h-[24px]">
                 <Bayrak id={u.id} />
                 <img src={`${P}${u.id}.webp`} alt="" draggable={false} className="h-[86%] w-auto max-w-[42%] object-contain object-bottom" />
               </span>
@@ -135,7 +134,7 @@ export function PusulaDeneyi(p: YeniDeneyProps) {
       />
 
       <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`} style={kadraj.sigan(KARTLAR)}>
-        <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+        <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
       </div>
     </div>
   )

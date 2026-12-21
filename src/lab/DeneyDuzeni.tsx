@@ -12,10 +12,9 @@ import { Obj } from '../components/ui/Obj'
 import { deneyAc } from './ac'
 import type { Badge } from '../rewards/badges'
 import { useGame } from '../state/store'
-import { DENEYLER, type Deney } from './experimentsData'
+import { sonrakiDeney, type Deney } from './experimentsData'
 import { labSes, useSesDugmesi } from './soundEffects'
 
-const EVRELER = ['Dene', 'Öğren & Ödül']
 export interface Sonuc { yildiz: 1 | 2 | 3; cicek: number; rozetler: Badge[] }
 
 const KUTU = 'rounded-[14px] border-2 border-[#f3cfae] bg-[#fffaf1] shadow-[0_3px_8px_rgba(160,100,50,0.13)]'
@@ -27,7 +26,6 @@ export function DeneyDuzeni({ d, evre, ikon, tam = false, children }: { d: Deney
   const [ayar, setAyar] = useState(false)
   const ses = useSesDugmesi()
   const simgeler = ikon.map((k) => <span key={k} className="ml-[0.2em] hidden align-[-0.12em] sm:inline-block">{k === 'yelkenli' ? <Yelkenli /> : <Obj name={k} size="1.05em" shadow={false} />}</span>)
-  const ders = d.meb[0]?.startsWith('FB') ? 'FEN BİLİMLERİ' : 'HAYAT BİLGİSİ'
   return (
     <div className="absolute inset-0 overflow-y-auto overflow-x-hidden text-[#2a2118]" style={{ background: 'linear-gradient(160deg,#fffdf6 0%,#fff7e8 45%,#ffecd6 100%)' }}>
       <div className="flex min-h-full flex-col">
@@ -39,7 +37,6 @@ export function DeneyDuzeni({ d, evre, ikon, tam = false, children }: { d: Deney
           <span className={`ks:hidden ${tam ? 'pc:max-[1199px]:hidden' : ''}`}><Logo size="panel" /></span>
           {tam && (
             <div className="hidden min-w-0 border-l-2 border-[#f3d8bd] pl-[clamp(10px,1.2vw,26px)] pc:block">
-              <span className="inline-block whitespace-nowrap rounded-full bg-[#fde2c8] px-3 text-[clamp(12px,0.95vw,19px)] font-extrabold tracking-wide text-[#9a4d10]">{d.sinif}. SINIF • {ders}</span>
               <h1 className="text-[clamp(17px,1.500vw,32px)] font-extrabold leading-[1.15] text-[#5a2f0e]">{d.ad} Deneyi{simgeler}</h1>
             </div>
           )}
@@ -52,27 +49,15 @@ export function DeneyDuzeni({ d, evre, ikon, tam = false, children }: { d: Deney
           </div>
         </header>
 
-        <div className={`relative px-[clamp(10px,2vw,36px)] pt-[clamp(8px,1vw,18px)] text-center ks:hidden ${tam ? 'pc:z-20 pc:h-0 pc:!pt-0' : 'kp:flex kp:items-center kp:justify-center kp:gap-6'}`}>
+        <div className={`relative flex min-h-[calc(clamp(8px,1vw,18px)+46px)] flex-col justify-center px-[clamp(10px,2vw,36px)] pt-[clamp(8px,1vw,18px)] text-center ks:hidden ${tam ? 'pc:z-20 pc:h-0 pc:!min-h-0 pc:!pt-0' : 'kp:flex kp:items-center kp:justify-center kp:gap-6'}`}>
           <button onClick={ses.degistir} aria-pressed={!ses.acik} aria-label={ses.acik ? 'Sesi kapat' : 'Sesi aç'} className={`${KUTU} ${tam ? 'pc:hidden' : ''} absolute right-[clamp(10px,2vw,36px)] top-[clamp(8px,1vw,18px)] flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 px-[clamp(9px,1.1vw,18px)] text-[clamp(15px,1.15vw,20px)] font-bold`}>
             <Cizgi yol={ses.acik ? SES : SESSIZ} />
             <span className="hidden pc:inline">{ses.acik ? 'Ses Açık' : 'Ses Kapalı'}</span>
           </button>
-          <span className={`${tam ? 'pc:hidden' : 'kp:hidden'} inline-block rounded-full bg-[#fde2c8] px-4 py-0.5 text-[clamp(13px,1.05vw,18px)] font-extrabold tracking-wide text-[#9a4d10]`}>{d.sinif}. SINIF • {ders}</span>
           <h1 className={`${tam ? 'pc:hidden' : 'kp:!mx-0 kp:!text-[25px]'} mx-auto max-w-[calc(100%-104px)] text-[clamp(19px,3.6vw,34px)] pc:text-[clamp(21px,2.35vw,42px)] font-extrabold leading-[1.15] text-[#17120d]`}>{d.ad} Deneyi{simgeler}</h1>
-          <ol className={`mt-[clamp(5px,0.6vw,10px)] flex items-center justify-center gap-[clamp(4px,0.7vw,12px)] ${tam ? 'pc:relative pc:top-[clamp(8px,1vw,22px)] pc:mx-auto pc:!mt-0 pc:w-fit pc:rounded-full pc:bg-[#fffaf1] pc:p-[clamp(5px,0.5vw,12px)] pc:shadow-[0_4px_12px_rgba(120,70,30,0.2)]' : 'kp:!mt-0'}`} aria-label="Deneyin aşamaları">
-            {EVRELER.map((e, i) => (
-              <li key={e} aria-current={i === evre ? 'step' : undefined} className="flex items-center gap-[clamp(4px,0.7vw,12px)]">
-                {i > 0 && <span className="text-[#a9a29b] max-[359px]:hidden"><Cizgi yol="M4 12h15M14 7l5 5-5 5" b={18} /></span>}
-                <span className={`flex items-center gap-1 whitespace-nowrap rounded-full border-2 px-[clamp(8px,1.2vw,20px)] py-[3px] text-[clamp(12px,2vw,17px)] font-bold pc:text-[clamp(13px,1.15vw,20px)] ${i === evre ? 'border-[#b9a0f5] bg-white text-[#4a22c9] shadow-[0_0_12px_rgba(140,100,240,0.4)]' : i < evre ? 'border-transparent bg-[#d3f0de] text-[#17663a]' : 'border-transparent bg-[#fde6d0] text-[#7d5636]'}`}>
-                  {i < evre && <Cizgi yol="M5 12.500l4.500 4.500L19 7.500" b={16} />}
-                  {i + 1}. {e}
-                </span>
-              </li>
-            ))}
-          </ol>
         </div>
 
-        <main className={`relative flex min-h-0 flex-1 flex-col ${tam && evre === 0 ? 'px-[clamp(10px,2vw,36px)] pb-3 pt-2 gen:p-0' : `px-[clamp(10px,2vw,36px)] pb-[clamp(10px,1.2vw,20px)] pt-[clamp(8px,1vw,18px)] ${tam ? 'pc:pt-[clamp(58px,5.500vw,96px)]' : ''}`}`}>{children}</main>
+        <main className={`relative flex min-h-0 flex-1 flex-col ${tam && evre === 0 ? 'px-[clamp(10px,2vw,36px)] pb-3 pt-2 gen:p-0' : `px-[clamp(10px,2vw,36px)] pb-[clamp(10px,1.2vw,20px)] pt-[clamp(8px,1vw,18px)] ${tam ? 'pc:pt-[clamp(16px,2vw,40px)]' : ''}`}`}>{children}</main>
       </div>
       {ayar && <SettingsDialog onClose={() => setAyar(false)} />}
     </div>
@@ -83,18 +68,19 @@ export function Cizgi({ yol, b = 24 }: { yol: string; b?: number }) {
   return <svg viewBox="0 0 24 24" width={b} height={b} fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d={yol} /></svg>
 }
 
-/** Büyük turuncu ana düğme */
+/** Ana düğme: sitenin hap düğmesi (mk-candy), yumuşak lavanta, beyaz çerçeve; sağda beyaz yuvarlakta ok */
 export function AnaDugme({ children, onClick, hazir = true, nabiz = false }: { children: ReactNode; onClick: () => void; hazir?: boolean; nabiz?: boolean }) {
   return (
     <motion.button
       onClick={onClick}
-      animate={nabiz ? { scale: [1, 1.05, 1] } : { scale: 1 }}
-      transition={nabiz ? { duration: 1.1, repeat: Infinity } : undefined}
-      whileTap={{ scale: 0.96 }}
-      className="flex min-h-[54px] items-center justify-center gap-2.5 rounded-full border-[3px] px-[clamp(24px,2.8vw,50px)] text-[clamp(19px,1.7vw,29px)] font-extrabold text-white"
-      style={hazir ? { background: 'linear-gradient(180deg,#f79a1c,#dd6a00)', borderColor: '#ffc266', boxShadow: '0 6px 18px rgba(240,140,20,.45), inset 0 2px 0 rgba(255,255,255,.55)', textShadow: '0 1px 3px rgba(120,50,0,.65)' } : { background: '#efdcc6', borderColor: '#e6cdb0', color: '#76593c' }}
+      animate={nabiz ? { scale: [1, 1.03, 1] } : { scale: 1 }}
+      transition={nabiz ? { duration: 1.4, repeat: Infinity } : undefined}
+      whileTap={{ scale: 0.97 }}
+      className="mk-candy !min-h-[54px] !gap-[clamp(10px,0.9vw,16px)] whitespace-nowrap !border-[3px] !border-solid !border-white !py-0 !pl-[clamp(22px,1.9vw,34px)] !pr-[9px] !text-[clamp(19px,1.6vw,27px)]"
+      style={hazir ? { background: 'linear-gradient(180deg,#9c86ea,#7c64d6)', boxShadow: '0 10px 24px rgba(100,75,190,.38), 0 2px 5px rgba(60,35,140,.2)', textShadow: '0 1px 2px rgba(60,35,140,.35)' } : { background: 'linear-gradient(180deg,#f3eefe,#e4dbfa)', color: '#6d6194', boxShadow: '0 3px 8px rgba(100,75,190,.14)' }}
     >
       {children}
+      <span className={`grid h-[34px] w-[34px] shrink-0 place-items-center rounded-full ${hazir ? 'bg-white text-[#7a60d6] shadow-[0_2px_5px_rgba(60,35,140,0.22)]' : 'bg-white/80 text-[#a99bd3]'}`} aria-hidden><Cizgi yol="M5 12h14M13 6l6 6-6 6" b={21} /></span>
     </motion.button>
   )
 }
@@ -117,9 +103,8 @@ export function SonucYeni({ d, zemin, tilki, sonuc, yeniden }: { d: Deney; zemin
     const t = [1, 2, 3].map((k) => setTimeout(() => k <= sonuc.yildiz && sfx('star'), 500 + k * 320))
     return () => t.forEach(clearTimeout)
   }, [sonuc.yildiz])
-  const ayni = DENEYLER.filter((x) => x.sinif === d.sinif)
-  const siradaki = ayni[(ayni.indexOf(d) + 1) % ayni.length]
-  const yan = `${KUTU} min-h-[54px] px-[clamp(16px,2vw,34px)] text-[clamp(16px,1.35vw,22px)] font-extrabold`
+  const siradaki = sonrakiDeney(d)
+  const yan = 'mk-display min-h-[52px] rounded-full border-2 border-[#c9b8f5] bg-white px-[clamp(18px,2vw,34px)] text-[clamp(16px,1.35vw,22px)] text-[#5a3cc4] active:scale-[0.97]'
   return (
     <>
       <Cerceve zemin={zemin}>
@@ -148,7 +133,7 @@ export function SonucYeni({ d, zemin, tilki, sonuc, yeniden }: { d: Deney; zemin
       </Cerceve>
       <div className="mt-[clamp(8px,1vw,18px)] flex flex-wrap items-center justify-center gap-3">
         <button className={yan} onClick={yeniden}>Yeniden dene</button>
-        <AnaDugme onClick={() => deneyAc(siradaki.id)}>Sıradaki deney</AnaDugme>
+        {siradaki && <AnaDugme onClick={() => deneyAc(siradaki.id)}>Sıradaki deney</AnaDugme>}
         <button className={yan} onClick={menta}>Bütün deneyler</button>
       </div>
     </>

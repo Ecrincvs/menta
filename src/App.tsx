@@ -102,19 +102,13 @@ export default function App() {
   // kayıtlı oturum varsa ilerlemeyi buluttan al ve giriş sayfasını atla; şifre yenileme bağlantısıysa yeni şifre sor
   useEffect(() => {
     const sifre = () => useGame.setState({ screen: { name: 'giris', sifre: true }, history: [] })
-    // e-postadaki "Şifremi Yenile" düğmesi (?t=sifre&e=…&otp=…): açık oturum olsa da yeni şifre ekranı açılır
-    // (giriş kartı adresteki kodu okur; şifre kaydedilince o hesapla girilir)
-    const q = new URLSearchParams(location.search)
-    const sifreLinki = bulutVar && q.get('t') === 'sifre' && !!q.get('otp')
-    if (sifreLinki) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
     void oturumuAc(sifre).then((d) => {
-      if (sifreLinki) return
       const st = useGame.getState()
       if (d === 'sifre') sifre()
       else if (d === 'gecersiz')
         useGame.setState({ screen: { name: 'giris', bilgi: 'Bu e-posta bağlantısının süresi dolmuş ya da daha önce kullanılmış. Giriş yap; hesabın onaylanmadıysa sana yeni bir kod göndereceğiz.' }, history: [] })
       // bulut açıkken oturum sunucuda bitmişse (süresi dolmuş, başka yerden çıkılmış) yeniden giriş istenir
-      else if (d === 'yok' && bulutVar && st.oturum) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
+      else if (d === 'yok' && bulutVar && st.oturum && !st.misafir) useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
       else if (d === 'acik') {
         if (!st.oturum) useGame.setState({ oturum: true })
         const s2 = useGame.getState()

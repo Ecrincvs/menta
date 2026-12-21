@@ -5,7 +5,7 @@ import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
 import type { Grup } from '../odev/tablo'
 import { adBenzersiz, KARAKTERLER } from '../yarisma/motor'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import type { Grade, SubjectId } from '../content/types'
 import type { AvatarConfig } from '../characters/avatarTypes'
 import { DEFAULT_AVATAR } from '../characters/avatarTypes'
@@ -18,7 +18,7 @@ export type Screen =
   | { name: 'grade' }
   /** ana sayfa: eğitim paneli */
   /** MentaDers karşılama sayfası (uygulama bununla açılır) */
-  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string }
+  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** “Hesap Oluştur” sekmesi açık gelsin */ yeni?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' }
@@ -181,6 +181,8 @@ interface State extends PersistedState {
   /** oyun bitince rakip kaşifin kısa tepkisi (kalıcı değil; sabit cümleler) */
   tepki: { ad: string; avatar: string; metin: string; seri: number } | null
   popBadge: () => void
+  /** misafir girişi: hiçbir ilerleme kaydedilmez (kalıcı değil; bkz. misafirBasla) */
+  misafir: boolean
   /** son moladan beri geçen saniye (kalıcı değil) */
   sinceBreak: number
   addUsage: (sec: number) => void
@@ -240,12 +242,28 @@ const initial: PersistedState = {
   },
 }
 
+/* Misafirken cihazdaki kayda dokunulmaz: yalnızca ebeveynin süre ayarı ve bugünkü kullanım süresi işlenir
+   (misafir girişi ekran süresi sınırını aşma yolu olmasın). İlerleme yazılmaz. */
+let misafirde = false
+const MISAFIRDE_YAZILAN = ['usage', 'extra', 'limits'] as const
+function kayitYaz(ad: string, metin: string): void {
+  if (misafirde) {
+    const eski = JSON.parse(localStorage.getItem(ad) ?? 'null') as { state?: Record<string, unknown> } | null
+    if (!eski?.state) return
+    const yeni = (JSON.parse(metin) as { state: Record<string, unknown> }).state
+    for (const k of MISAFIRDE_YAZILAN) eski.state[k] = yeni[k]
+    metin = JSON.stringify(eski)
+  }
+  localStorage.setItem(ad, metin)
+}
+
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
       ...initial,
       screen: { name: 'welcome' },
       history: [],
+      misafir: false,
       bildirim: null,
       bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
@@ -384,6 +402,10 @@ export const useGame = create<State>()(
     }),
     {
       name: 'minik-kasifler-v1',
+      storage: createJSONStorage(() => {
+        const depo = localStorage
+        return { getItem: (ad) => depo.getItem(ad), setItem: kayitYaz, removeItem: (ad) => depo.removeItem(ad) }
+      }),
       // yalnızca veri alanlarını sakla (ekran/geçmiş kalıcı değil)
       partialize: (st) => {
         const out: Record<string, unknown> = {}
@@ -393,6 +415,26 @@ export const useGame = create<State>()(
     },
   ),
 )
+
+/** Hesapsız deneme: boş bir ilerlemeyle başlar. Cihazdaki kayıt olduğu gibi durur; çıkınca ya da sayfa yenilenince geri gelir. */
+export function misafirBasla(): void {
+  misafirde = true
+  const { limits, usage, extra, settings } = useGame.getState()
+  useGame.setState({ ...initial, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade' }, history: [], badgeQueue: [] })
+}
+/** Misafirin yaptıklarını atar, cihazdaki kaydı geri yükler (ekranı değiştirmez) */
+export function misafirBitir(): void {
+  if (!misafirde) return
+  useGame.setState({ ...initial, misafir: false, history: [], badgeQueue: [] })
+  misafirde = false
+  void useGame.persist.rehydrate() // localStorage eşzamanlı okunur
+}
+
+/** Misafirlikten çıkar, “Hesap Oluştur” açık olarak giriş sayfasına götürür */
+export function misafirdenCik(bilgi?: string) {
+  misafirBitir()
+  useGame.setState({ oturum: false, screen: { name: 'giris', yeni: true, bilgi }, history: [] })
+}
 
 // açılış: kayıtlı sınıf varsa doğrudan ana sayfa (eğitim paneli), yoksa sınıf seçimi (eski adalı karşılama ekranı atlanır)
 {

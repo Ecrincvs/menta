@@ -52,7 +52,7 @@ const adim = async (ad, f) => {
 const SAYI = { sıfır: 0, bir: 1, iki: 2, üç: 3, dört: 4, beş: 5, altı: 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 }
 const store = (page, f, arg) => page.evaluate(f, arg)
 
-for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['telefon', { width: 360, height: 740 }]]) {
+for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['telefon', { width: 360, height: 740 }]].filter(([c]) => !process.env.CIHAZ || process.env.CIHAZ === c)) {
   const page = await newPage(viewport)
   const s = (ad) => shot(page, `${cihaz}-${ad}`)
   await page.goto(URL)
@@ -66,6 +66,32 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     await page.getByRole('button', { name: 'Gizlilik ve KVKK' }).click()
     await page.getByRole('heading', { name: 'Gizlilik ve KVKK' }).waitFor({ timeout: 4000 })
     await page.getByRole('button', { name: 'Kapat', exact: true }).click()
+  })
+  await adim(`${cihaz}: misafir girişi hiçbir şey kaydetmez`, async () => {
+    const kayit = () => store(page, () => { const s = JSON.parse(localStorage.getItem('minik-kasifler-v1')).state; return JSON.stringify({ ...s, usage: 0, extra: 0, limits: 0 }) })
+    // cihazda başkasının ilerlemesi varmış gibi: misafir bunu görmez, bozmaz
+    await store(page, () => window.__mkStore.setState({ stars: 77, grade: 3, nickname: 'Kayıtlı' }))
+    const once = await kayit()
+    await page.getByRole('button', { name: /Misafir olarak dene/ }).click()
+    await page.getByRole('button', { name: /^2\. Sınıf/ }).click()
+    await sleep(1500)
+    await store(page, () => window.__mkStore.getState().go({ name: 'panel' }))
+    await page.getByText('Misafirsin, yaptıkların kaydedilmez.').waitFor({ timeout: 8000 })
+    await store(page, () => window.__mkStore.setState({ stars: 5, xp: 40 }))
+    await s('01b-misafir')
+    if ((await kayit()) !== once) throw new Error('misafirin ilerlemesi cihaza yazıldı')
+    await page.getByRole('button', { name: /Ayarlar/ }).first().click()
+    await sleep(500)
+    await s('01c-misafir-ayarlar')
+    if (await page.getByRole('button', { name: 'Hesabımı sil' }).count()) throw new Error('misafirde hesap silme görünüyor')
+    await page.getByRole('button', { name: 'Hesap aç ya da giriş yap' }).click()
+    await page.getByLabel('Takma adın').waitFor({ timeout: 8000 })
+    await s('01d-misafirden-hesap')
+    if ((await kayit()) !== once) throw new Error('misafir çıkınca cihazdaki kayıt değişti')
+    const geri = await store(page, () => { const x = window.__mkStore.getState(); return [x.stars, x.grade, x.nickname, x.misafir, x.oturum] })
+    if (JSON.stringify(geri) !== JSON.stringify([77, 3, 'Kayıtlı', false, false])) throw new Error('cihazdaki kayıt geri gelmedi: ' + JSON.stringify(geri))
+    await store(page, () => { window.__mkStore.getState().resetProgress(); window.__mkStore.setState({ nickname: 'Kaşif', screen: { name: 'giris' }, history: [] }) })
+    await page.getByRole('tab', { name: 'Giriş Yap' }).click()
   })
   await adim(`${cihaz}: giriş yap → sınıf seçimi`, async () => {
     const dene = async (eposta, sifre) => {

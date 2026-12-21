@@ -6,7 +6,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { AnaDugme, Cizgi, Onay } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Dokun, Hedef, Tasi, TasimaAlani, useSonra } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -74,20 +73,20 @@ export function YuzmeDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak} tekHedef="su">
-      <div className="relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[390px] gen:overflow-hidden gen:rounded-[24px] gen:border-[3px] gen:border-[#f0c39b] ks:min-h-[230px]">
-        <div className="relative order-3 max-h-[82vw] min-h-[180px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:rounded-none gen:border-0">
+      <div className={`${bitti ? 'mt-auto gen:mt-0' : 'flex-1'} relative flex flex-col justify-center gap-[clamp(10px,1.800vh,20px)] gen:block gen:flex-1 gen:min-h-[390px] kp:!min-h-[356px] gen:overflow-hidden gen:rounded-[24px] gen:border-[3px] gen:border-[#f0c39b] ks:min-h-[230px]`}>
+        <div className={`relative order-3 -mx-[clamp(4px,1.400vw,14px)] max-h-[86vw] min-h-[180px] flex-1 ${bitti ? 'h-[min(86vw,calc(100vh-300px))] flex-none' : ''} gen:mx-0 gen:h-auto overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:rounded-none gen:border-0`}>
           <Sahne suda={suda} bulunan={bulunan} adim={p.adim} yazi={yazi} dokun={dokun} />
         </div>
 
         {/* eşyalar */}
-        <div className={`${p.adim >= 1 ? 'hidden gen:flex' : 'grid gen:flex'} relative z-20 order-4 grid-cols-4 gap-2 gen:absolute gen:bottom-[4%] gen:left-[1.200%] gen:top-[4%] gen:w-[clamp(158px,14.700%,380px)] gen:flex-col gen:gap-[1.800%] gen:rounded-[20px] gen:border-2 gen:border-[#f3cfae] gen:bg-[#fff6e8] gen:p-[clamp(6px,0.8vw,18px)] ks:!grid ks:w-[150px] ks:grid-cols-2 ks:gap-1.5 ks:p-1.5`}>
+        <div className={`${p.adim >= 1 ? 'hidden gen:flex' : 'flex'} relative z-20 order-4 flex-wrap justify-center gap-2 gen:flex-nowrap gen:justify-start gen:absolute gen:bottom-[4%] gen:left-[1.200%] gen:top-[4%] gen:w-[clamp(158px,14.700%,380px)] gen:flex-col gen:gap-[1.800%] gen:rounded-[20px] gen:border-2 gen:border-[#f3cfae] gen:bg-[#fff6e8] gen:p-[clamp(6px,0.8vw,18px)] ks:!grid ks:w-[150px] ks:grid-cols-2 ks:gap-1.5 ks:p-1.5`}>
           {ESYA.map((e) => {
             const kondu = suda.includes(e.id)
-            const kart = 'relative flex min-h-[66px] w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border-[2.500px] px-1 py-1 sm:min-h-[92px] gen:min-h-0 gen:flex-1 pc:flex-row pc:justify-start pc:gap-[7%] pc:px-[6%] ks:gap-0 ks:rounded-[10px] ks:p-0'
+            const kart = 'relative flex min-h-[clamp(66px,12.500vh,150px)] w-[calc(25%-6px)] min-w-0 flex-col gen:w-full items-center justify-center gap-0.5 rounded-[14px] border-[2.500px] px-1 py-1 gen:min-h-0 gen:flex-1 pc:flex-row pc:justify-start pc:gap-[7%] pc:px-[6%] ks:gap-0 ks:rounded-[10px] ks:p-0'
             const ic = (
               <>
                 <span className="hidden shrink-0 grid-cols-2 gap-[4px] pc:grid" aria-hidden>{Array.from({ length: 6 }, (_, k) => <i key={k} className="h-[5px] w-[5px] rounded-full bg-[#e2b48e]" />)}</span>
-                <img src={kartResmi(e.id)} alt="" draggable={false} className="pointer-events-none h-[clamp(32px,6vw,56px)] w-[clamp(36px,7vw,64px)] shrink-0 object-contain pc:h-[clamp(28px,2.700vw,52px)] pc:w-[clamp(32px,3vw,58px)] ks:h-[30px] ks:w-[40px]" />
+                <img src={kartResmi(e.id)} alt="" draggable={false} className="pointer-events-none h-[clamp(32px,6.200vh,76px)] w-[clamp(36px,12vw,86px)] shrink-0 object-contain pc:h-[clamp(28px,2.700vw,52px)] pc:w-[clamp(32px,3vw,58px)] ks:h-[30px] ks:w-[40px]" />
                 <span className="pointer-events-none text-center text-[clamp(13px,2.100vw,19px)] font-bold leading-[1.1] text-[#17120d] pc:text-left pc:text-[clamp(14px,1.150vw,21px)] ks:text-[12px]">{e.ad}</span>
               </>
             )
@@ -103,11 +102,11 @@ export function YuzmeDeneyi(p: YeniDeneyProps) {
         </div>
 
         {/* Menta Rehberi */}
-        <aside aria-label="Menta Rehberi" className="relative z-10 order-1 gen:absolute gen:right-[1.200%] gen:w-[clamp(212px,18.500%,480px)] pc:bottom-[4%] pc:top-[4%] pc:flex pc:flex-col pc:rounded-[20px] pc:border-2 pc:border-[#f3cfae] pc:bg-[#fffaf1] pc:p-[clamp(8px,0.9vw,22px)] ks:bottom-[4%] ks:top-[4%] ks:w-[min(200px,25%)] ks:rounded-[16px] ks:border-2 ks:border-[#f3cfae] ks:bg-[#fffaf1] ks:p-1.5">
+        <aside aria-label="Menta Rehberi" className="relative z-10 order-1 gen:absolute gen:right-[1.200%] gen:w-[clamp(212px,18.500%,480px)] pc:bottom-[4%] pc:top-[4%] pc:flex pc:flex-col pc:rounded-[20px] pc:border-2 pc:border-[#f3cfae] pc:bg-[#fffaf1] pc:p-[clamp(8px,0.9vw,22px)] ks:bottom-[4%] ks:top-[4%] ks:w-[min(168px,21%)] ks:rounded-[16px] ks:border-2 ks:border-[#f3cfae] ks:bg-[#fffaf1] ks:p-1.5">
           <h2 className="hidden text-[clamp(16px,1.35vw,24px)] font-extrabold text-[#9a4d10] pc:block">Menta Rehberi</h2>
           <div className="flex items-center gap-1.5 ks:h-full ks:flex-col ks:justify-between pc:-ml-[22%] pc:mt-1 pc:items-end pc:gap-0">
-            <p aria-live="polite" className="relative order-2 flex min-h-[62px] min-w-0 flex-1 items-center rounded-[16px] border-[2.500px] bg-white px-[clamp(9px,0.9vw,20px)] py-1.5 text-[clamp(16px,2.400vw,21px)] font-semibold leading-snug shadow-[0_4px_12px_rgba(140,80,30,0.16)] pc:order-1 pc:min-h-[6.200em] pc:text-[clamp(15px,1.200vw,23px)] ks:order-1 ks:w-full ks:flex-none ks:px-2 ks:text-[14px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f3cfae', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
-            <img src={`${P}tilki.webp`} alt="Büyüteçli Menta" draggable={false} className="order-1 h-[clamp(70px,14vw,112px)] w-auto shrink-0 pc:order-2 pc:-mr-[5%] pc:h-auto pc:w-[41%] ks:order-2 ks:h-auto ks:min-h-0 ks:w-auto ks:flex-1 ks:object-contain ks:object-bottom" />
+            <p aria-live="polite" className="relative order-2 flex min-h-[42px] min-w-0 flex-1 items-center rounded-[16px] border-[2.500px] bg-white px-[clamp(9px,0.9vw,20px)] py-1 text-[clamp(13.500px,1.900vw,17px)] font-semibold leading-snug shadow-[0_4px_12px_rgba(140,80,30,0.16)] pc:order-1 pc:min-h-[6.200em] pc:text-[clamp(13.500px,1.200vw,23px)] ks:order-1 ks:w-full ks:flex-none ks:px-1.5 ks:text-[12.500px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f3cfae', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
+            <img src={`${P}tilki.webp`} alt="Büyüteçli Menta" draggable={false} className="order-1 h-[clamp(46px,8.500vw,80px)] w-auto shrink-0 pc:order-2 pc:-mr-[5%] pc:h-auto pc:w-[41%] ks:order-2 ks:h-auto ks:min-h-0 ks:w-auto ks:flex-1 ks:object-contain ks:object-bottom" />
           </div>
           <span className="sr-only" role="img" aria-label={`2 adımın ${p.adim} tanesi bitti`} />
           <div className="hidden min-h-0 flex-1 flex-col justify-evenly border-t-2 border-[#f6dcc2] pc:flex">
@@ -117,8 +116,8 @@ export function YuzmeDeneyi(p: YeniDeneyProps) {
         </aside>
       </div>
 
-      <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 mt-[clamp(8px,1vw,18px)] flex-wrap items-center justify-center gap-x-4 gap-y-2 pc:flex ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
-        <AnaDugme hazir={bitti} nabiz={bitti} onClick={tamamla}>Deneyi Tamamla! <Obj name="rocket" size={32} shadow={false} /></AnaDugme>
+      <div className={`${bitti ? 'mb-auto flex gen:mb-0' : 'hidden'} sticky bottom-2 z-20 mt-[clamp(8px,2vh,22px)] gen:mt-[clamp(8px,1vw,18px)] flex-wrap items-center justify-center gap-x-4 gap-y-2 pc:flex ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
+        <AnaDugme hazir={bitti} nabiz={bitti} onClick={tamamla}>Deneyi Tamamla</AnaDugme>
       </div>
     </TasimaAlani>
   )

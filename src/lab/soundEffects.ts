@@ -90,6 +90,16 @@ const SESLER = {
   isik: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.05, 0.35, 'sine', 0.08)),
   ruzgar: () => hisirti(0, 1, 0.16, 400, 900, 1.6),
   buyu: () => [330, 392, 494, 587, 784].forEach((f, i) => tone(f, i * 0.07, 0.16, 'triangle', 0.1)),
+  /** diyapazon: uzun, temiz çınlama */
+  diyapazon: () => { noise(0, 0.03, 0.12, 2400); tone(440, 0, 1.7, 'sine', 0.26); tone(880, 0, 0.7, 'sine', 0.04) },
+  davul: () => [0, 0.45].forEach((t) => { tone(150, t, 0.32, 'sine', 0.42, 62); noise(t, 0.06, 0.12, 900) }),
+  /** masaya vuruş: tok, kısa */
+  masa: () => [0, 0.32, 0.64].forEach((t) => { tone(210, t, 0.11, 'triangle', 0.32, 120); noise(t, 0.03, 0.14, 1300) }),
+  /** su altında taş sesi: boğuk tık */
+  tas: () => [0, 0.36, 0.72].forEach((t) => { tone(620, t, 0.09, 'triangle', 0.2, 380); tone(190, t, 0.16, 'sine', 0.16, 140) }),
+  /** fanustaki zil: hava azaldıkça kısılır, sonunda duyulmaz */
+  zilKisilir: () => Array.from({ length: 22 }, (_, i) => tone(1568, i * 0.13, 0.12, 'triangle', Math.max(0.001, 0.14 * (1 - i / 21)))),
+  zil: () => Array.from({ length: 9 }, (_, i) => tone(1568, i * 0.13, 0.12, 'triangle', 0.12)),
 } as const
 
 export type LabSesi = keyof typeof SESLER

@@ -6,7 +6,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { AnaDugme, Cizgi, Onay } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Hedef, Tasi, TasimaAlani, useSonra } from '../parcalar'
 import { labSes } from '../soundEffects'
 
@@ -92,9 +91,9 @@ export function FasulyeDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak} tekHedef="kavanoz">
-      <div className="relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[390px] ks:min-h-[230px] gen:overflow-hidden gen:rounded-[24px] gen:border-[3px] gen:border-[#f0c39b]">
+      <div className={`${p.adim >= 4 ? 'mt-auto gen:mt-0' : 'flex-1'} relative flex flex-col justify-center gap-[clamp(10px,1.800vh,20px)] gen:block gen:flex-1 gen:min-h-[390px] kp:!min-h-[356px] ks:min-h-[230px] gen:overflow-hidden gen:rounded-[24px] gen:border-[3px] gen:border-[#f0c39b]`}>
         {/* sahne */}
-        <div className="order-3 min-h-[150px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] relative gen:absolute gen:inset-0 gen:rounded-none gen:border-0">
+        <div className={`${p.adim >= 4 ? 'h-[min(86vw,calc(100vh-362px))] flex-none' : ''} order-3 max-h-[86vw] min-h-[150px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] relative gen:absolute gen:inset-0 gen:h-auto gen:max-h-none gen:rounded-none gen:border-0`}>
           <Sahne adim={p.adim} gun={gun} dokum={dokum} />
         </div>
 
@@ -146,10 +145,10 @@ export function FasulyeDeneyi(p: YeniDeneyProps) {
 
         {/* Menta Rehberi */}
         <aside aria-label="Menta Rehberi" className="relative z-10 order-1 flex items-end gap-2 gen:absolute gen:bottom-[4%] gen:right-[1.400%] gen:block gen:w-[clamp(200px,19%,440px)] ks:w-[168px]">
-          <img src={`${P}tilki.webp`} alt="Bilim insanı Menta" draggable={false} className="h-[clamp(64px,13vw,104px)] w-auto shrink-0 gen:mx-auto gen:-mb-[3px] gen:h-[clamp(84px,8.600vw,200px)] ks:h-[76px]" />
+          <img src={`${P}tilki.webp`} alt="Bilim insanı Menta" draggable={false} className="h-[clamp(46px,8.500vw,80px)] w-auto shrink-0 gen:mx-auto gen:-mb-[3px] gen:h-[clamp(84px,8.600vw,200px)] ks:h-[76px]" />
           <div className="min-w-0 flex-1 rounded-[18px] border-[2.500px] border-[#f3cfae] bg-[#fffaf1] p-[clamp(8px,0.9vw,20px)] shadow-[0_6px_16px_rgba(140,80,30,0.18)]">
             <h2 className="hidden text-[clamp(16px,1.35vw,24px)] font-extrabold text-[#9a4d10] pc:block">Menta Rehberi</h2>
-            <p aria-live="polite" className="flex min-h-[2.6em] items-center rounded-[12px] border-2 bg-white px-[clamp(8px,0.8vw,16px)] py-1.5 text-[clamp(16px,2.4vw,21px)] font-semibold leading-snug gen:min-h-[4.6em] gen:text-[clamp(16px,1.25vw,23px)] pc:mt-1.5 ks:text-[15px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f6dcc2', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
+            <p aria-live="polite" className="flex min-h-[2.6em] items-center rounded-[12px] border-2 bg-white px-[clamp(8px,0.8vw,16px)] py-1 text-[clamp(13.500px,1.900vw,17px)] font-semibold leading-snug gen:min-h-[4.6em] gen:text-[clamp(13.500px,1.25vw,23px)] pc:mt-1.5 ks:text-[12.500px]" style={{ borderColor: p.mesaj?.hata ? '#ff9a5c' : '#f6dcc2', background: p.mesaj?.hata ? '#fff3ea' : '#fff' }}>{metin}</p>
             <span className="sr-only" role="img" aria-label={`5 adımın ${p.adim} tanesi bitti`} />
             <ul className="mt-[clamp(6px,0.7vw,14px)] hidden flex-col gap-[clamp(4px,0.45vw,10px)] border-t-2 border-[#f6dcc2] pt-[clamp(6px,0.7vw,14px)] text-[clamp(15px,1.2vw,22px)] font-semibold pc:flex">
               {MALZEME.map((m, i) => <li key={m.id} className="flex items-start gap-2 leading-snug" style={{ fontWeight: i === p.adim ? 800 : undefined }}><Onay tamam={i < p.adim} />{i < p.adim ? m.oldu : m.yap}</li>)}
@@ -158,9 +157,9 @@ export function FasulyeDeneyi(p: YeniDeneyProps) {
         </aside>
       </div>
 
-      <div className={`${p.adim >= 4 ? 'flex' : 'hidden'} sticky bottom-2 z-20 mt-[clamp(8px,1vw,18px)] flex-wrap items-center justify-center gap-x-4 gap-y-2 pc:flex ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
+      <div className={`${p.adim >= 4 ? 'mb-auto flex gen:mb-0' : 'hidden'} sticky bottom-2 z-20 mt-[clamp(8px,2vh,22px)] gen:mt-[clamp(8px,1vw,18px)] flex-wrap items-center justify-center gap-x-4 gap-y-2 pc:flex ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`}>
         <AnaDugme hazir={p.adim >= 4} nabiz={(p.adim === 4 && !gun) || bitti} onClick={basla}>
-          {suruyor ? `Gün ${gun}` : bitti ? 'Neden böyle oldu?' : <>Deneyi Başlat! <Obj name="rocket" size={32} shadow={false} /></>}
+          {suruyor ? `Gün ${gun}` : bitti ? 'Neden böyle oldu?' : <>Deneyi Başlat</>}
         </AnaDugme>
       </div>
     </TasimaAlani>
@@ -262,12 +261,6 @@ function Sahne({ adim, gun, dokum }: { adim: number; gun: number; dokum: boolean
           {[[1130, 300, 44], [1440, 330, 40], [1180, 200, 28], [1400, 205, 30], [1086, 420, 24]].map(([x, y, b], i) => (
             <motion.path key={x} d={`M${x} ${y - b}Q${x + b * 0.14} ${y - b * 0.14} ${x + b} ${y}Q${x + b * 0.14} ${y + b * 0.14} ${x} ${y + b}Q${x - b * 0.14} ${y + b * 0.14} ${x - b} ${y}Q${x - b * 0.14} ${y - b * 0.14} ${x} ${y - b}Z`} fill="#ffc93c" stroke="#fff" strokeWidth="4" animate={{ scale: [0.3, 1, 0.3], opacity: [0.2, 1, 0.2] }} transition={{ duration: 1.6, delay: i * 0.22, repeat: Infinity }} />
           ))}
-          <motion.g initial={{ scale: 0, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 11 }}>
-            <g transform="translate(-28 0)">
-            <path d="M1500 330 1530 285 1520 240 1570 250 1600 205 1635 240 1685 215 1690 262 1740 270 1712 305 1738 345 1688 350 1672 392 1630 366 1590 392 1570 358 1498 398 1524 350Z" fill="#fff" stroke="#f08a24" strokeWidth="8" strokeLinejoin="round" />
-            <text x="1621" y="318" textAnchor="middle" fontSize="46" fontWeight="900" fill="#c2570a" fontFamily="Nunito, sans-serif" transform="rotate(5 1621 305)">FIŞKIR!</text>
-            </g>
-          </motion.g>
         </g>
       )}
     </svg>

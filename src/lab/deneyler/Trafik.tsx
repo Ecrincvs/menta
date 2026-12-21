@@ -6,7 +6,6 @@
 import { animate, motion } from 'framer-motion'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnaDugme, Cizgi } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { useSonra } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -68,7 +67,7 @@ export function TrafikDeneyi(p: YeniDeneyProps) {
   const DUGME = 'flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-[14px] px-3 text-[clamp(17px,4.600vw,22px)] font-extrabold leading-tight transition active:scale-[0.97] pc:min-h-[clamp(48px,4.200vw,84px)] pc:w-full pc:flex-none pc:justify-start pc:text-[clamp(16px,1.300vw,27px)] ks:min-h-[46px] ks:text-[16px]'
 
   return (
-    <div className="relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+    <div className="lab-dik [--tepsi:11vh] relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
       <div ref={kadraj.ref} className="relative order-3 max-h-[92vw] min-h-[190px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:rounded-none gen:border-0">
         <Cadde viewBox={kadraj.viewBox} yesil={yesil} geldi={p.adim >= 1} yon={yon} yol={yol} yuru={yuru} serbest={p.adim === 3} erken={erken} bitti={bitti} />
       </div>
@@ -106,7 +105,7 @@ export function TrafikDeneyi(p: YeniDeneyProps) {
       />
 
       <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:absolute pc:bottom-[3%] pc:left-0 pc:right-[var(--sag)] ks:absolute ks:bottom-[5px] ks:left-0 ks:right-[var(--sag)]`} style={kadraj.yer({ x: 0, y: 0, w: 1, h: 1 })}>
-        <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+        <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
       </div>
     </div>
   )

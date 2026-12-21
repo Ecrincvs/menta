@@ -6,7 +6,6 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { AnaDugme } from '../DeneyDuzeni'
-import { Obj } from '../../components/ui/Obj'
 import { Hedef, Tasi, TasimaAlani } from '../parcalar'
 import { labSes } from '../soundEffects'
 import type { YeniDeneyProps } from './Fasulye'
@@ -51,7 +50,7 @@ export function BesinlerDeneyi(p: YeniDeneyProps) {
 
   return (
     <TasimaAlani birak={birak}>
-      <div className="relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
+      <div className="lab-dik [--tepsi:28vh] relative flex flex-1 flex-col gap-2.5 gen:block gen:min-h-[480px] gen:overflow-hidden ks:min-h-[250px]">
         <div ref={kadraj.ref} className="relative order-3 max-h-[78vw] min-h-[180px] w-full flex-1 overflow-hidden rounded-[20px] border-[3px] border-[#f0c39b] gen:absolute gen:inset-0 gen:max-h-none gen:rounded-none gen:border-0">
           <Mutfak dolu={dolu} viewBox={kadraj.viewBox} />
         </div>
@@ -78,7 +77,7 @@ export function BesinlerDeneyi(p: YeniDeneyProps) {
         />
 
         <div className={`${bitti ? 'flex' : 'hidden'} sticky bottom-2 z-20 order-5 justify-center pc:absolute pc:bottom-[1.500%] pc:left-[var(--l)] pc:w-[var(--w)] ks:absolute ks:bottom-[5px] ks:left-1/2 ks:-translate-x-1/2`} style={kadraj.sigan(TEPSI)}>
-          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla! <Obj name="rocket" size={34} shadow={false} /></AnaDugme>
+          <AnaDugme hazir={bitti} nabiz={bitti} onClick={p.sonuca}>Deneyi Tamamla</AnaDugme>
         </div>
       </div>
     </TasimaAlani>

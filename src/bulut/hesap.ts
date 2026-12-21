@@ -10,7 +10,7 @@
 import { bulutVar } from './ayar'
 import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { useGame } from '../state/store'
+import { misafirBitir, useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
 import { rolDenetle, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
 
@@ -29,6 +29,14 @@ export interface Sonuc {
   hata?: string
   /** hesap açıldı (ya da açık) ama e-postadaki onay bağlantısına dokunulmalı */
   onayGerek?: boolean
+  /** sunucu yeni kod için bu kadar saniye bekletiyor (az önce gönderilen kod geçerlidir) */
+  bekle?: number
+}
+
+/** "you can only request this after 27 seconds" → 27 */
+export function beklemeSuresi(e: unknown): number | undefined {
+  const m = typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message).match(/after (\d+) seconds?/i) : null
+  return m ? Number(m[1]) : undefined
 }
 
 /** sitenin herkese açık adresi: e-postadaki bağlantılar buraya döner (.env içinde VITE_SITE_URL ile değiştirilebilir) */
@@ -48,7 +56,7 @@ export function hataYazi(e: unknown): string {
     same_password: 'Yeni şifren eskisinden farklı olmalı.',
     otp_expired: 'Kod yanlış ya da süresi dolmuş. Kodu kontrol et ya da “Kodu tekrar gönder”e dokun.',
     otp_disabled: 'Kodla giriş şu an kapalı. Lütfen bize yaz: dersmenta@gmail.com',
-    over_email_send_rate_limit: 'Kodu az önce gönderdik. E-postana (gereksiz klasörüne de) bak; gelmediyse 1 dakika sonra “Kodu tekrar gönder”e dokun.',
+    over_email_send_rate_limit: 'Kodu az önce gönderdik. E-postana (gereksiz klasörüne de) bak; gelmediyse sayaç bitince “Kodu tekrar gönder”e dokun.',
     over_request_rate_limit: 'Çok fazla deneme yapıldı. Biraz bekleyip yeniden dene.',
     email_address_invalid: 'E-posta adresi geçerli görünmüyor.',
     email_address_not_authorized: 'Bu adrese şu an e-posta gönderilemiyor. Lütfen bize yaz: dersmenta@gmail.com',
@@ -143,6 +151,7 @@ async function yenilikVarMi(): Promise<void> {
 async function esitle(uid: string, takmaAd?: string): Promise<void> {
   aktif = null
   sonGuncel = null
+  misafirBitir() // misafirin yaptıkları hesaba karışmaz
   const st = useGame.getState()
   if (!(await cek(uid))) {
     if (st.hesap && st.hesap !== uid) {
@@ -227,7 +236,7 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd =
     if (!s.ok) return s
     const b = await al()
     const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
-    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x'), bekle: beklemeSuresi(error) }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
     yerelRolYaz(eposta, rol)
@@ -244,7 +253,7 @@ export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd =
 export const kodTemizle = (k: string) => k.replace(/\D/g, '').slice(0, 8)
 
 /** girişten sonra ortak adımlar: rol kilidi + bulut eşitleme */
-/** rol null: e-postadaki düğmeyle gelindi, rol seçilmedi → hesabın kendi rolü kullanılır */
+/** rol null: kod ekranında rol sorulmaz → hesabın kendi rolü kullanılır */
 async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | null, user: { id: string; user_metadata?: Record<string, unknown> }): Promise<Sonuc> {
   const kayitliRol = (user.user_metadata?.rol as Rol | undefined) ?? yerelRol(eposta)
   const rol: Rol = secilen ?? kayitliRol ?? useGame.getState().rol
@@ -299,7 +308,7 @@ export async function onayYenidenGonder(eposta: string): Promise<Sonuc> {
     if (!e.ok) return e
     const b = await al()
     const { error } = await b.auth.resend({ type: 'signup', email: eposta.trim(), options: { emailRedirectTo: donusAdresi() } })
-    return error ? { ok: false, hata: hataYazi(error) } : { ok: true }
+    return error ? { ok: false, hata: hataYazi(error), bekle: beklemeSuresi(error) } : { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
@@ -309,7 +318,7 @@ export async function sifreSifirla(eposta: string): Promise<Sonuc> {
   try {
     const b = await al()
     const { error } = await b.auth.resetPasswordForEmail(eposta.trim(), { redirectTo: donusAdresi() })
-    return error ? { ok: false, hata: hataYazi(error) } : { ok: true }
+    return error ? { ok: false, hata: hataYazi(error), bekle: beklemeSuresi(error) } : { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }

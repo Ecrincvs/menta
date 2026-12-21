@@ -6,7 +6,7 @@ const sinirla = (v: number, max: number) => Math.min(Math.max(0, v), Math.max(0,
 
 /** yakin: yatay telefonda da odağa yaklaşılır (panellerin arasına sığacak kadar) */
 /** sahne: resmin boyu · odak: her zaman görünmesi gereken bölge. Üstte duran paneller `data-yan` ile işaretlenir. */
-export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = false) {
+export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = false, /** yatay tablette odak yan panelin altında kalmasın: sahne küçülür, altı `uzat` kadar tamamlanır (SahneAlti) ; değer: sığması gereken genişlik */ sigdir = 0, /** telefonda ve dik tablette kesilmeden görünmesi gereken yatay aralık (verilmezse odağın ortasından sigdir kadar) */ dar: { x: number; w: number } = { x: odak.x + (odak.w - sigdir) / 2, w: sigdir }) {
   const ref = useRef<HTMLDivElement>(null)
   const [k, setK] = useState({ x: 0, y: 0, w: sahne.w, h: sahne.h, olcek: 1, sag: 0 })
   useLayoutEffect(() => {
@@ -26,17 +26,20 @@ export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = f
       const oran = r.width / r.height
       const tam = Math.min(sahne.w, sahne.h * oran)
       // panel yoksa (dik telefon) odağa yaklaşılır; panel varsa sahnenin tamamı görünür
-      const w = yakin && (sol || sag) && r.height < 480 ? Math.min(tam, Math.max((odak.w * r.width) / Math.max(120, r.width - sol - sag), odak.h * oran)) : sol || sag ? tam : Math.min(tam, Math.max(odak.w, odak.h * oran))
-      const h = w / oran
-      setK({ x: sinirla(odak.x + odak.w / 2 - (w * (sol + r.width - sag)) / 2 / r.width, sahne.w - w), y: sinirla(odak.y + odak.h / 2 - h / 2, sahne.h - h), w, h, olcek: r.width / w, sag })
+      const w = yakin && (sol || sag) && r.height < 480 ? Math.min(tam, Math.max((odak.w * r.width) / Math.max(120, r.width - sol - sag), odak.h * oran)) : sol || sag ? (sigdir && r.height >= 480 ? Math.max(tam, (sigdir * r.width) / (r.width - sol - sag)) : tam) : Math.min(tam, Math.max(odak.w, odak.h * oran))
+      const panelsiz = !sol && !sag && dar.w > 0
+      const en = panelsiz ? Math.max(w, dar.w) : w
+      const h = en / oran
+      const orta = panelsiz ? dar.x + dar.w / 2 : odak.x + odak.w / 2
+      setK({ x: sinirla(orta - (en * (sol + r.width - sag)) / 2 / r.width, sahne.w - en), y: sinirla(odak.y + odak.h / 2 - h / 2, sahne.h - h), w: en, h, olcek: r.width / en, sag })
     }
     olc()
     const g = new ResizeObserver(olc)
     g.observe(e)
     return () => g.disconnect()
-    // sahne ve odak sabittir
+    // sahne sabittir; odak telefonda bölüm değişince değişebilir
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [odak.x, odak.w, dar.x, dar.w])
   /** alt verilirse kutu, ekranın altından en az o kadar (px) yukarıda kalır */
   /** sahne bölgesinin ekrandaki yeri (CSS değişkenleri: --l --t --w --h, --sag: sağ panelin kapladığı en) */
   const yer = (b: Kutu, alt?: number) => ({ '--l': `${(b.x - k.x) * k.olcek}px`, '--t': `${alt === undefined ? (b.y - k.y) * k.olcek : Math.min((b.y - k.y) * k.olcek, (k.h - b.h) * k.olcek - alt)}px`, '--w': `${b.w * k.olcek}px`, '--h': `${b.h * k.olcek}px`, '--sag': `${k.sag}px` }) as CSSProperties
@@ -46,5 +49,5 @@ export function useKadraj(sahne: { w: number; h: number }, odak: Kutu, yakin = f
     const sol = Math.max(10, (b.x - k.x) * k.olcek)
     return { ...yer(b, alt), '--l': `${sol}px`, '--w': `${Math.min((b.x + b.w - k.x) * k.olcek, son) - sol}px` } as CSSProperties
   }
-  return { ref, sigan, olcek: k.olcek, /** kartlar sahnenin üstünde duruyor (bilgisayar, yatay tablet) */ genis: k.sag > 0 && k.h * k.olcek >= 400, viewBox: `${k.x} ${k.y} ${k.w} ${k.h}`, yer }
+  return { ref, sigan, /** sahne alanının ekrandaki boyu (px) */ kutu: { w: k.w * k.olcek, h: k.h * k.olcek }, /** sahnenin altında tamamlanacak yükseklik (sahne birimi) */ uzat: Math.max(0, k.h - sahne.h), olcek: k.olcek, /** kartlar sahnenin üstünde duruyor (bilgisayar, yatay tablet) */ genis: k.sag > 0 && k.h * k.olcek >= 400, viewBox: `${k.x} ${k.y} ${k.w} ${k.h}`, yer }
 }

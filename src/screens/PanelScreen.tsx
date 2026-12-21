@@ -5,7 +5,7 @@
  */
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
-import { useGame } from '../state/store'
+import { misafirdenCik, useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { Logo } from '../components/Logo'
@@ -300,6 +300,12 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           {MENTABOOKS_ACIK && sekme === 'magazam' && ogretmen && <OgretmenMagaza />}
 
           {/* telefonda gizli: ana sayfa tek ekrana sığsın (görevler ve rozetler alt menüde) */}
+          {st.misafir && sekme === 'ana' && (
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-[20px] border-2 border-[#dccff5] bg-white px-4 py-2.5 text-center text-[16px] font-bold">
+              Misafirsin, yaptıkların kaydedilmez.
+              <button onClick={() => { sfx('tap'); misafirdenCik() }} className="min-h-[44px] rounded-full bg-[#6a45e0] px-5 text-white transition active:scale-95">Hesap aç</button>
+            </div>
+          )}
           {!ogretmen && sekme === 'ana' && (
             <div className="grid flex-1 items-stretch gap-[clamp(12px,1.6vw,20px)] sm:grid-cols-2">
               <div className="hidden sm:block">{yolculukPaneli}</div>

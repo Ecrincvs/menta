@@ -13,7 +13,7 @@ import { rewardsFor } from '../learning/mastery'
 import { deneyAc } from './ac'
 import { badgeById, type Badge } from '../rewards/badges'
 import { useGame } from '../state/store'
-import { DENEYLER, deneyBul, deneyKaydi, type Deney } from './experimentsData'
+import { deneyBul, deneyKaydi, sonrakiDeney, type Deney } from './experimentsData'
 import { DeneyDuzeni, SonucYeni, type Sonuc } from './DeneyDuzeni'
 import type { YeniDeneyProps } from './deneyler/Fasulye'
 import { EfektBaglami, type DeneyProps, type Efekt } from './parcalar'
@@ -21,18 +21,8 @@ import { labSes } from './soundEffects'
 import { SesDugmesi } from './SesDugmesi'
 
 type Bilesen = ComponentType<DeneyProps>
-const s3 = () => import('./deneyler/sinif3')
-const s4 = () => import('./deneyler/sinif4')
 /** deney kimliği → simülasyon */
 export const SIMULASYON: Record<string, Bilesen> = {
-  haller: lazy(() => s3().then((m) => ({ default: m.Haller }))),
-  'bardak-telefon': lazy(() => s3().then((m) => ({ default: m.BardakTelefon }))),
-  golge: lazy(() => s3().then((m) => ({ default: m.Golge }))),
-  miknatis: lazy(() => s4().then((m) => ({ default: m.Miknatis }))),
-  surtunme: lazy(() => s4().then((m) => ({ default: m.Surtunme }))),
-  'besin-testi': lazy(() => s4().then((m) => ({ default: m.BesinTesti }))),
-  devre: lazy(() => s4().then((m) => ({ default: m.Devre }))),
-  dunya: lazy(() => s4().then((m) => ({ default: m.Dunya }))),
 }
 
 const EVRELER = ['Deneyi Yap', 'Neden Böyle Oldu?']
@@ -50,6 +40,14 @@ const YENI_TASARIM: Record<string, { zemin: string; tilki: string; ikon: string[
   'dogal-yapay': { zemin: '/assets/art/lab/10/dogal.webp', tilki: '/assets/art/lab/10/tilki.webp', ikon: ['tree', 'houses'], tam: true, Deney: lazy(() => import('./deneyler/DogalYapay').then((m) => ({ default: m.DogalYapayDeneyi }))) },
   tatlar: { zemin: '/assets/art/lab/11/oda.webp', tilki: '/assets/art/lab/11/tilki.webp', ikon: ['lemon', 'honey'], tam: true, Deney: lazy(() => import('./deneyler/Tatlar').then((m) => ({ default: m.TatlarDeneyi }))) },
   'itme-cekme': { zemin: '/assets/art/lab/12/lab.webp', tilki: '/assets/art/lab/12/tilki.webp', ikon: ['microscope', 'gear'], tam: true, Deney: lazy(() => import('./deneyler/Kuvvet').then((m) => ({ default: m.KuvvetDeneyi }))) },
+  haller: { zemin: '/assets/art/lab/13/lab.webp', tilki: '/assets/art/lab/13/tilki.webp', ikon: ['ice', 'droplet'], tam: true, Deney: lazy(() => import('./deneyler/Haller').then((m) => ({ default: m.HallerDeneyi }))) },
+  'bardak-telefon': { zemin: '/assets/art/lab/14/sinif.webp', tilki: '/assets/art/lab/14/tilki.webp', ikon: ['bell', 'music'], tam: true, Deney: lazy(() => import('./deneyler/Ses').then((m) => ({ default: m.SesDeneyi }))) },
+  golge: { zemin: '/assets/art/lab/15/salon.webp', tilki: '/assets/art/lab/15/tilki.webp', ikon: ['bulb', 'dino'], tam: true, Deney: lazy(() => import('./deneyler/Golge').then((m) => ({ default: m.GolgeDeneyi }))) },
+  miknatis: { zemin: '/assets/art/lab/16/fabrika.webp', tilki: '/assets/art/lab/16/tilki.webp', ikon: ['magnet', 'gear'], tam: true, Deney: lazy(() => import('./deneyler/Miknatis').then((m) => ({ default: m.MiknatisDeneyi }))) },
+  surtunme: { zemin: '/assets/art/lab/17/sinif.webp', tilki: '/assets/art/lab/17/tilki.webp', ikon: ['car', 'ruler'], tam: true, Deney: lazy(() => import('./deneyler/Surtunme').then((m) => ({ default: m.SurtunmeDeneyi }))) },
+  'besin-testi': { zemin: '/assets/art/lab/18/sinif.webp', tilki: '/assets/art/lab/18/tilki.webp', ikon: ['egg', 'milk'], tam: true, Deney: lazy(() => import('./deneyler/BesinTesti').then((m) => ({ default: m.BesinTestiDeneyi }))) },
+  devre: { zemin: '/assets/art/lab/19/masa.webp', tilki: '/assets/art/lab/19/tilki.webp', ikon: ['bulb', 'battery'], tam: true, Deney: lazy(() => import('./deneyler/Devre').then((m) => ({ default: m.DevreDeneyi }))) },
+  dunya: { zemin: '/assets/art/lab/20/uzay.webp', tilki: '/assets/art/lab/20/tilki.webp', ikon: ['earth', 'sun'], tam: true, Deney: lazy(() => import('./deneyler/Dunya').then((m) => ({ default: m.DunyaDeneyi }))) },
 }
 
 export function DeneyScreen({ id }: { id: string }) {
@@ -209,9 +207,7 @@ function SonucKarti({ d, sonuc, yeniden }: { d: Deney; sonuc: Sonuc; yeniden: ()
     const t = [1, 2, 3].map((k) => setTimeout(() => k <= sonuc.yildiz && sfx('star'), 500 + k * 320))
     return () => t.forEach(clearTimeout)
   }, [sonuc.yildiz])
-  // aynı sınıfın sıradaki deneyi (sonuncudan sonra başa döner)
-  const ayni = DENEYLER.filter((x) => x.sinif === d.sinif)
-  const siradaki = ayni[(ayni.indexOf(d) + 1) % ayni.length]
+  const siradaki = sonrakiDeney(d)
   return (
     <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 20 }} className="mk-card mx-auto my-auto w-full max-w-[860px] p-[clamp(14px,2.6vw,28px)]" aria-label="Deney tamamlandı">
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
@@ -251,7 +247,7 @@ function SonucKarti({ d, sonuc, yeniden }: { d: Deney; sonuc: Sonuc; yeniden: ()
       <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
         <CandyButton color="sky" onClick={yeniden} className="!min-h-[58px] !text-[18px]">Yeniden dene</CandyButton>
         <CandyButton color="purple" onClick={() => go({ name: 'panel', sekme: 'lab' })} className="!min-h-[58px] !text-[18px]">Menta Lab</CandyButton>
-        <CandyButton color="green" onClick={() => deneyAc(siradaki.id)} className="!min-h-[58px] !text-[18px]">Sıradaki deney</CandyButton>
+        {siradaki && <CandyButton color="green" onClick={() => deneyAc(siradaki.id)} className="!min-h-[58px] !text-[18px]">Sıradaki deney</CandyButton>}
       </div>
     </motion.section>
   )
