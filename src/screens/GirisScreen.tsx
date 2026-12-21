@@ -187,10 +187,11 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       return go(grade !== null && sekme === 'giris' ? { name: 'panel' } : { name: 'grade' })
     }
     if (mesgul) return
-    if (sifreYenile || sekme === 'yeni') {
+    // hesap açarken şifre burada sorulmaz: kod doğrulandıktan sonra "Şifreni oluştur" adımında belirlenir
+    if (sifreYenile) {
       const s = sifreDenetle(sifre, eposta)
       if (!s.ok) return setNot(s.hata)
-    } else if (sifre.length < 6) return setNot('Şifreni yaz.')
+    } else if (sekme === 'giris' && sifre.length < 6) return setNot('Şifreni yaz.')
     if (sifreYenile) {
       setMesgul(true)
       const r = await yeniSifreKaydet(sifre)
@@ -202,7 +203,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
     setMesgul(true)
     setNot('')
-    const r = sekme === 'yeni' ? await kayitOl(eposta, sifre, rol, ad) : await girisYap(eposta, sifre, rol)
+    const r = sekme === 'yeni' ? await kayitOl(eposta, rol, ad) : await girisYap(eposta, sifre, rol)
     if (r.onayGerek && sekme === 'giris') {
       // onaylanmamış hesapla giriş: yeni kod gönderilir, kod ekranı açılır
       // kod az önce gönderildiyse sunucu yenisini bir dakika bekletir: kod ekranı yine açılır, eski kod geçerlidir
@@ -213,8 +214,15 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     setMesgul(false)
     // aynı adrese az önce kod gitti: formda takılmasın, o kodu yazabileceği ekran açılsın
     if (!r.ok && sekme === 'yeni' && r.bekle) return setAdim('kod', r.hata, r.bekle)
+    if (r.sifreGerek) {
+      setSifre('')
+      return setAdim('sifreOlustur')
+    }
     if (!r.ok) return setNot(r.hata ?? '')
-    if (r.onayGerek) return setAdim('kod')
+    if (r.onayGerek) {
+      setSifre('')
+      return setAdim('kod')
+    }
     devam(sekme === 'yeni' ? ad.trim() : undefined)
   }
   /** kayıt kodunu doğrular (6 hane dolunca kendiliğinden de çağrılır) */
@@ -223,9 +231,8 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     if (kodTemizle(k).length < 6) return setNot('E-postana gelen 6 haneli kodu yaz.')
     setMesgul(true)
     setNot('')
-    // şifre yalnızca az önce "Hesap Oluştur" formunda yazıldıysa kullanılır; yoksa kodun ardından şifre oluşturulur
-    const hazir = sekme === 'yeni' && sifreDenetle(sifre, eposta).ok ? sifre : undefined
-    const r = await kodlaOnayla(eposta, k, null, hazir)
+    // kod doğruysa her zaman önce şifre oluşturulur, sonra içeri girilir
+    const r = await kodlaOnayla(eposta, k)
     setMesgul(false)
     if (r.sifreGerek) {
       setSifre('')
@@ -414,12 +421,18 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
         {!sifreYenile && <Girdi ikon={D.posta} olcek={olcek}>
           <input type="email" value={eposta} onChange={(e) => setEposta(e.target.value)} placeholder="E-posta adresi" aria-label="E-posta adresi" autoComplete="email" className={giris} />
         </Girdi>}
-        <Girdi ikon={D.kilit} olcek={olcek}>
+        {/* hesap açarken şifre kod doğrulandıktan sonra sorulur (bulut kapalıyken cihaz hesabı için burada) */}
+        {(sekme === 'giris' || sifreYenile || !bulutVar) && <Girdi ikon={D.kilit} olcek={olcek}>
           <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={sifreYenile ? 'Yeni şifren' : 'Şifre'} aria-label={sifreYenile ? 'Yeni şifren' : 'Şifre'} autoComplete={sekme === 'giris' && !sifreYenile ? 'current-password' : 'new-password'} className={giris} />
           <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
             <Ikon d={D.goz} boy={f(21)} renk="#4a4d78" kalin={1.8} />
           </button>
-        </Girdi>
+        </Girdi>}
+        {sekme === 'yeni' && !sifreYenile && bulutVar && (
+          <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>
+            E-postana 6 haneli bir kod göndereceğiz. Kodu yazdıktan sonra şifreni oluşturacaksın.
+          </p>
+        )}
         {(sekme === 'giris' || sifreYenile) && <div className="flex items-center justify-between" style={{ fontSize: f(15), marginTop: f(8), marginBottom: f(2) }}>
           <label className="flex cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[#6a4fd8]" style={{ width: f(19), height: f(19) }} />
@@ -430,7 +443,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
           </button>
         </div>}
         <button type="submit" disabled={mesgul} className="font-bold text-white shadow-[0_8px_18px_rgba(106,79,216,0.35)] transition active:scale-[0.985] disabled:opacity-60" style={{ height: f(43), borderRadius: f(22), fontSize: f(16.5), background: MOR, marginTop: f(4) }}>
-          {mesgul ? 'Bekle…' : sifreYenile ? 'Şifreyi Kaydet' : sekme === 'giris' ? 'Giriş Yap' : 'Hesap Oluştur'}
+          {mesgul ? 'Bekle…' : sifreYenile ? 'Şifreyi Kaydet' : sekme === 'giris' ? 'Giriş Yap' : bulutVar ? 'Kod Gönder' : 'Hesap Oluştur'}
         </button>
         {!sifreYenile && rol === 'ogrenci' && (
           <button type="button" onClick={() => { if (mesgul) return; sfx('whoosh'); misafirBasla() }} className="flex flex-col items-center justify-center border-[1.5px] border-[#cdbbf6] bg-white leading-tight transition active:scale-[0.985]" style={{ minHeight: f(46), borderRadius: f(23), color: MOR }}>

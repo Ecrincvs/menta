@@ -243,22 +243,24 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
   }
 }
 
-export async function kayitOl(eposta: string, sifre: string, rol: Rol, takmaAd = ''): Promise<Sonuc> {
+/**
+ * Hesap açar. Şifre formda sorulmaz: sunucuya kimsenin bilmediği geçici bir şifre gider, kullanıcı şifresini
+ * e-posta kodunu doğruladıktan sonra "Şifreni oluştur" adımında belirler (kayıt sırası: e-posta → kod → şifre).
+ */
+export async function kayitOl(eposta: string, rol: Rol, takmaAd = ''): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
     if (!e.ok) return e
-    const s = sifreDenetle(sifre, eposta)
-    if (!s.ok) return s
     const b = await al()
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: sifre, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
+    const gecici = `${crypto.randomUUID()}Aa1!`
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: gecici, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x'), bekle: beklemeSuresi(error) }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
     yerelRolYaz(eposta, rol)
     if (!data.session) return { ok: true, onayGerek: true }
-    await esitle(data.user.id)
-    useGame.setState({ rol })
-    return { ok: true }
+    // sunucuda e-posta onayı kapalıysa oturum hemen açılır: yine de önce şifre oluşturulur
+    return { ok: false, sifreGerek: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
@@ -285,21 +287,17 @@ async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | n
 }
 
 /**
- * e-postaya gelen 6 haneli kodla hesabı onaylar.
- * sifre verilirse (hesap az önce bu formda şifreyle açıldı) şifre hesaba yazılır ve içeri alınır;
- * verilmezse (sayfa yenilendi, girişten koda gelindi) içeri ALINMAZ: { sifreGerek } döner, önce şifre oluşturulur.
+ * e-postaya gelen 6 haneli kodla hesabı onaylar. İçeri ALMAZ: başarılıysa { sifreGerek } döner,
+ * kullanıcı önce şifresini oluşturur (sifreOlustur), sonra içeri girer.
  */
-export async function kodlaOnayla(eposta: string, kod: string, rol: Rol | null, sifre?: string): Promise<Sonuc> {
+export async function kodlaOnayla(eposta: string, kod: string): Promise<Sonuc> {
   try {
     const token = kodTemizle(kod)
     if (token.length < 6) return { ok: false, hata: 'E-postana gelen 6 haneli kodu yaz.' }
     const b = await al()
     const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'email' })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
-    if (!sifre) return { ok: false, sifreGerek: true }
-    const g = await b.auth.updateUser({ password: sifre })
-    if (g.error && !/same|different/i.test(g.error.message)) return { ok: false, sifreGerek: true, hata: hataYazi(g.error) }
-    return await girisiTamamla(b, eposta, rol, data.user)
+    return { ok: false, sifreGerek: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
