@@ -22,10 +22,27 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Yükleme imzası: anahtar ve şifre proje DIŞINDA durur (C:/Users/<kullanıcı>/mentaders-imza/imza.properties);
+    // dosya yoksa imzasız derlenir. Anahtar ve şifre asla depoya konmaz.
+    def imzaDosyasi = new File(System.getProperty('user.home'), 'mentaders-imza/imza.properties')
+    def imza = new Properties()
+    if (imzaDosyasi.exists()) imzaDosyasi.withInputStream { imza.load(it) }
+    signingConfigs {
+        yukleme {
+            if (imzaDosyasi.exists()) {
+                storeFile file(imza['storeFile'])
+                storePassword imza['storePassword']
+                keyAlias imza['keyAlias']
+                keyPassword imza['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled true
+            // küçültme kapalı: uygulama web içeriğidir, kazanç yok; Capacitor eklentilerinin bozulma riski var
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (imzaDosyasi.exists()) signingConfig signingConfigs.yukleme
         }
     }
 }
