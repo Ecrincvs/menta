@@ -1,4 +1,4 @@
-/** Veli Premium: ödeme sunucusuyla konuşan istemci. Ekranlar yalnızca ebeveyn kapısının arkasından çağırır. */
+/** Veli Premium: ödeme sunucusuyla konuşan istemci. */
 import { bulutVar } from '../bulut/ayar'
 import { ODEME_ACIK } from './ayar'
 import type { PaketKodu } from './paketler'
@@ -50,7 +50,7 @@ export const aboneligiYonet = async () => git((await iste<{ adres: string }>('PO
 
 const DONUS = 'mk-odeme-gidis'
 export type OdemeDonusu = 'tamam' | 'vazgecildi' | 'yonet'
-/** Stripe'tan dönüldüyse (?odeme=…) sonucu verir. Yalnızca bu sekmeden ödemeye gidildiyse geçerlidir: adres yazarak ebeveyn kapısı aşılamaz. */
+/** Stripe'tan dönüldüyse (?odeme=…) sonucu verir. Yalnızca bu sekmeden ödemeye gidildiyse geçerlidir. */
 export function odemeDonusu(): OdemeDonusu | null {
   if (!ODEME_ACIK) return null
   const d = new URLSearchParams(location.search).get('odeme')

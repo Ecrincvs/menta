@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { formla, imzaGecerli, kayitYap, odemeIstegi, premiumMu } from './cekirdek.mjs'
+import { stripeKur } from './kur.mjs'
 import { PLANLAR, YILLIK_INDIRIM } from '../../src/odeme/paketler.ts'
 
 const SIR = 'whsec_deneme'
@@ -140,3 +141,19 @@ it('hesap silinirken abonelik Stripe’ta sonlandırılır', async () => {
   expect(kayitlar.u1.durum).toBe('canceled')
 })
 it('form biçimi', () => expect(decodeURIComponent(formla({ a: { b: 1 }, c: [{ d: true }], e: undefined }).toString())).toBe('a[b]=1&c[0][d]=true'))
+it('kurulum dört fiyatı açar; ikinci çalıştırma hiçbir şeyi çoğaltmaz', async () => {
+  const fiyat = [], ayar = []
+  const getir = async (adres, { method, body }) => {
+    const yol = new URL(adres).pathname.replace('/v1', ''), v = Object.fromEntries(new URLSearchParams(body ?? ''))
+    if (yol === '/products') return cevap({ id: `prod_${v['metadata[plan]']}` })
+    if (yol === '/prices' && method === 'POST') { const f = { id: `price_${fiyat.length}`, product: v.product, lookup_key: v.lookup_key, unit_amount: Number(v.unit_amount), currency: v.currency }; fiyat.push(f); return cevap(f) }
+    if (yol === '/prices') return cevap({ data: [...fiyat] })
+    if (method === 'POST') { ayar.push({ id: 'bpc', metadata: { uygulama: v['metadata[uygulama]'] } }); return cevap(ayar[0]) }
+    return cevap({ data: [...ayar] })
+  }
+  const o = { stripeAnahtar: 'sk_test_x', fetch: getir }
+  expect(await stripeKur(o)).toBe(4)
+  expect(await stripeKur(o)).toBe(0)
+  expect(fiyat.map((f) => f.unit_amount)).toEqual([20000, 168000, 65000, 546000])
+  expect(ayar).toHaveLength(1)
+})

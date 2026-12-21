@@ -1,5 +1,5 @@
 /**
- * ABONELİK SAYFASI (menü → Abonelik, ebeveyn kapısının arkasında; referans: docs/reference/abonelik-*-referans.png).
+ * ABONELİK SAYFASI (menü → Abonelik; referans: docs/reference/abonelik-*-referans.png).
  * Ücretsiz · Menta Plus · Menta Pro, aylık/yıllık. Ödeme, iptal ve faturalar Stripe'ın kendi sayfasındadır.
  */
 import { useEffect, useState, type ReactNode } from 'react'

@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
-import { Modal, ParentGate, SettingsDialog } from '../components/SettingsDialog'
+import { SettingsDialog } from '../components/SettingsDialog'
 import { Logo } from '../components/Logo'
 import { SUBJECTS, subjectOpenFor } from '../content/subjects'
 import { GRADES } from '../content/grades'
@@ -30,9 +30,7 @@ import { odemeDonusu } from '../odeme/odeme'
 // DEV koşulu: sayfanın kodu (fiyatlar) yayın paketine hiç girmez. Yayına alırken bu koşul kaldırılır (docs/ODEME.md)
 const AbonelikSekmesi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
-export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam'
-/** Abonelik ekran kaydına yazılmaz: başka sayfadan "geri" gelen çocuk ebeveyn kapısını atlayıp fiyatları göremesin */
-type IcSekme = PanelSekme | 'abonelik'
+export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik'
 
 const ART = '/assets/art/panel'
 const INK = '#1b2559'
@@ -50,12 +48,10 @@ const KARTLAR: { id: SubjectId; ad: string; bg: string; ink: string; golge: stri
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<IcSekme>(() => (odemeDonusu() ? 'abonelik' : ilk === 'dersler' ? 'ana' : ilk))
-  const [abonelikKapisi, setAbonelikKapisi] = useState(false)
+  const [sekme, setSekme] = useState<PanelSekme>(() => (odemeDonusu() ? 'abonelik' : ilk === 'dersler' ? 'ana' : ilk))
   // açık sekme ekran kaydına da yazılır: kitap ya da mağaza sayfasından "geri" gelince aynı sekme açılır
   useEffect(() => {
-    const kayit = sekme === 'abonelik' ? 'ana' : sekme
-    useGame.setState((x) => (x.screen.name === 'panel' && x.screen.sekme !== kayit ? { screen: { name: 'panel', sekme: kayit } } : {}))
+    useGame.setState((x) => (x.screen.name === 'panel' && x.screen.sekme !== sekme ? { screen: { name: 'panel', sekme } } : {}))
   }, [sekme])
   const [ayar, setAyar] = useState(false)
   const [not, setNot] = useState<string | null>(null)
@@ -118,7 +114,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'kitaplar', ad: 'Kitaplar', ikon: <IkonKitap />, aktif: sekme === 'kitaplar', ac: () => setSekme('kitaplar') },
     { id: 'magazam', ad: 'Mağazam', ikon: <IkonMagaza />, aktif: sekme === 'magazam', ac: () => setSekme('magazam') },
-    { id: 'abonelik', ad: 'Abonelik', ikon: <IkonTac />, aktif: sekme === 'abonelik', ac: () => sekme !== 'abonelik' && setAbonelikKapisi(true) },
+    { id: 'abonelik', ad: 'Abonelik', ikon: <IkonTac />, aktif: sekme === 'abonelik', ac: () => setSekme('abonelik') },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
   const ozelSekme = sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
@@ -334,13 +330,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         ))}
       </nav>
 
-      <AnimatePresence>
-        {abonelikKapisi && (
-          <Modal onClose={() => setAbonelikKapisi(false)} label="Ebeveyn Kontrolü">
-            <ParentGate onPass={() => { setAbonelikKapisi(false); setSekme('abonelik') }} onCancel={() => setAbonelikKapisi(false)} />
-          </Modal>
-        )}
-      </AnimatePresence>
       <AnimatePresence>{ayar && <SettingsDialog onClose={() => setAyar(false)} />}</AnimatePresence>
     </div>
   )

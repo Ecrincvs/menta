@@ -1,6 +1,6 @@
 /**
  * ÖDEME ÇEKİRDEĞİ (Stripe abonelik) — yalnızca web standartları (fetch, Request, Response, WebCrypto) kullanır:
- * bugün yerel Node sunucusunda (scripts/odeme-sunucu.mjs), yayında Cloudflare Worker'da aynı kod çalışır.
+ * bugün yerel geliştirme sunucusunda (eklenti.mjs), yayında Cloudflare Worker'da aynı kod çalışır.
  *
  * İlkeler
  *  - Kart bilgisi bize hiç gelmez: ödeme Stripe'ın kendi sayfasında (Checkout) yapılır.

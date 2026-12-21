@@ -21,7 +21,7 @@ export type Screen =
   | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
-  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' }
   /** MentaBooks: kitap sayfası, öğretmen mağazası sayfası, yönetici paneli */
   | { name: 'kitap'; id: string }
   | { name: 'magaza'; id: string }

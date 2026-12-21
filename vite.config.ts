@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 // @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
 import { elevenlabsSes } from './scripts/ses/eklenti.mjs'
+// @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
+import { odemeSunucusu } from './scripts/odeme/eklenti.mjs'
 
 /** Yayın paketine girmemesi gerekenleri derleme sonunda çıkarır: ham kaynak görseller ve üretim günlüğü (uygulama kullanmaz) */
 const paketTemizle = () => ({
@@ -17,9 +19,7 @@ const paketTemizle = () => ({
 })
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), elevenlabsSes(), paketTemizle()],
-  // yalnızca geliştirme: ödeme istekleri yerel ödeme sunucusuna (npm run odeme) gider
-  server: { proxy: { '/api/odeme': 'http://127.0.0.1:5175' } },
+  plugins: [react(), tailwindcss(), elevenlabsSes(), odemeSunucusu(), paketTemizle()],
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {

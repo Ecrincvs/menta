@@ -3,7 +3,7 @@
 Durum: **yalnızca yerelde**, `odeme` dalında. Canlı sitede ve telefon uygulamasında kapalı.
 
 ## Akış
-Menü → Abonelik → ebeveyn kapısı → paket seç → Stripe'ın ödeme sayfası → siteye dönüş → abonelik Stripe'tan doğrulanır.
+Menü → Abonelik → paket seç → Stripe'ın ödeme sayfası → siteye dönüş → abonelik Stripe'tan doğrulanır.
 Kart bilgisi MentaDers'e hiç gelmez. İptal, kart değiştirme ve faturalar Stripe'ın müşteri sayfasındadır.
 Hesap silinirken abonelik önce sonlandırılır.
 
@@ -14,11 +14,11 @@ Hesap silinirken abonelik önce sonlandırılır.
    STRIPE_SECRET_KEY=sk_test_...
    VITE_ODEME=1
    ```
-3. `npm run odeme:kur` (bir kez) → ürün, fiyatlar (`src/odeme/paketler.ts`: Plus 200 / 1.680 TL, Pro 650 / 5.460 TL) ve müşteri sayfası açılır.
-4. İki ayrı terminal: `npm run odeme` ve `npm run dev`.
+3. `npm run dev`. Ödeme sunucusu siteyle birlikte açılır; ürünler, fiyatlar (`src/odeme/paketler.ts`: Plus 200 / 1.680 TL, Pro 650 / 5.460 TL) ve müşteri sayfası Stripe test hesabında kendiliğinden kurulur.
+4. Gerçek bir MentaDers hesabıyla giriş yap (abonelik hesaba bağlanır), menüden Abonelik'i aç.
 5. Deneme kartı `4242 4242 4242 4242`; reddedilen kart `4000 0000 0000 0002`. Tarih ileri bir ay, CVC herhangi 3 rakam.
 
-Bildirimleri (webhook) da denemek için Stripe CLI: `stripe listen --forward-to localhost:5175/api/odeme/bildirim`;
+Bildirimleri (webhook) da denemek için Stripe CLI: `stripe listen --forward-to localhost:5173/api/odeme/bildirim`;
 çıkan `whsec_…` değeri `.env.local` → `STRIPE_WEBHOOK_SECRET`. Olmadan da ödeme dönüşünde durum Stripe'tan sorulur.
 
 Yerel abonelik kayıtları `.odeme-yerel/abonelikler.json` dosyasındadır; gerçek veritabanına yazılmaz.

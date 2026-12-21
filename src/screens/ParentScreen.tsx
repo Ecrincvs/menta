@@ -102,7 +102,7 @@ export function ParentScreen() {
             </ul>
           )}
           <p className="mt-3 text-[13px] font-bold text-[var(--mk-ink-soft)]">
-            Önerilen kullanım: günde 15–20 dakika. {ODEME_ACIK ? 'Uygulamada reklam ve açık sohbet yoktur; abonelik yalnızca ebeveyn kontrolünün arkasındadır.' : 'Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.'}
+            Önerilen kullanım: günde 15–20 dakika. {ODEME_ACIK ? 'Uygulamada reklam ve açık sohbet yoktur. Abonelik isteğe bağlıdır; menüdeki “Abonelik” sayfasından yönetilir.' : 'Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.'}
           </p>
         </Bolum>
 

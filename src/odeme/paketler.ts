@@ -1,5 +1,5 @@
 /**
- * ABONELİK PAKETLERİ — tek kaynak: ekran, ödeme sunucusu ve Stripe kurulumu (npm run odeme:kur) buradan okur.
+ * ABONELİK PAKETLERİ — tek kaynak: ekran, ödeme sunucusu ve Stripe kurulumu buradan okur.
  * Fiyatlar TL. Yıllık fiyat = 12 ay − %30 (tasarım: docs/reference/abonelik-*-referans.png).
  * Bu dosyayı Node da doğrudan okur: yalnızca silinebilir tipler kullan, import ekleme.
  */
