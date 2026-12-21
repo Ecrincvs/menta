@@ -68,7 +68,7 @@ export function MiknatisDeneyi(p: YeniDeneyProps) {
           const d = durum(n)
           return (
             <button key={n.id} onClick={() => dene(n)} aria-label={n.ad} className={`relative flex min-h-[74px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-[14px] border-[3px] px-0.5 text-center text-[clamp(11.500px,2.900vw,18px)] font-extrabold leading-[1.050] text-[#26313d] shadow-[0_3px_8px_rgba(50,70,95,0.25)] active:scale-95 ks:min-h-0 ks:text-[11.500px] ${d === 'cekti' ? 'border-[#3aa968] bg-[#e4f6ea]' : d === 'cekmedi' ? 'border-[#e58a7e] bg-[#fdeeeb]' : ucan === n.id || denenen === n.id ? 'border-[#f08a1c] bg-[#ffeccb]' : 'border-[#c7d3df] bg-[#fbfdff]'}`}>
-              <img src={`${P}${n.resim}`} alt="" draggable={false} className="h-[34px] w-auto max-w-[80%] object-contain ks:h-0 ks:min-h-0 ks:flex-1" style={{ opacity: d === 'cekti' ? 0.45 : 1 }} />{n.ad}
+              <img src={`${P}${n.resim}`} alt="" draggable={false} className="h-[34px] w-auto max-w-[80%] object-contain ks:h-0 ks:min-h-0 ks:w-full ks:flex-1" style={{ opacity: d === 'cekti' ? 0.45 : 1 }} />{n.ad}
               {d && <Rozet ceker={d === 'cekti'} />}
             </button>
           )

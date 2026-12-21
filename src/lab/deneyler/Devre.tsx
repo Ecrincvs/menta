@@ -91,7 +91,7 @@ export function DevreDeneyi(p: YeniDeneyProps) {
         <section aria-label="Devre elemanları tepsisi" className="grid grid-cols-3 gap-1.5 rounded-[18px] border-[4px] border-[#a86a35] bg-gradient-to-b from-[#ecc48d] to-[#dfae72] p-1.5 shadow-[0_5px_12px_rgba(90,50,20,0.3)] pc:min-h-0 pc:grid-cols-6 pc:gap-[1%] pc:p-[1.200%] ks:min-h-0 ks:flex-[2.200] ks:gap-1 ks:border-2 ks:p-1">
           {ELEMAN.map((e) => (
             <button key={e.id} onClick={() => koy(e)} aria-label={e.ad} className={`relative flex min-h-[70px] [@media(max-height:620px)]:min-h-[60px] min-w-0 flex-col items-center justify-center rounded-[12px] border-[3px] px-0.5 text-center text-[clamp(12.500px,3.200vw,17px)] font-extrabold leading-[1.050] text-[#3a2413] active:scale-95 pc:min-h-0 pc:text-[clamp(12.500px,1vw,20px)] ks:min-h-0 ks:text-[11.500px] ${siradaki(e) ? 'border-[#ff9d2e] bg-[#fff6e2]' : var_(e.id) ? 'border-[#7dba8b] bg-[#eaf6e4]' : 'border-transparent bg-[#fff6e2]/60'}`}>
-              <img src={`${P}${e.resim}`} alt="" draggable={false} className="h-[38px] w-auto max-w-[88%] object-contain gen:h-0 gen:min-h-0 gen:flex-1" style={{ opacity: var_(e.id) ? 0.4 : 1 }} />
+              <img src={`${P}${e.resim}`} alt="" draggable={false} className="h-[38px] w-auto max-w-[88%] object-contain gen:h-0 gen:min-h-0 gen:w-full gen:flex-1" style={{ opacity: var_(e.id) ? 0.4 : 1 }} />
               <span className="mt-0.5">{e.ad}</span>
               {var_(e.id) && <svg viewBox="0 0 24 24" aria-hidden className="absolute right-0.5 top-0.5 h-[18px] w-[18px]"><circle cx="12" cy="12" r="11" fill="#2f9e5c" /><path d="M6.500 12.500 10.500 16.500 17.500 8" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>}
             </button>
