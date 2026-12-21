@@ -39,7 +39,14 @@ const uniq = <T,>(a: T[]) => Array.from(new Set(a))
 const isName = (w: string) => w.charAt(0) !== lower(w.charAt(0))
 
 /** Harfe kadar öğrenilmiş her şey */
+const ctxBellek = new Map<string, ReturnType<typeof ctxKur>>()
+/** Harf başına bir kez kurulur (içerik sabittir; her soruda baştan süzmek yavaştı). Dönen listeler değiştirilmez. */
 function ctx(letter: string) {
+  let c = ctxBellek.get(letter)
+  if (!c) ctxBellek.set(letter, (c = ctxKur(letter)))
+  return c
+}
+function ctxKur(letter: string) {
   const idx = LETTER_ORDER.indexOf(letter)
   const learned = LETTER_ORDER.slice(0, idx + 1)
   const st = STAGES.slice(0, idx + 1)
