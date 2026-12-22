@@ -8,23 +8,26 @@
  */
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Avatar } from '../../characters/Avatar'
-import { SpeechBubble } from '../../components/ui/SpeechBubble'
-import { Obj } from '../../components/ui/Obj'
 import { StarBurst } from '../../components/fx/Confetti'
 import { makeRng, shuffle } from '../../learning/rng'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
+import { DogruKart, Kasif, OYUN, RENKLER, SikYazi, SoruPaneli, Yonerge, useBoy } from './oyunParca'
 import type { ChoiceQ } from './types'
-import { VisualView } from './Visuals'
 
 type Durum = 'idle' | 'wrong' | 'win' | 'glow'
-const KART_RENK = ['#ffd9e0', '#cfe6ff', '#dcf5c6', '#eadfff']
-const KART_KENAR = ['#f08aa0', '#6aa8ee', '#7cc24f', '#9a7be6']
+/**
+ * Yolun perspektifi (sahne resminin ölçüsüyle birebir). Y: alandaki yükseklik oranı (0 üst, 1 alt) →
+ * iki şerit arasındaki uzaklık (alan genişliğinin oranı). Dik ekranda yer daha uzun çizilmiş ayrı resim kullanılır.
+ */
+const serit3 = (Y: number, dik: boolean) => {
+  const ky = dik ? (Y < 0.36 ? 60 + (Y / 0.36) * 200 : 260 + ((Y - 0.36) / 0.64) * 224) : Y * 484
+  return (0.786 * (ky - 56)) / 994
+}
+const UFUK = { yatay: 0.44, dik: 0.4 }, VARIS = 0.86 // kapıların çıktığı ve kaşife vardığı yükseklik
 
 export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null }) {
   const calm = useGame((s) => s.settings.calm)
-  const avatar = useGame((s) => s.avatar)
   const cozuldu = feedback === 'correct' || feedback === 'reveal'
 
   // şeritler: en çok 3 seçenek (doğru + yanlışlar); 4 seçenekli soruda bir yanlış dışarıda kalır
@@ -78,24 +81,52 @@ export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: 
   // ilk geliş daha yavaş: çocuk soruyu ve tabelaları okuyacak zamanı bulsun
   const sure = (dalga === 0 ? 7 : 4.6) * (calm ? 1.35 : 1)
   const kaydir = useRef<number | null>(null)
-  const seritX = (k: number) => `${((k + 0.5) / n) * 100}%`
+  const [alan, boy] = useBoy()
+  const dik = boy.w > 0 && boy.w / boy.h < 1.2
+  /** şeridin orta çizgiye göre yeri: üç şeritte -1, 0, 1; iki şeritte -1, 1 */
+  const yer = (k: number) => (n === 3 ? k - 1 : n === 2 ? (k ? 1 : -1) : 0)
+  const seritX = (k: number, Y: number) => (0.5 + yer(k) * serit3(Y, dik)) * 100
+
+  // kapılar ufuktan kaşife doğru yaklaşır; varınca `varis`
+  const kapilar = useRef<(HTMLButtonElement | null)[]>([])
+  const varisRef = useRef(varis)
+  varisRef.current = varis
+  const cizRef = useRef<(p: number) => void>(() => {})
+  cizRef.current = (p) => {
+    const bas = dik ? UFUK.dik : UFUK.yatay
+    const Y = bas + (VARIS - bas) * (0.35 * p + 0.65 * p * p)
+    kapilar.current.forEach((e, k) => {
+      if (!e) return
+      e.style.left = `${seritX(k, Y)}%`
+      e.style.top = `${Y * 100}%`
+      e.style.transform = `translate(-50%, -100%) scale(${serit3(Y, dik) / serit3(VARIS, dik)})`
+      e.style.opacity = String(Math.min(1, 0.35 + p * 6))
+    })
+  }
+  useEffect(() => {
+    if (cozuldu) return
+    let id = 0
+    const bas = performance.now()
+    const adim = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - bas) / (sure * 1000)))
+      cizRef.current(p)
+      if (p < 1) id = requestAnimationFrame(adim)
+      else varisRef.current()
+    }
+    id = requestAnimationFrame(adim)
+    return () => cancelAnimationFrame(id)
+  }, [dalga, cozuldu, sure])
+  const kapiW = Math.max(60, serit3(VARIS, dik) * boy.w * 0.96)
+  const kapiH = Math.min(kapiW * 1.0, boy.h * 0.5)
+  const kasifBoy = Math.min(boy.h * 0.34, boy.w * 0.32, 220)
 
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3">
-      <div className="z-20 flex w-[min(720px,94vw)] items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" size={q.prompt.length > 60 ? 'sm' : 'md'} />
-        </div>
-        {q.visual && (
-          <div className="grid max-h-[clamp(84px,17vh,150px)] shrink-0 place-items-center overflow-hidden rounded-[20px] border-2 border-white bg-white/90 p-1.5 shadow-[0_6px_16px_rgba(70,50,140,0.12)] [zoom:0.62]">
-            <VisualView v={q.visual} size="sm" />
-          </div>
-        )}
-      </div>
+      <SoruPaneli q={q} />
 
       <div
-        className="relative min-h-[260px] w-[min(760px,96vw)] flex-1 touch-none select-none overflow-hidden rounded-[30px] border-2 border-white shadow-[0_12px_30px_rgba(70,50,140,0.16)]"
-        style={{ background: 'linear-gradient(180deg, #cfe9ff 0%, #e8f5ff 30%, #dff3c9 31%, #c9ecae 100%)' }}
+        ref={alan}
+        className="relative min-h-[min(260px,50vh)] w-[min(1040px,94vw)] flex-1 touch-none select-none overflow-hidden rounded-[30px] bg-[#6d9a48]"
         onPointerDown={(e) => (kaydir.current = e.clientX)}
         onPointerUp={(e) => {
           const d = kaydir.current === null ? 0 : e.clientX - kaydir.current
@@ -105,102 +136,77 @@ export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: 
           git(Math.floor(((e.clientX - r.left) / r.width) * n))
         }}
       >
-        {/* uzak tepeler ve bulutlar */}
-        <div className="pointer-events-none absolute left-[6%] top-[5%] h-[9%] w-[22%] rounded-full bg-white/80 blur-[2px]" />
-        <div className="pointer-events-none absolute right-[10%] top-[10%] h-[7%] w-[18%] rounded-full bg-white/70 blur-[2px]" />
-        <div className="pointer-events-none absolute -left-[8%] top-[17%] h-[30%] w-[44%] rounded-[50%] bg-[#bfe6a0]" />
-        <div className="pointer-events-none absolute -right-[10%] top-[19%] h-[28%] w-[48%] rounded-[50%] bg-[#b5e094]" />
+        {boy.w > 0 && <img src={`${OYUN}/kosu-sahne${dik ? '-dik' : ''}.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full" />}
 
-        {/* şerit tabelaları: her şeritte hangi cevabın geleceği baştan okunur (yaklaşan kartlarla aynı renk) */}
-        <div className="pointer-events-none absolute inset-x-[2%] top-[3%] z-10 grid gap-[2%]" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
+        {/* şerit tabelaları: her şeritte hangi cevabın geleceği baştan okunur (yaklaşan kapılarla aynı renk) */}
+        <div className="pointer-events-none absolute inset-x-[2%] top-[3%] z-10 grid gap-[2%]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
           {serit.map((i, k) => {
-            const o = q.options[i]
             const elendi = state(i) === 'wrong'
+            const c = RENKLER[k % 3]
             return (
-              <div key={i} className={`flex min-h-[clamp(44px,8vh,64px)] items-center justify-center gap-1.5 rounded-[16px] border-[3px] px-2 py-1 text-center shadow-[0_6px_12px_rgba(70,50,140,0.14)] ${elendi ? 'opacity-35 grayscale' : ''}`} style={{ background: KART_RENK[k % 4], borderColor: KART_KENAR[k % 4] }}>
-                {o.img && <Obj name={o.img} size={'clamp(26px, 4.6vh, 38px)'} shadow={false} />}
-                {o.label && <span className={`mk-display text-[clamp(14px,1.9vw,20px)] leading-tight text-[#1b2559] ${elendi ? 'line-through' : ''}`}>{o.label}</span>}
+              <div key={i} className={`flex min-h-[clamp(44px,9vh,74px)] items-center justify-center gap-1.5 rounded-[18px] border-[3px] px-2 py-1 text-center ${elendi ? 'opacity-45 grayscale' : ''}`} style={{ background: c.hap, borderColor: c.kenar, boxShadow: 'inset 0 0 0 2.5px rgba(255,255,255,0.65), 0 5px 10px rgba(30,40,10,0.35)' }}>
+                <SikYazi o={q.options[i]} renk={c.yazi} boy={Math.min(23, 9 + boy.w * 0.014)} cizik={elendi} img="clamp(26px, 4.6vh, 38px)" />
               </div>
             )
           })}
         </div>
 
-        {/* yol: perspektifli üç şerit, akan çizgiler */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <polygon points="35,30 65,30 100,100 0,100" fill="#f4e3c8" />
-          <polygon points="35,30 65,30 100,100 0,100" fill="none" stroke="#e2c79c" strokeWidth="0.8" />
-          {Array.from({ length: n - 1 }, (_, k) => {
-            const u = (k + 1) / n
-            return <line key={k} x1={35 + 30 * u} y1="30" x2={100 * u} y2="100" stroke="#ffffff" strokeWidth="0.9" strokeDasharray="5 5" className={calm || cozuldu ? '' : 'mk-yol-akis'} vectorEffect="non-scaling-stroke" />
-          })}
-        </svg>
-
-        {/* karşıdan gelen cevap kartları (yaklaştıkça büyür) */}
-        {!cozuldu && (
-          <motion.div
-            key={dalga}
-            className="pointer-events-none absolute left-0 w-full origin-top"
-            initial={{ top: '30%', scale: 0.3, opacity: 0.7 }}
-            animate={{ top: '50%', scale: 1, opacity: 1 }}
-            transition={{ duration: sure, ease: 'easeIn' }}
-            onAnimationComplete={varis}
-            role="group"
-            aria-label="Cevaplar"
-          >
+        {/* karşıdan gelen cevap kapıları (yaklaştıkça büyür) */}
+        {!cozuldu && boy.w > 0 && (
+          <div key={dalga} className="pointer-events-none absolute inset-0" role="group" aria-label="Cevaplar">
             {serit.map((i, k) => {
               const o = q.options[i]
+              const c = RENKLER[k % 3]
               if (state(i) === 'wrong') return null
               return (
                 <button
                   key={i}
+                  ref={(e) => { kapilar.current[k] = e }}
                   onPointerUp={(e) => e.stopPropagation()}
                   onClick={() => git(k)}
                   aria-label={o.label ?? 'seçenek'}
-                  className="pointer-events-auto absolute top-0 flex -translate-x-1/2 flex-col items-center justify-center gap-0.5 rounded-[18px] border-[3px] px-2 py-1.5 text-center shadow-[0_8px_16px_rgba(70,50,140,0.20)]"
-                  style={{ left: seritX(k), width: `${Math.min(30, 86 / n)}%`, minHeight: 'clamp(58px, 11vh, 92px)', background: KART_RENK[k % 4], borderColor: KART_KENAR[k % 4] }}
+                  className="pointer-events-auto absolute origin-bottom"
+                  style={{ width: kapiW, height: kapiH, left: '50%', top: '40%', opacity: 0 }}
                 >
-                  {o.img && <Obj name={o.img} size={'clamp(30px, 5.5vh, 46px)'} shadow={false} />}
-                  {o.label && <span className="mk-display text-[clamp(15px,2.1vw,22px)] leading-tight text-[#1b2559]">{o.label}</span>}
+                  <span className="absolute inset-x-[15%] bottom-[2%] top-[14%] rounded-t-[50%]" style={{ background: `linear-gradient(180deg, ${c.isik}, rgba(255,255,255,0.18) 60%, ${c.isik})`, boxShadow: `0 0 16px 3px ${c.isik}, inset 0 0 18px ${c.isik}, inset 0 0 0 2px rgba(255,255,255,0.45)` }} />
+                  <img src={`${OYUN}/gecit-${c.ad}.webp`} alt="" draggable={false} className="absolute inset-x-0 bottom-0 w-full" style={{ height: c.ad === 'mavi' ? '80%' : '100%' }} />
+                  <span className="absolute inset-x-[7%] top-[34%] flex min-h-[32%] flex-col items-center justify-center rounded-[12px] border-2 px-1.5 py-1" style={{ background: c.hap, borderColor: c.kenar, boxShadow: `inset 0 0 0 2px rgba(255,255,255,0.6), 0 3px 8px rgba(30,40,10,0.3)` }}>
+                    <SikYazi o={o} renk={c.yazi} boy={Math.max(13, Math.min(24, kapiW * 0.105))} img={`${Math.round(kapiH * 0.2)}px`} />
+                  </span>
                 </button>
               )
             })}
-          </motion.div>
+          </div>
         )}
 
-        {/* çözüldü: doğru kart ortada parlar */}
-        {cozuldu && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute left-1/2 top-[34%] flex -translate-x-1/2 flex-col items-center gap-1 rounded-[22px] border-[3px] border-[#3fb24a] bg-[#e3f5d6] px-5 py-2 shadow-[0_10px_22px_rgba(63,178,74,0.30)]">
-            {q.options[q.answer].img && <Obj name={q.options[q.answer].img!} size={46} shadow={false} />}
-            <span className="mk-display text-[clamp(18px,2.4vw,26px)] text-[#1b2559]">{q.options[q.answer].label}</span>
-          </motion.div>
-        )}
+        {cozuldu && <DogruKart q={q} />}
         {feedback === 'correct' && <StarBurst x="50%" y="45%" count={16} />}
 
         {/* koşan kaşif */}
-        <motion.div
-          className="pointer-events-none absolute bottom-[2%] -translate-x-1/2"
-          animate={{ left: seritX(konum), rotate: sendele ? [0, -14, 12, -8, 0] : 0 }}
-          transition={{ left: { type: 'spring', stiffness: 420, damping: 30 }, rotate: { duration: 0.5 } }}
-        >
-          <motion.div animate={feedback === 'correct' ? { y: [0, -34, 0] } : calm || cozuldu ? { y: 0 } : { y: [0, -7, 0] }} transition={feedback === 'correct' ? { duration: 0.6 } : { duration: 0.34, repeat: Infinity, ease: 'easeInOut' }}>
-            <Avatar config={avatar} still size={Math.max(64, Math.min(104, window.innerHeight * 0.13))} />
+        {boy.w > 0 && (
+          <motion.div
+            className="pointer-events-none absolute bottom-[3%] z-10 -translate-x-1/2"
+            initial={false}
+            animate={{ left: `${seritX(konum, 0.95)}%`, rotate: sendele ? [0, -14, 12, -8, 0] : 0 }}
+            transition={{ left: { type: 'spring', stiffness: 420, damping: 30 }, rotate: { duration: 0.5 } }}
+          >
+            <span className="absolute bottom-0 left-1/2 h-[7%] w-[70%] -translate-x-1/2 rounded-[50%] bg-[rgba(70,35,10,0.35)] blur-[2px]" />
+            <motion.div className="relative" animate={feedback === 'correct' ? { y: [0, -34, 0] } : calm || cozuldu ? { y: 0 } : { y: [0, -9, 0], rotate: [-2, 2, -2] }} transition={feedback === 'correct' ? { duration: 0.6 } : { duration: 0.34, repeat: Infinity, ease: 'easeInOut' }}>
+              <Kasif poz="kosu-kasif" boy={kasifBoy} />
+            </motion.div>
           </motion.div>
-          <span className="absolute -bottom-1 left-1/2 h-2.5 w-[70%] -translate-x-1/2 rounded-[50%] bg-black/15" />
-        </motion.div>
+        )}
 
         {/* şerit düğmeleri */}
-        {!cozuldu && (
-          <>
-            <button onPointerUp={(e) => e.stopPropagation()} onClick={() => git(konum - 1)} disabled={konum === 0} aria-label="Sola geç" className="absolute bottom-3 left-3 grid h-14 w-14 place-items-center rounded-full border-2 border-white bg-white/90 text-[26px] font-black text-[#5b3fd6] shadow-[0_6px_14px_rgba(70,50,140,0.20)] disabled:opacity-35">
-              ←
+        {!cozuldu &&
+          ([[-1, 'Sola geç', 'left-3', 180, konum === 0], [1, 'Sağa geç', 'right-3', 0, konum === n - 1]] as const).map(([d, ad, yon, aci, kapali]) => (
+            <button key={ad} onPointerUp={(e) => e.stopPropagation()} onClick={() => git(konum + d)} disabled={kapali} aria-label={ad} className={`absolute bottom-3 ${yon} z-20 grid h-[clamp(50px,8vh,68px)] w-[clamp(50px,8vh,68px)] place-items-center rounded-[18px] border-[5px] border-[#8d5a2c] bg-[linear-gradient(180deg,#fffaf0,#f6e3bf)] shadow-[inset_0_0_0_2px_#fff,0_5px_10px_rgba(50,25,5,0.4)] transition-transform active:scale-90 disabled:opacity-50`}>
+              <svg viewBox="0 0 40 40" width="64%" height="64%" style={{ transform: `rotate(${aci}deg)` }} aria-hidden><path d="M7 20H32M21 9 32 20 21 31" fill="none" stroke="#8d5a2c" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
-            <button onPointerUp={(e) => e.stopPropagation()} onClick={() => git(konum + 1)} disabled={konum === n - 1} aria-label="Sağa geç" className="absolute bottom-3 right-3 grid h-14 w-14 place-items-center rounded-full border-2 border-white bg-white/90 text-[26px] font-black text-[#5b3fd6] shadow-[0_6px_14px_rgba(70,50,140,0.20)] disabled:opacity-35">
-              →
-            </button>
-          </>
-        )}
+          ))}
+        <span className="pointer-events-none absolute inset-0 z-[15] rounded-[inherit] shadow-[inset_0_0_0_4px_#f6e6b8,inset_0_0_0_5.5px_#b98d4e]" />
       </div>
-      <p className="pb-1 text-center text-[13px] font-bold text-[var(--mk-ink-soft)]">Tabelaları oku, doğru cevabın şeridine geç ve kartın içinden koş! Yanlışa çarparsan can gider.</p>
+      <Yonerge>Tabelaları oku, doğru cevabın şeridine geç ve kapının içinden koş! Yanlışa çarparsan can gider.</Yonerge>
     </div>
   )
 }

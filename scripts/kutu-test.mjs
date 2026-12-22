@@ -64,7 +64,7 @@ async function kos(cihaz, viewport) {
   await p.getByText('4 soru seni bekliyor').waitFor({ timeout: 4000 })
   await p.reload(); await p.waitForFunction(() => window.__mkStore); esit('sayfa yenilenince durur', (await kutu()).length, 4)
   await al(() => window.__mkStore.setState({ soruKutusu: [] })); await git({ name: 'soru-kutusu' }); await s('10-bos')
-  await git({ name: 'parent' }); await sleep(600); await p.getByRole('button', { name: /^Soru Kutusu/ }).click(); await s('11-ebeveyn')
+  await git({ name: 'parent' }); await sleep(600); await p.locator('nav:visible').getByRole('button', { name: 'Hedefler' }).click(); await p.getByRole('region', { name: 'Soru Kutusu' }).getByText('1 soru öğrenildi').waitFor({ timeout: 4000 }); await s('11-ebeveyn')
   console.log('✓', cihaz)
 }
 await Promise.all([['tablet', { width: 1180, height: 820 }], ['telefon', { width: 360, height: 740 }]].map(([c, v]) => kos(c, v).catch((e) => sorun.push(`${c}: ${e.message.split('\n')[0]}`))))

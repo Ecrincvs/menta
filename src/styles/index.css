@@ -178,19 +178,104 @@
 }
 .mk-yol-akis { animation: mk-yol-akis 0.5s linear infinite; }
 
-/* ---------- Kanat Çırp: bulutların akışı ---------- */
-@keyframes mk-bulut-akis {
-  from { left: 105% }
-  to { left: -25% }
-}
-.mk-bulut-akis { animation: mk-bulut-akis 18s linear infinite; }
+/* ---------- Kanat Çırp: kuşun kanat vuruşu ---------- */
+@keyframes mk-kus-kanat { 50% { transform: scaleY(0.9) translateY(5%); } }
+.mk-kus-kanat { animation: mk-kus-kanat 0.36s ease-in-out infinite; }
+@keyframes mk-dogru-kart { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } }
+.mk-dogru-kart { transform: translate(-50%, -50%); animation: mk-dogru-kart 0.3s ease-out; }
 
-/* ---------- Zıpla Geç: zeminin akışı ---------- */
-@keyframes mk-zemin-akis {
-  from { transform: translateX(0) }
-  to { transform: translateX(-60px) }
+/* ---------- Solucan: masal ormanı görünümü ---------- */
+.mk-orman-zemin { background: #7fb35a url(/assets/art/yilan/orman.webp) center bottom / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .mk-orman-zemin { background-image: url(/assets/art/yilan/orman-dik.webp); } }
+.mk-orman > header .mk-wood {
+  background: none;
+  box-shadow: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 clamp(44px, 6vw, 82px);
+  border-image: url(/assets/art/yilan/tabela.webp) 0 206 0 205 fill / 0 clamp(62px, 7.8vw, 106px) 0 clamp(62px, 7.8vw, 106px) stretch;
+  border-radius: 0;
+  height: clamp(56px, 7vw, 95px);
+  margin-top: -4px;
+  padding: 0;
 }
-.mk-zemin-akis { animation: mk-zemin-akis 0.32s linear infinite; }
+.mk-orman > header .mk-title {
+  padding-block: 0.3em;
+  font-size: clamp(16px, 3vw, 38px);
+  color: #ffe3a0;
+  text-shadow: 0 2px 0 #6d3a17, 0 0 3px #6d3a17, 0 0 3px #6d3a17;
+}
+/* Labirent, Fırlat, Kanat Çırp, Kaşif Koşusu: ahşap tabelalı masal görünümü (docs/reference/*-referans.jpeg) */
+.mk-masal-zemin { background: #8fb35a url(/assets/art/backgrounds/bg-forest.webp) center / cover no-repeat; }
+.mk-masal > header .mk-wood {
+  --en: clamp(30px, 4.4vw, 62px);
+  background: none;
+  box-shadow: none;
+  border: 0 solid transparent;
+  border-width: 0 calc(var(--en) * var(--ic, 0.8));
+  border-image: var(--tabela) 0 var(--dilim) fill / 0 var(--en) stretch;
+  border-radius: 0;
+  height: clamp(54px, 6vw, 84px);
+  margin-top: -8px;
+  padding: 0;
+}
+.mk-masal-labirent > header .mk-wood { --tabela: url(/assets/art/oyun/tabela-labirent.webp); --dilim: 130; --en: clamp(42px, 5.6vw, 76px); --ic: 0.95; }
+.mk-masal-firlat > header .mk-wood { --tabela: url(/assets/art/oyun/tabela-firlat.webp); --dilim: 70; }
+.mk-masal-kanat > header .mk-wood { --tabela: url(/assets/art/oyun/tabela-kanat.webp); --dilim: 50; --en: clamp(20px, 2.6vw, 34px); --ic: 1; }
+.mk-masal-kosu > header .mk-wood { border-image: none; border-width: 0; height: auto; min-height: clamp(50px, 6vw, 84px); padding-inline: clamp(24px, 4vw, 56px); overflow: visible; }
+.mk-masal-kosu > header .mk-wood::before, .mk-masal-kosu > header .mk-wood::after { content: ''; position: absolute; top: 50%; width: clamp(26px, 3.6vw, 54px); aspect-ratio: 0.66; transform: translateY(-50%); background: url(/assets/art/oyun/cicek-sol.webp) center / contain no-repeat; left: 0; }
+.mk-masal-kosu > header .mk-wood::after { left: auto; right: 0; background-image: url(/assets/art/oyun/cicek-sag.webp); }
+.mk-masal > header .mk-title {
+  padding: 0.18em 0.1em 0.24em;
+  font-size: clamp(16px, 2.9vw, 38px);
+  color: #ffe09a;
+  text-shadow: 0 2px 0 #6d3a17, 0 0 3px #6d3a17, 0 0 3px #6d3a17, 0 0 5px #6d3a17;
+}
+/* harflerin çevresini saran oyma tahta */
+.mk-masal-kosu > header .mk-title {
+  overflow: visible;
+  padding-inline: 0.3em;
+  text-shadow: 0 2px 0 #7c451d, 2px 0 #7c451d, -2px 0 #7c451d, 0 -2px #7c451d,
+    0.13em 0 #a8662f, -0.13em 0 #a8662f, 0 0.13em #a8662f, 0 -0.13em #a8662f, 0.1em 0.1em #a8662f, -0.1em 0.1em #a8662f, 0.1em -0.1em #a8662f, -0.1em -0.1em #a8662f,
+    0.2em 0 #6d3a17, -0.2em 0 #6d3a17, 0 0.27em #6d3a17, 0 -0.18em #6d3a17, 0.15em 0.2em #6d3a17, -0.15em 0.2em #6d3a17, 0.15em -0.13em #6d3a17, -0.15em -0.13em #6d3a17;
+}
+.mk-masal > header .mk-card { background: linear-gradient(180deg, #fffaf0, #fbeed3); border: 2px solid #d9aa6c; box-shadow: inset 0 0 0 2px #fffaf0, 0 5px 12px rgba(50, 40, 10, 0.28); }
+@media (min-width: 900px) { .mk-masal > header .mk-card::before { content: 'CAN'; font: 800 19px/1 var(--mk-font-display); color: #5a2d12; margin-right: 6px; } }
+.mk-masal-soru.mk-card { background: linear-gradient(180deg, #fffaf0, #fcefd6); border: 2px solid #b98548; box-shadow: inset 0 0 0 4px #f0cf98, inset 0 0 0 5.5px #fffdf6, 0 6px 12px rgba(50, 40, 10, 0.25); padding-inline: 22px; }
+.mk-masal-soru p { color: #5a2d12; }
+.mk-masal-kanat .mk-masal-soru.mk-card { justify-content: center; text-align: center; background: #fff8ee; border-color: #fff; box-shadow: 0 6px 12px rgba(50, 40, 10, 0.22); }
+.mk-masal-kanat .mk-masal-soru p { color: #17325c; }
+.mk-orman-soru.mk-card {
+  justify-content: center;
+  text-align: center;
+  background: #fffaf0;
+  border: 2px solid #d9aa6c;
+  box-shadow: inset 0 0 0 4px #fffaf0, inset 0 0 0 5.5px #efd9b2, 0 6px 14px rgba(50, 50, 20, 0.22);
+}
+@media (max-width: 640px) {
+  .mk-orman > header .mk-wood { border-width: 0 26px; }
+  .mk-orman > header .mk-title, .mk-masal > header .mk-title { white-space: normal; text-align: center; line-height: 1.05; font-size: 14px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+}
+/* Zıpla Geç ve Solucan, yatay telefon: soru başlığın yerinde, alan bütün ekranda */
+@media (max-height: 480px) and (orientation: landscape) {
+  .mk-genis-alan > header { pointer-events: none; }
+  .mk-genis-alan > header > button { pointer-events: auto; }
+  .mk-genis-alan > header .mk-wood, .mk-genis-alan > .mk-ilerleme { display: none; }
+  .mk-genis-alan > .mk-ilerleme-kisa { display: block; }
+  .mk-genis-alan > .mk-mesaj { bottom: 10px; }
+  .mk-genis-alan > .mk-oyun-alani { top: 10px; bottom: 6px; padding-bottom: 0; }
+  .mk-genis-alan .mk-oyun-soru { width: calc(100vw - 300px); min-height: 56px; transform: translateX(-8px); }
+  .mk-genis-alan .mk-oyun-soru .mk-card { padding-block: 6px; }
+  .mk-genis-alan .mk-oyun-soru p { font-size: 16px; }
+  .mk-genis-alan .mk-oyun-yonerge { display: none; }
+  .mk-solucan { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px 20px; justify-items: center; }
+  .mk-solucan > .mk-oyun-soru, .mk-solucan > .mk-solucan-siklar { grid-column: 1 / -1; }
+  .mk-solucan > .mk-solucan-siklar { width: calc(100vw - 40px); }
+  .mk-solucan > .mk-solucan-tahta { width: 100%; height: 100%; min-height: 0 !important; margin: 0; }
+  .mk-solucan > .mk-solucan-yon { width: auto; display: grid; grid-template-columns: auto auto; align-content: center; gap: 18px; padding: 0 8px; }
+}
+@keyframes mk-orman-pirilti { 50% { opacity: 0.2; transform: scale(0.6); } }
+.mk-orman-pirilti { animation: mk-orman-pirilti 1.8s ease-in-out infinite; }
 
 /* ---------- Menta Lab: büyük tutamaklı kaydırıcı ve sahnede dokunulan parçalar ---------- */
 .lab-kaydirici {
@@ -312,3 +397,7 @@
     }
   }
 }
+
+/* açıklama bandı açıkken dar ekranda soru alanı bandın üstünde biter */
+@media (max-width: 640px), (max-height: 480px) { .mk-aciklama-acik:not(.mk-genis-alan) .mk-oyun-alani { bottom: var(--mk-bant, 140px); } }
+.mk-oyun-alani [data-dogru] { scroll-margin: 10px; }

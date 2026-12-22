@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react'
 export const KUTU = { ink: '#2a1259', baslik: '#4b1489', soft: '#7a70a6', mor: 'linear-gradient(180deg,#8348de,#6a33d0)', panel: 'linear-gradient(100deg,#e2d9fb 0%,#ede6fd 45%,#e8defc 100%)', kenar: '#d5ccf7' }
 
 /** kesilmiş görseller: scripts/art/kutu-kirp.py */
-export const KutuResmi = ({ ad, className = '', style }: { ad: 'tilki' | 'kutu' | 'kup'; className?: string; style?: CSSProperties }) => (
+export const KutuResmi = ({ ad, className = '', style }: { ad: 'tilki' | 'kutu' | 'kup' | 'kitaplar'; className?: string; style?: CSSProperties }) => (
   <img src={`/assets/art/kutu/${ad}.webp`} alt="" draggable={false} className={`pointer-events-none select-none object-contain ${className}`} style={style} />
 )
 

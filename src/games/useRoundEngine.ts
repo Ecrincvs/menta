@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useGame } from '../state/store'
 import type { Level } from '../learning/mastery'
 import { rewardsFor, starsFor } from '../learning/mastery'
 import { makeRng, type Rng } from '../learning/rng'
 import type { Grade } from '../content/types'
 import { sfx } from '../audio/sfx'
+import { yarimGecerli, type YarimTur } from './yarimTur'
 
 export type Feedback = null | 'correct' | 'wrong' | 'reveal'
 
@@ -33,6 +34,7 @@ export function useRoundEngine<Q>({
   make,
   beceri,
   onSoru,
+  devamli = false,
 }: {
   gameId: string
   skill: string
@@ -42,29 +44,64 @@ export function useRoundEngine<Q>({
   beceri?: (q: Q) => string
   /** her sorunun İLK denemesinde bir kez çağrılır */
   onSoru?: (q: Q, dogru: boolean, level: Level) => void
+  /** çıkınca kaldığı yer saklansın mı (uzun turlar) */
+  devamli?: boolean
 }) {
   const rng = useMemo(() => makeRng(), [])
-  const grade = (useGame.getState().grade ?? 1) as Grade
+  // tur boyunca sabit: sınıf ortada değişirse (ör. başka cihazdan eşitlenince) üretici yeni sınıfta soru bulamayabilir
+  const [grade] = useState(() => (useGame.getState().grade ?? 1) as Grade)
   const levelBefore = useRef<Level>(useGame.getState().skills[skill]?.level ?? 1).current
   const recordAttempt = useGame((s) => s.recordAttempt)
   const finishGame = useGame((s) => s.finishGame)
-  const startedAt = useRef(Date.now())
+  const yarimTut = useGame((s) => s.yarimTut)
+  // yarım kalan tur: ilk açılışta bir kez okunur
+  const [yarim, setYarim] = useState<YarimTur | null>(() => (devamli ? yarimGecerli(useGame.getState().yarim[gameId], grade, total) : null))
+  const startedAt = useRef(Date.now() - (yarim?.sure ?? 0) * 1000)
 
-  const [history, setHistory] = useState<Q[]>(() => [make(rng, grade, levelBefore, [])])
-  const [index, setIndex] = useState(0)
-  const [attempts, setAttempts] = useState(0)
-  const [correctFirstTry, setCorrectFirstTry] = useState(0)
-  const [hearts, setHearts] = useState(3)
+  const [history, setHistory] = useState<Q[]>(() => {
+    const h = (yarim?.sorular ?? []) as Q[]
+    return h.length > (yarim?.index ?? 0) ? h : [...h, make(rng, grade, levelBefore, h)]
+  })
+  const [index, setIndex] = useState(yarim?.index ?? 0)
+  const [attempts, setAttempts] = useState(yarim?.deneme ?? 0)
+  const [correctFirstTry, setCorrectFirstTry] = useState(yarim?.ilkDogru ?? 0)
+  const [hearts, setHearts] = useState(yarim?.kalp ?? 3)
   const [feedback, setFeedback] = useState<Feedback>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [result, setResult] = useState<GameResultSummary | null>(null)
   const busy = useRef(false)
+  const acik = useRef(true)
+  useEffect(() => {
+    acik.current = true
+    return () => void (acik.current = false)
+  }, [])
 
   const question = history[index]
   const level = (useGame((s) => s.skills[skill]?.level) ?? 1) as Level
 
+  const sakla = useCallback(
+    (sorular: Q[], i: number, ilkDogru: number, kalp: number, deneme: number) => {
+      if (!devamli) return
+      yarimTut(gameId, { sinif: grade, total, sorular, index: i, ilkDogru, kalp, deneme, sure: Math.round((Date.now() - startedAt.current) / 1000), tarih: new Date().toISOString() })
+    },
+    [devamli, gameId, grade, total, yarimTut],
+  )
+
+  /** "Baştan başla": saklanan tur silinir, ilk sorudan yeni tur */
+  const bastan = useCallback(() => {
+    yarimTut(gameId, null)
+    setYarim(null)
+    startedAt.current = Date.now()
+    setHistory([make(rng, grade, (useGame.getState().skills[skill]?.level ?? 1) as Level, [])])
+    setIndex(0)
+    setAttempts(0)
+    setCorrectFirstTry(0)
+    setHearts(3)
+  }, [gameId, grade, make, rng, skill, yarimTut])
+
   const finish = useCallback(
     (cft: number) => {
+      if (devamli) yarimTut(gameId, null)
       const stars = starsFor(cft, total)
       const first = !useGame.getState().gameResults[gameId]
       const r = rewardsFor(stars, cft, first)
@@ -80,7 +117,7 @@ export function useRoundEngine<Q>({
         levelAfter: (useGame.getState().skills[skill]?.level ?? 1) as Level,
       })
     },
-    [finishGame, gameId, levelBefore, skill, total],
+    [devamli, finishGame, gameId, levelBefore, skill, total, yarimTut],
   )
 
   const next = useCallback(
@@ -94,10 +131,13 @@ export function useRoundEngine<Q>({
         return
       }
       const lv = (useGame.getState().skills[skill]?.level ?? 1) as Level
-      setHistory((h) => [...h, make(rng, grade, lv, h)])
-      setIndex((i) => i + 1)
+      const h = [...history, make(rng, grade, lv, history)]
+      setHistory(h)
+      setIndex(index + 1)
+      // sıradaki soru da saklanır: çıkıp dönünce aynı soru gelsin (etkinlik kapandıysa yazılmaz)
+      if (acik.current) sakla(h, index + 1, cft, hearts, 0)
     },
-    [finish, grade, index, make, rng, skill, total],
+    [finish, grade, hearts, history, index, make, rng, sakla, skill, total],
   )
 
   /** Cevap ver. `explain` ikinci yanlışta gösterilecek çözüm açıklaması. */
@@ -114,20 +154,25 @@ export function useRoundEngine<Q>({
         setFeedback('correct')
         const p = PRAISE[Math.floor(Math.random() * PRAISE.length)]
         setMessage(p)
+        // kutlama sırasında çıkılsa da bu soru bitmiş sayılır
+        if (index + 1 < total) sakla(history, index + 1, cft, hearts, 0)
         sfx('correct')
         setTimeout(() => sfx('star'), 250)
         setTimeout(() => next(cft), opts.delay ?? 1700)
       } else {
         const n = attempts + 1
         setAttempts(n)
-        setHearts((h) => Math.max(0, h - 1))
+        const kalp = Math.max(0, hearts - 1)
+        setHearts(kalp)
         sfx('wrong')
         if (n >= 2) {
+          if (index + 1 < total) sakla(history, index + 1, correctFirstTry, kalp, 0) // cevap gösterildi: devam ederken sıradaki soru gelir
           busy.current = true
           setFeedback('reveal')
           const m = opts.explain ?? 'Doğru cevaba birlikte bakalım.'
           setMessage(m) // yalnızca yazı: açıklamalar seslendirilmez (bkz. src/audio/speech.ts)
         } else {
+          sakla(history, index, correctFirstTry, kalp, n)
           setFeedback('wrong')
           const e = opts.hint ?? ENCOURAGE[Math.floor(Math.random() * ENCOURAGE.length)]
           setMessage(e)
@@ -135,7 +180,7 @@ export function useRoundEngine<Q>({
         }
       }
     },
-    [attempts, beceri, correctFirstTry, next, onSoru, question, recordAttempt, result, skill],
+    [attempts, beceri, correctFirstTry, hearts, history, index, next, onSoru, question, recordAttempt, result, sakla, skill, total],
   )
 
   /** Açıklama gösterildikten sonra çocuk "Devam" der */
@@ -154,5 +199,7 @@ export function useRoundEngine<Q>({
     grade,
     answer,
     continueAfterReveal,
+    /** yarım kalan tur varsa: kaldığı yer; giriş penceresi iki seçenek gösterir */
+    yarim: yarim ? { soru: yarim.index + 1, bastan } : null,
   }
 }

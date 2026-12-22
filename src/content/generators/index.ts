@@ -16,6 +16,9 @@ import {
 } from './diger'
 import { EK_BAGLANTI, OYUN_YEDEK, ekli, oyunCesitle } from '../bankalar'
 import { oyunTuru } from '../oyunTuru'
+import { GAMES } from '../games'
+import { EK15 } from '../ek15'
+import { UZUN_TUR, uzunTur } from '../ek15/tur'
 
 /** Etkinlik kimliği → soru üreticisi (elma-toplama kendi bileşenini kullanır) */
 export const GENERATORS: Record<string, Gen> = {
@@ -150,3 +153,6 @@ const MAT_OYUN: Record<string, string[]> = {
   'matematik3-5': ['geometri'],
 }
 for (const [k, ids] of Object.entries(MAT_OYUN)) OYUN_YEDEK[k] = ids.map((id) => GENERATORS[id]).filter(Boolean)
+
+// 2. sınıf 15 soruluk tur: turda tekrar yok + etkinliğe yazılmış ek sorular (diğer sınıflarda üretici aynen çalışır)
+for (const g of GAMES) if (g.grades.some((s) => UZUN_TUR.includes(s)) && GENERATORS[g.id]) GENERATORS[g.id] = uzunTur(GENERATORS[g.id], EK15[g.id])

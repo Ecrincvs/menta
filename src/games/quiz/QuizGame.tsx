@@ -5,7 +5,7 @@
  */
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GameShell } from '../GameShell'
+import { GameShell, type OyunTemasi } from '../GameShell'
 import { useRoundEngine } from '../useRoundEngine'
 import { gameById, introFor } from '../../content/games'
 import { GENERATORS } from '../../content/generators'
@@ -33,6 +33,7 @@ import { LETTER_ORDER } from '../../content/letters'
 import type { Grade } from '../../content/types'
 import type { Feedback } from '../useRoundEngine'
 import type { Level } from '../../learning/mastery'
+import { turSayisi, UZUN_TUR } from '../../content/ek15/tur'
 
 type Answer = (correct: boolean, opts?: { explain?: string; hint?: string; delay?: number }) => void
 
@@ -44,12 +45,12 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
     sonMetin = ''
     return 0
   })
-  const grade = (useGame.getState().grade ?? meta.grades[0]) as Grade
+  const [grade] = useState(() => (useGame.getState().grade ?? meta.grades[0]) as Grade) // tur boyunca sabit
   const needsReview = useGame((s) => s.skills[meta.skill]?.needsReview ?? false)
   const make = useCallback((rng: Parameters<typeof gen>[0], g: Grade, l: Parameters<typeof gen>[2], h: Question[]) => gen(rng, g, l, h), [gen])
   // ilk denemede yanlış yapılan soru Soru Kutusu'na düşer
   const onSoru = useCallback((q: Question, dogru: boolean, level: Level) => { if (!dogru) useGame.getState().kutuyaAt({ gameId, grade, level, q }) }, [gameId, grade])
-  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: meta.total ?? 6, make, onSoru })
+  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: turSayisi(gameId, gen, grade, meta.total ?? 6), make, onSoru, devamli: UZUN_TUR.includes(grade) })
   const q = eng.question
 
   // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun)
@@ -67,6 +68,8 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
     <GameShell
       meta={meta}
       backdrop={meta.backdrop}
+      tema={oyunTemasi(q)}
+      genisAlan={!!oyunTemasi(q) || (q.type === 'choice' && q.layout === 'zipla')}
       host={meta.host}
       index={eng.index}
       total={eng.total}
@@ -76,6 +79,7 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
       result={eng.result}
       onContinueReveal={eng.continueAfterReveal}
       onReplay={onReplay}
+      yarim={eng.yarim}
       intro={
         meta.lesson
           ? { text: meta.lesson.text, demo: <LessonView lesson={meta.lesson} />, title: 'Öğrenelim' }
@@ -87,11 +91,17 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
           : null
       }
     >
-      <div key={eng.index} className="absolute inset-x-0 bottom-[56px] top-[86px] z-10 overflow-y-auto overflow-x-hidden pb-2 sm:top-[96px]">
+      <div key={eng.index} className="mk-oyun-alani absolute inset-x-0 bottom-[56px] top-[86px] z-10 overflow-y-auto overflow-x-hidden pb-2 sm:top-[96px]">
         <SoruGorunumu q={q} feedback={eng.feedback} answer={eng.answer} />
       </div>
     </GameShell>
   )
+}
+
+/** ada sonu oyununun masal görünümü (diğer sorularda yok) */
+function oyunTemasi(q: Question): OyunTemasi | undefined {
+  if (q.type !== 'choice') return undefined
+  return q.layout === 'solucan' ? 'orman' : q.layout === 'labirent' || q.layout === 'firlat' || q.layout === 'kanat' || q.layout === 'kosu' ? q.layout : undefined
 }
 
 /** sorunun türüne göre ekranı (oyunlar ve Soru Kutusu testi ortak kullanır) */
@@ -266,6 +276,7 @@ function OptionTile({ o, wide, big: bigProp, state, shake, delay, onClick }: { o
   const big = !wide && !!bigProp
   return (
     <motion.button
+      data-dogru={state === 'glow' || undefined}
       aria-label={o.label ?? 'Seçenek'}
       initial={{ y: 40, opacity: 0, scale: 0.9 }}
       animate={shake ? { x: [0, -12, 12, -8, 8, 0], y: 0, opacity: 1, scale: 1 } : { y: 0, opacity: 1, x: 0, scale: state === 'win' || state === 'glow' ? 1.06 : 1 }}

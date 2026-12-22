@@ -58,3 +58,14 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## Soru Kutusu görselleri (`public/assets/art/kutu/`)
 - `tilki.webp`, `kutu.webp`, `kup.webp`: proje sahibinin sağladığı Soru Kutusu tasarımından (`docs/reference/soru-kutusu-referans.png`, 2026-12-22) `scripts/art/kutu-kirp.py` ile kesildi.
+- `kitaplar.webp`: aynı betikle, proje sahibinin sağladığı ebeveyn paneli tasarımından (`docs/reference/ebeveyn-paneli-referans.png`, 2026-12-22) kesildi.
+
+## Zıpla Geç sahnesi (`public/assets/art/zipla/`)
+- `manzara.webp`, `kopru.webp`: proje sahibinin sağladığı oyun tasarımından (`docs/reference/zipla-referans.png`, 2026-12-22) `scripts/art/zipla-kirp.py` ile hazırlandı.
+
+## Solucan oyunu görselleri (`public/assets/art/yilan/`)
+- Bütün dosyalar: proje sahibinin Google Gemini ile ürettirip sağladığı oyun tasarımından (`docs/reference/yilan-referans.jpeg`, 2026-12-22) `scripts/art/yilan-kirp.py` ile kesildi.
+- `orman.webp`, `orman-dik.webp`: proje sahibinin Google Gemini ile ürettirip sağladığı arka plan (`docs/reference/yilan-arka-plan.jpeg`, 2026-12-22).
+
+## Labirent, Fırlat, Kanat Çırp ve Kaşif Koşusu görselleri (`public/assets/art/oyun/`)
+- Hepsi proje sahibinin sağladığı dört oyun tasarımından (`docs/reference/{labirent,firlat,kanat,kosu}-referans.jpeg`, 2026-12-22) `scripts/art/oyunlar-kirp.py` ile kesildi. Koşu sahnesinin ağaç tepeleri ve ufku `docs/reference/yilan-arka-plan.jpeg` görselinden (proje sahibi) alındı.

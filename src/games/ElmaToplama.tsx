@@ -12,6 +12,7 @@ import { appleQuestion, type AppleQuestion } from '../learning/questions'
 import type { Grade } from '../content/types'
 import { elmaSorusu } from '../kutu/benzer'
 import type { Level } from '../learning/mastery'
+import { TUR_SORU, UZUN_TUR } from '../content/ek15/tur'
 import { Obj } from '../components/ui/Obj'
 import { SpeechBubble } from '../components/ui/SpeechBubble'
 import { StarBurst } from '../components/fx/Confetti'
@@ -40,14 +41,20 @@ function pileSlots(n: number) {
 export default function ElmaToplama({ onReplay }: { onReplay: () => void }) {
   const needsReview = useGame((s) => s.skills[META.skill]?.needsReview ?? false)
   const make = useCallback(
-    (rng: Parameters<typeof appleQuestion>[0], grade: Parameters<typeof appleQuestion>[1], level: Parameters<typeof appleQuestion>[2]) => appleQuestion(rng, grade, level),
+    (rng: Parameters<typeof appleQuestion>[0], grade: Parameters<typeof appleQuestion>[1], level: Parameters<typeof appleQuestion>[2], gecmis: AppleQuestion[]) => {
+      let q = appleQuestion(rng, grade, level)
+      // 2. sınıfın uzun turunda aynı işlem iki kez gelmesin
+      for (let i = 0; UZUN_TUR.includes(grade) && i < 40 && gecmis.some((e) => e.a === q.a && e.b === q.b && e.op === q.op); i++) q = appleQuestion(rng, grade, level)
+      return q
+    },
     [],
   )
   const onSoru = useCallback((q: AppleQuestion, dogru: boolean, level: Level) => {
     const st = useGame.getState()
     if (!dogru) st.kutuyaAt({ gameId: META.id, grade: (st.grade ?? 1) as Grade, level, q: elmaSorusu(q) })
   }, [])
-  const eng = useRoundEngine<AppleQuestion>({ gameId: META.id, skill: META.skill, total: 6, make, onSoru })
+  const [uzun] = useState(() => UZUN_TUR.includes((useGame.getState().grade ?? 1) as Grade))
+  const eng = useRoundEngine<AppleQuestion>({ gameId: META.id, skill: META.skill, total: uzun ? TUR_SORU : 6, make, onSoru, devamli: uzun })
   const q = eng.question
   const [moved, setMoved] = useState(0)
   const [counting, setCounting] = useState(false)
@@ -132,6 +139,7 @@ export default function ElmaToplama({ onReplay }: { onReplay: () => void }) {
       result={eng.result}
       onContinueReveal={eng.continueAfterReveal}
       onReplay={onReplay}
+      yarim={eng.yarim}
       intro={{ text: 'Elmaları tutup sepete sürükle ya da elmaya dokun. Sonra kaç elma olduğunu bul!', demo: <IntroDemo /> }}
       reteach={needsReview ? { text: 'Büyük sayıdan başlayıp ileri sayalım: beş... altı, yedi, sekiz! Beş artı üç, sekiz eder.', demo: <ReteachDemo /> } : null}
     >

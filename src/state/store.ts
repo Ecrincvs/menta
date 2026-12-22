@@ -1,3 +1,4 @@
+import { yarimYaz, type YarimTur } from '../games/yarimTur'
 import { create } from 'zustand'
 import { yerelOturumGecerli } from '../bulut/yerelHesap'
 import { bulutVar } from '../bulut/ayar'
@@ -89,6 +90,8 @@ interface PersistedState {
   /** Soru Kutusu: ilk denemede yanlış yapılan sorular (en çok 60) ve kutudan öğrenilip çıkan soru sayısı */
   soruKutusu: KutuKaydi[]
   kutuOgrenilen: number
+  /** yarım kalan etkinlikler: etkinlik kimliği → kaldığı yer (en çok 12) */
+  yarim: Record<string, YarimTur>
   treasures: { day: string; found: string[] }
   settings: Settings
   /** 1. sınıf ilk okuma yazma: öğrenilen son harfin sırası (src/content/letters.ts) */
@@ -157,6 +160,8 @@ interface State extends PersistedState {
   kutuyaAt: (k: Pick<KutuKaydi, 'gameId' | 'grade' | 'level' | 'q'>) => void
   /** kutudaki soru çözüldü; öğrenilip kutudan çıktıysa true */
   kutuCevap: (id: string, dogru: boolean) => boolean
+  /** yarım kalan etkinliği saklar; null: siler */
+  yarimTut: (gameId: string, y: YarimTur | null) => void
   finishGame: (r: { gameId: string; stars: number; accuracy: number; seconds: number; coins: number; xp: number }) => void
   findTreasure: (id: string, coins: number) => boolean
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
@@ -218,6 +223,7 @@ const initial: PersistedState = {
   sessions: [],
   soruKutusu: [],
   kutuOgrenilen: 0,
+  yarim: {},
   treasures: { day: today(), found: [] },
   letterIdx: 11,
   owned: [],
@@ -302,6 +308,7 @@ export const useGame = create<State>()(
         set((st) => ({ soruKutusu: kutu, kutuOgrenilen: st.kutuOgrenilen + (ogrenildi ? 1 : 0) }))
         return ogrenildi
       },
+      yarimTut: (id, y) => set((st) => (y || st.yarim[id] ? { yarim: yarimYaz(st.yarim, id, y) } : {})),
       finishGame: ({ gameId, stars, accuracy, seconds, coins, xp }) => {
         set((st) => {
           const prev = st.gameResults[gameId]
