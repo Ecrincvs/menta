@@ -1,3 +1,4 @@
+import { YolZemin } from '../screens/yolTasarim'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Backdrop, type BackdropKind } from '../components/Backdrop'
@@ -132,7 +133,7 @@ export function GameShell({
 
   return (
     <div className={`absolute inset-0 ${tema === 'orman' ? 'mk-orman' : tema ? `mk-masal mk-masal-${tema}` : ''} ${genisAlan && phase === 'play' ? 'mk-genis-alan' : ''} ${feedback === 'reveal' ? 'mk-aciklama-acik' : ''}`}>
-      {tema ? <div className={`${tema === 'orman' ? 'mk-orman-zemin' : 'mk-masal-zemin'} absolute inset-0`} /> : zemin ?? <Backdrop kind={backdrop} />}
+      {tema ? <div className={`${tema === 'orman' ? 'mk-orman-zemin' : 'mk-masal-zemin'} absolute inset-0`} /> : zemin ?? (backdrop === 'orchard' ? <Backdrop kind={backdrop} canli /> : <YolZemin />)}
 
       <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-4">
         <BackButton onClick={back} label="Oyundan çık" />

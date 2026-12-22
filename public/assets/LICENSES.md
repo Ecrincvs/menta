@@ -69,3 +69,6 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## Labirent, Fırlat, Kanat Çırp ve Kaşif Koşusu görselleri (`public/assets/art/oyun/`)
 - Hepsi proje sahibinin sağladığı dört oyun tasarımından (`docs/reference/{labirent,firlat,kanat,kosu}-referans.jpeg`, 2026-12-22) `scripts/art/oyunlar-kirp.py` ile kesildi. Koşu sahnesinin ağaç tepeleri ve ufku `docs/reference/yilan-arka-plan.jpeg` görselinden (proje sahibi) alındı.
+
+## Ders yolu ve etkinlik zemini (`public/assets/art/yol/`)
+- `zemin.webp`, `zemin-dik.webp`: proje sahibinin Google Gemini ile ürettirip sağladığı arka plan (`docs/reference/yol-zemin.jpeg`, 2026-12-22); küçültüldü, dik ekran için kırpıldı.

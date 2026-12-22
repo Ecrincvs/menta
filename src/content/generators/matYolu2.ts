@@ -727,7 +727,7 @@ export const MAT2_ADALAR: Alan[] = [
       { kind: 'kutle', title: 'Kilogram ve Gram', icon: 'scale', total: T, meb: 'MAT.2.1.10', gen: rot(srt('g ile mi, kg ile mi ölçülür?', 'Hafif nesneler gram, ağır nesneler kilogramla ölçülür.', [{ id: 'g', label: 'g', img: 'strawberry', color: '#22c55e' }, { id: 'kg', label: 'kg', img: 'watermelon', color: '#ef4444' }], KUTLE_SORT), ch(KUTLE_Q)), ders: 'Kütle birimi kilogramdır (kg). 1 kg’dan hafif nesneler için gram (g) kullanırız.', visual: img('scale') },
       { kind: 'olcu-tahmin', title: 'Ölçmede Tahmin', icon: 'ruler', total: T, meb: 'MAT.2.1.11', gen: ch(OLCU_Q), ders: 'Bildiğimiz bir nesneyle karşılaştırarak tahmin ederiz: ataş yaklaşık 5 cm, cetvel 30 cm.', visual: img('ruler') },
       { kind: 'oyun-pazar', title: 'Robo’nun Pazar Günü', icon: 'store', total: OYUN, meb: 'MAT.2.1.8', oyun: true, gen: karma(paraTopla, paraOde, saat2, ch(OLCU_Q), kesir), ders: 'Pazarda alışveriş yap, saate yetiş, doğru birimi seç!', visual: img('store') },
-      { kind: 'oyun-sofra', title: 'Lahmacun Sofrası', icon: 'pizza', total: 4, meb: 'MAT.2.1.7', oyun: true, gen: rot(kesir, mem('Zaman kartlarını eşleştir!', 'Zaman birimleri.', ZAMAN_P), mt('Eşit değerleri eşleştir.', 'Paralar.', PARA_P)), ders: 'Dilimleri doğru tabaklara dağıt!', visual: img('pizza') },
+      { kind: 'oyun-sofra', title: 'Bütün, Yarım, Çeyrek', icon: 'pizza', total: 4, meb: 'MAT.2.1.7', oyun: true, gen: rot(kesir, mem('Zaman kartlarını eşleştir!', 'Zaman birimleri.', ZAMAN_P), mt('Eşit değerleri eşleştir.', 'Paralar.', PARA_P)), ders: 'Bütünü iki eş parçaya bölersen yarım, dört eş parçaya bölersen çeyrek olur.', visual: img('pizza') },
     ],
   },
   {

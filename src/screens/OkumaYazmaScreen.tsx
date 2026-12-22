@@ -4,7 +4,7 @@
  */
 import { HarfYolu } from '../components/HarfYolu'
 import { motion } from 'framer-motion'
-import { Backdrop } from '../components/Backdrop'
+import { KAYAN, Yildizlar, YolZemin, ton } from './yolTasarim'
 import { Hud } from '../components/Hud'
 import { BackButton, WoodSign } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
@@ -42,7 +42,7 @@ export function OkumaYazmaScreen() {
 
   return (
     <div className="absolute inset-0">
-      <Backdrop kind="meadow" />
+      <YolZemin />
       <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
         <BackButton onClick={back} />
         <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
@@ -54,7 +54,7 @@ export function OkumaYazmaScreen() {
       </header>
 
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]" style={KAYAN}>
         <div className="mx-auto flex max-w-[980px] flex-col gap-5 pt-2">
           {/* hangi harfe kadar öğrendin? (okulda işlenen son harfi seçince önceki duraklar açılır) */}
           <HarfYolu />
@@ -64,14 +64,14 @@ export function OkumaYazmaScreen() {
           {GROUPS.map((g, gi) => {
             const letters = g.letters.split(' ')
             return (
-              <section key={g.title} className="relative rounded-[28px] bg-white/55 p-3 pb-5 shadow-lg backdrop-blur-[2px]">
+              <section key={g.title} className="relative rounded-[30px] p-[clamp(12px,1.6vw,22px)] pb-6" style={{ background: `linear-gradient(165deg,rgba(255,255,255,0.97),${ton(g.color, 14)})`, border: `2.5px solid ${ton(g.color, 45)}`, boxShadow: `inset 0 2px 0 #fff, 0 6px 0 ${ton(g.color, 45)}, 0 18px 30px rgba(70,50,140,0.16)` }}>
                 <h2 className="mb-3 inline-flex items-center gap-2 rounded-full px-4 py-1 text-white shadow" style={{ background: g.color }}>
                   <span className="mk-display text-[18px]">{g.title}</span>
                   <span className="mk-display text-[16px] opacity-90">{g.letters}</span>
                 </h2>
                 {/* kıvrımlı yol */}
                 <svg className="pointer-events-none absolute inset-x-6 top-[78px] h-[110px] w-[calc(100%-48px)]" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden>
-                  <path d="M10 55 C 90 5, 160 105, 250 55 S 410 5, 500 55 S 580 95, 595 55" stroke={g.color} strokeOpacity="0.45" strokeWidth="10" strokeDasharray="4 18" strokeLinecap="round" fill="none" />
+                  <path d="M10 55 C 90 5, 160 105, 250 55 S 410 5, 500 55 S 580 95, 595 55" stroke={ton(g.color, 38)} strokeWidth="14" strokeLinecap="round" fill="none" />
                 </svg>
                 <div className="relative flex flex-wrap justify-around gap-y-4">
                   {letters.map((l, k) => {
@@ -94,20 +94,15 @@ export function OkumaYazmaScreen() {
                         whileTap={!locked ? { scale: 0.92 } : {}}
                         className="relative flex flex-col items-center"
                       >
-                        {isNext && (
-                          <motion.div className="absolute -top-12 z-10" animate={{ y: [0, -8, 0] }} transition={{ duration: 1.2, repeat: Infinity }}>
-                            <Obj name="fox" size={44} />
-                          </motion.div>
-                        )}
                         <motion.span
                           className="mk-display relative grid h-[clamp(70px,9vw,92px)] w-[clamp(70px,9vw,92px)] place-items-center rounded-full leading-none"
                           animate={isNext ? { boxShadow: [`0 0 0 0 ${g.color}66`, `0 0 0 14px ${g.color}00`] } : {}}
                           transition={{ duration: 1.4, repeat: Infinity }}
                           style={{
-                            background: locked ? 'linear-gradient(180deg,#efeaf6,#e2dcee)' : `radial-gradient(circle at 35% 28%, #ffffffaa 0%, ${g.color} 45%, ${g.dark} 100%)`,
-                            border: `5px solid ${locked ? '#d9d4e4' : '#fff'}`,
-                            boxShadow: locked ? '0 5px 0 #b9a985' : `0 12px 18px rgba(90,80,120,0.14)`,
-                            color: locked ? '#a3967a' : '#fff',
+                            background: locked ? 'linear-gradient(180deg,#faf7ff,#e4dbfa)' : `radial-gradient(circle at 35% 28%, #ffffffaa 0%, ${g.color} 45%, ${g.dark} 100%)`,
+                            border: `5px solid ${locked ? '#d3c5f2' : '#fff'}`,
+                            boxShadow: locked ? '0 5px 0 #c3b3ea' : `inset 0 -8px 12px ${g.dark}88, 0 7px 0 ${g.dark}, 0 16px 18px rgba(50,30,110,0.28)`,
+                            color: locked ? '#9080bf' : '#fff',
                             textShadow: locked ? 'none' : '0 2px 0 rgba(0,0,0,0.25)',
                           }}
                         >
@@ -125,17 +120,11 @@ export function OkumaYazmaScreen() {
                           )}
                         </motion.span>
                         {!locked && (
-                          <span className="mt-1 rounded-full bg-white/90 px-2 text-[12px] font-black text-[var(--mk-ink-soft)] shadow-sm" aria-label={`${doneN} / ${acts.length} etkinlik`}>
+                          <span className="mt-3 rounded-full bg-white px-2.5 text-[12px] font-black text-[var(--mk-ink-soft)] shadow-sm" aria-label={`${doneN} / ${acts.length} etkinlik`}>
                             {doneN}/{acts.length}
                           </span>
                         )}
-                        <span className="mt-0.5 flex gap-0.5" aria-label={`${best} yıldız`}>
-                          {[1, 2, 3].map((s) => (
-                            <svg key={s} viewBox="0 0 24 24" width="16" height="16" aria-hidden>
-                              <path d="M12 1.5 L14.9 8.6 L22.5 9.2 L16.7 14.1 L18.5 21.6 L12 17.6 L5.5 21.6 L7.3 14.1 L1.5 9.2 L9.1 8.6 Z" fill={s <= best ? '#ffd23f' : '#e4def0'} stroke={s <= best ? '#e8a40c' : '#d3cbe6'} strokeWidth="1.5" />
-                            </svg>
-                          ))}
-                        </span>
+                        <span className="mt-1.5"><Yildizlar n={best} size={16} /></span>
                       </motion.button>
                     )
                   })}

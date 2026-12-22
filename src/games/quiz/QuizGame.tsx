@@ -244,7 +244,7 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
       </div>
       <div className={`flex w-full flex-1 items-center justify-center gap-6 ${q.visual ? 'flex-col gap-[clamp(16px,3vh,40px)] md:landscape:flex-row' : 'flex-col'}`}>
         {q.visual && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] bg-white/55 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-[2px] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.7] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] border-[3px] border-[#d5c7f7] bg-[linear-gradient(175deg,rgba(255,255,255,0.96),rgba(241,234,255,0.94))] p-4 shadow-[inset_0_2px_0_#fff,0_6px_0_#c3b1f0,0_18px_28px_rgba(50,30,110,0.20)] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.7] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
             <VisualView v={q.visual} />
             {feedback === 'correct' && <StarBurst />}
           </motion.div>
@@ -264,11 +264,11 @@ function tileStyle(state: TileState) {
   const win = state === 'win'
   const glow = state === 'glow'
   return {
-    background: state === 'wrong' ? '#ebe7f1' : win ? '#4fbf3a' : '#ffffff',
-    border: `3px solid ${win ? '#3a8f1d' : glow ? '#5b3fd6' : '#ffffff'}`,
-    boxShadow: `0 10px 24px rgba(90,80,120,0.14)${glow ? ', 0 0 0 5px rgba(91,63,214,0.28)' : ''}`,
+    background: state === 'wrong' ? '#ece7f7' : win ? 'linear-gradient(180deg,#6fd34d,#46ab2a)' : 'linear-gradient(175deg,#fff 30%,#f1eaff)',
+    border: `3px solid ${win ? '#3a8f1d' : glow ? '#5b3fd6' : '#d5c7f7'}`,
+    boxShadow: state === 'wrong' ? 'none' : `inset 0 2px 0 rgba(255,255,255,0.9), 0 6px 0 ${win ? '#2f7a16' : glow ? '#4f22a8' : '#c3b1f0'}, 0 16px 24px rgba(50,30,110,0.20)${glow ? ', 0 0 0 6px rgba(91,63,214,0.30)' : ''}`,
     color: win ? '#fff' : '#1b2559',
-    opacity: state === 'wrong' ? 0.55 : 1,
+    opacity: state === 'wrong' ? 0.72 : 1,
   }
 }
 
@@ -709,7 +709,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
               onClick={() => selected !== null && drop(selected, b.id)}
               whileHover={selected !== null ? { scale: 1.04 } : {}}
               className="relative flex min-h-[clamp(150px,24vh,220px)] flex-1 flex-col items-center rounded-[26px] border-4 p-2 pt-10 [@media(max-height:560px)]:min-h-[92px] [@media(max-height:560px)]:pt-7"
-              style={{ borderColor: b.color, background: `linear-gradient(180deg, ${b.color}22, ${b.color}55)`, boxShadow: selected !== null ? `0 0 0 5px ${b.color}66` : '0 8px 20px rgba(0,0,0,0.12)', cursor: selected !== null ? 'pointer' : 'default' }}
+              style={{ borderColor: b.color, background: `linear-gradient(180deg, color-mix(in oklab, ${b.color} 8%, white), color-mix(in oklab, ${b.color} 30%, white))`, boxShadow: `inset 0 6px 12px color-mix(in oklab, ${b.color} 22%, transparent), 0 6px 0 color-mix(in oklab, ${b.color} 72%, black), 0 16px 24px rgba(50,30,110,0.22)${selected !== null ? `, 0 0 0 6px ${b.color}66` : ''}`, cursor: selected !== null ? 'pointer' : 'default' }}
             >
               <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ background: b.color }}>
                 {b.img && <Obj name={b.img} size={30} shadow={false} />}
