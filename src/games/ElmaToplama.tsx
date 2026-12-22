@@ -9,6 +9,9 @@ import { GameShell } from './GameShell'
 import { useRoundEngine } from './useRoundEngine'
 import { gameById } from '../content/games'
 import { appleQuestion, type AppleQuestion } from '../learning/questions'
+import type { Grade } from '../content/types'
+import { elmaSorusu } from '../kutu/benzer'
+import type { Level } from '../learning/mastery'
 import { Obj } from '../components/ui/Obj'
 import { SpeechBubble } from '../components/ui/SpeechBubble'
 import { StarBurst } from '../components/fx/Confetti'
@@ -40,7 +43,11 @@ export default function ElmaToplama({ onReplay }: { onReplay: () => void }) {
     (rng: Parameters<typeof appleQuestion>[0], grade: Parameters<typeof appleQuestion>[1], level: Parameters<typeof appleQuestion>[2]) => appleQuestion(rng, grade, level),
     [],
   )
-  const eng = useRoundEngine<AppleQuestion>({ gameId: META.id, skill: META.skill, total: 6, make })
+  const onSoru = useCallback((q: AppleQuestion, dogru: boolean, level: Level) => {
+    const st = useGame.getState()
+    if (!dogru) st.kutuyaAt({ gameId: META.id, grade: (st.grade ?? 1) as Grade, level, q: elmaSorusu(q) })
+  }, [])
+  const eng = useRoundEngine<AppleQuestion>({ gameId: META.id, skill: META.skill, total: 6, make, onSoru })
   const q = eng.question
   const [moved, setMoved] = useState(0)
   const [counting, setCounting] = useState(false)

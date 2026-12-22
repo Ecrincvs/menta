@@ -52,6 +52,7 @@ export function GameShell({
   onReplay,
   children,
   mascotPose,
+  zemin,
   host,
 }: {
   host?: Host
@@ -59,6 +60,8 @@ export function GameShell({
   backdrop: BackdropKind
   intro: { text: string; demo: ReactNode; title?: string }
   reteach?: { text: string; demo: ReactNode } | null
+  /** boyanmış arka plan yerine özel zemin */
+  zemin?: ReactNode
   index: number
   total: number
   hearts: number
@@ -77,7 +80,7 @@ export function GameShell({
 
   return (
     <div className="absolute inset-0">
-      <Backdrop kind={backdrop} />
+      {zemin ?? <Backdrop kind={backdrop} />}
 
       <header className="absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 sm:p-4">
         <BackButton onClick={back} label="Oyundan çık" />
@@ -138,9 +141,9 @@ export function GameShell({
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className="mk-card relative flex w-[min(820px,96vw)] flex-col items-center gap-4 p-5 pt-10 sm:flex-row sm:items-end sm:p-7 [@media(max-height:560px)]:gap-2 [@media(max-height:560px)]:p-3 [@media(max-height:560px)]:pt-8"
+              className="mk-card relative flex w-[min(820px,100%)] flex-col items-center gap-4 p-5 pt-10 sm:flex-row sm:items-end sm:p-7 [@media(max-height:560px)]:gap-2 [@media(max-height:560px)]:p-3 [@media(max-height:560px)]:pt-8"
             >
-              <div className="absolute -top-7 left-1/2 max-w-[94vw] -translate-x-1/2">
+              <div className="absolute -top-7 left-1/2 w-max max-w-full -translate-x-1/2">
                 <div className="mk-wood flex items-center gap-2 rounded-2xl px-3 py-1 sm:px-5">
                   <Obj name={phase === 'reteach' ? 'bulb' : meta.icon} size={38} />
                   <span className="mk-title min-w-0 truncate text-[clamp(16px,4.4vw,26px)]">{phase === 'reteach' ? 'Hatırlayalım!' : intro.title ? `${intro.title}: ${meta.title}` : meta.title}</span>

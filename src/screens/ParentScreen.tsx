@@ -87,6 +87,18 @@ export function ParentScreen() {
           ))}
         </Bolum>
 
+        <Bolum baslik="Soru Kutusu" ikon="package" ozet={`${st.soruKutusu.length} soru bekliyor · ${st.kutuOgrenilen} soru öğrenildi`}>
+          <p className="mb-2 font-bold text-[var(--mk-ink-soft)]">Yanlış yapılan sorular burada birikir. Benzerleri iki kez doğru çözülünce soru kutudan çıkar.</p>
+          <ul className="flex flex-col gap-2">
+            {[...st.soruKutusu].sort((a, b) => b.yanlis - a.yanlis).slice(0, 8).map((k) => (
+              <li key={k.id} className="flex items-center gap-3 rounded-xl bg-[#f3effd] p-3 font-bold">
+                <span className="min-w-0 flex-1"><b>{gameById(k.gameId)?.title}</b>: {k.q.prompt}</span>
+                <span className="shrink-0 text-[13px] text-[var(--mk-ink-soft)]">{k.yanlis} yanlış</span>
+              </li>
+            ))}
+          </ul>
+        </Bolum>
+
         <Bolum baslik="Zorlanılan konular ve öneriler" ikon="bulb" ozet={struggling.length ? `${struggling.length} konu` : 'Sorun yok'}>
           {struggling.length === 0 ? (
             <p className="font-bold text-[var(--mk-green-dark)]">Şu an belirgin bir zorlanma görünmüyor. Harika gidiyor!</p>

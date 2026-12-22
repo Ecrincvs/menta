@@ -55,3 +55,6 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## E-posta görselleri (`public/assets/eposta/`)
 - `findik-zarf.jpg`, `cayir.jpg` — proje sahibinin Google Gemini ile ürettiği doğrulama e-postası tasarımından (2026-12-20) kesildi; projeye ait özgün maskot Fındık. Kayıt ve şifre yenileme e-posta şablonlarında kullanılır (`docs/eposta/`).
+
+## Soru Kutusu görselleri (`public/assets/art/kutu/`)
+- `tilki.webp`, `kutu.webp`, `kup.webp`: proje sahibinin sağladığı Soru Kutusu tasarımından (`docs/reference/soru-kutusu-referans.png`, 2026-12-22) `scripts/art/kutu-kirp.py` ile kesildi.

@@ -6,7 +6,7 @@ import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
  */
 export const VERI_SORUMLUSU = 'Ecrin Çavuş'
 export const ILETISIM = 'dersmenta@gmail.com'
-export const GIZLILIK_TARIHI = '10 Aralık 2026'
+export const GIZLILIK_TARIHI = '22 Aralık 2026'
 
 const B = ({ children }: { children: React.ReactNode }) => <h3 className="mk-display mt-3 text-[17px] text-[#1b2559]">{children}</h3>
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-[14px] font-semibold leading-relaxed text-[#3b4468]">{children}</p>
@@ -34,7 +34,7 @@ export function GizlilikMetni() {
       <L>
         <li><b>Hesap için:</b> e-posta adresi ve şifre (şifre okunamaz biçimde saklanır) ve seçilen rol (öğrenci ya da öğretmen).</li>
         <li><b>Çocuk için:</b> takma ad, seçtiği avatar ve sınıfı.</li>
-        <li><b>Öğrenme kaydı:</b> oynanan etkinlikler, yıldızlar, çiçekler, rozetler ve hangi konularda zorlandığı.</li>
+        <li><b>Öğrenme kaydı:</b> oynanan etkinlikler, yıldızlar, çiçekler, rozetler, hangi konularda zorlandığı ve yanlış yaptığı sorular (Soru Kutusu).</li>
         {MENTABOOKS_ACIK && <li><b>Mağaza açan öğretmen için:</b> mağaza adı, biyografi, uzmanlık alanı, profil fotoğrafı, sosyal medya bağlantıları, yüklediği kitap bilgileri ve abonelik durumu. Bu bilgiler mağaza sayfasında herkese görünür (abonelik durumu hariç).</li>}
       </L>
       <P>Ad-soyad, doğum tarihi, adres, telefon, fotoğraf, konum ve rehber gibi bilgileri <b>almıyoruz</b>. Mikrofon ve kamera kullanılmaz.</P>

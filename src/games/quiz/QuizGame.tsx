@@ -32,6 +32,7 @@ import { makeRng, shuffle } from '../../learning/rng'
 import { LETTER_ORDER } from '../../content/letters'
 import type { Grade } from '../../content/types'
 import type { Feedback } from '../useRoundEngine'
+import type { Level } from '../../learning/mastery'
 
 type Answer = (correct: boolean, opts?: { explain?: string; hint?: string; delay?: number }) => void
 
@@ -46,7 +47,9 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
   const grade = (useGame.getState().grade ?? meta.grades[0]) as Grade
   const needsReview = useGame((s) => s.skills[meta.skill]?.needsReview ?? false)
   const make = useCallback((rng: Parameters<typeof gen>[0], g: Grade, l: Parameters<typeof gen>[2], h: Question[]) => gen(rng, g, l, h), [gen])
-  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: meta.total ?? 6, make })
+  // ilk denemede yanlış yapılan soru Soru Kutusu'na düşer
+  const onSoru = useCallback((q: Question, dogru: boolean, level: Level) => { if (!dogru) useGame.getState().kutuyaAt({ gameId, grade, level, q }) }, [gameId, grade])
+  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: meta.total ?? 6, make, onSoru })
   const q = eng.question
 
   // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun)
@@ -85,18 +88,27 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
       }
     >
       <div key={eng.index} className="absolute inset-x-0 bottom-[56px] top-[86px] z-10 overflow-y-auto overflow-x-hidden pb-2 sm:top-[96px]">
-        {q.type === 'choice' && <ChoiceView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'order' && <OrderView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'sort' && <SortView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'match' && <MatchView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'input' && <InputView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'memory' && <MemoryView q={q} answer={eng.answer} />}
-        {q.type === 'trace' && <TraceView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'pop' && <PopView q={q} answer={eng.answer} />}
-        {q.type === 'search' && <SearchView q={q} answer={eng.answer} />}
-        {q.type === 'model' && <ModelView q={q} answer={eng.answer} />}
+        <SoruGorunumu q={q} feedback={eng.feedback} answer={eng.answer} />
       </div>
     </GameShell>
+  )
+}
+
+/** sorunun türüne göre ekranı (oyunlar ve Soru Kutusu testi ortak kullanır) */
+export function SoruGorunumu({ q, feedback, answer }: { q: Question; feedback: Feedback; answer: Answer }) {
+  return (
+    <>
+      {q.type === 'choice' && <ChoiceView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'order' && <OrderView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'sort' && <SortView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'match' && <MatchView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'input' && <InputView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'memory' && <MemoryView q={q} answer={answer} />}
+      {q.type === 'trace' && <TraceView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'pop' && <PopView q={q} answer={answer} />}
+      {q.type === 'search' && <SearchView q={q} answer={answer} />}
+      {q.type === 'model' && <ModelView q={q} answer={answer} />}
+    </>
   )
 }
 
@@ -639,7 +651,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
         <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" />
       </div>
       {/* öğeler */}
-      <div className="flex min-h-[110px] max-w-[1000px] flex-wrap content-start justify-center gap-3 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:gap-2">
+      <div className="flex min-h-[110px] max-w-[1000px] shrink-0 flex-wrap content-start justify-center gap-3 [@media(max-height:560px)]:mb-4 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:gap-2">
         {q.items.map((it, i) => {
           if (placed[i] || revealed) return null
           return (

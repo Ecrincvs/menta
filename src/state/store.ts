@@ -11,6 +11,7 @@ import type { AvatarConfig } from '../characters/avatarTypes'
 import { DEFAULT_AVATAR } from '../characters/avatarTypes'
 import { updateSkill, type SkillStat } from '../learning/mastery'
 import { newlyEarned } from '../rewards/badges'
+import { kutuSonucu, kutuyaEkle, type KutuKaydi } from '../kutu/kural'
 import { DEFAULT_LIMITS, dayKey, trimUsage, type Limits } from './screenTime'
 
 export type Screen =
@@ -24,6 +25,8 @@ export type Screen =
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' }
   /** Menta Lab deneyi (src/lab/experimentsData.ts) */
   | { name: 'deney'; id: string }
+  /** Soru Kutusu: yanlış yapılan soruların benzerleri (src/kutu/); test: çözme ekranı, ders: yalnızca bu ders */
+  | { name: 'soru-kutusu'; test?: boolean; ders?: SubjectId }
   /** MentaBooks: kitap sayfası, öğretmen mağazası sayfası, yönetici paneli */
   | { name: 'kitap'; id: string }
   | { name: 'magaza'; id: string }
@@ -83,6 +86,9 @@ interface PersistedState {
   gameResults: Record<string, GameResult>
   skills: Record<string, SkillStat>
   sessions: SessionLog[]
+  /** Soru Kutusu: ilk denemede yanlış yapılan sorular (en çok 60) ve kutudan öğrenilip çıkan soru sayısı */
+  soruKutusu: KutuKaydi[]
+  kutuOgrenilen: number
   treasures: { day: string; found: string[] }
   settings: Settings
   /** 1. sınıf ilk okuma yazma: öğrenilen son harfin sırası (src/content/letters.ts) */
@@ -148,6 +154,9 @@ interface State extends PersistedState {
   setAvatar: (a: AvatarConfig) => void
   setNickname: (n: string) => void
   recordAttempt: (skill: string, correct: boolean) => void
+  kutuyaAt: (k: Pick<KutuKaydi, 'gameId' | 'grade' | 'level' | 'q'>) => void
+  /** kutudaki soru çözüldü; öğrenilip kutudan çıktıysa true */
+  kutuCevap: (id: string, dogru: boolean) => boolean
   finishGame: (r: { gameId: string; stars: number; accuracy: number; seconds: number; coins: number; xp: number }) => void
   findTreasure: (id: string, coins: number) => boolean
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
@@ -207,6 +216,8 @@ const initial: PersistedState = {
   gameResults: {},
   skills: {},
   sessions: [],
+  soruKutusu: [],
+  kutuOgrenilen: 0,
   treasures: { day: today(), found: [] },
   letterIdx: 11,
   owned: [],
@@ -285,6 +296,12 @@ export const useGame = create<State>()(
       setNickname: (n) => set({ nickname: adBenzersiz(n.slice(0, 16), KARAKTERLER.map((k) => k.ad)).slice(0, 16) }),
       recordAttempt: (skill, correct) =>
         set((st) => ({ skills: { ...st.skills, [skill]: updateSkill(st.skills[skill], correct) } })),
+      kutuyaAt: (k) => set((st) => (st.rol === 'ogretmen' ? {} : { soruKutusu: kutuyaEkle(st.soruKutusu, k) })),
+      kutuCevap: (id, dogru) => {
+        const { kutu, ogrenildi } = kutuSonucu(get().soruKutusu, id, dogru)
+        set((st) => ({ soruKutusu: kutu, kutuOgrenilen: st.kutuOgrenilen + (ogrenildi ? 1 : 0) }))
+        return ogrenildi
+      },
       finishGame: ({ gameId, stars, accuracy, seconds, coins, xp }) => {
         set((st) => {
           const prev = st.gameResults[gameId]

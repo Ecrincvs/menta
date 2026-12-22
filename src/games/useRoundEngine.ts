@@ -31,11 +31,17 @@ export function useRoundEngine<Q>({
   skill,
   total,
   make,
+  beceri,
+  onSoru,
 }: {
   gameId: string
   skill: string
   total: number
   make: (rng: Rng, grade: Grade, level: Level, history: Q[]) => Q
+  /** soru başına beceri (Soru Kutusu testinde her soru başka etkinlikten gelir); yoksa `skill` */
+  beceri?: (q: Q) => string
+  /** her sorunun İLK denemesinde bir kez çağrılır */
+  onSoru?: (q: Q, dogru: boolean, level: Level) => void
 }) {
   const rng = useMemo(() => makeRng(), [])
   const grade = (useGame.getState().grade ?? 1) as Grade
@@ -98,7 +104,8 @@ export function useRoundEngine<Q>({
   const answer = useCallback(
     (correct: boolean, opts: { explain?: string; hint?: string; delay?: number } = {}) => {
       if (busy.current || result) return
-      recordAttempt(skill, correct)
+      if (attempts === 0) onSoru?.(question, correct, (useGame.getState().skills[skill]?.level ?? 1) as Level)
+      recordAttempt(beceri?.(question) ?? skill, correct)
       if (correct) {
         busy.current = true
         const first = attempts === 0
@@ -128,7 +135,7 @@ export function useRoundEngine<Q>({
         }
       }
     },
-    [attempts, correctFirstTry, next, recordAttempt, result, skill],
+    [attempts, beceri, correctFirstTry, next, onSoru, question, recordAttempt, result, skill],
   )
 
   /** Açıklama gösterildikten sonra çocuk "Devam" der */
