@@ -105,11 +105,11 @@ export function WoodSign({ children, icon, color }: { children: ReactNode; icon?
     <motion.div initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }} className="relative flex min-w-0 max-w-full items-center">
       <div className="mk-wood relative flex min-w-0 max-w-full items-center gap-2.5 rounded-full py-1.5 pl-3 pr-4 sm:pr-8">
         {icon && (
-          <span className="grid h-[clamp(40px,4.4vw,54px)] w-[clamp(40px,4.4vw,54px)] shrink-0 place-items-center rounded-full" style={{ background: color ? `color-mix(in oklab, ${color} 22%, white)` : 'var(--mk-lilac)' }}>
+          <span className="grid h-[clamp(40px,4.4vw,54px)] w-[clamp(40px,4.4vw,54px)] shrink-0 place-items-center rounded-full max-[359px]:hidden" style={{ background: color ? `color-mix(in oklab, ${color} 22%, white)` : 'var(--mk-lilac)' }}>
             <Obj name={icon} size={'68%'} shadow={false} />
           </span>
         )}
-        <h1 className="mk-title min-w-0 truncate text-[clamp(17px,3vw,38px)]">{children}</h1>
+        <h1 className={`mk-title min-w-0 text-[clamp(17px,3vw,38px)] ${icon ? 'max-sm:line-clamp-3 max-sm:text-center max-sm:text-[clamp(15px,4.2vw,20px)] max-sm:leading-[1.1] sm:truncate' : 'truncate'}`}>{children}</h1>
       </div>
     </motion.div>
   )

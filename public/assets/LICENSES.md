@@ -90,3 +90,6 @@ Proje sahibinin verdiği görselden (`docs/reference/oyunlar-referans.png`) `scr
 
 ## Mavi giriş sahnesi (`art/giris/mavi/*.webp`)
 `art/giris` resimlerinin `scripts/art/giris-mavi.py` ile yeniden renklendirilmiş hâli.
+
+## “Kim giriyor?” anne-baba resmi
+- `public/assets/art/giris/kim-veli.webp`: proje sahibinin sağladığı tasarımdan (`docs/reference/kim-giriyor-referans.png`, 2026-12-23) `scripts/art/kim-kirp.py` ile kesildi.

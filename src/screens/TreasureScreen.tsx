@@ -31,9 +31,9 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
   return (
     <div className="absolute inset-0">
       <Backdrop kind="glade" />
-      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4 md:items-start">
         <BackButton />
-        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
+        <div className="flex min-w-0 flex-1 justify-center md:mt-2">
           <WoodSign icon="trophy" color="#e8a40c">
             Hazine Odam
           </WoodSign>
@@ -41,7 +41,7 @@ export function TreasureScreen({ initialTab = 'rozet' }: { initialTab?: Tab }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 flex flex-col items-center gap-3 px-3 pb-4 md:top-[112px]">
+      <div className="absolute inset-x-0 bottom-0 top-[88px] z-10 flex flex-col items-center gap-3 px-3 pb-4 md:top-[112px]">
         {/* sekmeler */}
         <div className="mk-card flex max-w-full gap-1 rounded-full p-1.5" role="tablist">
           {(

@@ -43,9 +43,9 @@ export function OkumaYazmaScreen() {
   return (
     <div className="absolute inset-0">
       <YolZemin />
-      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4 md:items-start">
         <BackButton onClick={back} />
-        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
+        <div className="flex min-w-0 flex-1 justify-center md:mt-2">
           <WoodSign icon="abc" color="#e8463c">
             Okuma Yazma Yolu
           </WoodSign>
@@ -54,7 +54,7 @@ export function OkumaYazmaScreen() {
       </header>
 
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]" style={KAYAN}>
+      <div className="absolute inset-x-0 bottom-0 top-[88px] z-10 overflow-y-auto px-[clamp(14px,3vw,32px)] pb-10 md:top-[112px]" style={KAYAN}>
         <div className="mx-auto flex max-w-[980px] flex-col gap-5 pt-2">
           {/* hangi harfe kadar öğrendin? (okulda işlenen son harfi seçince önceki duraklar açılır) */}
           <HarfYolu />

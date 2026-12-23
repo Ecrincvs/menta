@@ -53,9 +53,9 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
     <div className="absolute inset-0">
       <YolZemin />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4 md:items-start">
         <BackButton onClick={serbest ? back : home} label={serbest ? 'Yola dön' : 'Ana sayfaya dön'} />
-        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
+        <div className="flex min-w-0 flex-1 justify-center md:mt-2">
           <WoodSign icon={s.icon} color={s.accent}>
             {serbest ? `${s.short} · Serbest Oyunlar` : s.name}
           </WoodSign>
@@ -64,7 +64,7 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
       </header>
 
       {/* tema grupları + oyun kartları */}
-      <div className="absolute inset-x-0 bottom-0 top-[150px] z-10 overflow-y-auto overflow-x-hidden px-4 pb-12 pt-3 md:top-[100px]" style={KAYAN}>
+      <div className="absolute inset-x-0 bottom-0 top-[88px] z-10 overflow-y-auto overflow-x-hidden px-4 pb-12 pt-3 md:top-[100px]" style={KAYAN}>
         <div className="mx-auto flex max-w-[1080px] flex-col gap-8 pt-2">
           {!serbest && g === 1 && subject === 'turkce' && (
             <motion.button
@@ -211,20 +211,20 @@ function YolBandi({ y }: { y: Yol }) {
       animate={{ y: 0, opacity: 1 }}
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.97 }}
-      className="flex items-center gap-4 rounded-[28px] border-[3px] p-4 text-left"
+      className="flex items-center gap-[clamp(10px,2vw,16px)] rounded-[28px] border-[3px] p-[clamp(10px,2.400vw,16px)] text-left"
       style={{ borderColor: '#fff', background: `color-mix(in oklab, ${y.renk} 20%, white)`, boxShadow: `0 10px 22px color-mix(in oklab, ${y.renk} 22%, transparent)` }}
       aria-label={y.baslik}
     >
-      <Obj name={y.icon} size={84} />
+      <Obj name={y.icon} size="clamp(48px,14vw,84px)" />
       <span className="flex flex-1 flex-col">
-        <span className="mk-display text-[clamp(24px,3vw,34px)] leading-none" style={{ color: y.koyu }}>
+        <span className="mk-display text-[clamp(20px,3vw,34px)] leading-[1.05]" style={{ color: y.koyu }}>
           {y.sinif}. Sınıf {y.baslik}
         </span>
         <span className="mt-1 text-[15px] font-extrabold text-[var(--mk-ink-soft)]">
-          {y.aciklama} {y.adalar.length} ada · {etkinlik} etkinlik · {oyun} oyun
+          <span className="max-sm:hidden">{y.aciklama} </span>{y.adalar.length} ada · {etkinlik} etkinlik · {oyun} oyun
         </span>
       </span>
-      <span className="mk-candy !min-h-[56px] !px-6 !text-[20px]" style={{ ['--c' as string]: y.renk, ['--c-dark' as string]: y.koyu }}>
+      <span className="mk-candy shrink-0 !min-h-[56px] !px-[clamp(16px,3vw,24px)] !text-[clamp(17px,2.600vw,20px)]" style={{ ['--c' as string]: y.renk, ['--c-dark' as string]: y.koyu }}>
         Başla
       </span>
     </motion.button>

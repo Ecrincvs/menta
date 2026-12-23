@@ -98,9 +98,9 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
   return (
     <div className="absolute inset-0">
       <YolZemin />
-      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4 md:items-start">
         <BackButton />
-        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
+        <div className="flex min-w-0 flex-1 justify-center md:mt-2">
           <WoodSign icon={cfg.icon} color={cfg.color}>
             {cfg.title}
           </WoodSign>
@@ -109,7 +109,7 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
       </header>
 
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-16 pt-4 md:top-[100px]" style={KAYAN}>
+      <div className="absolute inset-x-0 bottom-0 top-[88px] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-16 pt-4 md:top-[100px]" style={KAYAN}>
         {cfg.ustBaglanti && (
           <motion.button
             whileHover={{ y: -3 }}
@@ -248,9 +248,9 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
   return (
     <div className="absolute inset-0">
       <YolZemin />
-      <header className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-x-2 gap-y-1.5 p-3 sm:p-4 md:flex-nowrap">
+      <header className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-3 sm:p-4 md:items-start">
         <BackButton />
-        <div className="order-last flex w-full min-w-0 justify-center md:order-none md:mt-2 md:w-auto md:flex-1">
+        <div className="flex min-w-0 flex-1 justify-center md:mt-2">
           <WoodSign icon={t.icon} color={t.color}>
             {`${t.no}. ${t.title}`}
           </WoodSign>
@@ -258,7 +258,7 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
         <Hud />
       </header>
 
-      <div className="absolute inset-x-0 bottom-0 top-[clamp(128px,34vw,150px)] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-14 pt-4 md:top-[100px]" style={KAYAN}>
+      <div className="absolute inset-x-0 bottom-0 top-[88px] z-10 overflow-y-auto overflow-x-hidden px-[clamp(14px,3vw,32px)] pb-14 pt-4 md:top-[100px]" style={KAYAN}>
         <div className="mx-auto flex max-w-[1080px] flex-col gap-[clamp(14px,2vw,22px)]">
         <main className="flex-1">
           <div className="grid grid-cols-2 gap-x-[clamp(12px,1.5vw,20px)] gap-y-[clamp(16px,1.8vw,24px)] sm:grid-cols-3 lg:grid-cols-4">

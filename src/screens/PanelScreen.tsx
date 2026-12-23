@@ -110,7 +110,8 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   // gelen arkadaşlık istekleri: günde bir kez yenilenir, sayısı Oyunlar düğmesinde kırmızı rozetle görünür
   const istekSayisi = useGame((x) => x.gelenIstekler.length + x.rovans.filter((a) => x.arkadaslar.includes(a)).length)
   useEffect(() => istekleriGuncelle(), [])
-  const sayacli = !ogretmen && sekme !== 'lab'
+  // seri, yıldız ve çiçek sayacı yalnız ana sayfada (proje sahibi, 2026-12-23)
+  const sayacli = !ogretmen && sekme === 'ana'
   const sadeUst = !ogretmen && sekme === 'gorevler'
   // Kitaplar ve Mağazam: büyük tilki görseli yok, üstte yalnızca sayaçlar (referans: MentaBooks sayfası)
   const ustsuz = sekme === 'kitaplar' || sekme === 'magazam' || sekme === 'lab'
@@ -281,7 +282,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </p>
           )}
           <div className={`flex items-center gap-[clamp(6px,0.9vw,14px)] ${sadeUst || ustsuz ? 'relative z-20 justify-end px-[clamp(14px,3vw,28px)] pt-[clamp(6px,1.2vw,16px)]' : 'absolute right-[2%] top-[clamp(8px,7%,28px)]'}`}>
-            {/* Menta Lab'da sayaç yok (proje sahibi, 2026-12-21) */}
             {sayacli && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
             {sayacli && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
             {sayacli && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
