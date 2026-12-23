@@ -27,6 +27,8 @@ export interface Odev {
   /** öğretmenin öğrenciye kısa notu */
   not?: string
   sorular: OdevSoru[]
+  /** öğretmenin sınıfından kendiliğinden gelen ödev; ortak: gruptaki arkadaşlar ve bana düşen soruların ödevdeki sırası */
+  sinif?: { ad: string; ortak?: { ad: string; uyeler: { ad: string; ben: boolean; bitti: boolean }[]; sorularim: number[] } }
 }
 
 const gunStr = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`

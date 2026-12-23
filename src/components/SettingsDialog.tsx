@@ -7,6 +7,7 @@ import { sfx } from '../audio/sfx'
 import { hasTurkishVoice } from '../audio/speech'
 import { bulutVar, cikisYap, hesabiSil } from '../bulut/hesap'
 import { GizlilikMetni } from './Gizlilik'
+import { ParentGate } from './VeliKapisi'
 import { yedekCoz, yedekIndir, yedekYukle, type Yedek } from '../state/yedek'
 
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
@@ -80,13 +81,15 @@ export function PanelDugme({ tur = 'ikinci', onClick, children }: { tur?: 'ana' 
   return <button onClick={() => { sfx('tap'); onClick() }} className={`mk-display min-h-[52px] w-full rounded-full border-2 px-4 text-[18px] leading-tight transition active:scale-[0.98] ${renk}`}>{children}</button>
 }
 
+/** hesaptan çıkar, giriş sayfasına döner (ilerleme bu cihazda saklı kalır) */
+export function hesaptanCik() {
+  void cikisYap()
+  yerelOturumKapat()
+  useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
+}
+
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol, misafir } = useGame()
-  const cikis = () => {
-    void cikisYap()
-    yerelOturumKapat()
-    useGame.setState({ oturum: false, screen: { name: 'giris' }, history: [] })
-  }
   const [gate, setGate] = useState(false)
   // hesap silme: ebeveyn kapısı → açık onay → silme; gizlilik metni ayrı sayfa
   const [adim, setAdim] = useState<null | 'silKapi' | 'silOnay' | 'gizlilik'>(null)
@@ -135,6 +138,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
       ) : gate ? (
         <ParentGate
+          belirle
           onPass={() => {
             onClose()
             go({ name: 'parent' })
@@ -158,7 +162,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           )}
           {/* yedek: ilerleme yalnızca bu cihazda durduğu için dosyaya alınıp başka cihaza taşınabilir */}
           <div className={GRUP}>
-            {rol !== 'ogretmen' && <Satir ikon="ebeveyn" onClick={() => setGate(true)}>Ebeveyn Paneli</Satir>}
+            {rol === 'ogrenci' && <Satir ikon="ebeveyn" onClick={() => setGate(true)}>Ebeveyn Paneli</Satir>}
             {yonetici && <Satir ikon="kitap" onClick={() => { onClose(); go({ name: 'yonetici' }) }}>MentaBooks Yönetici Paneli</Satir>}
             {!bulutVar && !misafir && <Satir ikon="yedekle" onClick={() => { yedekIndir(); setYedekNot('Yedek dosyası indirildi. Başka cihazda “Yedekten yükle” ile açabilirsin.') }}>İlerlemeyi yedekle</Satir>}
             {!bulutVar && !misafir && <Satir ikon="yukle" onClick={() => yedekDosya.current?.click()}>Yedekten yükle</Satir>}
@@ -201,7 +205,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
               <PanelDugme tur="ana" onClick={() => { onClose(); misafirdenCik() }}>Hesap aç ya da giriş yap</PanelDugme>
             </div>
           ) : <div className="flex items-center justify-between gap-3">
-            <button onClick={() => { sfx('tap'); onClose(); cikis() }} className="flex min-h-[46px] items-center gap-2 rounded-full border-2 border-[#dccff5] bg-white px-5 text-[16px] font-bold text-[#4a2fb0] transition active:scale-95">
+            <button onClick={() => { sfx('tap'); onClose(); hesaptanCik() }} className="flex min-h-[46px] items-center gap-2 rounded-full border-2 border-[#dccff5] bg-white px-5 text-[16px] font-bold text-[#4a2fb0] transition active:scale-95">
               <Cizim yol={IKON.cikis} b={20} /> Hesaptan çık
             </button>
             <button onClick={() => { sfx('tap'); setSilNot(''); setAdim('silKapi') }} className="min-h-[46px] px-2 text-[15px] font-bold text-[#b8302c]">Hesabımı sil</button>
@@ -209,44 +213,5 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
         </div>
       )}
     </Modal>
-  )
-}
-
-/** Ebeveyn kapısı: okuma bilen bir yetişkinin çözebileceği yazılı çarpma sorusu */
-export function ParentGate({ onPass, onCancel }: { onPass: () => void; onCancel: () => void }) {
-  const [q] = useState(() => {
-    const a = 6 + Math.floor(Math.random() * 4)
-    const b = 6 + Math.floor(Math.random() * 4)
-    return { a, b }
-  })
-  const [val, setVal] = useState('')
-  const [err, setErr] = useState(false)
-  const words = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz']
-  return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <h2 className="mk-display text-[26px] leading-tight">Ebeveyn Kontrolü</h2>
-      <p className="text-[17px] font-bold">
-        Devam etmek için yazıyla verilen işlemi çözün:
-        <br />
-        <span className="mk-display text-[24px]">
-          {words[q.a]} çarpı {words[q.b]} kaç eder?
-        </span>
-      </p>
-      <input
-        inputMode="numeric"
-        aria-label="Cevap"
-        value={val}
-        onChange={(e) => {
-          setErr(false)
-          setVal(e.target.value.replace(/\D/g, '').slice(0, 3))
-        }}
-        className="mk-display h-16 w-40 rounded-[18px] border-2 border-[#cdbbf6] bg-white text-center text-[32px] outline-none focus:border-[#6a45e0]"
-      />
-      {err && <p className="font-black text-[var(--mk-red-dark)]">Cevap hatalı, tekrar deneyin.</p>}
-      <div className="grid w-full grid-cols-2 gap-2.5">
-        <PanelDugme onClick={onCancel}>Vazgeç</PanelDugme>
-        <PanelDugme tur="ana" onClick={() => (Number(val) === q.a * q.b ? onPass() : setErr(true))}>Gir</PanelDugme>
-      </div>
-    </div>
   )
 }

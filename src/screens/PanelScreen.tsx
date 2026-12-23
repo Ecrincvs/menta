@@ -16,17 +16,18 @@ import { badgesFor, streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 import { OyunlarSekmesi } from './OyunlarSekmesi'
-import { LabSekmesi } from '../lab/LabSekmesi'
-import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
-import { SesDugmesi } from '../lab/SesDugmesi'
 import { KitaplarSekmesi } from './KitaplarSekmesi'
 import { OgretmenMagaza } from './OgretmenMagaza'
 import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
 import { istekleriGuncelle } from '../state/istekler'
 import { OdevPaneli } from './OdevPaneli'
+import { useSinifOdevleri } from '../bulut/sinifOdev'
 import { OgretmenAna } from './OgretmenPaneli'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
+import { LabSekmesi } from '../lab/LabSekmesi'
+import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
+import { SesDugmesi } from '../lab/SesDugmesi'
 
 export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab'
 
@@ -44,9 +45,16 @@ const KARTLAR: { id: SubjectId; ad: string; bg: string; ink: string; golge: stri
 ]
 
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
+  useSinifOdevleri()
   const st = useGame()
   const { go, grade, sessions, badges } = st
   const [sekme, setSekme] = useState<PanelSekme>(ilk === 'dersler' ? 'ana' : ilk)
+  // panel zaten açıkken başka sekmeye gidilirse sekme değişir
+  const [sonIlk, setSonIlk] = useState(ilk)
+  if (ilk !== sonIlk) {
+    setSonIlk(ilk)
+    setSekme(ilk === 'dersler' ? 'ana' : ilk)
+  }
   // açık sekme ekran kaydına da yazılır: kitap ya da mağaza sayfasından "geri" gelince aynı sekme açılır
   useEffect(() => {
     useGame.setState((x) => (x.screen.name === 'panel' && x.screen.sekme !== sekme ? { screen: { name: 'panel', sekme } } : {}))
@@ -273,7 +281,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </p>
           )}
           <div className={`flex items-center gap-[clamp(6px,0.9vw,14px)] ${sadeUst || ustsuz ? 'relative z-20 justify-end px-[clamp(14px,3vw,28px)] pt-[clamp(6px,1.2vw,16px)]' : 'absolute right-[2%] top-[clamp(8px,7%,28px)]'}`}>
-            {/* Menta Lab'da sayaç yok */}
+            {/* Menta Lab'da sayaç yok (proje sahibi, 2026-12-21) */}
             {sayacli && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
             {sayacli && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
             {sayacli && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}

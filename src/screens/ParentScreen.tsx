@@ -1,9 +1,14 @@
 /**
  * EBEVEYN PANELİ (referans: docs/reference/ebeveyn-paneli-referans.png).
  * Geniş ekranda solda menü, telefonda altta sekmeler. Bütün sayılar çocuğun gerçek kayıtlarındandır.
+ * Veli ile çocuk aynı hesabı kullanır; panel veli şifresiyle açılır (VeliKapisi.tsx).
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '../characters/Avatar'
+import { bulutVar } from '../bulut/ayar'
+import { Modal } from '../components/SettingsDialog'
+import { SinifKarti } from '../components/UyelikKartlari'
+import { PinBelirle } from '../components/VeliKapisi'
 import { BackButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { GAMES, gameById } from '../content/games'
@@ -46,6 +51,7 @@ function zamanYaz(tarih: string) {
 }
 
 export function ParentScreen() {
+  const misafir = useGame((s) => s.misafir)
   const [sekme, setSekme] = useState<Sekme>('ana')
   const kaydir = useRef<HTMLElement>(null)
   const ac = (s: Sekme) => { sfx('tap'); setSekme(s); kaydir.current?.scrollTo({ top: 0 }) }
@@ -77,17 +83,18 @@ export function ParentScreen() {
       <main ref={kaydir} className="relative min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="mx-auto flex w-full max-w-[1500px] flex-col gap-[clamp(10px,1.1vw,18px)] px-[clamp(12px,1.8vw,30px)] pb-[104px] pt-[clamp(8px,0.8vw,14px)] pc:pb-6 ks:pb-[72px]">
           <header className="flex items-center gap-[clamp(10px,1vw,18px)]">
-            <BackButton onClick={sekme === 'etkinlik' ? () => setSekme('ana') : undefined} />
+            <BackButton onClick={sekme === 'etkinlik' ? () => ac('ana') : undefined} />
             <span className="hidden h-[clamp(52px,4.3vw,72px)] w-[clamp(52px,4.3vw,72px)] shrink-0 place-items-center rounded-full bg-[#eadafd] min-[480px]:grid"><Ikon ad="aile" renk="#8a4df0" className="w-[62%]" /></span>
             <div className="min-w-0">
               <h1 className="mk-display text-[clamp(23px,2.1vw,36px)] leading-tight">Ebeveyn Paneli</h1>
               <p className="text-[clamp(13px,1.15vw,19px)] font-semibold leading-snug" style={{ color: SOFT }}>Çocuğunuzun öğrenme yolculuğunu buradan takip edebilirsiniz.</p>
             </div>
           </header>
-          {sekme === 'ana' && <AnaSayfa tumu={() => ac('etkinlik')} />}
-          {sekme === 'hedef' && <Hedefler />}
-          {sekme === 'etkinlik' && <Etkinlikler />}
-          {sekme === 'ayar' && <><ScreenTimeSection /><Sifirla /></>}
+              {sekme === 'ana' && <AnaSayfa tumu={() => ac('etkinlik')} />}
+              {sekme === 'hedef' && <Hedefler />}
+              {sekme === 'etkinlik' && <Etkinlikler />}
+              {sekme === 'ayar' && <ScreenTimeSection />}
+              {sekme === 'ayar' && <>{!misafir && <Baglar />}<Sifirla /></>}
         </div>
       </main>
 
@@ -102,6 +109,28 @@ export function ParentScreen() {
     </div>
   )
 }
+
+/* ================================ AİLE HESABI ================================ */
+function VeliSifresi() {
+  const [acik, setAcik] = useState(false)
+  const [not, setNot] = useState('')
+  return (
+    <Kart baslik="Veli Şifresi" ikon="aile">
+      <p className="mb-3 font-semibold" style={{ color: SOFT }}>Bu panel 4 haneli veli şifresiyle açılır. Çocuğunuz aynı hesapla oynar, şifreyi bilmeden süre sınırını değiştiremez.</p>
+      <button onClick={() => { sfx('tap'); setNot(''); setAcik(true) }} className={DUGME}>Veli şifresini değiştir</button>
+      {not && <p role="status" className="mt-2 font-bold text-[#17632b]">{not}</p>}
+      {acik && <Modal onClose={() => setAcik(false)} label="Veli şifresi"><PinBelirle onTamam={() => { setAcik(false); setNot('Yeni veli şifresi kaydedildi.') }} onCancel={() => setAcik(false)} /></Modal>}
+    </Kart>
+  )
+}
+
+/** veli şifresi + öğretmenin sınıfı */
+const Baglar = () => (
+  <div className="grid grid-cols-1 items-start gap-[clamp(10px,1.3vw,22px)] min-[900px]:grid-cols-2">
+    <VeliSifresi />
+    {bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}
+  </div>
+)
 
 /* ================================ ANA SAYFA ================================ */
 function AnaSayfa({ tumu }: { tumu: () => void }) {
@@ -276,7 +305,7 @@ function Hedefler() {
 }
 
 function Etkinlikler() {
-  const sonuc = useGame((s) => s.gameResults)
+  const sonuc = useGame().gameResults
   const liste = GAMES.filter((g) => g.available && sonuc[g.id])
   return (
     <Kart baslik="Bütün Etkinlikler" ikon="kitap" not={`${liste.length} etkinlik`}>
@@ -320,7 +349,8 @@ function Sifirla() {
 
 /** Ekran süresi: bugünkü kullanım, son 7 gün, sınır ayarları */
 function ScreenTimeSection() {
-  const { usage, limits, setLimits, extra, grantExtra } = useGame()
+  const v = useGame()
+  const { usage, limits, extra, setLimits, grantExtra } = v
   const today = dayKey()
   const used = Math.round((usage[today] ?? 0) / 60)
   const extraToday = extra.day === today ? extra.min : 0

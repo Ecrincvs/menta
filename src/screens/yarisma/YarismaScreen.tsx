@@ -1,5 +1,5 @@
 /**
- * YARIŞMA MODU — Kahoot tarzı bilgi yarışmaları (referans: docs/reference/yarisma-modu-referans.png)
+ * YARIŞMA MODU — Kahoot tarzı bilgi yarışmaları (referans: docs/reference/yarisma-mavi-referans.png)
  * Modlar: Canlı Yarışma · Takım Yarışı · Sınıf Modu · Düello · Turnuvalar
  *  - tek cihazda: karakter rakiplerle canlı yarışma, düello ve takım savaşı (bölünmüş ekran), turnuva
  *  - sınıf ağında: kurucu/öğretmen oda açar, öğrenciler kodla ya da QR ile katılır (npm run sinif)
@@ -7,33 +7,34 @@
  */
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
-import { Obj } from '../../components/ui/Obj'
-import { ParentGate } from '../../components/SettingsDialog'
+import { IslemKapisi } from '../../components/VeliKapisi'
 import { sfx } from '../../audio/sfx'
 import { useGame } from '../../state/store'
 import { makeRng } from '../../learning/rng'
 import { adTemizle, botYap, KARAKTERLER, type Ayar, type Kategori, type Mod, type Oyuncu } from '../../yarisma/motor'
-import { OdaIstemci, OdaYonetici, avatarTemizle, type Mac } from '../../yarisma/oda'
+import { OdaIstemci, OdaYonetici, yarismaAvatari, type Mac } from '../../yarisma/oda'
 import { kategoriBilgi, kategorilerFor, soruSeti } from '../../yarisma/sorular'
 import { MacEkrani, type MacSecenek } from './MacEkrani'
 import { ArkadasLobi } from './ArkadasLobi'
-import { Arena, BolumBaslik, Cam, Kim, ParlakButon, Secenek, Yazi } from './parcalar'
+import { Arena, BolumBaslik, Cam, KART_GOLGE, Kim, LACIVERT, ParlakButon, Secenek, Yazi, YuvarlakDugme } from './parcalar'
+import { DERS_IKON, Ikon, Pirilti, type IkonAd } from './ikonlar'
 
 type Sinif = 1 | 2 | 3 | 4
 type Sayfa =
   | { t: 'ana' }
   | { t: 'olustur'; mod: Mod }
   | { t: 'katil'; kod?: string }
+  /** ebeveyn kapısı: geçilince öğretmen odası */
   | { t: 'kapi' }
   | { t: 'arkadas'; ilk?: string }
   | { t: 'oyun'; mac: Mac; tekrar?: () => Mac; secenek?: MacSecenek }
 
-const MODLAR: { id: Mod; ad: string; alt: string; icon: string; aciklama: string }[] = [
-  { id: 'canli', ad: 'Canlı Yarışma', alt: 'Herkes aynı anda', icon: 'zap', aciklama: 'Yarışma oluştur, arkadaşların kodla katılsın ya da karakter rakiplerle hemen yarış!' },
-  { id: 'takim', ad: 'Takım Yarışı', alt: 'Takım takım', icon: 'friends', aciklama: 'İki takım aynı ekranda karşı karşıya! Takım arkadaşınla konuş, birlikte cevapla.' },
-  { id: 'sinif', ad: 'Sınıf Modu', alt: 'Öğretmen yönetir', icon: 'school', aciklama: 'Öğretmen yarışmayı açar, öğrenciler kendi cihazlarından kodla ya da QR ile katılır.' },
-  { id: 'duello', ad: 'İkili Yarış', alt: '1’e 1', icon: 'running', aciklama: 'İki oyuncu tek ekranda: soruyu birlikte gör, kim hızlı ve doğru cevaplayacak?' },
-  { id: 'turnuva', ad: 'Kupa Yolu', alt: 'Aşama aşama', icon: 'trophy', aciklama: 'Çeyrek final, yarı final, final! Karakter rakipleri geç, kupayı kazan.' },
+const MODLAR: { id: Mod; ad: string; alt: string; icon: IkonAd; aciklama: string }[] = [
+  { id: 'canli', ad: 'Canlı Yarışma', alt: 'Herkes aynı anda', icon: 'simsek', aciklama: 'Yarışma oluştur, arkadaşların kodla katılsın ya da karakterinle hemen yarış!' },
+  { id: 'takim', ad: 'Takım Yarışı', alt: 'Takım kur', icon: 'kisiler', aciklama: 'İki takım aynı ekranda karşı karşıya! Takım arkadaşınla konuş, birlikte cevapla.' },
+  { id: 'sinif', ad: 'Sınıf Modu', alt: 'Öğretmen yönetir', icon: 'okul', aciklama: 'Öğretmen yarışmayı açar, öğrenciler kendi cihazlarından kodla ya da QR ile katılır.' },
+  { id: 'duello', ad: 'İkili Yarış', alt: '1’e 1', icon: 'kisiler', aciklama: 'İki oyuncu tek ekranda: soruyu birlikte gör, kim hızlı ve doğru cevaplayacak?' },
+  { id: 'turnuva', ad: 'Kupa Yolu', alt: 'Aşama aşama', icon: 'kupa', aciklama: 'Çeyrek final, yarı final, final! Karakter rakipleri geç, kupayı kazan.' },
 ]
 
 export function YarismaScreen({ kod, arkadas }: { kod?: string; arkadas?: string }) {
@@ -57,8 +58,10 @@ export function YarismaScreen({ kod, arkadas }: { kod?: string; arkadas?: string
             {sayfa.t === 'katil' && <Katil kod={sayfa.kod} geri={ana} git={git} />}
             {sayfa.t === 'arkadas' && <ArkadasLobi ilk={sayfa.ilk} geri={arkadas ? back : ana} baslat={(kur) => git({ t: 'oyun', mac: kur(), tekrar: kur })} />}
             {sayfa.t === 'kapi' && (
-              <div className="grid h-full place-items-center">
-                <ParentGate onPass={() => git({ t: 'olustur', mod: 'sinif' })} onCancel={ana} />
+              <div className="grid h-full place-items-center overflow-y-auto p-3">
+                <Cam className="w-full max-w-[460px] p-6 [&_button]:!border-[#6ea9e6] [&_button]:!text-[#0d3f82] [&_button:last-child]:!border-[#07397c] [&_button:last-child]:![background:linear-gradient(180deg,#125aa8,#07397c)] [&_button:last-child]:!text-white [&_input]:!border-[#bcd8f8]">
+                  <IslemKapisi onPass={() => git({ t: 'olustur', mod: 'sinif' })} onCancel={ana} />
+                </Cam>
               </div>
             )}
             {sayfa.t === 'oyun' && <MacEkrani mac={sayfa.mac} secenek={sayfa.secenek} onCik={ana} onTekrar={sayfa.tekrar ? () => git({ t: 'oyun', mac: sayfa.tekrar!(), tekrar: sayfa.tekrar, secenek: sayfa.secenek }) : undefined} />}
@@ -69,117 +72,106 @@ export function YarismaScreen({ kod, arkadas }: { kod?: string; arkadas?: string
   )
 }
 
+/** iç sayfaların başlığı: geri düğmesi + ad */
+export function Baslik({ ad, geri }: { ad: string; geri: () => void }) {
+  return (
+    <div className="mx-auto mb-3 flex w-full max-w-[1000px] items-center gap-3">
+      <YuvarlakDugme ikon="geri" ad="Geri" onClick={geri} />
+      <h1 className="mk-display flex items-center gap-2 text-[clamp(25px,3.400vw,42px)] leading-tight text-[#0b2350]">{ad} <Pirilti className="-mt-3 h-[0.700em]" /></h1>
+    </div>
+  )
+}
+
 /* ================================================================ ana sayfa */
+/** 5 kart: geniş ekranda tek sıra, tablette 3 + 2, telefonda 2 + 2 + 1 */
+const BESLI = 'grid grid-cols-2 gap-[clamp(9px,1vw,16px)] max-sm:[&>*:last-child]:col-span-2 sm:grid-cols-6 sm:max-lg:[&>*]:col-span-2 sm:max-lg:[&>*:nth-child(n+4)]:!col-span-3 lg:grid-cols-5'
+const ALTILI = 'grid grid-cols-2 gap-[clamp(9px,1vw,16px)] sm:grid-cols-3 lg:grid-cols-6'
+
 function AnaSayfa({ mod, setMod, git, geri }: { mod: Mod; setMod: (m: Mod) => void; git: (s: Sayfa) => void; geri: () => void }) {
   const m = MODLAR.find((x) => x.id === mod)!
   return (
-    <div className="absolute inset-0 overflow-y-auto overflow-x-hidden px-3 pb-6 sm:px-5">
-      {/* başlık + karakterler */}
-      <div className="relative flex items-start gap-3 pt-3">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={geri} aria-label="Geri" className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white text-[28px] font-black text-[#1b2559]">
-          ←
-        </motion.button>
-        <div className="flex flex-1 flex-col gap-1">
-          <div className="flex items-center gap-3">
-            <motion.div animate={{ rotate: [-6, 6, -6], y: [0, -4, 0] }} transition={{ duration: 2.4, repeat: Infinity }}>
-              <span className="relative grid place-items-center">
-                <span className="absolute h-[130%] w-[130%] rounded-full bg-[radial-gradient(circle,#fff6c9_0%,rgba(255,246,201,0)_68%)]" />
-                <Obj name="trophy" size={72} className="relative" />
-              </span>
-            </motion.div>
-            <Yazi className="text-[clamp(32px,5vw,60px)] leading-none">Yarışma Modu</Yazi>
+    <div className="absolute inset-0 overflow-y-auto overflow-x-hidden px-[clamp(12px,2.400vw,34px)] pb-[clamp(54px,10vh,104px)] pt-3 sm:pt-[clamp(12px,1.600vw,22px)]">
+      <div className="relative z-20 h-0 max-sm:mb-[54px]"><YuvarlakDugme ikon="geri" ad="Geri" onClick={geri} /></div>
+      <div className="mx-auto max-w-[1240px] min-[1700px]:max-w-[1480px]">
+        {/* başlık + çocuklar */}
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+          <div className="relative z-10 min-w-0 sm:self-center sm:pt-[60px] xl:pt-[40px] sm:pl-[clamp(4px,2.600vw,38px)] [@media(max-height:480px)]:pl-[64px] [@media(max-height:480px)]:pt-0">
+            <div className="flex items-center gap-[clamp(10px,1.800vw,26px)]">
+              <span className="grid h-[clamp(52px,7vw,88px)] w-[clamp(52px,7vw,88px)] shrink-0 place-items-center rounded-[28%] bg-[linear-gradient(180deg,#c3defd,#a9cffa)]"><Ikon ad="altinKupa" boy="66%" /></span>
+              <h1 className="mk-display flex whitespace-nowrap text-[clamp(27px,8.600vw,36px)] sm:text-[clamp(33px,5.200vw,66px)] leading-none text-[#0b2350]">Yarışma Modu <Pirilti className="-mt-[0.350em] ml-1 h-[0.800em]" /></h1>
+            </div>
+            <p className="mt-[clamp(8px,1.400vw,18px)] text-[clamp(16px,1.900vw,24px)] font-semibold leading-snug text-[#41597f]">
+              Arkadaşlarınla ya da sınıfınla bilgi yarışmasına katıl! <br className="hidden lg:block" />Birlikte öğren, doğru cevapla, eğlen!
+            </p>
           </div>
-          <p className="mk-display max-w-[560px] text-[clamp(15px,1.7vw,20px)] leading-snug text-[#1b2559]/90">Arkadaşlarınla ya da sınıfınla bilgi yarışmasına katıl! Birlikte öğren, doğru cevapla, eğlen!</p>
+          <div className="relative -mt-1 h-[clamp(150px,min(25vw,33vh),300px)] sm:max-lg:h-[clamp(140px,23vw,240px)] shrink-0 self-end sm:mt-0 [@media(max-height:480px)]:h-[150px]" style={{ aspectRatio: '1020 / 586' }}>
+            <svg viewBox="0 0 590 285" preserveAspectRatio="none" className="absolute bottom-0 right-0 h-[96%] w-[112%] translate-x-[3%]" aria-hidden><path d="M0 285C30 215 85 150 190 120C290 90 350 0 450 0C550 0 600 120 588 285Z" fill="#b3d4fc" /></svg>
+            <img src="/assets/art/yarisma/cocuklar.webp" alt="Yarışmaya katılan iki çocuk" draggable={false} className="absolute inset-0 h-full w-full" />
+          </div>
         </div>
-        <Cam className="hidden shrink-0 flex-col gap-1.5 p-4 xl:flex">
-          {['Gerçek zamanlı yarışma', 'Çoktan seçmeli sorular', 'Puan ve sıralama sistemi', 'Takım veya bireysel oyun'].map((t) => (
-            <span key={t} className="mk-display flex items-center gap-2 text-[16px] text-[#1b2559]">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-[#22c55e] text-[15px] font-black">✓</span> {t}
-            </span>
-          ))}
-        </Cam>
-      </div>
 
-      {/* mod sekmeleri */}
-      <div className="mt-3 grid grid-cols-2 gap-2 pb-2 sm:mt-4 sm:flex sm:flex-wrap">
-        {MODLAR.map((x, sira) => {
-          const aktif = x.id === mod
-          return (
-            <motion.button
-              key={x.id}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => {
-                sfx('tap')
-                setMod(x.id)
-              }}
-              aria-pressed={aktif}
-              className={`flex min-w-0 items-center gap-1.5 rounded-[18px] border-2 px-2.5 py-1.5 text-left sm:shrink-0 sm:gap-2 sm:rounded-[22px] sm:px-4 sm:py-2 ${MODLAR.length % 2 === 1 && sira === MODLAR.length - 1 ? 'col-span-2 justify-center' : ''} ${aktif ? 'border-[#3a2a8c] text-white shadow-[0_8px_18px_rgba(91,63,214,0.35)]' : 'border-[#b9a8ee] text-[#1b2559]'}`}
-              style={{ background: aktif ? 'linear-gradient(180deg,#7a61ea,#5236c9)' : 'linear-gradient(180deg,#ffffff,#f1ecfc)', boxShadow: aktif ? 'inset 0 2px 0 rgba(255,255,255,0.3), 0 5px 0 #33228a, 0 14px 22px rgba(91,63,214,0.35)' : 'inset 0 2px 0 #ffffff, 0 5px 0 #cdbff0, 0 12px 18px rgba(70,50,140,0.14)' }}
-            >
-              <span className="shrink-0 [zoom:0.8] sm:[zoom:1]"><Obj name={x.icon} size={36} shadow={false} /></span>
-              <span className="flex min-w-0 flex-col leading-tight">
-                <span className="mk-display truncate text-[clamp(14.5px,1.6vw,20px)]">{x.ad}</span>
-                <span className="truncate text-[11.5px] font-extrabold opacity-75 sm:text-[12px]">{x.alt}</span>
-              </span>
-            </motion.button>
-          )
-        })}
-      </div>
+        {/* mod sekmeleri */}
+        <div className={`relative z-10 ${BESLI}`}>
+          {MODLAR.map((x) => {
+            const aktif = x.id === mod
+            return (
+              <motion.button
+                key={x.id}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  sfx('tap')
+                  setMod(x.id)
+                }}
+                aria-pressed={aktif}
+                className={`flex min-h-[clamp(62px,6.800vw,86px)] min-w-0 items-center justify-center gap-[clamp(8px,0.900vw,14px)] rounded-[clamp(22px,2.200vw,30px)] border-2 px-2.5 text-left max-[359px]:gap-1.5 max-[359px]:px-1.5 max-[359px]:[&_svg]:!w-[22px] ${aktif ? 'border-[#5b9be0] text-white' : 'border-white bg-[linear-gradient(180deg,#ffffff,#f1f7ff)] text-[#0b2350]'}`}
+                style={{ boxShadow: KART_GOLGE, ...(aktif ? { background: LACIVERT } : {}) }}
+              >
+                <Ikon ad={x.id === 'turnuva' && aktif ? 'altinKupa' : x.icon} boy="clamp(28px,3vw,42px)" />
+                <span className="flex min-w-0 flex-col leading-tight">
+                  <span className="mk-display whitespace-nowrap text-[clamp(15.500px,1.550vw,21px)] max-[359px]:text-[14px]">{x.ad}</span>
+                  <span className={`whitespace-nowrap text-[clamp(12.500px,1.200vw,16px)] max-[359px]:text-[12px] font-semibold ${aktif ? 'text-[#dcebff]' : 'text-[#41597f]'}`}>{x.alt}</span>
+                </span>
+              </motion.button>
+            )
+          })}
+        </div>
 
-      {/* seçili mod paneli */}
-      <AnimatePresence mode="wait">
-        <motion.div key={mod} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }}>
-          {mod === 'turnuva' ? (
-            <Turnuvalar git={git} />
-          ) : (
-            <Cam className="mt-1 flex flex-col items-center gap-2 p-3 sm:mt-3 sm:gap-4 sm:p-5 md:flex-row">
-              <div className="shrink-0 [zoom:0.5] sm:[zoom:0.8] md:[zoom:1]">
-                <Kim avatar={mod === 'sinif' ? 'robo' : mod === 'duello' ? 'kasif-gezgin' : mod === 'takim' ? 'kasif-bilim' : 'findik'} size={170} pose="wave" />
-              </div>
-              <div className="flex flex-1 flex-col items-center gap-3 md:items-start">
-                <BolumBaslik>{m.ad}</BolumBaslik>
-                <p className="mk-display max-w-[640px] text-center text-[clamp(16px,1.9vw,22px)] text-[#1b2559] md:text-left">{m.aciklama}</p>
-                <div className="flex flex-wrap justify-center gap-3">
-                  {mod === 'canli' && (
-                    <>
-                      <ParlakButon onClick={() => git({ t: 'olustur', mod: 'canli' })}>
-                        <Obj name="sparkles" size={28} shadow={false} /> Yarışma Oluştur
-                      </ParlakButon>
-                      <ParlakButon renk="mor" onClick={() => git({ t: 'katil' })}>
-                        <Obj name="key2" size={28} shadow={false} /> Koda Katıl
-                      </ParlakButon>
-                    </>
-                  )}
-                  {mod === 'takim' && (
-                    <ParlakButon onClick={() => git({ t: 'olustur', mod: 'takim' })}>
-                      <Obj name="friends" size={28} shadow={false} /> Takım Yarışı Kur
-                    </ParlakButon>
-                  )}
-                  {mod === 'duello' && (
-                    <ParlakButon onClick={() => git({ t: 'olustur', mod: 'duello' })}>
-                      <Obj name="running" size={28} shadow={false} /> İkili Yarışı Başlat
-                    </ParlakButon>
-                  )}
-                  {mod === 'sinif' && (
-                    <>
-                      <ParlakButon onClick={() => git({ t: 'kapi' })}>
-                        <Obj name="teacher" size={28} shadow={false} /> Öğretmen: Yarışma Aç
-                      </ParlakButon>
-                      <ParlakButon renk="mor" onClick={() => git({ t: 'katil' })}>
-                        <Obj name="key2" size={28} shadow={false} /> Öğrenci: Koda Katıl
-                      </ParlakButon>
-                    </>
-                  )}
+        {/* seçili mod paneli */}
+        <AnimatePresence mode="wait">
+          <motion.div key={mod} className="mt-[clamp(14px,2.200vw,30px)]" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
+            {mod === 'turnuva' ? (
+              <Turnuvalar git={git} />
+            ) : (
+              <Cam className="flex flex-col items-center gap-3 p-[clamp(16px,2.400vw,34px)] sm:flex-row sm:gap-[clamp(20px,4vw,56px)]">
+                <img src="/assets/art/yarisma/kupa.webp" alt="" draggable={false} className="w-[clamp(140px,26vw,320px)] shrink-0 [@media(max-height:480px)]:w-[170px]" />
+                <div className="flex min-w-0 flex-1 flex-col items-center gap-[clamp(10px,1.400vw,18px)] sm:items-start">
+                  <BolumBaslik ikon={m.icon}>{m.ad}</BolumBaslik>
+                  <p className="mk-display max-w-[640px] text-center text-[clamp(18px,2.200vw,29px)] leading-snug text-[#0b2350] sm:text-left">{m.aciklama}</p>
+                  <div className="flex w-full flex-wrap justify-center gap-3 sm:justify-start [&>button]:grow [&>button]:sm:max-w-[360px]">
+                    {mod === 'canli' && (
+                      <>
+                        <ParlakButon onClick={() => git({ t: 'olustur', mod: 'canli' })}><Ikon ad="parilti" boy={28} /> Yarışma Oluştur</ParlakButon>
+                        <ParlakButon renk="ikinci" onClick={() => git({ t: 'katil' })}><Ikon ad="anahtar" boy={26} /> Koda Katıl</ParlakButon>
+                      </>
+                    )}
+                    {mod === 'takim' && <ParlakButon onClick={() => git({ t: 'olustur', mod: 'takim' })}><Ikon ad="kisiler" boy={28} /> Takım Yarışı Kur</ParlakButon>}
+                    {mod === 'duello' && <ParlakButon onClick={() => git({ t: 'olustur', mod: 'duello' })}><Ikon ad="simsek" boy={28} /> İkili Yarışı Başlat</ParlakButon>}
+                    {mod === 'sinif' && (
+                      <>
+                        <ParlakButon onClick={() => git({ t: 'kapi' })}><Ikon ad="okul" boy={28} /> Öğretmen: Yarışma Aç</ParlakButon>
+                        <ParlakButon renk="ikinci" onClick={() => git({ t: 'katil' })}><Ikon ad="anahtar" boy={26} /> Öğrenci: Koda Katıl</ParlakButon>
+                      </>
+                    )}
+                  </div>
+                  {mod === 'sinif' && <p className="max-w-[640px] text-center text-[14px] font-semibold leading-snug text-[#41597f] sm:text-left">Sınıf modu okulun kendi ağında çalışır: öğretmen bilgisayarında “npm run sinif” açılır, öğrenciler aynı Wi-Fi’den katılır. Veriler okul dışına çıkmaz; sohbet yoktur.</p>}
                 </div>
-                {mod === 'sinif' && <p className="max-w-[640px] text-center text-[13px] font-bold text-[#1b2559]/85 md:text-left">Sınıf modu okulun kendi ağında çalışır: öğretmen bilgisayarında “npm run sinif” açılır, öğrenciler aynı Wi-Fi’den katılır. Veriler okul dışına çıkmaz; sohbet yoktur.</p>}
-              </div>
-            </Cam>
-          )}
-        </motion.div>
-      </AnimatePresence>
+              </Cam>
+            )}
+          </motion.div>
+        </AnimatePresence>
 
-      {mod !== 'turnuva' && <HizliYaris git={git} />}
+        {mod !== 'turnuva' && <HizliYaris git={git} />}
+      </div>
     </div>
   )
 }
@@ -191,7 +183,7 @@ function HizliYaris({ git }: { git: (s: Sayfa) => void }) {
   const basla = (kat: Kategori) => {
     const kur = (): Mac => {
       const rng = makeRng(Date.now() % 9999)
-      const benimAvatar = avatarTemizle(st.avatar.preset ?? 'kasif-maceraci')
+      const benimAvatar = yarismaAvatari(st.avatar)
       const sorular = soruSeti(kat, sinif, 8)
       const mac = new OdaYonetici(
         { ad: `${kategoriBilgi(kat).ad} Hızlı Yarış`, kategori: kat, sinif, soruSayisi: sorular.length, sure: sinif <= 2 ? 30 : 20, mod: 'canli' },
@@ -203,34 +195,31 @@ function HizliYaris({ git }: { git: (s: Sayfa) => void }) {
     }
     git({ t: 'oyun', mac: kur(), tekrar: kur })
   }
+  const dersler = kategorilerFor(sinif)
   return (
-    <div className="mt-4">
-      <BolumBaslik>
-        <span className="inline-flex items-center gap-2">
-          <Obj name="zap" size={24} shadow={false} /> Hızlı Yarış · karakterlere karşı hemen başla
-        </span>
-      </BolumBaslik>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {kategorilerFor(sinif).map((k, i) => (
+    <section className="mt-[clamp(18px,2.600vw,34px)]">
+      <h2 className="mk-display mb-[clamp(10px,1.300vw,18px)] flex items-center gap-3 pl-1 text-[clamp(19px,2.200vw,30px)] leading-tight text-[#0b2350]">
+        <Ikon ad="kol" boy="1.550em" className="text-[#0d4f9e]" /> <span>Hızlı Yarış · Karakterinle hemen başla</span>
+      </h2>
+      <div className={dersler.length === 5 ? BESLI : ALTILI}>
+        {dersler.map((k, i) => (
           <motion.button
             key={k.id}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: i * 0.05 }}
-            whileHover={{ y: -5, scale: 1.03 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => basla(k.id)}
             aria-label={`${k.ad} hızlı yarış`}
-            className="relative flex flex-col items-center gap-2 overflow-hidden rounded-[24px] border-[3px] border-white p-4 text-[#1b2559]"
-            style={{ background: `radial-gradient(90% 70% at 22% 0%, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg, color-mix(in oklab, ${k.renk} 34%, white) 0%, color-mix(in oklab, ${k.renk} 62%, white) 100%)`, borderColor: `color-mix(in oklab, ${k.renk} 85%, black)`, boxShadow: `inset 0 2px 0 rgba(255,255,255,0.7), 0 6px 0 color-mix(in oklab, ${k.renk} 78%, black), 0 20px 28px color-mix(in oklab, ${k.renk} 34%, transparent)` }}
+            className="flex min-w-0 flex-col items-center gap-[clamp(7px,0.800vw,12px)] rounded-[clamp(22px,2vw,28px)] border-2 border-white px-2 py-[clamp(14px,1.700vw,24px)] text-[#0b2350]"
+            style={{ boxShadow: KART_GOLGE, background: i === 0 ? 'linear-gradient(180deg,#b9dafe,#8cc0fa)' : 'linear-gradient(180deg,#ffffff,#f1f7ff)' }}
           >
-            <Obj name={k.icon} size={64} />
-            <span className="mk-display text-[19px] leading-tight">{k.ad}</span>
-            <span className="rounded-full bg-[#e6defb] px-3 py-0.5 text-[12px] font-black">8 soru · {sinif}. sınıf</span>
+            <Ikon ad={DERS_IKON[k.id]} boy="clamp(44px,5vw,68px)" />
+            <span className="mk-display whitespace-nowrap text-[clamp(17px,1.800vw,25px)] leading-tight">{k.ad}</span>
+            <span className="whitespace-nowrap rounded-full border border-[#c5defa] bg-white px-[clamp(10px,1.300vw,24px)] py-1.5 text-[clamp(13px,1.250vw,17px)] font-bold">8 soru · {sinif}. sınıf</span>
+            <span className={`grid h-9 w-9 place-items-center rounded-full ${i === 0 ? 'bg-[#0d4f9e] text-white' : 'border-[1.500px] border-[#9cc6f2] bg-white text-[#0d3f82]'}`}><Ikon ad="ok" boy={20} /></span>
           </motion.button>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -253,7 +242,7 @@ function Olustur({ mod, geri, git }: { mod: Mod; geri: () => void; git: (s: Sayf
   const [ad, setAd] = useState('')
   const yarismaAdi = ad.trim() || `${kategoriBilgi(kat).ad} Bilgi Yarışması`
 
-  const benimAvatar = avatarTemizle(st.avatar.preset ?? 'kasif-maceraci')
+  const benimAvatar = yarismaAvatari(st.avatar)
   const ben = (): Oyuncu => ({ id: 'ben', ad: adTemizle(st.nickname), avatar: benimAvatar, puan: 0, seri: 0, dogru: 0, cevaplar: {} })
 
   const kur = (): Mac => {
@@ -279,21 +268,16 @@ function Olustur({ mod, geri, git }: { mod: Mod; geri: () => void; git: (s: Sayf
 
   const baslik = { canli: 'Yarışma Oluştur', takim: 'Takım Yarışı Kur', sinif: 'Sınıf Yarışması Aç', duello: 'İkili Yarış Kur', turnuva: 'Kupa Yolu' }[mod]
   return (
-    <div className="absolute inset-0 overflow-y-auto px-3 pb-6 pt-3 sm:px-5">
-      <div className="mb-3 flex items-center gap-3">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={geri} aria-label="Geri" className="grid h-14 w-14 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white text-[28px] font-black text-[#1b2559]">
-          ←
-        </motion.button>
-        <Yazi className="text-[clamp(26px,3.6vw,44px)]">{baslik}</Yazi>
-      </div>
-      <Cam className="mx-auto flex max-w-[980px] flex-col gap-5 p-4 sm:p-6">
+    <div className="absolute inset-0 overflow-y-auto px-3 pb-[clamp(54px,10vh,104px)] pt-3 sm:px-5">
+      <Baslik ad={baslik} geri={geri} />
+      <Cam className="mx-auto flex max-w-[1000px] flex-col gap-5 p-4 sm:p-6">
         <Alan baslik="Yarışma adı">
           <input
             value={ad}
             onChange={(e) => setAd(e.target.value.slice(0, 40))}
             placeholder={`${kategoriBilgi(kat).ad} Bilgi Yarışması`}
             aria-label="Yarışma adı"
-            className="mk-display w-full max-w-[520px] rounded-2xl border-2 border-[#b9a8ee] bg-white/90 px-4 py-3 text-[20px] text-[#1b2559] outline-none focus:border-white"
+            className="mk-display w-full max-w-[520px] rounded-2xl border-2 border-[#bcd8f8] bg-white px-5 py-3 text-[19px] text-[#0b2350] outline-none focus:border-[#2f7fd6]"
           />
         </Alan>
         <Alan baslik="Sınıf">
@@ -306,7 +290,7 @@ function Olustur({ mod, geri, git }: { mod: Mod; geri: () => void; git: (s: Sayf
         <Alan baslik="Ders">
           {kats.map((k) => (
             <Secenek key={k.id} deger={k.id} secili={kat} onSec={setKategori}>
-              <Obj name={k.icon} size={28} shadow={false} /> {k.ad}
+              <Ikon ad={DERS_IKON[k.id]} boy={26} /> {k.ad}
             </Secenek>
           ))}
         </Alan>
@@ -355,7 +339,7 @@ function Olustur({ mod, geri, git }: { mod: Mod; geri: () => void; git: (s: Sayf
               git({ t: 'oyun', mac: kur(), tekrar: kur })
             }}
           >
-            <Obj name="rocket" size={30} shadow={false} /> {mod === 'sinif' ? 'Yarışmayı Aç' : 'Devam'}
+            <Ikon ad="roket" boy={30} /> {mod === 'sinif' ? 'Yarışmayı Aç' : 'Devam'}
           </ParlakButon>
         </div>
       </Cam>
@@ -365,7 +349,7 @@ function Olustur({ mod, geri, git }: { mod: Mod; geri: () => void; git: (s: Sayf
 function Alan({ baslik, children }: { baslik: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-black uppercase tracking-wider text-[#1b2559]/85">{baslik}</span>
+      <span className="mk-display text-[17px] text-[#0b2350]">{baslik}</span>
       <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   )
@@ -376,42 +360,37 @@ function Katil({ kod: ilk, geri, git }: { kod?: string; geri: () => void; git: (
   const st = useGame()
   const [kod, setKod] = useState(ilk ?? '')
   const ad = adTemizle(st.nickname)
-  const avatar = avatarTemizle(st.avatar.preset ?? 'kasif-maceraci')
+  const avatar = yarismaAvatari(st.avatar)
   const bas = (d: string) => {
     sfx('tap')
     setKod((k) => (d === '⌫' ? k.slice(0, -1) : k.length < 5 ? k + d : k))
   }
   return (
-    <div className="absolute inset-0 overflow-y-auto px-3 pb-6 pt-3 sm:px-5">
-      <div className="mb-3 flex items-center gap-3">
-        <motion.button whileTap={{ scale: 0.9 }} onClick={geri} aria-label="Geri" className="grid h-14 w-14 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white text-[28px] font-black text-[#1b2559]">
-          ←
-        </motion.button>
-        <Yazi className="text-[clamp(26px,3.6vw,44px)]">Yarışmaya Katıl</Yazi>
-      </div>
+    <div className="absolute inset-0 overflow-y-auto px-3 pb-[clamp(54px,10vh,104px)] pt-3 sm:px-5">
+      <Baslik ad="Yarışmaya Katıl" geri={geri} />
       <Cam className="mx-auto flex max-w-[760px] flex-col items-center gap-4 p-5 sm:flex-row sm:items-start">
         <div className="flex flex-col items-center gap-2">
           <Kim avatar={avatar} size={160} pose="wave" />
-          <span className="mk-display rounded-full bg-[#e6defb] px-4 py-1 text-[18px] text-[#1b2559]">{ad}</span>
-          <span className="max-w-[200px] text-center text-[12px] font-bold text-[#1b2559]/85">Diğer oyuncular yalnızca takma adını ve karakterini görür.</span>
+          <span className="mk-display rounded-full bg-[#dcebff] px-4 py-1 text-[18px] text-[#0b2350]">{ad}</span>
+          <span className="max-w-[200px] text-center text-[12px] font-bold text-[#0b2350]/85">Diğer oyuncular yalnızca takma adını ve karakterini görür.</span>
         </div>
         <div className="flex flex-1 flex-col items-center gap-3">
-          <span className="mk-display text-[18px] text-[#1b2559]/85">Oyun kodunu gir</span>
+          <span className="mk-display text-[18px] text-[#0b2350]/85">Oyun kodunu gir</span>
           <div className="flex gap-2" aria-live="polite" aria-label={`Girilen kod ${kod.split('').join(' ')}`}>
             {Array.from({ length: Math.max(4, kod.length) }).map((_, i) => (
-              <span key={i} className="mk-title grid h-16 w-14 place-items-center rounded-2xl bg-[#e6defb] text-[38px] text-[#1b2559] shadow-inner">
+              <span key={i} className="mk-title grid h-16 w-14 place-items-center rounded-2xl bg-[#dcebff] text-[38px] text-[#0b2350] shadow-inner">
                 {kod[i] ?? ''}
               </span>
             ))}
           </div>
           <div className="grid grid-cols-3 gap-2">
             {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map((d) => (
-              <motion.button key={d} whileTap={{ scale: 0.9 }} onClick={() => bas(d)} aria-label={d === '⌫' ? 'Sil' : d} className="mk-display grid h-14 w-[72px] place-items-center rounded-2xl bg-white/90 text-[28px] text-[#1b2559] shadow-[0_6px_16px_rgba(90,80,120,0.12)]">
-                {d}
+              <motion.button key={d} whileTap={{ scale: 0.9 }} onClick={() => bas(d)} aria-label={d === '⌫' ? 'Sil' : d} className="mk-display grid h-14 w-[72px] place-items-center rounded-2xl border-2 border-[#c5defa] bg-white text-[28px] text-[#0b2350] hover:bg-[#edf5ff]">
+                {d === '⌫' ? <Ikon ad="sil" boy={28} /> : d}
               </motion.button>
             ))}
-            <ParlakButon renk="yesil" className="!min-h-[56px] !px-3" disabled={kod.length < 4} onClick={() => git({ t: 'oyun', mac: new OdaIstemci(kod, ad, avatar) })} ariaLabel="Katıl">
-              ✓
+            <ParlakButon className="!min-h-[56px] !px-3" disabled={kod.length < 4} onClick={() => git({ t: 'oyun', mac: new OdaIstemci(kod, ad, avatar) })} ariaLabel="Katıl">
+              <Ikon ad="tik" boy={28} />
             </ParlakButon>
           </div>
         </div>
@@ -434,7 +413,7 @@ function Turnuvalar({ git }: { git: (s: Sayfa) => void }) {
     const a = ASAMALAR[asama]
     const kur = (): Mac => {
       const rng = makeRng(Date.now() % 9999)
-      const benimAvatar = avatarTemizle(st.avatar.preset ?? 'kasif-maceraci')
+      const benimAvatar = yarismaAvatari(st.avatar)
       const botlar = Array.from({ length: a.rakip }, (_, i) => botYap(i + asama, a.zorluk, rng, [benimAvatar]))
       const sorular = soruSeti(kat, sinif, 6)
       const mac = new OdaYonetici(
@@ -448,22 +427,22 @@ function Turnuvalar({ git }: { git: (s: Sayfa) => void }) {
     git({ t: 'oyun', mac: kur(), tekrar: kur, secenek: { turnuva: { asama, gecmeSirasi: a.gec, onSonuc: (sira) => sira <= a.gec && st.turnuvaIlerle(key, asama + 1) } } })
   }
   return (
-    <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-[clamp(10px,1.200vw,18px)] sm:grid-cols-2 lg:grid-cols-3">
       {kategorilerFor(sinif).map((k) => {
         const gecilen = st.turnuva[`${k.id}-${sinif}`] ?? 0
         return (
           <Cam key={k.id} className="flex flex-col gap-3 p-4" parlak={gecilen >= 3}>
             <div className="flex items-center gap-3">
-              <span className="grid h-14 w-14 place-items-center rounded-2xl" style={{ background: k.renk }}>
-                <Obj name={k.icon} size={40} shadow={false} />
+              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#dcebff]">
+                <Ikon ad={DERS_IKON[k.id]} boy={38} />
               </span>
               <div className="flex-1">
                 <Yazi className="text-[22px]">{k.ad}</Yazi>
-                <div className="text-[13px] font-extrabold text-[#1b2559]/85">{gecilen >= 3 ? 'Şampiyon oldun!' : `${sinif}. sınıf turnuvası`}</div>
+                <div className="text-[13px] font-extrabold text-[#0b2350]/85">{gecilen >= 3 ? 'Şampiyon oldun!' : `${sinif}. sınıf turnuvası`}</div>
               </div>
-              {gecilen >= 3 && <Obj name="trophy" size={44} />}
+              {gecilen >= 3 && <Ikon ad="altinKupa" boy={44} />}
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex items-stretch gap-2">
               {ASAMALAR.map((a, i) => {
                 const acik = i <= gecilen
                 const bitti = i < gecilen
@@ -474,9 +453,10 @@ function Turnuvalar({ git }: { git: (s: Sayfa) => void }) {
                     onClick={() => acik && basla(k.id, i)}
                     disabled={!acik}
                     aria-label={`${k.ad} ${a.ad}${acik ? '' : ', kilitli'}`}
-                    className={`mk-display flex flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-2 text-[13px] text-white ${i === gecilen && gecilen < 3 ? 'bg-[#ff9a2e] ring-2 ring-white' : bitti ? 'bg-[#22a845]/80' : 'bg-[#aab3c9]'}`}
+                    className={`mk-display flex flex-1 flex-col items-center gap-1 rounded-2xl border-2 px-1 py-2.5 text-[14px] leading-tight ${i === gecilen && gecilen < 3 ? 'border-[#07397c] text-white' : bitti ? 'border-[#8cc0fa] bg-[#cfe4fd] text-[#0b2350]' : 'border-[#d5e5f8] bg-[#f3f8ff] text-[#56698a]'}`}
+                    style={i === gecilen && gecilen < 3 ? { background: LACIVERT } : undefined}
                   >
-                    <Obj name={bitti ? 'medal' : acik ? (i === 2 ? 'trophy' : 'target') : 'lock'} size={30} shadow={false} />
+                    <Ikon ad={bitti ? 'tik' : !acik ? 'kilit' : i === 2 ? 'altinKupa' : 'hedef'} boy={28} />
                     {a.ad}
                   </motion.button>
                 )

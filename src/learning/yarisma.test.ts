@@ -1,8 +1,9 @@
+import { avatarTemizle, yarismaAvatari } from '../yarisma/oda'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import { adBenzersiz, adTemizle, botCevap, botYap, cevapIsle, odul, puanHesapla, sirala, takimPuanlari, type Ayar, type Oyuncu, type YSoru } from '../yarisma/motor'
 import { kategorilerFor, soruSeti, KATEGORILER } from '../yarisma/sorular'
-import { OdaYonetici, SURE } from '../yarisma/oda'
+import { BOT_BEKLEME, OdaYonetici, SURE } from '../yarisma/oda'
 import { makeRng } from './rng'
 
 const yeni = (id: string, extra: Partial<Oyuncu> = {}): Oyuncu => ({ id, ad: id, avatar: 'kasif-merakli', puan: 0, seri: 0, dogru: 0, cevaplar: {}, ...extra })
@@ -140,6 +141,34 @@ describe('Yarışma — oda akışı (tek cihaz, karakter rakipli)', () => {
     expect(mac.gorunum().evre).toBe('hazir')
     mac.kapat()
   })
+  it('ben cevaplayınca karakter rakipler en geç 2 saniyede cevaplar; puanları kendi sürelerine göre kalır', () => {
+    vi.useFakeTimers()
+    const yavas = [0, 1, 2].map((i) => ({ ...botYap(i, 1, makeRng(i + 1)), bot: { isabet: 1, hiz: 0.9 } }))
+    const mac = new OdaYonetici({ ad: 'x', kategori: 'mantik', sinif: 2, soruSayisi: 1, sure: 30, mod: 'canli' }, [soru], { yerel: [yeni('ben')], botlar: yavas })
+    mac.baslat()
+    vi.advanceTimersByTime(SURE.hazir + 1000)
+    expect(mac.gorunum().oyuncular.filter((o) => o.cevapladi)).toHaveLength(0)
+    mac.cevapla(1)
+    vi.advanceTimersByTime(BOT_BEKLEME - 100)
+    expect(mac.gorunum().evre).toBe('soru')
+    vi.advanceTimersByTime(200)
+    const g = mac.gorunum()
+    expect(g.evre).toBe('cevap')
+    expect(g.oyuncular[0].id).toBe('ben') // hızlanan karakter hız puanı kazanmaz
+    expect(g.oyuncular.every((o) => o.cevapladi)).toBe(true)
+    mac.kapat()
+  })
+  it('aynı cihazda iki oyuncudan yalnız biri cevapladıysa rakipler acele etmez', () => {
+    vi.useFakeTimers()
+    const yavas = { ...botYap(0, 1, makeRng(1)), bot: { isabet: 1, hiz: 0.9 } }
+    const mac = new OdaYonetici({ ad: 'x', kategori: 'mantik', sinif: 2, soruSayisi: 1, sure: 30, mod: 'canli' }, [soru], { yerel: [yeni('a'), yeni('b')], botlar: [yavas] })
+    mac.baslat()
+    vi.advanceTimersByTime(SURE.hazir + 1000)
+    mac.cevapla(1, 'a')
+    vi.advanceTimersByTime(BOT_BEKLEME + 500)
+    expect(mac.gorunum().oyuncular.find((o) => o.bot)?.cevapladi).toBe(false)
+    mac.kapat()
+  })
   it('geçersiz cevaplar yok sayılır', () => {
     vi.useFakeTimers()
     const mac = new OdaYonetici({ ad: 'x', kategori: 'mantik', sinif: 1, soruSayisi: 1, sure: 10, mod: 'canli' }, [soru], { yerel: [yeni('ben')] })
@@ -150,5 +179,14 @@ describe('Yarışma — oda akışı (tek cihaz, karakter rakipli)', () => {
     mac.cevapla(1, 'olmayan')
     expect(mac.gorunum().oyuncular[0].cevapladi).toBe(false)
     mac.kapat()
+  })
+})
+
+describe('yarışmacı görünüşü', () => {
+  it('kaşif ve profil resmi birlikte taşınır, tanınmayan parça atılır', () => {
+    expect(yarismaAvatari({ preset: 'kasif-maceraci', resim: 'ressam' })).toBe('kasif-maceraci|ressam')
+    expect(yarismaAvatari({ preset: null })).toBe('kasif-maceraci|okullu')
+    expect(yarismaAvatari({ preset: 'kasif-uzay' })).toBe('kasif-uzay|astronot')
+    expect(avatarTemizle('../x|http://y')).toBe('kasif-maceraci')
   })
 })

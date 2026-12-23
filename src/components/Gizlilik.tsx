@@ -32,7 +32,7 @@ export function GizlilikMetni() {
 
       <B>Hangi bilgileri alıyoruz?</B>
       <L>
-        <li><b>Hesap için:</b> e-posta adresi ve şifre (şifre okunamaz biçimde saklanır) ve seçilen rol (öğrenci ya da öğretmen). Üye olurken bu metne verilen onayın tarihi de saklanır.</li>
+        <li><b>Hesap için:</b> e-posta adresi ve şifre (şifre okunamaz biçimde saklanır) ve hesabın türü (aile ya da öğretmen). Aile hesabı velinin e-postasıyla açılır; 4 haneli veli şifresi de okunamaz biçimde saklanır. Üye olurken bu metne verilen onayın tarihi de saklanır.</li>
         <li><b>Çocuk için:</b> takma ad, seçtiği avatar ve sınıfı.</li>
         <li><b>Öğrenme kaydı:</b> oynanan etkinlikler, yıldızlar, çiçekler, rozetler, hangi konularda zorlandığı ve yanlış yaptığı sorular (Soru Kutusu).</li>
         {MENTABOOKS_ACIK && <li><b>Mağaza açan öğretmen için:</b> mağaza adı, biyografi, uzmanlık alanı, profil fotoğrafı, sosyal medya bağlantıları, yüklediği kitap bilgileri ve abonelik durumu. Bu bilgiler mağaza sayfasında herkese görünür (abonelik durumu hariç).</li>}
@@ -46,13 +46,14 @@ export function GizlilikMetni() {
       <L>
         <li>Bu cihazda (tarayıcının ya da uygulamanın kendi deposunda).</li>
         <li>Misafir olarak girildiyse ilerleme kaydedilmez; yalnızca günlük kullanım süresi ve ebeveyn süre ayarı cihazda tutulur.</li>
-        <li>Hesapla giriş yapıldıysa, ilerlemenin bir kopyası hesap sunucumuzda (Supabase, Avrupa bölgesi) durur; her hesap yalnızca kendi kaydını okuyabilir.</li>
+        <li>Hesapla giriş yapıldıysa, ilerlemenin bir kopyası hesap sunucumuzda (Supabase, Avrupa bölgesi) durur; kaydı hesabın kendisi okuyabilir. Yalnızca siz öğretmenin sınıf koduyla katılırsanız öğretmen de aşağıda yazan bölümünü görür.</li>
       </L>
 
       <B>Kimlerle paylaşılır?</B>
       <P>Kimseyle satılmaz ve paylaşılmaz. Uygulamada izleme aracı, uygulama içi satın alma ve açık sohbet yoktur. Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
       <P>Sınıfta Yarışma Modu kullanılırsa, çocuğun takma adı ve puanı yalnızca aynı okul ağındaki yarışma odasında görünür; okul dışına çıkmaz.</P>
-      <P>Öğretmenin verdiği ödevin sonucu, veli ya da öğrenci “gönder” dediğinde öğretmene iletilir.</P>
+      <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’ni 4 haneli veli şifresiyle açar, gelişimi görür ve süre sınırı koyar. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Bu bağ Ebeveyn Paneli → Ayarlar’dan kaldırılabilir.</P>
+      <P>Sınıf koduyla katılan öğrencinin sınıf ödevindeki cevapları ve sonucu, ödev bitince öğretmene kendiliğinden gider. Ortak çalışmada gruptaki öğrenciler birbirinin yalnızca takma adını ve bölümünü bitirip bitirmediğini görür. Dosya ya da bağlantıyla gelen ödevin sonucu, veli ya da öğrenci “gönder” dediğinde iletilir.</P>
 
       {MENTABOOKS_ACIK && (
         <>

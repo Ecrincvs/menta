@@ -5,11 +5,14 @@
  *  - OdaIstemci: sınıf ağında koda katılan oyuncu; ekranı yöneticiden gelen görünümle çizer, sadece cevap gönderir.
  * Doğru cevap, cevap evresinden önce oyunculara gönderilmez (hile olmasın).
  */
+import { PROFIL_RESIMLERI, normalizeAvatar } from '../characters/avatarTypes'
 import { makeRng } from '../learning/rng'
 import { adBenzersiz, adTemizle, botCevap, botYap, cevapIsle, cevapsizIsle, kodUret, sirala, takimPuanlari, type Ayar, type Gorunum, type Oyuncu, type YSoru } from './motor'
 import { baglan } from './ag'
 
 export const SURE = { hazir: 3200, cevap: 4200, siralama: 4500 }
+/** bütün gerçek oyuncular cevaplayınca karakter rakipler en geç bu sürede cevaplar */
+export const BOT_BEKLEME = 2000
 export const AZAMI_OYUNCU = 40
 
 export interface Mac {
@@ -48,6 +51,9 @@ export class OdaYonetici implements Mac {
   private soruBasla = 0
   private kilitli = false
   private zaman: ReturnType<typeof setTimeout>[] = []
+  /** henüz cevaplamamış karakter rakipler (ms: planlanan cevap süresi, puan buna göre) */
+  private botSira: { id: string; secim: number; ms: number; z: ReturnType<typeof setTimeout> }[] = []
+  private hizlandi = false
   private dinleyiciler = new Set<Dinleyici>()
   private rng = makeRng(Date.now() % 100000)
   private ws: WebSocket | null = null
@@ -110,7 +116,10 @@ export class OdaYonetici implements Mac {
       } else if (m.t === 'ayrildi') {
         const pid = String(m.pid)
         if (this.evre === 'lobi') this.oyuncular = this.oyuncular.filter((o) => o.id !== pid)
-        else this.ayrilan.add(pid)
+        else {
+          this.ayrilan.add(pid)
+          if (this.evre === 'soru') this.botlariHizlandir()
+        }
         this.yay()
       }
     }
@@ -150,23 +159,41 @@ export class OdaYonetici implements Mac {
     const q = this.sorular[this.no]
     for (const b of this.oyuncular.filter((o) => o.bot)) {
       const [secim, ms] = botCevap(b, q, sureMs, this.rng)
-      this.zaman.push(setTimeout(() => this.cevapla(secim, b.id), ms))
+      this.botSira.push({ id: b.id, secim, ms, z: setTimeout(() => this.botCevapla(b.id), ms) })
     }
+    this.botSira.sort((a, b) => a.ms - b.ms)
     this.zaman.push(setTimeout(() => this.soruBitir(), sureMs + 150))
     this.yay()
   }
-  cevapla(secim: number, pid?: string, no?: number) {
+  private botCevapla(id: string) {
+    const b = this.botSira.find((x) => x.id === id)
+    if (!b) return
+    this.botSira = this.botSira.filter((x) => x !== b)
+    this.cevapla(b.secim, id, undefined, b.ms)
+  }
+  /** gerçek oyuncuların hepsi cevapladıysa kalan karakterler sırayı bozmadan BOT_BEKLEME içinde cevaplar; puanları planlanan süreye göredir */
+  private botlariHizlandir() {
+    if (this.hizlandi || !this.botSira.length || this.oyuncular.some((o) => !o.bot && !this.ayrilan.has(o.id) && !o.cevaplar[this.no])) return
+    this.hizlandi = true
+    const gecen = Date.now() - this.soruBasla
+    this.botSira.forEach((b, i) => {
+      clearTimeout(b.z)
+      b.z = setTimeout(() => this.botCevapla(b.id), Math.max(0, Math.min(b.ms - gecen, (BOT_BEKLEME * (i + 1)) / this.botSira.length)))
+    })
+  }
+  cevapla(secim: number, pid?: string, no?: number, botMs?: number) {
     const id = pid ?? this.benimId
     if (!id || this.evre !== 'soru' || (no !== undefined && no !== this.no)) return
     const q = this.sorular[this.no]
     if (!Number.isInteger(secim) || secim < 0 || secim >= q.options.length) return
     const i = this.oyuncular.findIndex((o) => o.id === id)
     if (i < 0) return
-    const ms = Math.min(Date.now() - this.soruBasla, this.ayar.sure * 1000)
+    const ms = Math.min(botMs ?? Date.now() - this.soruBasla, this.ayar.sure * 1000)
     this.oyuncular[i] = cevapIsle(this.oyuncular[i], this.no, secim, ms, q, this.ayar.sure * 1000)
     const aktif = this.oyuncular.filter((o) => !this.ayrilan.has(o.id))
-    if (aktif.every((o) => o.cevaplar[this.no])) this.soruBitir()
-    else this.yay()
+    if (aktif.every((o) => o.cevaplar[this.no])) return this.soruBitir()
+    this.botlariHizlandir()
+    this.yay()
   }
   private soruBitir() {
     if (this.evre !== 'soru') return
@@ -227,6 +254,9 @@ export class OdaYonetici implements Mac {
   private temizle() {
     for (const z of this.zaman) clearTimeout(z)
     this.zaman = []
+    for (const b of this.botSira) clearTimeout(b.z)
+    this.botSira = []
+    this.hizlandi = false
   }
 
   /* ------------------------------------------------------------ görünüm */
@@ -378,7 +408,16 @@ export class OdaIstemci implements Mac {
 
 /* ---------------------------------------------------------------------------------------------- */
 const AVATARLAR = ['findik', 'robo', 'kasif-maceraci', 'kasif-merakli', 'kasif-bilim', 'kasif-muzik', 'kasif-gezgin', 'kasif-sanatci', 'kasif-uzay', 'kasif-teknoloji', 'kasif-doga']
-export const avatarTemizle = (a: string) => (AVATARLAR.includes(a) ? a : 'kasif-maceraci')
+/** Yarışmacının görünüşü tek yazıyla taşınır: `<kaşif>` ya da `<kaşif>|<profil resmi>`; tanınmayan parça atılır */
+export const avatarTemizle = (a: string) => {
+  const [kasif, resim] = a.split('|')
+  const k = AVATARLAR.includes(kasif) ? kasif : 'kasif-maceraci'
+  return PROFIL_RESIMLERI.some((r) => r.id === resim) ? `${k}|${resim}` : k
+}
+export const yarismaAvatari = (a: Parameters<typeof normalizeAvatar>[0]) => {
+  const n = normalizeAvatar(a)
+  return avatarTemizle(`${n.preset ?? ''}|${n.resim ?? ''}`)
+}
 
 /** QR ve paylaşım için katılım adresi: sunucunun bildirdiği okul ağı adresi + uygulamanın portu */
 export function katilimUrl(kod: string, lan?: string) {

@@ -13,8 +13,8 @@ import { speak, stopSpeaking } from '../../audio/speech'
 import { useGame } from '../../state/store'
 import { odul, type Gorunum, type YSoru } from '../../yarisma/motor'
 import { OdaIstemci, OdaYonetici, type Mac } from '../../yarisma/oda'
-import { kategoriBilgi } from '../../yarisma/sorular'
-import { BolumBaslik, Cam, CEVAP_RENK, Kim, ParlakButon, Podyum, QR, Rozet, SiraListesi, useKalan, Yazi, ZamanHalkasi } from './parcalar'
+import { BolumBaslik, Cam, KART_GOLGE, Kim, LACIVERT, ParlakButon, Podyum, QR, Rozet, SiraListesi, useKalan, Yazi, YuvarlakDugme, ZamanHalkasi } from './parcalar'
+import { DERS_IKON, Ikon, type IkonAd } from './ikonlar'
 
 export interface MacSecenek {
   /** turnuva: sonuçta sıralamaya göre ilerleme */
@@ -74,25 +74,22 @@ export function MacEkrani({ mac, onCik, onTekrar, secenek }: { mac: Mac; onCik: 
 /* ================================================================ üst çubuk */
 function UstBar({ g, mac, onCik }: { g: Gorunum; mac: Mac; onCik: () => void }) {
   const ben = g.oyuncular.find((o) => o.id === mac.benimId)
-  const k = kategoriBilgi(g.ayar.kategori)
   return (
     <div className="flex items-center gap-2 p-3 sm:gap-3">
-      <motion.button whileTap={{ scale: 0.9 }} onClick={onCik} aria-label="Yarışmadan çık" className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-2 border-[#b9a8ee] bg-white text-[22px] font-black text-[#1b2559]">
-        ✕
-      </motion.button>
-      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border border-[#b9a8ee] bg-white/90 py-1 pl-1 pr-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: k.renk }}>
-          <Obj name={k.icon} size={28} shadow={false} />
+      <YuvarlakDugme ikon="kapat" ad="Yarışmadan çık" onClick={onCik} />
+      <div className="flex min-w-0 flex-1 items-center gap-2 rounded-full border-2 border-white bg-white/90 py-1 pl-1.5 pr-4" style={{ boxShadow: KART_GOLGE }}>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#dcebff]">
+          <Ikon ad={DERS_IKON[g.ayar.kategori]} boy={26} />
         </span>
         <Yazi className="truncate text-[clamp(15px,1.8vw,21px)]">{g.ayar.ad || 'Yarışma'}</Yazi>
       </div>
       {g.evre !== 'lobi' && g.evre !== 'sonuc' && (
-        <span className="mk-display shrink-0 rounded-full border border-[#b9a8ee] bg-white/90 px-4 py-2 text-[18px] text-[#1b2559]">
+        <span className="mk-display shrink-0 rounded-full bg-[#0d4f9e] px-4 py-2 text-[18px] text-white">
           {g.no + 1} / {g.toplam}
         </span>
       )}
       {ben && g.evre !== 'lobi' && (
-        <span className="mk-display hidden shrink-0 items-center gap-1 rounded-full bg-[#ffd23f] px-4 py-2 text-[18px] text-[#3b2400] shadow sm:flex">
+        <span className="mk-display hidden shrink-0 items-center gap-1 rounded-full bg-white px-4 py-2 text-[18px] text-[#0b2350] sm:flex">
           <Obj name="star" size={22} shadow={false} /> {ben.puan.toLocaleString('tr-TR')}
         </span>
       )}
@@ -111,32 +108,30 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-4 lg:flex-row lg:items-start">
       <Cam className="flex flex-1 flex-col items-center gap-3 p-4 sm:p-6">
-        <BolumBaslik no={1}>Yarışma Lobisi</BolumBaslik>
-        <div className="flex w-full flex-col items-center gap-4 md:flex-row md:items-end">
+        <BolumBaslik>Yarışma Lobisi</BolumBaslik>
+        <div className="flex w-full flex-col items-center gap-4 md:flex-row md:items-center">
           <div className="hidden shrink-0 md:block">
-            <motion.div animate={{ rotate: [-2, 2, -2] }} transition={{ duration: 3, repeat: Infinity }}>
-              <Kim avatar="robo" size={170} />
-            </motion.div>
+            <img src="/assets/art/yarisma/kupa.webp" alt="" draggable={false} className="w-[clamp(150px,17vw,220px)]" />
           </div>
-          <div className="flex flex-1 flex-col items-center gap-3 rounded-[24px] border border-[#b9a8ee] bg-white/90 p-4">
+          <div className="flex flex-1 flex-col items-center gap-3 rounded-[24px] border-2 border-[#dcebff] bg-white p-4">
             <Yazi className="text-center text-[clamp(22px,2.6vw,32px)]">{g.ayar.ad}</Yazi>
             <div className="flex flex-wrap justify-center gap-2">
-              {[
-                ['memo', `${g.ayar.soruSayisi} Soru`],
-                ['stopwatch', `Soru başı ${g.ayar.sure} sn`],
-                ['friends', `${g.oyuncular.length} Katılımcı`],
-                ['school', `${g.ayar.sinif}. sınıf`],
-              ].map(([i, t]) => (
-                <span key={t} className="mk-display flex items-center gap-1.5 rounded-full bg-[#e6defb] px-3 py-1 text-[15px] text-[#1b2559]">
-                  <Obj name={i} size={20} shadow={false} /> {t}
+              {([
+                ['soru', `${g.ayar.soruSayisi} Soru`],
+                ['saat', `Soru başı ${g.ayar.sure} sn`],
+                ['kisiler', `${g.oyuncular.length} Katılımcı`],
+                ['okul', `${g.ayar.sinif}. sınıf`],
+              ] as [IkonAd, string][]).map(([i, t]) => (
+                <span key={t} className="mk-display flex items-center gap-1.5 rounded-full bg-[#dcebff] px-3 py-1 text-[15px] text-[#0b2350]">
+                  <Ikon ad={i} boy={20} /> {t}
                 </span>
               ))}
             </div>
             {!yerelBolunmus && (
               <div className="flex flex-wrap items-center justify-center gap-4">
-                <div className="flex flex-col items-center rounded-2xl bg-[#e6defb] px-6 py-2 shadow-inner">
-                  <span className="mk-display text-[15px] text-[#1b2559]/80">Oyun Kodu</span>
-                  <span className="mk-title text-[clamp(44px,6vw,64px)] leading-none tracking-[0.12em] text-[#1b2559]" aria-label={`Oyun kodu ${g.kod.split('').join(' ')}`}>
+                <div className="flex flex-col items-center rounded-2xl bg-[#dcebff] px-6 py-2 shadow-inner">
+                  <span className="mk-display text-[15px] text-[#0b2350]/80">Oyun Kodu</span>
+                  <span className="mk-title text-[clamp(44px,6vw,64px)] leading-none tracking-[0.12em] text-[#0b2350]" aria-label={`Oyun kodu ${g.kod.split('').join(' ')}`}>
                     {ag === 'bagli' || mac.rol === 'oyuncu' ? g.kod : '— — — —'}
                   </span>
                 </div>
@@ -144,7 +139,7 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
               </div>
             )}
             {yonetici && !yerelBolunmus && ag !== 'bagli' && (
-              <p className="max-w-[460px] text-center text-[14px] font-bold text-[#1b2559]/85">
+              <p className="max-w-[460px] text-center text-[14px] font-bold text-[#0b2350]/85">
                 {ag === 'baglaniyor'
                   ? 'Sınıf ağına bağlanılıyor…'
                   : agDenendi || sinif
@@ -156,24 +151,24 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
               <div className="flex flex-wrap justify-center gap-3">
                 {!yerelBolunmus && ag !== 'bagli' && (
                   <ParlakButon
-                    renk="mor"
+                    renk="ikinci"
                     onClick={() => {
                       setAgDenendi(true)
                       void mac.agiAc?.()
                     }}
                     disabled={ag === 'baglaniyor'}
                   >
-                    <Obj name="friends" size={28} shadow={false} /> Arkadaşlarını davet et
+                    <Ikon ad="kisiler" boy={28} /> Arkadaşlarını davet et
                   </ParlakButon>
                 )}
                 {!sinif && !yerelBolunmus && (
-                  <ParlakButon renk="pembe" onClick={() => mac.botEkle?.()} ariaLabel="Karakter rakip ekle">
-                    <Obj name="robot" size={28} shadow={false} /> Karakter rakip ekle
+                  <ParlakButon renk="ikinci" onClick={() => mac.botEkle?.()} ariaLabel="Karakter rakip ekle">
+                    <Ikon ad="robot" boy={28} /> Karakter rakip ekle
                   </ParlakButon>
                 )}
                 {sinif && ag === 'bagli' && (
-                  <ParlakButon renk="mor" onClick={() => mac.kilitle?.(!g.kilitli)}>
-                    <Obj name={g.kilitli ? 'lock' : 'key2'} size={26} shadow={false} /> {g.kilitli ? 'Odayı aç' : 'Odayı kilitle'}
+                  <ParlakButon renk="ikinci" onClick={() => mac.kilitle?.(!g.kilitli)}>
+                    <Ikon ad={g.kilitli ? 'kilit' : 'anahtar'} boy={26} /> {g.kilitli ? 'Odayı aç' : 'Odayı kilitle'}
                   </ParlakButon>
                 )}
               </div>
@@ -187,7 +182,7 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
                   mac.baslat?.()
                 }}
               >
-                <Obj name="rocket" size={30} shadow={false} /> Yarışmayı Başlat
+                <Ikon ad="roket" boy={30} /> Yarışmayı Başlat
               </ParlakButon>
             ) : (
               <motion.div animate={{ opacity: [0.6, 1, 0.6] }} transition={{ duration: 1.6, repeat: Infinity }}>
@@ -199,14 +194,14 @@ function Lobi({ g, mac }: { g: Gorunum; mac: Mac }) {
       </Cam>
       <Cam className="flex w-full flex-col gap-3 p-4 lg:w-[360px]">
         <BolumBaslik>Oyuncular ({g.oyuncular.length})</BolumBaslik>
-        {g.oyuncular.length === 0 && <p className="text-center font-bold text-[#1b2559]/80">Henüz kimse yok. Kodu paylaş!</p>}
+        {g.oyuncular.length === 0 && <p className="text-center font-bold text-[#0b2350]/80">Henüz kimse yok. Kodu paylaş!</p>}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
           <AnimatePresence>
             {g.oyuncular.map((o) => (
               <motion.div key={o.id} layout initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className={`relative flex flex-col items-center gap-1 rounded-2xl p-2 ${o.id === mac.benimId ? 'bg-[#d6ecff] ring-2 ring-[#5aa8ff]' : 'bg-white'}`}>
-                <Rozet avatar={o.avatar} size={56} renk={o.takim === 1 ? '#5aa8ff' : o.takim === 0 ? '#ff6b6b' : '#ffd23f'} />
-                <span className="mk-display max-w-full truncate text-[15px] text-[#1b2559]">{o.ad}</span>
-                {o.bot && <span className="text-[11px] font-black uppercase tracking-wide text-[#1b2559]/85">karakter</span>}
+                <Rozet avatar={o.avatar} size={56} renk={o.takim === 1 ? '#5aa8ff' : o.takim === 0 ? '#ffb41f' : '#ffd23f'} />
+                <span className="mk-display max-w-full truncate text-[15px] text-[#0b2350]">{o.ad}</span>
+                {o.bot && <span className="text-[11px] font-black uppercase tracking-wide text-[#0b2350]/85">karakter</span>}
                 {yonetici && !mac.yerel.includes(o.id) && (
                   <button onClick={() => mac.at?.(o.id)} aria-label={`${o.ad} oyuncusunu çıkar`} className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-[#e53935] text-[13px] font-black text-white shadow">
                     ✕
@@ -268,11 +263,11 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
       <Cam className="flex flex-1 flex-col gap-3 p-3 sm:p-5">
         <div className="flex items-start gap-3">
           {g.evre !== 'cevap' && <span className="shrink-0 [zoom:0.72] sm:[zoom:1]"><ZamanHalkasi kalan={kalan} toplam={toplamMs} size={g.evre === 'hazir' ? 64 : 84} /></span>}
-          <div className="min-w-0 flex-1 rounded-[24px] border-2 border-[#b9a8ee] bg-white px-3 py-2.5 shadow-[0_8px_20px_rgba(70,50,140,0.16)] sm:px-4 sm:py-3">
-            <p className={`mk-display text-center leading-snug text-[#1b2559] [overflow-wrap:anywhere] ${soruBoy(soru.prompt)}`}>{soru.prompt}</p>
+          <div className="min-w-0 flex-1 rounded-[24px] border-2 border-[#bcd8f8] bg-white px-3 py-2.5  sm:px-4 sm:py-3">
+            <p className={`mk-display text-center leading-snug text-[#0b2350] [overflow-wrap:anywhere] ${soruBoy(soru.prompt)}`}>{soru.prompt}</p>
           </div>
           {ogretmen && g.evre === 'soru' && (
-            <span className="mk-display shrink-0 rounded-2xl bg-[#e6defb] px-3 py-2 text-center text-[15px] text-[#1b2559]">
+            <span className="mk-display shrink-0 rounded-2xl bg-[#dcebff] px-3 py-2 text-center text-[15px] text-[#0b2350]">
               <span className="block text-[28px]">{cevaplayan}</span>/{g.oyuncular.length} cevap
             </span>
           )}
@@ -280,21 +275,21 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
         {g.evre === 'hazir' ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4">
             {soru.visual && (
-              <div className="max-w-full overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 [zoom:0.7] sm:[zoom:1]">
+              <div className="max-w-full overflow-hidden rounded-[24px] border-2 border-[#bcd8f8] bg-[#eef6ff] p-3 [zoom:0.7] sm:[zoom:1]">
                 <VisualView v={soru.visual} />
               </div>
             )}
             <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 0.9, repeat: Infinity }}>
               <Yazi className="text-[clamp(28px,4vw,48px)]">Hazır ol!</Yazi>
             </motion.div>
-            <div className="h-3 w-[min(420px,80%)] overflow-hidden rounded-full bg-[#c3b6ee]">
-              <motion.div className="h-full rounded-full bg-gradient-to-r from-[#ffd23f] to-[#ff7aa8]" initial={{ width: '100%' }} animate={{ width: '0%' }} transition={{ duration: g.kalanMs / 1000, ease: 'linear' }} />
+            <div className="h-3 w-[min(420px,80%)] overflow-hidden rounded-full bg-[#c5defa]">
+              <motion.div className="h-full rounded-full bg-[#0d4f9e]" initial={{ width: '100%' }} animate={{ width: '0%' }} transition={{ duration: g.kalanMs / 1000, ease: 'linear' }} />
             </div>
           </div>
         ) : (
           <div className={`flex flex-1 flex-col items-stretch gap-3 [@media(max-height:560px)]:flex-row [@media(max-height:560px)]:items-center ${soru.visual && !bolunmus ? 'md:flex-row md:items-center' : ''}`}>
             {soru.visual && (
-              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid max-w-full place-items-center self-center overflow-hidden rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3 shadow-lg ${bolunmus ? '[zoom:0.4] md:[zoom:0.7]' : '[zoom:0.62] sm:[zoom:0.85] md:w-[34%] md:[zoom:1]'} [@media(max-height:560px)]:w-auto [@media(max-height:560px)]:shrink-0 [@media(max-height:560px)]:[zoom:0.45]`}>
+              <motion.div initial={{ scale: 0.7 }} animate={{ scale: 1 }} className={`grid max-w-full place-items-center self-center overflow-hidden rounded-[24px] border-2 border-[#bcd8f8] bg-[#eef6ff] p-3 shadow-lg ${bolunmus ? '[zoom:0.4] md:[zoom:0.7]' : '[zoom:0.62] sm:[zoom:0.85] md:w-[34%] md:[zoom:1]'} [@media(max-height:560px)]:w-auto [@media(max-height:560px)]:shrink-0 [@media(max-height:560px)]:[zoom:0.45]`}>
                 <VisualView v={soru.visual} />
               </motion.div>
             )}
@@ -305,9 +300,9 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
                   return (
                     <div key={pid} className="flex min-w-0 flex-col gap-1.5 rounded-[22px] bg-white/90 p-2 md:gap-2">
                       <div className="flex items-center gap-2">
-                        <Rozet avatar={o.avatar} size={36} renk={o.takim === 1 ? '#5aa8ff' : '#ff6b6b'} />
+                        <Rozet avatar={o.avatar} size={36} renk={o.takim === 1 ? '#5aa8ff' : '#ffb41f'} />
                         <Yazi className="flex-1 truncate text-[17px]">{o.ad}</Yazi>
-                        <span className="mk-display text-[16px] text-[#b7791f]">{o.puan.toLocaleString('tr-TR')}</span>
+                        <span className="mk-display text-[16px] text-[#0d4f9e]">{o.puan.toLocaleString('tr-TR')}</span>
                       </div>
                       <Secenekler options={soru.options} onSec={(i) => sec(i, pid)} secilen={secim[pid]} dogru={g.dogru} acik={acik} kucuk kilit={secim[pid] !== undefined || g.evre !== 'soru'} />
                       {acik && <SonucSeridi son={o.son} kucuk />}
@@ -319,7 +314,7 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
               <div className="flex min-w-0 flex-1 flex-col justify-center gap-3">
                 <Secenekler options={soru.options} onSec={(i) => sec(i)} secilen={mac.benimId ? secim[mac.benimId] : undefined} dogru={g.dogru} acik={acik} kilit={ogretmen || (mac.benimId ? secim[mac.benimId] !== undefined : true) || g.evre !== 'soru'} dagilim={ogretmen || acik ? g.dagilim : undefined} />
                 {!ogretmen && g.evre === 'soru' && mac.benimId && secim[mac.benimId] !== undefined && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mk-display text-center text-[18px] text-[#1b2559]">
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mk-display text-center text-[18px] text-[#0b2350]">
                     Cevabın alındı! Diğerleri bekleniyor… ({cevaplayan}/{g.oyuncular.length})
                   </motion.p>
                 )}
@@ -331,9 +326,9 @@ function SoruAlani({ g, mac }: { g: Gorunum; mac: Mac }) {
           <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="flex flex-col items-center gap-2">
             {!bolunmus && !ogretmen && <SonucSeridi son={ben?.son} seri={ben?.seri} />}
             {g.aciklama && (
-              <div className="flex w-full max-w-[860px] items-center gap-2 rounded-2xl border-2 border-[#f0d58a] bg-[#fff6d8] px-3 py-2 shadow sm:gap-3 sm:px-4">
-                <span className="shrink-0"><Obj name="bulb" size={30} shadow={false} /></span>
-                <p className="min-w-0 flex-1 text-[clamp(14px,1.7vw,19px)] font-extrabold leading-snug text-[#1b2559] [overflow-wrap:anywhere]">{g.aciklama}</p>
+              <div className="flex w-full max-w-[860px] items-center gap-2 rounded-2xl border-2 border-[#bcd8f8] bg-[#edf5ff] px-3 py-2 shadow sm:gap-3 sm:px-4">
+                <span className="shrink-0"><Ikon ad="ampul" boy={30} /></span>
+                <p className="min-w-0 flex-1 text-[clamp(14px,1.7vw,19px)] font-extrabold leading-snug text-[#0b2350] [overflow-wrap:anywhere]">{g.aciklama}</p>
               </div>
             )}
           </motion.div>
@@ -354,24 +349,26 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
   return (
     <div className={`grid gap-[clamp(8px,1.2vw,14px)] ${kucuk ? 'grid-cols-2' : tekSutun ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`} role="group" aria-label="Cevaplar">
       {options.map((o, i) => {
-        const r = CEVAP_RENK[i]
+        const harf = 'ABCD'[i]
         const dogruMu = acik && i === dogru
-        const soluk = (acik && i !== dogru) || (!acik && secilen !== undefined && secilen !== i)
+        const benim = secilen === i && !dogruMu
+        const soluk = (acik && i !== dogru && !benim) || (!acik && secilen !== undefined && !benim)
+        const koyu = dogruMu || benim
         return (
           <motion.button
             key={i}
             onClick={() => !kilit && onSec(i)}
             disabled={kilit && !acik}
-            aria-label={`${r.harf}: ${o.label ?? o.img ?? 'seçenek'}`}
+            aria-label={`${harf}: ${o.label ?? o.img ?? 'seçenek'}`}
             whileHover={!kilit ? { y: -3, scale: 1.01 } : {}}
             whileTap={!kilit ? { scale: 0.96, y: 3 } : {}}
             animate={dogruMu ? { scale: [1, 1.05, 1] } : secilen === i && !acik ? { scale: 0.97 } : { scale: 1 }}
             transition={dogruMu ? { duration: 0.8, repeat: 2 } : { duration: 0.15 }}
-            className={`relative flex min-w-0 items-center gap-2 rounded-[22px] text-left text-white sm:gap-3 sm:rounded-[24px] ${options.length === 3 && i === 2 && !tekSutun ? 'col-span-2' : options.length === 3 && i === 2 ? 'sm:col-span-2' : ''} ${kucuk ? 'min-h-[clamp(44px,7vh,120px)] justify-center px-2.5 py-1.5 text-center lg:justify-start lg:text-left md:min-h-[clamp(60px,13vh,120px)]' : tekSutun ? 'min-h-[clamp(58px,11vh,150px)] px-3 py-2 sm:min-h-[clamp(72px,17vh,150px)] sm:px-4' : 'min-h-[clamp(72px,17vh,150px)] px-2.5 py-2 sm:px-4'}`}
-            style={{ background: r.bg, boxShadow: `inset 0 2px 0 rgba(255,255,255,0.35), 0 6px 0 ${r.alt}, 0 18px 26px rgba(60,40,120,0.22)`, opacity: soluk ? 0.6 : 1, filter: soluk ? 'saturate(0.55)' : undefined, outline: secilen === i ? '4px solid #3a2a8c' : undefined, outlineOffset: 2 }}
+            className={`relative flex min-w-0 items-center gap-2 rounded-[22px] border-2 text-left sm:gap-3 sm:rounded-[24px] ${options.length === 3 && i === 2 && !tekSutun ? 'col-span-2' : options.length === 3 && i === 2 ? 'sm:col-span-2' : ''} ${kucuk ? 'min-h-[clamp(44px,7vh,120px)] justify-center px-2.5 py-1.5 text-center lg:justify-start lg:text-left md:min-h-[clamp(60px,13vh,120px)]' : tekSutun ? 'min-h-[clamp(58px,11vh,150px)] px-3 py-2 sm:min-h-[clamp(72px,17vh,150px)] sm:px-4' : 'min-h-[clamp(72px,17vh,150px)] px-2.5 py-2 sm:px-4'}`}
+            style={{ background: dogruMu ? '#1f7f4c' : benim ? (acik ? '#b85c00' : LACIVERT) : 'linear-gradient(180deg,#ffffff,#f1f7ff)', borderColor: dogruMu ? '#1f7f4c' : benim ? (acik ? '#b85c00' : '#07397c') : '#bcd8f8', color: koyu ? '#ffffff' : '#0b2350', boxShadow: KART_GOLGE, opacity: soluk ? 0.6 : 1 }}
           >
-            <span className={`mk-display shrink-0 place-items-center rounded-full bg-white/90 ${kucuk ? 'hidden h-10 w-10 text-[20px] lg:grid' : 'grid h-9 w-9 text-[19px] sm:h-14 sm:w-14 sm:text-[28px]'}`} style={{ color: r.alt }} aria-hidden>
-              {r.sekil}
+            <span className={`mk-display shrink-0 place-items-center rounded-full ${koyu ? 'bg-white' : 'bg-[#dcebff]'} ${kucuk ? 'hidden h-10 w-10 text-[20px] lg:grid' : 'grid h-9 w-9 text-[19px] sm:h-14 sm:w-14 sm:text-[28px]'}`} style={{ color: dogruMu ? '#1f7f4c' : benim && acik ? '#b85c00' : '#0d4f9e' }} aria-hidden>
+              {harf}
             </span>
             {o.img && <span className="shrink-0"><Obj name={o.img} size={kucuk ? 34 : 'clamp(32px,6vh,56px)'} shadow={false} /></span>}
             {o.visual && (
@@ -379,13 +376,13 @@ function Secenekler({ options, onSec, secilen, dogru, acik, kilit, kucuk, dagili
                 <VisualView v={o.visual} size="sm" />
               </span>
             )}
-            {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere] [text-shadow:0_2px_0_rgba(0,0,0,0.25)] ${yaziBoy}`}>{o.label}</span>}
+            {o.label && <span lang="tr" className={`mk-display min-w-0 flex-1 hyphens-auto leading-tight [overflow-wrap:anywhere] ${kucuk ? 'text-center lg:text-left' : ''} ${yaziBoy}`}>{o.label}</span>}
             {dogruMu && (
-              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={`absolute right-1 top-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[15px] font-black text-[#22a845] shadow ${kucuk ? '' : 'lg:static lg:h-10 lg:w-10 lg:text-[24px]'}`}>
+              <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className={`absolute right-1 top-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white text-[15px] font-black text-[#1f7f4c] shadow ${kucuk ? '' : 'lg:static lg:h-10 lg:w-10 lg:text-[24px]'}`}>
                 ✓
               </motion.span>
             )}
-            {dagilim && <span className="mk-display absolute bottom-1 right-1.5 shrink-0 rounded-full bg-black/30 px-2 py-0 text-[13px] lg:static lg:bg-black/25 lg:px-3 lg:py-1 lg:text-[16px]">{dagilim[i]}</span>}
+            {dagilim && <span className="mk-display absolute bottom-1 right-1.5 shrink-0 rounded-full bg-[#0b2350] px-2 py-0 text-[13px] text-white lg:static lg:px-3 lg:py-1 lg:text-[16px]">{dagilim[i]}</span>}
           </motion.button>
         )
       })}
@@ -400,11 +397,11 @@ function SonucSeridi({ son, seri, kucuk }: { son?: { dogru: boolean; kazanc: num
       initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       className={`mk-display flex items-center justify-center gap-2 rounded-full px-5 py-2 text-white shadow-lg ${kucuk ? 'text-[15px]' : 'text-[clamp(18px,2.2vw,26px)]'}`}
-      style={{ background: son?.dogru ? 'linear-gradient(180deg,#5fe07a,#22a845)' : 'linear-gradient(180deg,#ffb45c,#ff9a2e)' }}
+      style={{ background: son?.dogru ? '#1f7f4c' : '#b85c00' }}
     >
       <Obj name={son?.dogru ? 'star' : 'heart'} size={kucuk ? 22 : 32} shadow={false} />
       {metin}
-      {son?.dogru && seri && seri >= 2 ? <span className="rounded-full bg-[#ff7a1a] px-2 text-[0.8em]">🔥 {seri} seri</span> : null}
+      {son?.dogru && seri && seri >= 2 ? <span className="rounded-full bg-white/25 px-2 text-[0.8em]">{seri} seri</span> : null}
     </motion.div>
   )
 }
@@ -418,7 +415,7 @@ function Siralama({ g, mac }: { g: Gorunum; mac: Mac }) {
     <div className="mx-auto flex max-w-[1100px] flex-col gap-3">
       <Cam className="flex flex-col gap-4 p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <BolumBaslik no={3}>Canlı Sıralama</BolumBaslik>
+          <BolumBaslik>Canlı Sıralama</BolumBaslik>
           {g.takimPuan && <TakimSkor g={g} />}
         </div>
         <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-end lg:justify-center">
@@ -431,7 +428,7 @@ function Siralama({ g, mac }: { g: Gorunum; mac: Mac }) {
         </div>
         {ogretmen && (
           <div className="flex justify-center">
-            <ParlakButon onClick={() => mac.sonraki?.()}>Sonraki Soru ➜</ParlakButon>
+            <ParlakButon onClick={() => mac.sonraki?.()}>Sonraki Soru</ParlakButon>
           </div>
         )}
       </Cam>
@@ -443,11 +440,11 @@ function TakimSkor({ g }: { g: Gorunum }) {
   const ad = g.ayar.takimlar ?? ['Kırmızı Takım', 'Mavi Takım']
   return (
     <div className="flex items-center gap-2">
-      <span className="mk-display rounded-full bg-[#e53935] px-4 py-1.5 text-[17px] text-white shadow">
+      <span className="mk-display rounded-full bg-[#c96a00] px-4 py-1.5 text-[17px] text-white shadow">
         {ad[0]}: {a.toLocaleString('tr-TR')}
       </span>
-      <span className="mk-display text-[#1b2559]">vs</span>
-      <span className="mk-display rounded-full bg-[#2f6fe0] px-4 py-1.5 text-[17px] text-white shadow">
+      <span className="mk-display text-[#0b2350]">vs</span>
+      <span className="mk-display rounded-full bg-[#0d4f9e] px-4 py-1.5 text-[17px] text-white shadow">
         {ad[1]}: {b.toLocaleString('tr-TR')}
       </span>
     </div>
@@ -507,7 +504,7 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
   return (
     <div className="mx-auto flex max-w-[1180px] flex-col gap-3 lg:flex-row">
       <Cam className="flex flex-1 flex-col gap-3 p-4 sm:p-6">
-        <BolumBaslik no={4}>Sonuç ve Ödüller</BolumBaslik>
+        <BolumBaslik>Sonuç ve Ödüller</BolumBaslik>
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <motion.div initial={{ scale: 0.5, rotate: -10 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 160, damping: 12 }} className="shrink-0">
             <Kim avatar={(bolunmus ? kazanan : ben ?? kazanan)?.avatar ?? 'findik'} size={190} pose="cheer" />
@@ -515,13 +512,13 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
           <div className="flex flex-1 flex-col items-center gap-3 sm:items-start">
             <div className="flex items-center gap-2">
               <motion.div animate={{ rotate: [-8, 8, -8] }} transition={{ duration: 1.6, repeat: Infinity }}>
-                <Obj name="trophy" size={64} />
+                <Ikon ad="altinKupa" boy={60} />
               </motion.div>
               <Yazi className="text-[clamp(26px,3.4vw,42px)] leading-tight">{baslik}</Yazi>
             </div>
             {turnuvaGecti !== undefined && secenek?.turnuva && (
-              <span className={`mk-display rounded-full px-4 py-1.5 text-[18px] text-white ${turnuvaGecti ? 'bg-[#22a845]' : 'bg-[#ff9a2e]'}`}>
-                {turnuvaGecti ? (secenek.turnuva.asama >= 2 ? '🏆 Kupa Yolu şampiyonu oldun!' : '✓ Bir sonraki aşamaya yükseldin!') : 'Bu aşamayı geçmek için ilk ' + secenek.turnuva.gecmeSirasi + ' içinde olmalısın. Tekrar dene!'}
+              <span className={`mk-display rounded-full px-4 py-1.5 text-[18px] text-white ${turnuvaGecti ? 'bg-[#1f7f4c]' : 'bg-[#b85c00]'}`}>
+                {turnuvaGecti ? (secenek.turnuva.asama >= 2 ? 'Kupa Yolu şampiyonu oldun!' : 'Bir sonraki aşamaya yükseldin!') : 'Bu aşamayı geçmek için ilk ' + secenek.turnuva.gecmeSirasi + ' içinde olmalısın. Tekrar dene!'}
               </span>
             )}
             {odulu && (
@@ -532,7 +529,7 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
                   ['flower', `+${odulu.altin} çiçek`],
                   ['target', `${ben!.dogru}/${g.toplam} doğru`],
                 ].map(([i, t]) => (
-                  <motion.span key={t} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mk-display flex items-center gap-1.5 rounded-2xl bg-[#e6defb] px-3 py-2 text-[17px] text-[#1b2559]">
+                  <motion.span key={t} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mk-display flex items-center gap-1.5 rounded-2xl bg-[#dcebff] px-3 py-2 text-[17px] text-[#0b2350]">
                     <Obj name={i} size={28} shadow={false} /> {t}
                   </motion.span>
                 ))}
@@ -540,10 +537,10 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
             )}
             {konular.length > 0 && (
               <div className="w-full">
-                <span className="text-[13px] font-black uppercase tracking-wide text-[#1b2559]/85">Öğrenilen konular</span>
+                <span className="text-[13px] font-black uppercase tracking-wide text-[#0b2350]/85">Öğrenilen konular</span>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {konular.map((k) => (
-                    <span key={k} className="rounded-full bg-white/90 px-3 py-1 text-[14px] font-extrabold text-[#1b2559]">
+                    <span key={k} className="rounded-full bg-white/90 px-3 py-1 text-[14px] font-extrabold text-[#0b2350]">
                       {k}
                     </span>
                   ))}
@@ -554,16 +551,16 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
         </div>
         <div className="flex flex-wrap justify-center gap-3 pt-2 sm:justify-start">
           {onTekrar && (
-            <ParlakButon renk="yesil" onClick={onTekrar}>
-              ⟳ Tekrar Yarış
+            <ParlakButon onClick={onTekrar}>
+              <Ikon ad="tekrar" boy={24} /> Tekrar Yarış
             </ParlakButon>
           )}
           {!bolunmus && ben && yanlislar.length > 0 && (
-            <ParlakButon renk="mor" onClick={() => setTekrar(true)}>
-              <Obj name="bulb" size={26} shadow={false} /> Yanlışlarımı Çalış ({yanlislar.length})
+            <ParlakButon renk="ikinci" onClick={() => setTekrar(true)}>
+              <Ikon ad="ampul" boy={26} /> Yanlışlarımı Çalış ({yanlislar.length})
             </ParlakButon>
           )}
-          <ParlakButon renk="sari" onClick={onCik}>
+          <ParlakButon renk="ikinci" onClick={onCik}>
             Yarışmalar
           </ParlakButon>
         </div>
@@ -571,7 +568,7 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
       <Cam className="flex w-full flex-col gap-2 p-4 lg:w-[380px]">
         <BolumBaslik>
           <span className="inline-flex items-center gap-2">
-            <Obj name="trophy" size={24} shadow={false} /> Genel Sıralama
+            <Ikon ad="altinKupa" boy={24} /> Genel Sıralama
           </span>
         </BolumBaslik>
         {g.takimPuan && <TakimSkor g={g} />}
@@ -611,7 +608,7 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
             {dogruSayi}/{sorular.length} soruyu bu kez doğru yaptın!
           </Yazi>
           {dogruSayi > 0 && (
-            <span className="mk-display rounded-full bg-[#ffd23f] px-4 py-1.5 text-[18px] text-[#3b2400]">
+            <span className="mk-display rounded-full bg-[#dcebff] px-4 py-1.5 text-[18px] text-[#0b2350]">
               +{Math.floor(dogruSayi / 2)} çiçek · +{dogruSayi * 5} XP
             </span>
           )}
@@ -632,24 +629,24 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
       <Cam className="flex flex-col gap-3 p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <BolumBaslik>Yanlışlarımı Çalış</BolumBaslik>
-          <span className="mk-display rounded-full bg-[#e6defb] px-3 py-1 text-[#1b2559]">
+          <span className="mk-display rounded-full bg-[#dcebff] px-3 py-1 text-[#0b2350]">
             {i + 1} / {sorular.length}
           </span>
         </div>
         <div className="rounded-[24px] bg-white px-4 py-3">
-          <p className="mk-display text-center text-[clamp(18px,2.4vw,28px)] text-[#1b2559]">{q.prompt}</p>
+          <p className="mk-display text-center text-[clamp(18px,2.4vw,28px)] text-[#0b2350]">{q.prompt}</p>
         </div>
         {q.visual && (
-          <div className="self-center rounded-[24px] border-2 border-[#b9a8ee] bg-[#f6f2fd] p-3">
+          <div className="self-center rounded-[24px] border-2 border-[#bcd8f8] bg-[#eef6ff] p-3">
             <VisualView v={q.visual} />
           </div>
         )}
         <Secenekler options={q.options} onSec={sec} secilen={secilen ?? undefined} dogru={q.answer} acik={secilen !== null} kilit={secilen !== null} />
         {secilen !== null && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center gap-3">
-            <div className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#f0d58a] bg-[#fff6d8] px-4 py-2">
+            <div className="flex w-full items-center gap-3 rounded-2xl border-2 border-[#bcd8f8] bg-[#edf5ff] px-4 py-2">
               <Obj name={secilen === q.answer ? 'star' : 'bulb'} size={34} shadow={false} />
-              <p className="text-[17px] font-extrabold text-[#1b2559]">{q.explain}</p>
+              <p className="text-[17px] font-extrabold text-[#0b2350]">{q.explain}</p>
             </div>
             <ParlakButon
               onClick={() => {
@@ -657,7 +654,7 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
                 setI((n) => n + 1)
               }}
             >
-              {i + 1 < sorular.length ? 'Sonraki ➜' : 'Bitir'}
+              {i + 1 < sorular.length ? 'Sonraki' : 'Bitir'}
             </ParlakButon>
           </motion.div>
         )}

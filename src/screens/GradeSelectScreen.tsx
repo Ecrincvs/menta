@@ -18,6 +18,7 @@ const MOR = '#6a4fd8'
 
 export function GradeSelectScreen() {
   const { grade: current, setGrade, go, history, nickname } = useGame()
+  const sonra = useGame((s) => (s.screen.name === 'grade' ? s.screen.sonra : undefined))
   const [picked, setPicked] = useState<Grade | null>(null)
 
   const choose = (g: Grade) => {
@@ -25,7 +26,7 @@ export function GradeSelectScreen() {
     sfx('star')
     setPicked(g)
     setGrade(g)
-    setTimeout(() => go({ name: 'panel' }), 700)
+    setTimeout(() => go(sonra ?? { name: 'panel' }), 700)
   }
 
   return (

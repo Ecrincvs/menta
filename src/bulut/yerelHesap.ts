@@ -85,7 +85,7 @@ export async function sifreOzeti(sifre: string, tuz: string): Promise<string> {
   for (let i = 0; i < 2000; i++) h = epostaIzi(`${h}|${tuz}|${i}`) + epostaIzi(`${i}|${sifre}|${h}`)
   return 'f:' + h
 }
-const yeniTuz = () => {
+export const yeniTuz = () => {
   const b = new Uint8Array(16)
   if (globalThis.crypto?.getRandomValues) globalThis.crypto.getRandomValues(b)
   else for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256)
@@ -102,7 +102,7 @@ export async function yerelKayit(eposta: string, sifre: string): Promise<Denetim
   if (!s.ok) return s
   const iz = epostaIzi(eposta)
   const hepsi = oku<Kayit>(ANAHTAR)
-  if (hepsi[iz]) return { ok: false, hata: 'Bu e-postayla zaten bir hesap var. “Giriş Yap” ile gir.' }
+  if (hepsi[iz]) return { ok: false, hata: 'Bu e-postayla zaten bir hesap var. “Üye Girişi”nden gir.' }
   const tuz = yeniTuz()
   if (!yaz(ANAHTAR, { ...hepsi, [iz]: { tuz, ozet: await sifreOzeti(sifre, tuz) } })) return { ok: false, hata: 'Bu cihazda kayıt saklanamıyor (gizli sekme olabilir). Hesap açılamadı.' }
   return { ok: true }
@@ -116,7 +116,20 @@ export const kilitSuresi = (yanlis: number) => (yanlis < SINIR ? 0 : Math.min(30
 export async function yerelGiris(eposta: string, sifre: string, simdi = Date.now()): Promise<Denetim> {
   const e = epostaDenetle(eposta)
   if (!e.ok) return e
-  const iz = epostaIzi(eposta)
+  // hesabın var olup olmadığı belli edilmez
+  return izleGiris(epostaIzi(eposta), sifre, simdi, 'E-posta ya da şifre yanlış. Hesabın yoksa “Hemen Üye Ol”a dokun.')
+}
+/** bu cihazda açık olan hesabın şifresi doğru mu? (veli şifresi unutulunca) */
+export async function yerelSifreDogru(sifre: string): Promise<Denetim> {
+  let iz: string | null = null
+  try {
+    iz = localStorage.getItem(OTURUM)
+  } catch {
+    /* depolama kapalı */
+  }
+  return iz ? izleGiris(iz, sifre, Date.now(), 'Hesap şifresi yanlış.') : { ok: false, hata: 'Önce hesabınızla giriş yapın.' }
+}
+async function izleGiris(iz: string, sifre: string, simdi: number, yanlisYazi: string): Promise<Denetim> {
   const denemeler = oku<{ yanlis: number; son: number }>(DENEME)
   const d = denemeler[iz] ?? { yanlis: 0, son: 0 }
   const kalan = d.son + kilitSuresi(d.yanlis) - simdi
@@ -125,8 +138,7 @@ export async function yerelGiris(eposta: string, sifre: string, simdi = Date.now
   const dogru = !!kayit && (await sifreOzeti(sifre, kayit.tuz)) === kayit.ozet
   if (!dogru) {
     yaz(DENEME, { ...denemeler, [iz]: { yanlis: d.yanlis + 1, son: simdi } })
-    // hesabın var olup olmadığı belli edilmez
-    return { ok: false, hata: 'E-posta ya da şifre yanlış. Hesabın yoksa “Hesap Oluştur” ile aç.' }
+    return { ok: false, hata: yanlisYazi }
   }
   if (denemeler[iz]) {
     delete denemeler[iz]
@@ -141,6 +153,7 @@ export function yerelHesaplariSil() {
     localStorage.removeItem(ANAHTAR)
     localStorage.removeItem(DENEME)
     localStorage.removeItem('mk-yerel-oturum')
+    localStorage.removeItem('mk-veli-deneme')
   } catch {
     /* depolama kapalı */
   }

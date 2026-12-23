@@ -10,6 +10,8 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { gecTeslim, kalanGun, odevCoz, odevKodla, sonYazi, type Odev, type OdevSoru } from '../odev/odev'
+import { sinifOdevVer } from '../bulut/sinifOdev'
+import { hedefHatasi, OdevHedefi, type Hedef } from './OdevHedefi'
 import { sfx } from '../audio/sfx'
 import { ogretmeneGonder } from '../odev/raporGonder'
 
@@ -116,7 +118,7 @@ function OgrenciKutusu() {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[15px] font-extrabold">{o.baslik}</span>
                       <span className="block text-[12.5px] font-bold" style={{ color: SOFT }}>
-                        {o.ogretmen || 'Öğretmen'} · {o.sorular.length} soru · {tarihYaz(o.tarih)}
+                        {o.sinif ? `${o.sinif.ad}${o.sinif.ortak ? ' · Ortak çalışma' : ''}` : o.ogretmen || 'Öğretmen'} · {o.sorular.length} soru · {tarihYaz(o.tarih)}
                       </span>
                       {o.son && (s ? gecTeslim(o.son, s.tarih) && <span className="block text-[12.5px] font-extrabold text-[#b85f0c]">Geç teslim edildi</span> : <span className="block text-[12.5px] font-extrabold" style={{ color: (kalanGun(o.son) ?? 9) <= 1 ? '#b8302c' : '#5b3fd6' }}>⏰ {sonYazi(o.son)}</span>)}
                     </span>
@@ -195,17 +197,20 @@ function OgretmenKutusu() {
         {not && <p className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}
         <div className="mt-auto"><Nasil maddeler={NASIL_OGRETMEN} /></div>
       </div>
-      <AnimatePresence>{duzenlenen && <OdevHazirla key={duzenlenen.id} eski={duzenlenen} kapat={() => setDuzenlenen(null)} bitti={(o) => { setDuzenlenen(null); setNot(`“${o.baslik}” güncellendi. Öğrencilere yeni dosyayı ya da bağlantıyı gönder.`) }} />}</AnimatePresence>
-      <AnimatePresence>{yeni && <OdevHazirla kapat={() => setYeni(false)} bitti={(o) => { setYeni(false); setNot(`“${o.baslik}” kaydedildi. Dosyasını ya da bağlantısını öğrencilerine gönder.`) }} />}</AnimatePresence>
+      <AnimatePresence>{duzenlenen && <OdevHazirla key={duzenlenen.id} eski={duzenlenen} kapat={() => setDuzenlenen(null)} bitti={(o, s) => { setDuzenlenen(null); setNot(s ? `“${o.baslik}” ${s} sınıfına yüklendi. Sonuçları Sınıflarım bölümünde görürsün.` : `“${o.baslik}” güncellendi. Öğrencilere yeni dosyayı ya da bağlantıyı gönder.`) }} />}</AnimatePresence>
+      <AnimatePresence>{yeni && <OdevHazirla kapat={() => setYeni(false)} bitti={(o, s) => { setYeni(false); setNot(s ? `“${o.baslik}” ${s} sınıfına yüklendi. Sonuçları Sınıflarım bölümünde görürsün.` : `“${o.baslik}” kaydedildi. Dosyasını ya da bağlantısını öğrencilerine gönder.`) }} />}</AnimatePresence>
     </Kutu>
   )
 }
 
 /* ---------------------------------------------------------------- ödev hazırlama penceresi */
-function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Odev) => void; /** düzenlenen ödev (yoksa yeni) */ eski?: Odev }) {
+export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta seçili sınıf */ sinif?: string; kapat: () => void; bitti: (o: Odev, /** yüklendiği sınıf */ sinif?: string) => void; /** düzenlenen ödev (yoksa yeni) */ eski?: Odev }) {
   const { nickname, ogrenciListesi, ogrenciListesiYaz, odevEkle, gruplar } = useGame()
   const [baslik, setBaslik] = useState(eski?.baslik ?? '')
   const [secili, setSecili] = useState<string[]>(eski?.ogrenciler ?? [])
+  /** sınıfa yüklenecekse kime; null: dosya/bağlantı */
+  const [hedef, setHedef] = useState<Hedef | null>(null)
+  const [yukleniyor, setYukleniyor] = useState(false)
   const [son, setSon] = useState(eski?.son ?? '')
   const [ogrNot, setOgrNot] = useState(eski?.not ?? '')
   const [yeniAd, setYeniAd] = useState('')
@@ -257,7 +262,8 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
   const kucukDugme = 'min-h-[38px] rounded-full border-2 border-[#b9a8ee] bg-white px-3 text-[13px] font-extrabold disabled:opacity-40'
   const degis = (i: number, yama: Partial<OdevSoru>) => setSorular((l) => l.map((s, k) => (k === i ? { ...s, ...yama } : s)))
   const eksik = sorular.filter((s) => s.secenekler && s.dogru === undefined).length
-  const kaydet = () => {
+  const kaydet = async () => {
+    if (yukleniyor) return
     // boş bırakılan soru ve şıklar atılır; doğru şık sırası kalan şıklara göre düzeltilir
     const temiz = sorular
       .map((q): OdevSoru => {
@@ -270,6 +276,16 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
       .filter((q) => q.soru || q.gorsel)
     if (!temiz.length) return setHata('Ödevde en az bir soru olmalı.')
     const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), son: son || undefined, not: ogrNot.trim() || undefined, sorular: temiz }
+    if (hedef) {
+      const h = hedefHatasi(hedef, temiz.length)
+      if (h) return setHata(h)
+      setHata(''); setYukleniyor(true)
+      const r = await sinifOdevVer(hedef.sinif, o, hedef.tur === 'secili' ? hedef.secili : null, hedef.tur === 'ortak' ? hedef.gruplar : null)
+      setYukleniyor(false)
+      if (!r.ok) return setHata(r.hata)
+      sfx('correct')
+      return bitti(o, hedef.ad)
+    }
     odevEkle(o)
     sfx('correct')
     bitti(o)
@@ -301,7 +317,8 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
             <textarea value={ogrNot} onChange={(e) => setOgrNot(e.target.value.slice(0, 200))} rows={2} placeholder="Örn. Önce kitabın 42. sayfasını oku, sonra çöz." className="rounded-[14px] border-2 border-[#d8cff3] px-3 py-2 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
           </label>
 
-          <div className="flex flex-col gap-1.5">
+          <OdevHedefi ilk={sinif ?? (eski ? 'yok' : undefined)} hedef={hedef} degis={setHedef} />
+          {!hedef && <div className="flex flex-col gap-1.5">
             <span className="text-[14px] font-extrabold">2. Öğrenciler {secili.length ? `(${secili.length} seçili)` : '(seçmezsen herkese)'}</span>
             {gruplar.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Grupla seç">
@@ -331,7 +348,7 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
                 <button onClick={adEkle} disabled={!yeniAd.trim()} className="mk-display grid h-[38px] w-[38px] place-items-center rounded-full text-[20px] text-white disabled:opacity-40" style={{ background: MOR }} aria-label="Ekle">+</button>
               </span>
             </div>
-          </div>
+          </div>}
 
           <div className="flex flex-col gap-1.5">
             <span className="text-[14px] font-extrabold">3. Soruların PDF’i <span className="font-semibold opacity-70">(istersen PDF’siz, soruları elle de yazabilirsin)</span></span>
@@ -341,10 +358,9 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
               </button>
               <input ref={dosya} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { void yukle(e.target.files?.[0]); e.target.value = '' }} />
               {sayfalar.length > 0 && <button onClick={() => setElle(true)} className={kucukDugme}>Sayfadan elle kes</button>}
-              <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Dosya yalnızca bu cihazda okunur; hiçbir yere gönderilmez.</span>
+              <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>{hedef ? 'PDF bu cihazda okunur; sınıfına yalnızca aşağıdaki sorular gider.' : 'Dosya yalnızca bu cihazda okunur; hiçbir yere gönderilmez.'}</span>
             </div>
-            {hata && <p className="rounded-[14px] bg-[#fdeceb] px-3 py-2 text-[13.5px] font-bold text-[#b8302c]" role="alert">{hata}</p>}
-          </div>
+                      </div>
 
           <div className="flex flex-col gap-2">
             <span className="text-[14px] font-extrabold">
@@ -402,10 +418,12 @@ function OdevHazirla({ kapat, bitti, eski }: { kapat: () => void; bitti: (o: Ode
             </div>
           </div>
         </div>
+        {/* uyarı düğmenin üstünde: uzun ödevde yukarıda kalıp gözden kaçmasın */}
+        {hata && <p className="mx-[clamp(14px,2.4vw,24px)] mb-2 rounded-[14px] bg-[#fdeceb] px-3 py-2 text-[14.5px] font-bold text-[#b8302c]" role="alert">{hata}</p>}
         <footer className="flex items-center justify-end gap-2 border-t-2 border-[#eee8fb] px-[clamp(14px,2.4vw,24px)] py-3">
           <button onClick={kapat} className={dugme}>Vazgeç</button>
-          <button onClick={kaydet} disabled={!sorular.some((q) => q.soru.trim())} className="mk-display min-h-[46px] rounded-full px-6 text-[17px] text-white disabled:opacity-40" style={{ background: '#22a845' }}>
-            {eski ? 'Değişiklikleri kaydet' : 'Ödevi kaydet'}
+          <button onClick={() => void kaydet()} disabled={yukleniyor || !sorular.some((q) => q.soru.trim())} className="mk-display min-h-[46px] rounded-full px-6 text-[17px] text-white disabled:opacity-40" style={{ background: '#22a845' }}>
+            {yukleniyor ? 'Yükleniyor…' : hedef ? 'Sınıfa ver' : eski ? 'Değişiklikleri kaydet' : 'Ödevi kaydet'}
           </button>
         </footer>
       </motion.div>

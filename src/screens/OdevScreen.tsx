@@ -9,6 +9,7 @@ import { BackButton } from '../components/ui/Controls'
 import { cevapEsit, puanla, soruDurum, yanlislar } from '../odev/odev'
 import { ogretmeneGonder } from '../odev/raporGonder'
 import { sfx } from '../audio/sfx'
+import { teslimEt } from '../bulut/sinifOdev'
 
 const INK = '#1b2559'
 const SOFT = '#5b6486'
@@ -36,6 +37,7 @@ export function OdevScreen({ id }: { id: string }) {
       </div>
     )
   }
+  const ortak = o.sinif?.ortak
   const sonuc = bitti ? (odevSonuc[id] ?? puanla(o, cevaplar)) : null
   const gosterilen = sonuc ? sonuc.cevaplar : cevaplar
   const sira = yan ?? o.sorular.map((_, i) => i)
@@ -58,6 +60,10 @@ export function OdevScreen({ id }: { id: string }) {
     }
     const r = puanla(o, cevaplar)
     odevSonucYaz(id, r)
+    if (o.sinif) {
+      setNot('Öğretmenine gönderiliyor…')
+      void teslimEt(o, r).then((ok) => setNot(ok ? 'Öğretmenine ulaştı ✓' : 'Şu an gönderilemedi. İnternet gelince öğretmenine kendiliğinden gidecek.'))
+    }
     setBitti(true)
     sfx('correct')
   }
@@ -103,6 +109,9 @@ export function OdevScreen({ id }: { id: string }) {
             <div className="h-2.5 overflow-hidden rounded-full bg-white/70">
               <div className="h-full rounded-full" style={{ width: `${((no + 1) / sira.length) * 100}%`, background: MOR }} />
             </div>
+            {ortak && no === 0 && !yan && (
+              <p className="rounded-[18px] border-2 border-[#b9d3f7] bg-[#eaf3ff] px-4 py-2.5 text-[clamp(14px,1.8vw,16px)] font-bold leading-snug">Ortak çalışma ({ortak.uyeler.filter((u) => !u.ben).map((u) => u.ad).join(', ')} ile). Senin bölümün: {ortak.sorularim.map((i) => i + 1).join(', ')}. sorular.</p>
+            )}
             {o.not && no === 0 && !yan && (
               <p className="rounded-[18px] border-2 border-[#f3d38a] bg-[#fff6dc] px-4 py-2.5 text-[clamp(14px,1.8vw,16px)] font-bold leading-snug">
                 <span className="font-extrabold">📌 Öğretmeninin notu:</span> {o.not}
@@ -145,10 +154,15 @@ export function OdevScreen({ id }: { id: string }) {
                   <p className="mt-1 text-[15px] font-bold" style={{ color: SOFT }}>Cevapların kaydedildi; öğretmenin okuyacak.</p>
                 )}
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
-                  <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Öğretmenime gönder</button>
+                  {!o.sinif && <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Öğretmenime gönder</button>}
                   {yanlisListe.length > 0 && <button onClick={yanlisCoz} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: '#ff8a1f' }}>Yanlışlarımı tekrar çöz ({yanlisListe.length})</button>}
                   <button onClick={tekrar} className="min-h-[46px] rounded-full border-2 border-[#b9a8ee] bg-white px-5 text-[15px] font-extrabold">Baştan çöz</button>
                 </div>
+                {ortak && (
+                  <ul className="mt-3 flex flex-wrap justify-center gap-2" aria-label={`${ortak.ad} üyeleri`}>
+                    {ortak.uyeler.map((u, i) => <li key={i} className={`rounded-full px-3.5 py-1.5 text-[14.5px] font-extrabold ${u.bitti || u.ben ? 'bg-[#e3f5d6] text-[#1f7a35]' : 'bg-[#f1edfb]'}`}>{u.ben ? 'Sen' : u.ad}: {u.bitti || u.ben ? 'bitti ✓' : 'bekleniyor'}</li>)}
+                  </ul>
+                )}
                 {yanNot && <p className="mt-2 rounded-[14px] bg-[#e3f5d6] px-3 py-2 text-[14.5px] font-extrabold text-[#1f7a35]" role="status">{yanNot}</p>}
                 {not && <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}
               </div>

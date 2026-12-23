@@ -72,3 +72,21 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## Ders yolu ve etkinlik zemini (`public/assets/art/yol/`)
 - `zemin.webp`, `zemin-dik.webp`: proje sahibinin Google Gemini ile ürettirip sağladığı arka plan (`docs/reference/yol-zemin.jpeg`, 2026-12-22); küçültüldü, dik ekran için kırpıldı.
+
+## Canlı giriş sahnesi katmanları (`art/giris/katman/`)
+`scripts/art/giris-katman.py` ile kesildi. Kaynaklar proje sahibinin görselleridir: giriş arka planı (`docs/reference/mentaclass-giris-arka-plan.png`) ve aynı tilkinin gözü açık hâli, yaprak ve kelebek (`tilki-gozu-acik.png`, `giris-yaprak-kelebek.png`, `giris-kelebek.png`, 2026-12-23). Kuşlar ve çimen tutamları kodla çizilir.
+
+## Üyelik kartı resimleri (`art/giris/uye-*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/uyelik-referans.png`) `scripts/art/uyelik-kirp.py` ile kesildi.
+
+## Yarışma Modu resimleri (`art/yarisma/*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/yarisma-mavi-referans.png`) `scripts/art/yarisma-kirp.py` ile kesildi; tabletteki amblem düz yuvarlakla değiştirildi. Simgeler kodda çizildi.
+
+## Profil resimleri (`art/profil/*.webp`)
+Proje sahibinin verdiği görsellerden (`docs/reference/profil-referans.png`, `profil-telefon-referans.png`) `scripts/art/profil-kirp.py` ile kesildi; başların yanındaki çizgiler ve seçim işareti temizlendi. Menü simgeleri kodda çizildi.
+
+## Oyunlar sekmesi resimleri (`art/oyunlar/*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/oyunlar-referans.png`) `scripts/art/oyunlar-sekme-kirp.py` ile kesildi. Simgeler kodda çizildi.
+
+## Mavi giriş sahnesi (`art/giris/mavi/*.webp`)
+`art/giris` resimlerinin `scripts/art/giris-mavi.py` ile yeniden renklendirilmiş hâli.

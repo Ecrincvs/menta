@@ -2,6 +2,7 @@ import { yarimYaz, type YarimTur } from '../games/yarimTur'
 import { create } from 'zustand'
 import { yerelOturumGecerli } from '../bulut/yerelHesap'
 import { bulutVar } from '../bulut/ayar'
+import type { Rol } from '../bulut/rolKilidi'
 import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
 import type { Grup } from '../odev/tablo'
@@ -17,10 +18,11 @@ import { DEFAULT_LIMITS, dayKey, trimUsage, type Limits } from './screenTime'
 
 export type Screen =
   | { name: 'welcome' }
-  | { name: 'grade' }
+  /** sonra: sınıf seçilince açılacak ekran (yoksa ana sayfa) */
+  | { name: 'grade'; sonra?: Screen }
   /** ana sayfa: eğitim paneli */
   /** MentaDers karşılama sayfası (uygulama bununla açılır) */
-  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** “Hesap Oluştur” sekmesi açık gelsin */ yeni?: boolean }
+  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** üyelik sayfası açık gelsin */ yeni?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
   | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' }
@@ -39,6 +41,8 @@ export type Screen =
   | { name: 'game'; gameId: string }
   | { name: 'avatar' }
   | { name: 'parent' }
+  /** aile hesabıyla girişten sonra: çocuk mu, veli mi? */
+  | { name: 'kim'; bilgi?: string }
   | { name: 'okuma-yazma' }
   | { name: 'harf'; letter: string }
   | { name: 'matematik-yolu' }
@@ -118,8 +122,8 @@ interface PersistedState {
   enIyiSeri: number
   /** rövanş isteyen kaşifler (son yenildiğin arkadaşlar) */
   rovans: string[]
-  /** girişte seçilen rol: öğretmen ödev hazırlar, öğrenci ödevlerini görür */
-  rol: 'ogrenci' | 'ogretmen'
+  /** hesabın türü: öğretmen ödev hazırlar, öğrenci ödevlerini görür, veli yalnızca Ebeveyn Paneli'ni kullanır */
+  rol: Rol
   /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
   hesap: string | null
   /** bu cihazda giriş yapılmış mı: sayfa yenilenince giriş sayfasına dönülmez ("Hesaptan çık" ile kapanır) */
@@ -142,6 +146,8 @@ interface PersistedState {
   extra: { day: string; min: number }
   /** ebeveyn sınırları (ebeveyn panelinden) */
   limits: Limits
+  /** aile hesabında Ebeveyn Paneli’nin 4 haneli şifresi (tuzlu özet; '' = henüz belirlenmedi) */
+  veliPin: string
 }
 
 interface State extends PersistedState {
@@ -179,10 +185,12 @@ interface State extends PersistedState {
   rovansKapat: (ad: string) => void
   /** gelen isteği kabul et (arkadaş olur) ya da reddet */
   istekYanitla: (ad: string, kabul: boolean) => void
-  setRol: (r: 'ogrenci' | 'ogretmen') => void
+  setRol: (r: Rol) => void
   odevEkle: (o: Odev) => void
   odevSil: (id: string) => void
   odevSonucYaz: (id: string, r: OdevSonuc) => void
+  /** sınıftan gelen ödevlerle birlikte bütün liste (yeniden eskiye) */
+  odevlerYaz: (l: Odev[]) => void
   ogrenciListesiYaz: (l: string[]) => void
   gruplarYaz: (g: Grup[]) => void
   /** raporu kaydeder; öğrenci listede yoksa ekler */
@@ -250,6 +258,7 @@ const initial: PersistedState = {
   usage: {},
   extra: { day: '', min: 0 },
   limits: DEFAULT_LIMITS,
+  veliPin: '',
   settings: {
     voice: true,
     sfx: true,
@@ -274,6 +283,12 @@ function kayitYaz(ad: string, metin: string): void {
   localStorage.setItem(ad, metin)
 }
 
+/** en çok 40 ödev; görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır */
+const odevSigdir = (hepsi: Odev[]) => {
+  let l = hepsi.slice(0, 40)
+  while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
+  return l
+}
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
@@ -302,7 +317,7 @@ export const useGame = create<State>()(
       setNickname: (n) => set({ nickname: adBenzersiz(n.slice(0, 16), KARAKTERLER.map((k) => k.ad)).slice(0, 16) }),
       recordAttempt: (skill, correct) =>
         set((st) => ({ skills: { ...st.skills, [skill]: updateSkill(st.skills[skill], correct) } })),
-      kutuyaAt: (k) => set((st) => (st.rol === 'ogretmen' ? {} : { soruKutusu: kutuyaEkle(st.soruKutusu, k) })),
+      kutuyaAt: (k) => set((st) => (st.rol !== 'ogrenci' ? {} : { soruKutusu: kutuyaEkle(st.soruKutusu, k) })),
       kutuCevap: (id, dogru) => {
         const { kutu, ogrenildi } = kutuSonucu(get().soruKutusu, id, dogru)
         set((st) => ({ soruKutusu: kutu, kutuOgrenilen: st.kutuOgrenilen + (ogrenildi ? 1 : 0) }))
@@ -342,11 +357,9 @@ export const useGame = create<State>()(
       // aynı kimlikli ödev yeniden gelirse yerine yazılır (bağlantıya iki kez dokunma); en çok 40 ödev tutulur
       odevEkle: (o) =>
         set((st) => {
-          let l = [o, ...st.odevler.filter((x) => x.id !== o.id)].slice(0, 40)
-          // görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır
-          while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
-          return { odevler: l }
+          return { odevler: odevSigdir([o, ...st.odevler.filter((x) => x.id !== o.id)]) }
         }),
+      odevlerYaz: (l) => set({ odevler: odevSigdir(l) }),
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
@@ -421,8 +434,8 @@ export const useGame = create<State>()(
         }),
       setLimits: (p) => set((st) => ({ limits: { ...st.limits, ...p } })),
       turnuvaIlerle: (key, asama) => set((st) => ({ turnuva: { ...st.turnuva, [key]: Math.max(st.turnuva[key] ?? 0, asama) } })),
-      // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını korur
-      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
+      // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını ve veli şifresini korur
+      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, veliPin: st.veliPin, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
     }),
     {
       name: 'minik-kasifler-v1',
@@ -440,11 +453,20 @@ export const useGame = create<State>()(
   ),
 )
 
+/** açılışta gösterilecek ekran: ana sayfa (sınıf seçilmediyse sınıf seçimi) */
+export const evEkrani = (): Screen => {
+  const s = useGame.getState()
+  return s.grade !== null ? { name: 'panel' } : { name: 'grade' }
+}
+/** e-posta ve şifreyle girişten sonra: aile hesabında “Kim giriyor?”, öğretmende ana sayfa */
+export const girisEkrani = (): Screen => (useGame.getState().rol === 'ogrenci' ? { name: 'kim' } : evEkrani())
+
 /** Hesapsız deneme: boş bir ilerlemeyle başlar. Cihazdaki kayıt olduğu gibi durur; çıkınca ya da sayfa yenilenince geri gelir. */
-export function misafirBasla(): void {
+export function misafirBasla(sonra?: Screen): void {
   misafirde = true
-  const { limits, usage, extra, settings } = useGame.getState()
-  useGame.setState({ ...initial, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade' }, history: [], badgeQueue: [] })
+  // veli şifresi de kalır: misafir girişi süre sınırını değiştirme yolu olmasın
+  const { limits, usage, extra, settings, veliPin } = useGame.getState()
+  useGame.setState({ ...initial, veliPin, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade', sonra }, history: [], badgeQueue: [] })
 }
 /** Misafirin yaptıklarını atar, cihazdaki kaydı geri yükler (ekranı değiştirmez) */
 export function misafirBitir(): void {
@@ -454,7 +476,7 @@ export function misafirBitir(): void {
   void useGame.persist.rehydrate() // localStorage eşzamanlı okunur
 }
 
-/** Misafirlikten çıkar, “Hesap Oluştur” açık olarak giriş sayfasına götürür */
+/** Misafirlikten çıkar, üyelik sayfasına götürür */
 export function misafirdenCik(bilgi?: string) {
   misafirBitir()
   useGame.setState({ oturum: false, screen: { name: 'giris', yeni: true, bilgi }, history: [] })
@@ -465,8 +487,10 @@ export function misafirdenCik(bilgi?: string) {
   // hesap sunucusu bağlı değilken: açık görünen oturum bu cihazda açılmış gerçek bir hesaba ait değilse geçersizdir
   // (eski sürümde doğrulanmadan açılmış oturumlar yeniden giriş ister; ilerleme silinmez)
   if (!bulutVar && useGame.getState().oturum && !yerelOturumGecerli()) useGame.setState({ oturum: false })
+  // kısa süre denenen ayrı veli hesabı artık aile hesabıdır
+  if ((useGame.getState().rol as string) === 'veli') useGame.setState({ rol: 'ogrenci' })
   const s0 = useGame.getState()
-  useGame.setState({ screen: s0.oturum ? (s0.grade !== null ? { name: 'panel' } : { name: 'grade' }) : { name: 'giris' } })
+  useGame.setState({ screen: s0.oturum ? evEkrani() : { name: 'giris' } })
 }
 
 // yalnızca geliştirme: uçtan uca testler durumu doğrudan ayarlayabilsin (üretim derlemesinde yok)

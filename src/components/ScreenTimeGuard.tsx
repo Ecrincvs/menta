@@ -11,7 +11,7 @@ import { BREAK_SECONDS, WARN_AT, dayKey, screenTimeState } from '../state/screen
 import { Mascot } from '../characters/Mascot'
 import { CandyButton } from './ui/Controls'
 import { Obj } from './ui/Obj'
-import { ParentGate } from './SettingsDialog'
+import { ParentGate } from './VeliKapisi'
 import { sfx } from '../audio/sfx'
 import { speak } from '../audio/speech'
 
@@ -23,13 +23,14 @@ export function ScreenTimeGuard() {
   const [warn, setWarn] = useState(false)
   const warned = useRef('')
   const inGame = (st.screen.name === 'game' || st.screen.name === 'deney')
-  const inParent = st.screen.name === 'parent'
+  // “Kim giriyor?” ekranı da kapanmaz: süre dolmuşken veli buradan paneline girebilsin
+  const inParent = st.screen.name === 'parent' || st.screen.name === 'kim'
 
   // süre sayacı
   useEffect(() => {
     const t = setInterval(() => {
       const s = useGame.getState()
-      if (document.visibilityState !== 'visible' || s.screen.name === 'parent' || overlayRef.current) return
+      if (document.visibilityState !== 'visible' || s.screen.name === 'parent' || s.screen.name === 'kim' || overlayRef.current) return
       s.addUsage(TICK)
     }, TICK * 1000)
     return () => clearInterval(t)

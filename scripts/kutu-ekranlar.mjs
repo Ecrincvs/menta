@@ -10,7 +10,7 @@ async function boy([w, h]) {
   const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage()
   p.on('pageerror', (e) => sorun.push(`${w}x${h} ${e.message}`))
   await p.route(/elevenlabs\.io/, (r) => r.abort())
-  await p.goto('http://localhost:5173', { waitUntil: 'commit' })
+  await p.goto(process.env.URL ?? 'http://localhost:5173', { waitUntil: 'commit' })
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('mk-yerel-mod', '1') })
   await p.reload({ waitUntil: 'commit' }); await p.waitForFunction(() => window.__mkStore, null, { timeout: 60000 })
   await p.evaluate(async () => {

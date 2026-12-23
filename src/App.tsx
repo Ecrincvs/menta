@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { bulutVar, oturumuAc } from './bulut/hesap'
-import { useGame, type Screen } from './state/store'
+import { evEkrani, useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
@@ -16,6 +16,7 @@ import { MatYoluScreen, TemaScreen } from './screens/MatYoluScreen'
 import { AlanScreen, HayatYoluScreen } from './screens/HayatYoluScreen'
 import { KitapAdaScreen, KitapYoluScreen } from './screens/KitapYoluScreen'
 import { PanelScreen } from './screens/PanelScreen'
+import { KimScreen } from './screens/KimScreen'
 import { BadgeToast } from './components/BadgeToast'
 import { KasifTepkisi } from './components/KasifTepkisi'
 import { ScreenTimeGuard } from './components/ScreenTimeGuard'
@@ -116,7 +117,7 @@ export default function App() {
       else if (d === 'acik') {
         if (!st.oturum) useGame.setState({ oturum: true })
         const s2 = useGame.getState()
-        if (s2.screen.name === 'giris') s2.go(s2.grade !== null ? { name: 'panel' } : { name: 'grade' })
+        if (s2.screen.name === 'giris') useGame.setState({ screen: evEkrani(), history: [] })
       }
     })
   }, [])
@@ -177,6 +178,7 @@ export default function App() {
               {screen.name === 'soru-kutusu' && <SoruKutusuScreen test={screen.test} ders={screen.ders} />}
               {screen.name === 'avatar' && <AvatarScreen />}
               {screen.name === 'parent' && <ParentScreen />}
+              {screen.name === 'kim' && <KimScreen />}
               {screen.name === 'okuma-yazma' && <OkumaYazmaScreen />}
               {screen.name === 'harf' && <HarfScreen letter={screen.letter} />}
               {screen.name === 'matematik-yolu' && <MatYoluScreen />}
