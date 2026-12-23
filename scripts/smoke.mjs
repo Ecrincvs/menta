@@ -106,6 +106,8 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     if (await dene('deneme@ornek.com', 'Kelebek42mavi')) throw new Error('kayıtsız hesapla girildi')
     await page.getByRole('tab', { name: 'Hesap Oluştur' }).click()
     await page.getByLabel('Takma adın').fill('Deneme')
+    if (await dene('deneme@ornek.com', 'Kelebek42mavi')) throw new Error('KVKK onayı verilmeden hesap açıldı')
+    await page.getByLabel('Gizlilik ve KVKK onayı').check()
     if (await dene('deneme@ornek.com', '12345678')) throw new Error('zayıf şifreyle hesap açıldı')
     if (!(await dene('deneme@ornek.com', 'Kelebek42mavi'))) throw new Error('hesap açılamadı')
     // çıkış yapıp yanlış ve doğru şifreyle giriş

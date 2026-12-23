@@ -289,13 +289,13 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
  * Hesap açar. Şifre formda sorulmaz: sunucuya kimsenin bilmediği geçici bir şifre gider, kullanıcı şifresini
  * e-posta kodunu doğruladıktan sonra "Şifreni oluştur" adımında belirler (kayıt sırası: e-posta → kod → şifre).
  */
-export async function kayitOl(eposta: string, rol: Rol, takmaAd = ''): Promise<Sonuc> {
+export async function kayitOl(eposta: string, rol: Rol, takmaAd = '', /** onaylanan Gizlilik ve KVKK metninin tarihi */ metin = ''): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
     if (!e.ok) return e
     const b = await al()
     const gecici = `${crypto.randomUUID()}Aa1!`
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: gecici, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: gecici, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}), ...(metin ? { kvkk_onay: { metin, an: new Date().toISOString() } } : {}) } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x'), bekle: beklemeSuresi(error) }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }

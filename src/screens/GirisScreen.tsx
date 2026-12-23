@@ -7,7 +7,7 @@
  */
 import { useEffect, useState, type CSSProperties, type ReactNode, useRef, useLayoutEffect } from 'react'
 import { misafirBasla, misafirBitir, useGame } from '../state/store'
-import { GizlilikMetni } from '../components/Gizlilik'
+import { GIZLILIK_TARIHI, GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
@@ -114,6 +114,9 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
   const setNickname = useGame((s) => s.setNickname)
   const rol = useGame((s) => s.rol)
   const [gizlilik, setGizlilik] = useState(false)
+  /** hesap açma: Gizlilik ve KVKK metni onayı (baştan işaretsiz; onaysız hesap açılmaz) */
+  const [onay, setOnay] = useState(false)
+  const ONAY_EKSIK = `Devam etmek için Gizlilik ve KVKK metnini okuyup kutuyu işaretle${rol === 'ogrenci' ? 'yin' : ''}.`
   const setRol = useGame((s) => s.setRol)
   const [sekme, setSekme] = useState<'giris' | 'yeni'>(() => { const s = useGame.getState().screen; return s.name === 'giris' && s.yeni ? 'yeni' : 'giris' })
   useEffect(() => misafirBitir(), []) // giriş sayfasına dönen misafirin yaptıkları silinir
@@ -172,6 +175,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       const e0 = epostaDenetle(eposta)
       if (!e0.ok) return setNot(e0.hata)
       if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
+      if (sekme === 'yeni' && !onay) return setNot(ONAY_EKSIK)
       // rol kilidi (bu cihazdaki kayıtla): aynı e-posta hem öğrenci hem öğretmen olamaz
       const d = rolDenetle(eposta, yerelRol(eposta), rol)
       if (!d.ok) return setNot(d.hata)
@@ -202,9 +206,10 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
     const e1 = epostaDenetle(eposta)
     if (!e1.ok) return setNot(e1.hata)
     if (sekme === 'yeni' && !ad.trim()) return setNot('Bir takma ad seç.')
+    if (sekme === 'yeni' && !onay) return setNot(ONAY_EKSIK)
     setMesgul(true)
     setNot('')
-    const r = sekme === 'yeni' ? await kayitOl(eposta, rol, ad) : await girisYap(eposta, sifre, rol)
+    const r = sekme === 'yeni' ? await kayitOl(eposta, rol, ad, GIZLILIK_TARIHI) : await girisYap(eposta, sifre, rol)
     if (r.onayGerek && sekme === 'giris') {
       // onaylanmamış hesapla giriş: yeni kod gönderilir, kod ekranı açılır
       // kod az önce gönderildiyse sunucu yenisini bir dakika bekletir: kod ekranı yine açılır, eski kod geçerlidir
@@ -408,7 +413,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
       </p>
       <div className="grid grid-cols-2 border-[1.5px] border-[#d5d0ea] bg-[#f6f3fd]" role="radiogroup" aria-label="Kimsin?" style={{ borderRadius: f(16), padding: f(4), gap: f(4), marginBottom: f(14), fontSize: f(15) }}>
         {([['ogrenci', 'Öğrenciyim'], ['ogretmen', 'Öğretmenim']] as const).map(([id, yazi]) => (
-          <button key={id} type="button" role="radio" aria-checked={rol === id} onClick={() => { sfx('tap'); setRol(id) }} className="font-bold transition" style={{ height: f(38), borderRadius: f(12), background: rol === id ? MOR : 'transparent', color: rol === id ? '#fff' : INK }}>
+          <button key={id} type="button" role="radio" aria-checked={rol === id} onClick={() => { sfx('tap'); setRol(id); setOnay(false) /* onay cümlesi türe göre değişir */ }} className="font-bold transition" style={{ height: f(38), borderRadius: f(12), background: rol === id ? MOR : 'transparent', color: rol === id ? '#fff' : INK }}>
             {yazi}
           </button>
         ))}
@@ -434,6 +439,15 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
             E-postana 6 haneli bir kod göndereceğiz. Kodu yazdıktan sonra şifreni oluşturacaksın.
           </p>
         )}
+        {sekme === 'yeni' && !sifreYenile && (
+          <label className="flex cursor-pointer items-start font-medium leading-snug" style={{ gap: f(10), fontSize: f(14), minHeight: f(44) }}>
+            <input type="checkbox" checked={onay} onChange={(e) => { setOnay(e.target.checked); setNot('') }} aria-label="Gizlilik ve KVKK onayı" className="mt-px shrink-0 accent-[#6a4fd8]" style={{ width: f(22), height: f(22) }} />
+            <span>
+              {rol === 'ogrenci' && 'Çocuğun velisiyim. '}
+              <button type="button" onClick={(e) => { e.preventDefault(); setGizlilik(true) }} className="font-bold underline" style={{ color: MOR }}>Gizlilik ve KVKK metnini</button> okudum, {rol === 'ogrenci' ? 'çocuğumun bilgilerinin bu metne göre kullanılmasını onaylıyorum.' : 'onaylıyorum.'}
+            </span>
+          </label>
+        )}
         {(sekme === 'giris' || sifreYenile) && <div className="flex items-center justify-between" style={{ fontSize: f(15), marginTop: f(8), marginBottom: f(2) }}>
           <label className="flex cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[#6a4fd8]" style={{ width: f(19), height: f(19) }} />
@@ -453,10 +467,10 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
           </button>
         )}
         {notKutusu}
-        {/* hesap açmadan önce okunabilsin */}
-        <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
+        {/* hesap açarken onay kutusunun içindedir */}
+        {(sekme === 'giris' || sifreYenile) && <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
           Gizlilik ve KVKK
-        </button>
+        </button>}
       </form>
       {gizlilik && (
         <Modal onClose={() => setGizlilik(false)} label="Gizlilik ve KVKK">
