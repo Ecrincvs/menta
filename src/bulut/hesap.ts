@@ -39,6 +39,47 @@ export interface Sonuc {
 
 /** giriş sayfasının yarım kalan kod/şifre adımı (sayfa yenilense de geri gelir) */
 export const BEKLEYEN_ANAHTAR = 'mk-kod-bekleyen'
+/**
+ * ÇIKIŞ KAYDI — “Hesaptan çık”a basıldığı an yazılır, yeni girişte silinir. Sunucudaki çıkış internet ister ve gecikebilir;
+ * o sırada sayfa yenilenirse cihazda kalan eski oturum şifresiz içeri almasın.
+ */
+const CIKILDI = 'mk-cikildi'
+function cikildiYaz(v: boolean) {
+  try {
+    if (v) localStorage.setItem(CIKILDI, '1')
+    else localStorage.removeItem(CIKILDI)
+  } catch {
+    /* depolama kapalı */
+  }
+}
+function cikildiMi(): boolean {
+  try {
+    return localStorage.getItem(CIKILDI) === '1'
+  } catch {
+    return false
+  }
+}
+/**
+ * BENİ HATIRLA — işaretsiz girişte oturum tarayıcı kapanınca biter (okuldaki ortak bilgisayar).
+ * Çerez süresizdir: bütün sekmelerde ortaktır, tarayıcı kapanınca kendiliğinden silinir; çerez yoksa oturum kabul edilmez.
+ */
+const HATIRLAMA = 'mk-hatirlama'
+export function hatirlaYaz(hatirla: boolean) {
+  try {
+    if (hatirla) localStorage.removeItem(HATIRLAMA)
+    else localStorage.setItem(HATIRLAMA, '1')
+    document.cookie = `${HATIRLAMA}=1; path=/; SameSite=Lax${hatirla ? '; max-age=0' : ''}`
+  } catch {
+    /* depolama kapalı */
+  }
+}
+function hatirlamaBitti(): boolean {
+  try {
+    return localStorage.getItem(HATIRLAMA) === '1' && !document.cookie.includes(`${HATIRLAMA}=1`)
+  } catch {
+    return false
+  }
+}
 /** kodla doğrulanmış ama şifresi belirlenmemiş oturum var mı */
 function sifreBekleniyor(): boolean {
   try {
@@ -235,6 +276,7 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
     }
     if (!serbestMi(eposta) && data.user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } }) // eski hesap: ilk girişte rolü yaz
     yerelRolYaz(eposta, rol)
+    cikildiYaz(false)
     await esitle(data.user.id, data.user.user_metadata?.takma_ad)
     useGame.setState({ rol }) // buluttan gelen kayıt rolü değiştirmesin
     return { ok: true }
@@ -281,6 +323,7 @@ async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | n
   }
   if (!serbestMi(eposta) && user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } })
   yerelRolYaz(eposta, rol)
+  cikildiYaz(false)
   await esitle(user.id, user.user_metadata?.takma_ad as string | undefined)
   useGame.setState({ rol })
   return { ok: true }
@@ -297,6 +340,7 @@ export async function kodlaOnayla(eposta: string, kod: string): Promise<Sonuc> {
     const b = await al()
     const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'email' })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
+    cikildiYaz(false)
     return { ok: false, sifreGerek: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -322,8 +366,9 @@ export async function sifreOlustur(eposta: string, sifre: string, rol: Rol | nul
 
 /** şifre oluşturmadan vazgeçildi: kodla açılan oturum kapatılır */
 export async function sifresizOturumuKapat(): Promise<void> {
+  cikildiYaz(true)
   try {
-    await (await al()).auth.signOut()
+    await (await al()).auth.signOut({ scope: 'local' })
   } catch {
     /* çevrimdışı */
   }
@@ -377,6 +422,7 @@ export async function yeniSifreKaydet(sifre: string): Promise<Sonuc> {
     const b = await al()
     const { data, error } = await b.auth.updateUser({ password: sifre })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    cikildiYaz(false)
     await esitle(data.user.id)
     return { ok: true }
   } catch (e) {
@@ -418,13 +464,15 @@ export async function hesabiSil(): Promise<Sonuc> {
 
 export async function cikisYap(): Promise<void> {
   if (!bulutVar) return
+  cikildiYaz(true) // beklemeden: bundan sonra eski oturum bu cihazda geçersizdir
   try {
-    await simdiGonder()
+    // son ilerleme gönderilir; internet takılırsa çıkış en çok 4 sn bekler
+    await Promise.race([simdiGonder().catch(() => {}), new Promise((t) => setTimeout(t, 4000))])
+    if (!cikildiMi()) return // bu arada yeniden giriş yapıldı: yeni oturum kapatılmasın
     aktif = null
-    const b = await al()
-    await b.auth.signOut()
+    await (await al()).auth.signOut({ scope: 'local' }) // oturumu cihazdan internet beklemeden siler
   } catch {
-    aktif = null
+    if (cikildiMi()) aktif = null
   }
 }
 
@@ -449,6 +497,11 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     })
     const { data } = await b.auth.getSession()
     if (kurtarma) return 'sifre'
+    // hesaptan çıkılmış (ya da “Beni hatırla” işaretsizdi ve tarayıcı kapandı) ama eski oturum cihazda kalmış: içeri alınmaz, oturum silinir
+    if (data.session && (cikildiMi() || hatirlamaBitti())) {
+      await b.auth.signOut({ scope: 'local' })
+      return 'yok'
+    }
     if (!data.session) {
       if (sifreBekleniyor()) localStorage.removeItem(BEKLEYEN_ANAHTAR)
       return 'yok'

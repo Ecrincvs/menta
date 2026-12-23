@@ -11,7 +11,7 @@ import { GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz } from '../bulut/rolKilidi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { BEKLEYEN_ANAHTAR, bulutVar, girisYap, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { BEKLEYEN_ANAHTAR, bulutVar, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { Logo } from '../components/Logo'
 import { sfx } from '../audio/sfx'
 
@@ -155,6 +155,7 @@ function Kart({ olcek = 1 }: { olcek?: number }) {
 
   const devam = (yeniAd?: string) => {
     sfx('whoosh')
+    hatirlaYaz(sekme === 'yeni' || hatirla)
     useGame.setState({ oturum: true })
     if (yeniAd) {
       setNickname(yeniAd)
