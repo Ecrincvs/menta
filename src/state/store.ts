@@ -1,3 +1,4 @@
+import { haftaBasi, planIsle, type HaftaPlani } from '../plan/plan'
 import { yarimYaz, type YarimTur } from '../games/yarimTur'
 import { create } from 'zustand'
 import { yerelOturumGecerli } from '../bulut/yerelHesap'
@@ -25,7 +26,7 @@ export type Screen =
   | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** üyelik sayfası açık gelsin */ yeni?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
-  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' }
   /** Menta Lab deneyi (src/lab/experimentsData.ts) */
   | { name: 'deney'; id: string }
   /** Soru Kutusu: yanlış yapılan soruların benzerleri (src/kutu/); test: çözme ekranı, ders: yalnızca bu ders */
@@ -105,6 +106,8 @@ interface PersistedState {
   /** kazanılan rozetler → tarih */
   badges: Record<string, string>
   treasureCount: number
+  /** haftalık çalışma planları (son 6 hafta; src/plan/plan.ts) */
+  planlar: HaftaPlani[]
   /** ödülü alınan görevler: `<görev>:<gün ya da hafta başı>` (son 80) */
   gorevOdul: string[]
   /** arkadaş olunan kaşif karakterleri (ad) — gerçek kişi değildir, veri cihazda kalır */
@@ -177,6 +180,7 @@ interface State extends PersistedState {
   buy: (key: string, price: number) => boolean
   /** tamamlanan görevin çiçek ödülünü bir kez verir */
   gorevOdulAl: (anahtar: string, cicek: number) => void
+  planlarYaz: (l: HaftaPlani[]) => void
   arkadasDegistir: (ad: string, ekle: boolean) => void
   /** günde bir kez: arkadaş olmayan kaşiflerden yeni istek(ler) kutuya düşer */
   istekleriYenile: (adlar: string[], gun: string) => void
@@ -238,6 +242,7 @@ const initial: PersistedState = {
   badges: {},
   treasureCount: 0,
   gorevOdul: [],
+  planlar: [],
   arkadaslar: [],
   gelenIstekler: [],
   istekGunu: '',
@@ -336,6 +341,7 @@ export const useGame = create<State>()(
               [gameId]: { best: Math.max(prev?.best ?? 0, stars), plays: (prev?.plays ?? 0) + 1, lastAccuracy: accuracy },
             },
             sessions: [...st.sessions, { gameId, date: new Date().toISOString(), stars, accuracy, seconds }].slice(-100),
+            planlar: planIsle(st.planlar, gameId, haftaBasi()),
           }
         })
         get().checkBadges()
@@ -393,6 +399,7 @@ export const useGame = create<State>()(
           arkadaslar: kabul ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar,
           istekRed: kabul ? st.istekRed : [...st.istekRed.filter((x) => x !== ad), ad].slice(-12),
         })),
+      planlarYaz: (planlar) => set({ planlar }),
       gorevOdulAl: (anahtar, cicek) => {
         const st = get()
         if (st.gorevOdul.includes(anahtar)) return

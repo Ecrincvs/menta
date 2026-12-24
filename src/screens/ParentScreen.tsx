@@ -21,6 +21,7 @@ import { BADGES, badgesFor } from '../rewards/badges'
 import { BEDTIME_OPTIONS, BREAK_OPTIONS, DAILY_OPTIONS, dayKey } from '../state/screenTime'
 import { useGame, type SessionLog } from '../state/store'
 import { haftaBasi, haftaHedefleri } from './GorevlerSekmesi'
+import { DERS_ADI, gunBitti, planBul } from '../plan/plan'
 
 const INK = '#24095e'
 const SOFT = '#5f5386'
@@ -242,6 +243,30 @@ function AnaSayfa({ tumu }: { tumu: () => void }) {
 }
 
 /* ================================ HEDEFLER ================================ */
+/** çocuğun bu haftaki çalışma planı (çocuk planını ilk açtığında kurulur) */
+function PlanKarti() {
+  const plan = useGame((s) => planBul(s.planlar, haftaBasi(), s.grade))
+  const biten = plan?.gunler.filter((_, i) => gunBitti(plan, i)).length ?? 0
+  return (
+    <Kart baslik="Haftalık Çalışma Planı" ikon="takvim" not={plan && `${biten} / ${plan.gunler.length} gün tamamlandı`}>
+      {!plan ? <Bos>Çocuğunuz Çalışma Planım sayfasını açınca bu haftanın planı burada görünür.</Bos> : (
+        <ul className="flex flex-col gap-2">
+          {plan.gunler.map((g, i) => {
+            const n = g.etkinlikler.filter((e) => plan.biten.includes(e)).length
+            return (
+              <li key={i} className="flex items-center gap-3 rounded-[14px] bg-[#f6eefe] px-4 py-2.5 font-semibold">
+                <b className="w-[2.6em] shrink-0">{['Pzt', 'Sal', 'Çar', 'Per', 'Cum'][i]}</b>
+                <span className="min-w-0 flex-1"><b>{DERS_ADI[g.ders]}</b>: {g.konu}</span>
+                <span className={`shrink-0 text-[14px] ${n === g.etkinlikler.length ? 'font-extrabold text-[#3f8f0c]' : ''}`}>{n === g.etkinlikler.length ? 'Bitti ✓' : `${n}/${g.etkinlikler.length}`}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Kart>
+  )
+}
+
 function Hedefler() {
   const st = useGame()
   const dersler = SUBJECTS.filter((s) => st.grade && s.grades.includes(st.grade))
@@ -261,6 +286,7 @@ function Hedefler() {
           ))}
         </ul>
       </Kart>
+      <PlanKarti />
       <Kart baslik="Soru Kutusu" ikon="kutu" not={`${st.soruKutusu.length} soru bekliyor · ${st.kutuOgrenilen} soru öğrenildi`}>
         <p className="mb-3 font-semibold" style={{ color: SOFT }}>Yanlış yapılan sorular burada birikir. Benzerleri iki kez doğru çözülünce soru kutudan çıkar.</p>
         <ul className="flex flex-col gap-2">

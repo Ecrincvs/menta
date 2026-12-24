@@ -17,6 +17,7 @@ import { Rozet } from './yarisma/parcalar'
 import { sfx } from '../audio/sfx'
 import { levelFromXp } from '../learning/mastery'
 import type { SubjectId } from '../content/types'
+import { haftaBasi } from '../plan/plan'
 import { SUBJECTS } from '../content/subjects'
 import { Mascot } from '../characters/Mascot'
 import { kalanGun as odevKalanGun, sonYazi } from '../odev/odev'
@@ -38,12 +39,7 @@ export interface Gorev {
 }
 
 const gun = (d: Date) => d.toISOString().slice(0, 10)
-/** haftanın pazartesi günü (UTC, oturum tarihleriyle aynı biçim) */
-export function haftaBasi(d = new Date()) {
-  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
-  x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7))
-  return gun(x)
-}
+export { haftaBasi }
 
 /** haftalık hedefler (Görevlerim ve ebeveyn paneli ortak kullanır); `haftalik`: o haftanın oturumları */
 export function haftaHedefleri(haftalik: { gameId: string; date: string; stars: number }[], dersler: { id: SubjectId }[]) {

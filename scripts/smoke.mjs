@@ -149,9 +149,10 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     if (r !== false) throw new Error('öğrenci hesabı öğretmen olarak girebiliyor')
   })
   await adim(`${cihaz}: panel sekmeleri`, async () => {
-    await page.getByRole('button', { name: /^Görevler/ }).first().click({ force: true })
+    await page.getByRole('button', { name: /^Çalışma Planım/ }).filter({ visible: true }).first().click({ force: true })
+    await page.getByRole('heading', { name: 'Kişisel Çalışma Planım' }).waitFor({ timeout: 4000 })
     await sleep(900)
-    await s('04-gorevler')
+    await s('04-calisma-plani')
     await page.getByRole('button', { name: /^Oyunlar/ }).first().click({ force: true })
     await sleep(900)
     await page.getByRole('tab', { name: /Arkadaşlık istekleri/ }).waitFor({ timeout: 4000 })

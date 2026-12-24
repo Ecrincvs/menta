@@ -28,8 +28,14 @@ import type { SubjectId } from '../content/types'
 import { LabSekmesi } from '../lab/LabSekmesi'
 import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
 import { SesDugmesi } from '../lab/SesDugmesi'
+import { CalismaPlani } from './CalismaPlani'
+import { MenuDalgasi } from '../plan/PlanCizim'
+import { GOREVLER_ACIK } from '../plan/ayar'
 
-export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab'
+export type PanelSekme = 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab'
+
+/** arşivdeki ya da birleşen sekmelerin bugünkü karşılığı */
+const sekmeBul = (s: PanelSekme): PanelSekme => (s === 'dersler' ? 'ana' : s === 'gorevler' && !GOREVLER_ACIK ? 'plan' : s)
 
 const ART = '/assets/art/panel'
 const INK = '#1b2559'
@@ -48,12 +54,12 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   useSinifOdevleri()
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<PanelSekme>(ilk === 'dersler' ? 'ana' : ilk)
+  const [sekme, setSekme] = useState<PanelSekme>(() => sekmeBul(ilk))
   // panel zaten açıkken başka sekmeye gidilirse sekme değişir
   const [sonIlk, setSonIlk] = useState(ilk)
   if (ilk !== sonIlk) {
     setSonIlk(ilk)
-    setSekme(ilk === 'dersler' ? 'ana' : ilk)
+    setSekme(sekmeBul(ilk))
   }
   // açık sekme ekran kaydına da yazılır: kitap ya da mağaza sayfasından "geri" gelince aynı sekme açılır
   useEffect(() => {
@@ -115,8 +121,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const sadeUst = !ogretmen && sekme === 'gorevler'
   // Kitaplar ve Mağazam: büyük tilki görseli yok, üstte yalnızca sayaçlar (referans: MentaBooks sayfası)
   const ustsuz = sekme === 'kitaplar' || sekme === 'magazam' || sekme === 'lab'
+  const planda = !ogretmen && sekme === 'plan'
   const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; rozet?: number; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
+    { id: 'plan', ad: 'Çalışma Planım', ikon: <IkonGorev />, aktif: sekme === 'plan', ac: () => setSekme('plan') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
     { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', rozet: istekSayisi, ac: () => setSekme('oyunlar') },
     { id: 'lab', ad: 'Menta Lab', ikon: <IkonDeney />, aktif: sekme === 'lab', ac: () => setSekme('lab') },
@@ -129,7 +137,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   const menu = (ogretmen
     ? tumMenu.filter((m) => ['ana', 'oyunlar', 'lab', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
     : tumMenu.filter((m) => m.id !== 'magazam')
-  ).filter((m) => MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam'))
+  ).filter((m) => (GOREVLER_ACIK || m.id !== 'gorevler') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -236,7 +244,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   return (
     <div className="absolute inset-0 flex bg-[#f6ecdf]" style={{ color: INK }}>
       {/* ------------------------------------------------ sol menü */}
-      <aside className="relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)] shadow-[4px_0_24px_rgba(120,90,60,0.08)] pc:flex">
+      <aside className={`relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col shadow-[4px_0_24px_rgba(120,90,60,0.08)] pc:flex ${planda ? 'bg-[#fbfcff]' : 'bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)]'}`}>
         <div className="px-[10%] pb-3 pt-5">
           <Logo size="panel" />
         </div>
@@ -246,10 +254,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
               key={m.id}
               onClick={tikla(m.ac)}
               aria-current={m.aktif ? 'page' : undefined}
-              className={`flex items-center gap-3 rounded-[16px] px-[10%] py-[clamp(9px,1.3vh,15px)] text-left text-[clamp(16px,1.45vw,21px)] font-bold transition-colors ${m.aktif ? 'bg-[#d9cdfa] text-[#2f2180]' : 'hover:bg-white'}`}
+              className={`flex items-center gap-3 rounded-[16px] px-[10%] max-[1300px]:gap-2 max-[1300px]:px-[5%] py-[clamp(9px,1.3vh,15px)] text-left text-[clamp(16px,1.45vw,21px)] font-bold transition-colors ${m.aktif ? (planda ? 'bg-[#ffe9d3] text-[#f26a0f]' : 'bg-[#d9cdfa] text-[#2f2180]') : 'hover:bg-white'}`}
             >
-              <span className={m.aktif ? 'text-[#5b3fd6]' : ''}>{m.ikon}</span>
-              {m.ad}
+              <span className={m.aktif ? (planda ? '' : 'text-[#5b3fd6]') : ''}>{m.ikon}</span>
+              <span className={m.id === 'plan' ? 'whitespace-nowrap text-[0.9em]' : ''}>{m.ad}</span>
               {!!m.rozet && <span className="ml-auto inline-grid h-6 min-w-6 place-items-center rounded-full bg-[#ef4444] px-1.5 text-[13px] font-black leading-none text-white" aria-label={`${m.rozet} yeni arkadaşlık isteği`}>{m.rozet}</span>}
             </button>
           ))}
@@ -260,11 +268,11 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             <span style={{ color: SOFT }}>Seviye {lv.level}</span>
           </button>
         )}
-        <img src={`${ART}/agac.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full" style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} />
+        {planda ? <MenuDalgasi /> : <img src={`${ART}/agac.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full" style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} />}
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className="relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ks:pb-[72px]">
+      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ks:pb-[72px] ${planda ? 'bg-[linear-gradient(160deg,#eef4ff,#f8f8ff_45%,#f5f6ff)] pc:!pb-0' : ''}`}>
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
         <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden ks:py-1">
           <Logo size="sm" />
@@ -272,6 +280,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
+        {planda ? <CalismaPlani /> : (<>
         <div className="relative">
           {/* Görevlerim sekmesinde büyük resim yok: başlık ve sayaçlar aynı satırda, görevler tek ekrana sığar */}
           {!sadeUst && !ustsuz && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className={`block aspect-[1387/380] max-h-[44dvh] w-full object-cover object-[68%_50%] sm:object-[50%_50%] ks:aspect-auto ks:h-[104px] ks:min-h-0 ks:object-[50%_88%] ${sekme === 'ana' && !ogretmen ? 'min-h-[clamp(120px,calc(100dvh-690px),240px)]' : 'min-h-[clamp(120px,calc(100dvh-640px),240px)]'}`} />}
@@ -326,6 +335,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             <GorevlerSekmesi gunluk={gv.gunluk} haftalik={gv.haftalik} hafta={gv.hafta} />
           )}
         </div>
+        </>)}
       </main>
 
       {/* ------------------------------------------------ telefon: alt menü */}
