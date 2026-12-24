@@ -1,7 +1,7 @@
 /** 2. sınıfın 15 soruluk turu: her etkinlikte 15 farklı soru, geçerli şıklar; diğer sınıflar değişmez. */
 import { describe, expect, test, vi } from 'vitest'
 
-vi.setConfig({ testTimeout: 30000 }) // 396 etkinlik × 3 seviye: yüklü bilgisayarda 5 sn yetmez
+vi.setConfig({ testTimeout: 90_000 }) // 396 etkinlik × 3 seviye: yüklü bilgisayarda 5 sn yetmez
 import fs from 'node:fs'
 import { GAMES } from '../games'
 import { GENERATORS } from '../generators'

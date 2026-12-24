@@ -5,6 +5,7 @@
  * Yönergeler sesli okunur (öğrenci okumak zorunda değildir).
  */
 import { pick, shuffle, type Rng } from '../../learning/rng'
+import { cikanlar } from '../tekrarsiz'
 import { choice, input, match, memory, order, type Gen } from './helpers'
 import { LETTER_ORDER, heceTemiz, heceler, isAllowed } from '../letters'
 import { STAGES, stageOf, UNLEM_HECE } from '../okumaYazma'
@@ -269,11 +270,31 @@ function game(letter: string, rng: Rng, history: Question[]): Question {
       const set = shuffle(rng, c.readPics).slice(0, 4)
       return memory({ prompt: 'Kelime ile resmin eşini bul!', spoken: 'Kartları çevir. Her kelimeyi resmiyle eşleştir.', pairs: set.map(([w, img]) => ({ a: { label: w }, b: { img } })), explain: 'Harika hafıza!' })
     }
-    const set = uniq([L, ...shuffle(rng, c.learned.filter((x) => x !== L))]).slice(0, i === 2 ? 5 : 4)
+    const cikan = cikanlar(history)
+    // sonraki turlar: kelimeyi ilk harfiyle, sonra son harfiyle eşleştir (harf eşleri yeniden sorulmaz)
+    const kelimeHarf = (son: boolean) => {
+      const harfler = new Map<string, string>()
+      for (const w of shuffle(rng, c.lowerWords.map(lower).filter((w) => w.length >= 2 && !cikan.has(w)))) {
+        const h = son ? w[w.length - 1] : w[0]
+        if (!harfler.has(h)) harfler.set(h, w)
+      }
+      const set = [...harfler].slice(0, 4)
+      const ad = son ? 'son' : 'ilk'
+      return set.length < 3 ? null : { ...memory({ prompt: `Kelimenin ${ad} harfini bul!`, spoken: `Kartları çevir. Her kelimeyi ${ad} harfiyle eşleştir.`, pairs: set.map(([h, w]) => ({ a: { label: w }, b: { label: h } })), explain: 'Harika hafıza!' }), oge: set.map(([, w]) => w) }
+    }
+    const kh = i >= 1 ? kelimeHarf(i === 2) ?? kelimeHarf(i !== 2) : null
+    if (kh) return kh
+    const digerleri = shuffle(rng, c.learned.filter((x) => x !== L))
+    const yeni = digerleri.filter((x) => !cikan.has(x))
+    const set = i > 0 && yeni.length >= 3 ? yeni.slice(0, 4) : uniq([L, ...digerleri]).slice(0, 4)
     return memory({ prompt: 'Küçük harfin büyük eşini bul!', spoken: 'Kartları çevir. Her küçük harfi büyük harfiyle eşleştir.', pairs: set.map((x) => ({ a: { label: x }, b: { label: upperTR(x) } })), explain: 'Harika hafıza!' })
   }
   if (t === 'search') {
-    const words = shuffle(rng, searchWords(letter)).slice(0, i === 0 ? 3 : 4).map(lower)
+    const hepsi = shuffle(rng, uniq(searchWords(letter).map(lower)))
+    const cikan = cikanlar(history)
+    const yeni = hepsi.filter((w) => !cikan.has(w))
+    // önce çıkmamış kelimeler; üçten azsa eskilerle üçe tamamlanır
+    const words = [...yeni, ...hepsi.filter((w) => cikan.has(w))].slice(0, i > 0 && yeni.length >= 4 ? 4 : 3)
     return wordSearch(rng, words, c.learned, `Tablodaki ${words.length} kelimeyi bul!`)
   }
   // Balon Patlat: 1 küçük harf · 2 büyük harf · 3 hece (varsa)
@@ -286,13 +307,18 @@ function game(letter: string, rng: Rng, history: Question[]): Question {
     const q: PopQ = { type: 'pop', target: L, items: shuffle(rng, items), need, prompt: `İçinde “${L}” olan heceleri patlat!`, spoken: `İçinde ${c.sound} sesi olan heceleri patlat!`, explain: `“${L}” sesi olan heceler: ${uniq(targets).join(', ')}.` }
     return q
   }
-  const up = i % 2 === 1
-  const show = (x: string) => (up ? upperTR(x) : x)
   const others = c.learned.filter((x) => x !== L)
   // yalnızca “a” öğrenildiyse çeldirici olarak harf değil şekil (öğrenilmemiş harf gösterilmez)
   const fill = others.length ? others : ['★', '●', '■']
+  if (i >= 2) {
+    // hece yoksa son tur: küçüğü ve büyüğü birlikte
+    const items = shuffle(rng, [L, L, upperTR(L), upperTR(L), ...Array.from({ length: 6 }, (_, k) => (k % 2 ? upperTR(fill[k % fill.length]) : fill[k % fill.length]))])
+    return { type: 'pop', target: '', hits: [L, upperTR(L)], items, need: 4, prompt: `Hem küçük “${L}” hem büyük “${upperTR(L)}” balonlarını patlat!`, spoken: `${c.sound} harfinin küçüğünü de büyüğünü de patlat!`, explain: `“${L}” ile “${upperTR(L)}” aynı harfin küçüğü ve büyüğüdür.`, oge: [`iki eş ${L}`] }
+  }
+  const up = i % 2 === 1
+  const show = (x: string) => (up ? upperTR(x) : x)
   const items = shuffle(rng, [...Array(4).fill(show(L)), ...Array.from({ length: 6 }, (_, k) => show(fill[k % fill.length]))])
-  const q: PopQ = { type: 'pop', target: show(L), items, need: 4, prompt: `“${show(L)}” balonlarını patlat!`, spoken: `${up ? 'Büyük' : 'Küçük'} ${c.sound} harfi olan balonları patlat!`, explain: `Bütün “${show(L)}” balonlarını buldun!` }
+  const q: PopQ = { type: 'pop', target: show(L), items, need: 4, prompt: `“${show(L)}” balonlarını patlat!`, spoken: `${up ? 'Büyük' : 'Küçük'} ${c.sound} harfi olan balonları patlat!`, explain: `Bütün “${show(L)}” balonlarını buldun!`, oge: [`${up ? 'büyük' : 'küçük'} ${L}`] }
   return q
 }
 

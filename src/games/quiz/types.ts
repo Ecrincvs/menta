@@ -54,6 +54,8 @@ interface Base {
   spoken?: string
   explain: string
   hint?: string
+  /** sorunun sorduğu öğeler (yazılmazsa sorudan çıkarılır): turda bir daha sorulmaz, bkz. content/tekrarsiz.ts */
+  oge?: string[]
 }
 
 export interface ChoiceQ extends Base {

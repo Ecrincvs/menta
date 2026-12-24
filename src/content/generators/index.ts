@@ -8,7 +8,7 @@ import { G1_MATEMATIK } from '../gamesG1'
 import { anlamsizCumle, benzetme, boslukAc, buyukHarf, buyukKucuk, cumleKur, harfAvi1, harfHeceSay, heceBirlestir, heceTreni1, karisikHarf, kayipHarf, miMi, miniMetin, noktalama1, olaySirala, resimKelime, resimleTamamla, sesiBul } from './tr1'
 import { cokAz, esiniBul, esitlik1, islem1, kacinci, konumKasifi, onlukBirlik, para1, ritmikOruntu, sayiAvcisi1, sekiller1, tahmin, temaDegerlendirme, terazi, uzunluk, veri1, yolBulmaca } from './mat1'
 import { ALANLAR } from './hbYolu'
-import { yolUreticileri } from '../yollar'
+import { YOLLAR, yolUreticileri } from '../yollar'
 import { anlamDedektifi, deyimAtasozu, heceTreni, kelimeHazinesi, noktalama, okumaHikayesi } from './turkce'
 import { bolmePaylasma, carpmaYarisi, geometri, islemRobotu, kesirler, olasilik, para, saatZaman, sayiDedektifi } from './matematik'
 import {
@@ -18,7 +18,11 @@ import { EK_BAGLANTI, OYUN_YEDEK, ekli, oyunCesitle } from '../bankalar'
 import { oyunTuru } from '../oyunTuru'
 import { GAMES } from '../games'
 import { EK15 } from '../ek15'
-import { UZUN_TUR, uzunTur } from '../ek15/tur'
+import { turSayisi } from '../ek15/tur'
+import { tekrarsiz } from '../tekrarsiz'
+import { TORBA_EK } from '../torbaEk'
+import { torbalar } from './yolKit'
+import type { Grade } from '../types'
 
 /** Etkinlik kimliği → soru üreticisi (elma-toplama kendi bileşenini kullanır) */
 export const GENERATORS: Record<string, Gen> = {
@@ -154,5 +158,20 @@ const MAT_OYUN: Record<string, string[]> = {
 }
 for (const [k, ids] of Object.entries(MAT_OYUN)) OYUN_YEDEK[k] = ids.map((id) => GENERATORS[id]).filter(Boolean)
 
-// 2. sınıf 15 soruluk tur: turda tekrar yok + etkinliğe yazılmış ek sorular (diğer sınıflarda üretici aynen çalışır)
-for (const g of GAMES) if (g.grades.some((s) => UZUN_TUR.includes(s)) && GENERATORS[g.id]) GENERATORS[g.id] = uzunTur(GENERATORS[g.id], EK15[g.id])
+// turda tekrar yok (bütün sınıflar) + 2. sınıfta etkinliğe yazılmış ek sorular; torba yetmezse aynı adanın öbür etkinliklerinden sorulur
+const ada = (id: string) => id.match(/^(?:oy|my|hb|ty1|[a-z]+[2-4])-[^-]+-/)?.[0]
+const HAM = { ...GENERATORS }
+for (const [id, metin] of Object.entries(TORBA_EK)) {
+  const t = HAM[id] && torbalar.get(HAM[id])
+  if (!t) throw new Error(`torbaEk: ${id} torbalı bir etkinlik değil`)
+  t.ekle(metin.split('\n').map((s) => s.trim()).filter(Boolean))
+}
+const OYUNLAR = new Set(YOLLAR.flatMap((y) => y.adalar.flatMap((t) => t.acts.filter((a) => a.oyun).map((a) => `${y.onek}-${t.id}-${a.kind}`))))
+const oyunMu = (id: string) => OYUNLAR.has(id) || /-oyun\d?$/.test(id)
+const ADA: Record<string, string[]> = {}
+for (const id of Object.keys(HAM)) { const a = ada(id); if (a && !oyunMu(id)) (ADA[a] ??= []).push(id) }
+for (const g of GAMES) {
+  const gen = HAM[g.id], a = ada(g.id)
+  if (!gen) continue
+  GENERATORS[g.id] = tekrarsiz(gen, { toplam: (s) => turSayisi(g.id, gen, s as Grade, g.total ?? 6), ekler: EK15[g.id], oyun: oyunMu(g.id), komsular: a ? () => (ADA[a] ?? []).filter((x) => x !== g.id).map((x) => HAM[x]) : undefined })
+}

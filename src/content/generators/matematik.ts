@@ -7,6 +7,7 @@
  */
 import { pick, randInt, shuffle, type Rng } from '../../learning/rng'
 import { choice, numChoice, sayiOku, saatAcc, saatDat, sort, type Gen } from './helpers'
+import { srt } from './yolKit'
 import type { ShapeKind, SolidKind } from '../../games/quiz/types'
 
 const tr = (n: number) => n.toLocaleString('tr-TR')
@@ -505,17 +506,17 @@ export const para: Gen = (rng, grade) => {
 const OLAY: [string, 'imkansiz' | 'olabilir' | 'kesin'][] = [
   ['Zar atınca 7 gelmesi', 'imkansiz'], ['Bir haftanın 8 gün olması', 'imkansiz'], ['Kedimin uçması', 'imkansiz'], ['Bir yılın 13 ay olması', 'imkansiz'],
   ['Yarın yağmur yağması', 'olabilir'], ['Yazı tura atınca yazı gelmesi', 'olabilir'], ['Zar atınca 6 gelmesi', 'olabilir'], ['Kırmızı ve mavi topların olduğu torbadan kırmızı top çekmek', 'olabilir'],
-  ['Pazartesiden sonra salının gelmesi', 'kesin'], ['Sadece mavi topların olduğu torbadan mavi top çekmek', 'kesin'], ['Ocak ayından sonra şubat ayının gelmesi', 'kesin'], ['Zar atınca 1 ile 6 arasında bir sayı gelmesi', 'kesin'],
+  ['Pazartesiden sonra salının gelmesi', 'kesin'], ['Sadece mavi topların olduğu torbadan mavi top çekmek', 'kesin'], ['Ocak ayından sonra şubat ayının gelmesi', 'kesin'], ['Attığımız zarda 7’den küçük bir sayı gelmesi', 'kesin'],
+  ['Taşın suda çiçek açması', 'imkansiz'], ['Salıdan sonra pazar gelmesi', 'imkansiz'], ['Boş torbadan top çekmek', 'imkansiz'], ['Yarın okula arkadaşımın geç gelmesi', 'olabilir'], ['Tuttuğum takımın maçı kazanması', 'olabilir'], ['Çekilişte bana ödül çıkması', 'olabilir'], ['Bugün perşembeyse yarının cuma olması', 'kesin'], ['Suya düşen kâğıdın ıslanması', 'kesin'], ['Bir günün 24 saat sürmesi', 'kesin'],
 ]
-export const olasilik: Gen = (rng) =>
-  sort(rng, {
-    prompt: 'Olayları doğru kutulara yerleştir!',
-    bins: [
-      { id: 'imkansiz', label: 'İmkânsız', color: '#e8463c' },
-      { id: 'olabilir', label: 'Olabilir', color: '#ffb020' },
-      { id: 'kesin', label: 'Kesin', color: '#5bc236' },
-    ],
-    items: OLAY.map(([label, bin]) => ({ label, bin })),
-    count: 5,
-    explain: 'Hiç gerçekleşemeyen olay imkânsız, bazen gerçekleşen olay olabilir, her zaman gerçekleşen olay kesindir.',
-  })
+export const olasilik: Gen = srt(
+  'Olayları doğru kutulara yerleştir!',
+  'Hiç gerçekleşemeyen olay imkânsız, bazen gerçekleşen olay olabilir, her zaman gerçekleşen olay kesindir.',
+  [
+    { id: 'imkansiz', label: 'İmkânsız', color: '#e8463c' },
+    { id: 'olabilir', label: 'Olabilir', color: '#ffb020' },
+    { id: 'kesin', label: 'Kesin', color: '#5bc236' },
+  ],
+  OLAY.map(([label, bin]) => ({ label, bin })),
+  5,
+)

@@ -5,6 +5,7 @@
  * para 1–200 TL (para üstü yok), veri ≤ 14. Her etkinlikte birkaç soru biçimi dönüşümlü gelir.
  */
 import { pick, randInt, shuffle } from '../../learning/rng'
+import { cikanlar } from '../tekrarsiz'
 import { choice, match, memory, numChoice, order, sort, type Gen } from './helpers'
 import type { Option, PopQ, Question, Relation, ShapeKind, TraceQ, Visual } from '../../games/quiz/types'
 import type { Level } from '../../learning/mastery'
@@ -180,7 +181,7 @@ const sayiBalon: Gen = (rng, _g, _l, h) => {
   const hitsAll = pool.filter(rule)
   const miss = pool.filter((x) => !rule(x))
   const items = shuffle(rng, [...hitsAll.slice(0, 4), ...miss.slice(0, 6)]).map(String)
-  const q: PopQ = { type: 'pop', target: '', hits: hitsAll.map(String), items, need: 4, prompt: mode === 0 ? "10'dan BÜYÜK sayıları patlat!" : mode === 1 ? "5'ten KÜÇÜK sayıları patlat!" : 'İkişer sayarken söylediğimiz sayıları patlat!', explain: mode === 2 ? 'İkişer sayma: 2, 4, 6, 8, 10 …' : 'Sayıları karşılaştırarak bulduk!' }
+  const q: PopQ = { type: 'pop', target: '', hits: hitsAll.map(String), items, need: 4, prompt: mode === 0 ? "10'dan BÜYÜK sayıları patlat!" : mode === 1 ? "5'ten KÜÇÜK sayıları patlat!" : 'İkişer sayarken söylediğimiz sayıları patlat!', explain: mode === 2 ? 'İkişer sayma: 2, 4, 6, 8, 10 …' : 'Sayıları karşılaştırarak bulduk!', oge: [`kural ${mode}`] }
   return q
 }
 const sayiHafiza: Gen = (rng) => {
@@ -299,7 +300,15 @@ const aile2: Gen = (rng) => {
 }
 const EXPR10 = ['1 + 9', '2 + 8', '3 + 7', '4 + 6', '5 + 5', '6 + 4', '7 + 3', '8 + 2', '12 − 2', '15 − 5', '10 + 0', '11 − 1']
 const NOT10 = ['2 + 6', '3 + 5', '4 + 4', '6 + 6', '7 + 2', '9 − 1', '12 − 1', '5 + 4', '3 + 3', '8 + 3', '13 − 2', '6 + 2']
-const islemBalon: Gen = (rng) => {
+const islemBalon: Gen = (rng, _g, _l, h) => {
+  // her turda başka sonuç: 10, 9, 8
+  const s = 10 - (h.length % 3)
+  if (s !== 10) {
+    const topla = (n: number) => Array.from({ length: n - 1 }, (_, i) => `${i + 1} + ${n - 1 - i}`)
+    const dogru = shuffle(rng, topla(s)).slice(0, 4)
+    const yanlis = shuffle(rng, [...topla(s - 1), ...topla(s - 2)]).slice(0, 5)
+    return { type: 'pop', target: String(s), hits: dogru, items: shuffle(rng, [...dogru, ...yanlis]), need: 4, prompt: `Sonucu ${s} olan işlemleri patlat!`, explain: `Sonucu ${s} olanlar: ${dogru.join(', ')}.` }
+  }
   const hits = shuffle(rng, EXPR10).slice(0, 4)
   const items = shuffle(rng, [...hits, ...shuffle(rng, NOT10).slice(0, 5)])
   const q: PopQ = { type: 'pop', target: '10', hits, items, need: 4, prompt: 'Sonucu 10 olan işlemleri patlat!', spoken: 'Sonucu on olan işlemlerin balonlarını patlat!', explain: `Sonucu 10 olanlar: ${hits.join(', ')}.` }
@@ -328,7 +337,7 @@ const T4: Tema = {
     { kind: 'eksik-sayi', title: 'Eksik Sayı', icon: 'puzzle', total: 6, gen: only(esitlik1, has('Verilmeyen')), meb: 'MAT.1.2.4', ders: 'Eksik sayıyı bulmak için ters işlemi kullanırız.' },
     { kind: 'islem-ailesi', title: 'İşlem Ailesi', icon: 'house', total: 6, gen: rot(aile2, only(esitlik1, has('YAZILAMAZ'))), meb: 'MAT.1.2.4', ders: 'Toplama ve çıkarma birbirinin tersidir: 3 + 7 = 10, 10 − 7 = 3.' },
     { kind: 'problem', title: 'Problem Çözme', icon: 'testtube', total: 6, gen: problemMix, meb: 'MAT.1.2.1', ders: 'Önce olayı anla: arttı mı, azaldı mı? Sonra işlemi yap ve kontrol et.' },
-    { kind: 'oyun', title: 'İşlem Balonları', icon: 'balloon', total: 3, gen: islemBalon, meb: 'MAT.1.2.2', ders: 'Sonucu 10 olan işlemlerin balonlarını patlat!', oyun: true },
+    { kind: 'oyun', title: 'İşlem Balonları', icon: 'balloon', total: 3, gen: islemBalon, meb: 'MAT.1.2.2', ders: 'İstenen sonucu veren işlemlerin balonlarını patlat!', oyun: true },
     { kind: 'oyun2', title: 'İşlem Hafızası', icon: 'puzzle', total: 2, gen: islemHafiza, meb: 'MAT.1.2.1', ders: 'Kartları çevir, işlemi sonucuyla eşleştir!', oyun: true },
   ],
 }
@@ -435,8 +444,9 @@ const veriTopla: Gen = (rng) => {
   const names: Record<string, string> = { apple: 'elma', banana: 'muz', strawberry: 'çilek', grapes: 'üzüm' }
   return numChoice(rng, { prompt: `Resimde kaç tane ${names[kinds[i]]} var?`, visual: { kind: 'images', imgs }, answer: counts[i], near: near(counts[i], 0, 10), explain: `Yalnızca ${names[kinds[i]]}ları sayarız: ${counts[i]}. Bu bilgiye VERİ denir.` })
 }
-const grafikEsle: Gen = (rng) => {
-  const nums = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3)
+const grafikEsle: Gen = (rng, _g, _l, h) => {
+  const cikan = cikanlar(h)
+  const nums = shuffle(rng, [2, 3, 4, 5, 6, 7, 8, 9, 10]).sort((a, b) => Number(cikan.has(String(a))) - Number(cikan.has(String(b)))).slice(0, 3)
   return match({ prompt: 'Çeteleyi sayıyla eşleştir!', spoken: 'Her çeteleyi gösterdiği sayıyla eşleştir.', pairs: nums.map((n) => ({ left: { visual: { kind: 'tally' as const, rows: [{ label: 'Sayı', count: n }] } }, right: { label: String(n) } })), explain: 'Çetelede beşli demetleri ve tek çizgileri sayarız.' })
 }
 const T7: Tema = {
