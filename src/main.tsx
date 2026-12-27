@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 // yazı tipleri paketin içinde: internet yokken de doğru görünür (Türkçe harfler latin-ext içinde)
 import '@fontsource/baloo-2/latin-500.css'
@@ -9,6 +9,8 @@ import '@fontsource/baloo-2/latin-700.css'
 import '@fontsource/baloo-2/latin-ext-700.css'
 import '@fontsource/baloo-2/latin-800.css'
 import '@fontsource/baloo-2/latin-ext-800.css'
+import '@fontsource/nunito/latin-500.css'
+import '@fontsource/nunito/latin-ext-500.css'
 import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-ext-600.css'
 import '@fontsource/nunito/latin-700.css'
@@ -24,9 +26,13 @@ import { loadArtManifest } from './art/artRegistry'
 
 void loadArtManifest()
 
+// tanıtım sayfasındaki deneme penceresi (yalnız sayfanın içindeyken): gerçek oyun ve deney, üye olmadan
+const ne = window.parent !== window ? new URLSearchParams(location.search).get('dene') : null
+const Dene = lazy(() => import('./screens/tanitim/Dene').then((m) => ({ default: m.Dene })))
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {location.pathname.replace(/\/$/, '') === '/gizlilik' ? <GizlilikSayfasi /> : <App />}
+    {location.pathname.replace(/\/$/, '') === '/gizlilik' ? <GizlilikSayfasi /> : ne === 'kosu' || ne === 'yuzme' || ne === 'turkce' || ne === 'matematik' || ne === 'fen' || ne === 'hayat' ? <Suspense fallback={null}><Dene ne={ne} /></Suspense> : <App />}
   </StrictMode>,
 )
 

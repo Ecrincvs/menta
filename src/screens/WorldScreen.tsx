@@ -278,7 +278,7 @@ export function WorldOverlay({ focus, setFocus }: { focus: SubjectId | null; set
 
               <MenuGroup title="Benim Köşem">
                 <MenuItem icon="trophy" bg="#fff1c2" label="Hazine Odam" sub="Rozetler ve çıkartma albümü" badge={newBadges} onClick={() => open(() => go({ name: 'hazine' }))} />
-                <MenuItem icon="paint" bg="#efe6ff" label="Kaşifimi Tasarla" sub="Kaşif, evcil dost, arka plan" onClick={() => open(() => go({ name: 'avatar' }))} />
+                <MenuItem icon="paint" bg="#efe6ff" label="Profilim" sub="Profil resmi, takma ad" onClick={() => open(() => go({ name: 'avatar' }))} />
               </MenuGroup>
             </motion.aside>
           </>

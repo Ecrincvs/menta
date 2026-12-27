@@ -619,7 +619,7 @@ const OYUNCAK_ITEMS: SortQ['items'] = [
   { label: 'Bez bebek', img: 'teddy', bin: 'eski' },
   { label: 'Tahta at', img: 'horse', bin: 'eski' },
   { label: 'Çember', img: 'wheel', bin: 'eski' },
-  { label: 'Misket', img: 'gem', bin: 'eski' },
+  { label: 'Misket', bin: 'eski' },
   { label: 'Tablet oyunu', img: 'videogame', bin: 'yeni' },
   { label: 'Kumandalı araba', img: 'racecar', bin: 'yeni' },
   { label: 'Robot oyuncak', img: 'robot', bin: 'yeni' },

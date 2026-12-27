@@ -1,0 +1,414 @@
+{
+ "sinif": 2,
+ "ders": "matematik",
+ "adalar": {
+  "t1": {
+   "no": 1,
+   "ad": "Nesnelerin Geometrisi 1",
+   "etkinlikler": [
+    {
+     "etk": "koseli-yuvarlak",
+     "ad": "Köşeli mi, Yuvarlak mı?",
+     "meb": "MAT.2.3.1",
+     "ders": "Köşesi olmayan nesneler yuvarlak cisimlerdir. Köşesi olan nesneler köşeli cisimlerdir."
+    },
+    {
+     "etk": "cisim-adi",
+     "ad": "Cismin Adı",
+     "meb": "MAT.2.3.1",
+     "ders": "Küp, kare prizma, dikdörtgen prizma, üçgen prizma, silindir ve küre geometrik cisimlerdir."
+    },
+    {
+     "etk": "nesne-cisim",
+     "ad": "Nesne ve Cisim",
+     "meb": "MAT.2.3.1",
+     "ders": "Futbol topu küreye, zar küpe, konserve silindire benzer."
+    },
+    {
+     "etk": "cisim-dy",
+     "ad": "Cisim Doğruları",
+     "meb": "MAT.2.3.2",
+     "ders": "Yapılarda ve oyuncaklarda geometrik cisimler vardır: kule silindire, kubbe küreye benzer."
+    },
+    {
+     "etk": "sekil-adi",
+     "ad": "Şekiller",
+     "meb": "MAT.2.3.3",
+     "ders": "Kare, dikdörtgen, üçgen, çember ve daire geometrik şekillerdir. Çemberin içini boyayınca daire olur."
+    },
+    {
+     "etk": "kac-sekil",
+     "ad": "Kaç Şekil Var?",
+     "meb": "MAT.2.3.3",
+     "ders": "Modellerdeki şekilleri sayarız: kamyonda kareler, daireler, üçgenler."
+    },
+    {
+     "etk": "bicim",
+     "ad": "Biçim Değişmez",
+     "meb": "MAT.2.3.4",
+     "ders": "Geometrik şekil ve cisimlerin yeri, yönü ya da büyüklüğü değişse de biçimleri değişmez."
+    },
+    {
+     "etk": "sivi",
+     "ad": "Sıvıyı Tahmin Et",
+     "meb": "MAT.2.3.5",
+     "ders": "Sıvıları bardak, kaşık, şişe, kova gibi araçlarla ölçebiliriz. Küçük araçla daha çok sayıda doldururuz."
+    },
+    {
+     "etk": "sivi-hafiza",
+     "ad": "Kaplar",
+     "meb": "MAT.2.3.5",
+     "ders": "Kaplar büyüklüklerine göre farklı miktarda sıvı alır."
+    }
+   ]
+  },
+  "t2": {
+   "no": 2,
+   "ad": "Sayılar ve Nicelikler 1",
+   "etkinlikler": [
+    {
+     "etk": "sayi-oku",
+     "ad": "100’e Kadar Sayılar",
+     "meb": "MAT.2.1.1",
+     "ders": "100’e kadar sayıları okur ve yazarız: 63 “altmış üç” diye okunur."
+    },
+    {
+     "etk": "bloklar",
+     "ad": "Onluk ve Birlik",
+     "meb": "MAT.2.1.2",
+     "ders": "10 birlik bir araya gelince 1 onluk olur. 36 = 3 onluk ve 6 birlik."
+    },
+    {
+     "etk": "basamak",
+     "ad": "Basamak Değeri",
+     "meb": "MAT.2.1.2",
+     "ders": "Rakamlar yazıldıkları basamağa göre değer alır. 94’te 9’un basamak değeri 90, 4’ün basamak değeri 4."
+    },
+    {
+     "etk": "sayi-bilmece",
+     "ad": "Sayı Bilmecesi",
+     "meb": "MAT.2.1.2",
+     "ders": "Basamak değerlerini toplayarak sayıyı buluruz: 90 + 9 = 99."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Sayıları Sırala",
+     "meb": "MAT.2.1.3",
+     "ders": "Sayıları küçükten büyüğe ya da büyükten küçüğe sıralarız. Sayı doğrusunda sayılar eşit aralıklarla dizilir."
+    },
+    {
+     "etk": "yakin-onluk",
+     "ad": "En Yakın Onluk",
+     "meb": "MAT.2.1.3",
+     "ders": "87, 90’a daha yakındır. Sayıları en yakın onluğa yuvarlayabiliriz."
+    },
+    {
+     "etk": "sayi-dogrusu",
+     "ad": "Sayı Doğrusu",
+     "meb": "MAT.2.1.3",
+     "ders": "Sayı doğrusu 0’dan başlar, sayılar eşit aralıklarla yerleşir."
+    },
+    {
+     "etk": "once-sonra",
+     "ad": "Önce ve Sonra",
+     "meb": "MAT.2.1.3",
+     "ders": "Bir sayıdan hemen önce bir eksiği, hemen sonra bir fazlası gelir."
+    },
+    {
+     "etk": "ritmik",
+     "ad": "Ritmik Sayma",
+     "meb": "MAT.2.1.4",
+     "ders": "İkişer 20’ye, üçer 30’a, dörder 40’a, beşer ve onar 100’e kadar sayarız. İstediğimiz sayıdan başlayabiliriz."
+    },
+    {
+     "etk": "ritmik-geri",
+     "ad": "İleri ve Geri Say",
+     "meb": "MAT.2.1.4",
+     "ders": "Ritmik saymayı geriye doğru da yaparız: 40, 36, 32, 28…"
+    },
+    {
+     "etk": "oruntu",
+     "ad": "Sayı Örüntüleri",
+     "meb": "MAT.2.1.5",
+     "ders": "“3’ten başlayıp 2 artar” örüntünün kuralıdır: 3, 5, 7, 9…"
+    },
+    {
+     "etk": "tahmin",
+     "ad": "Tahmin Et",
+     "meb": "MAT.2.1.6",
+     "ders": "Önce tahmin eder, sonra sayarız. Tahminimiz fazla, eksik ya da eşit olabilir."
+    }
+   ]
+  },
+  "t3": {
+   "no": 3,
+   "ad": "İşlemlerden Cebirsel Düşünmeye",
+   "etkinlikler": [
+    {
+     "etk": "eldeli",
+     "ad": "Eldeli Toplama",
+     "meb": "MAT.2.2.1",
+     "ders": "Alt alta toplarken birler birlerin, onlar onların altına gelir. 8 + 5 = 13: 3 birlere yazılır, 1 onluk elde onlara eklenir."
+    },
+    {
+     "etk": "onluk-bozma",
+     "ad": "Onluk Bozarak Çıkarma",
+     "meb": "MAT.2.2.1",
+     "ders": "2 birlikten 7 birlik çıkmaz; onlardan 1 onluk alıp 10 birlik olarak ekleriz."
+    },
+    {
+     "etk": "deste",
+     "ad": "Deste ve Düzine",
+     "meb": "MAT.2.2.1",
+     "ders": "Aynı türden 10 nesne 1 deste, 12 nesne 1 düzinedir."
+    },
+    {
+     "etk": "problem",
+     "ad": "Problem Çözelim",
+     "meb": "MAT.2.2.1",
+     "ders": "Problemi oku: verilenleri ve istenenleri bul, çöz, kontrol et."
+    },
+    {
+     "etk": "tahmin-islem",
+     "ad": "Sonucu Tahmin Et",
+     "meb": "MAT.2.2.2",
+     "ders": "Sayıları en yakın onluğa yuvarlayıp toplarsak sonucu tahmin ederiz: 36 + 13 ≈ 40 + 10 = 50."
+    },
+    {
+     "etk": "terimler",
+     "ad": "İşlemin Parçaları",
+     "meb": "MAT.2.2.2",
+     "ders": "Toplananlar ve toplam; eksilen, çıkan ve fark; çarpanlar ve çarpım; bölünen, bölen ve bölüm."
+    },
+    {
+     "etk": "uc-toplanan",
+     "ad": "Zihinden İşlem",
+     "meb": "MAT.2.2.2",
+     "ders": "Onlukları zihinden kolayca toplar, çıkarırız. Üç sayıyı toplarken önce ikisini toplarız."
+    },
+    {
+     "etk": "degisme",
+     "ad": "Yer Değiştirme",
+     "meb": "MAT.2.2.2",
+     "ders": "15 + 12 = 12 + 15 ve 3 × 4 = 4 × 3. Yer değişse de sonuç aynı."
+    },
+    {
+     "etk": "eksik-oge",
+     "ad": "Kayıp Sayı",
+     "meb": "MAT.2.2.3",
+     "ders": "Toplama ve çıkarma ters işlemlerdir: 70 + 15 = 85 ise 85 − 70 = 15."
+    },
+    {
+     "etk": "carpma",
+     "ad": "Çarpma",
+     "meb": "MAT.2.2.4",
+     "ders": "“6 tane 4” = 6 × 4: 6 grup, her grupta 4. Çarpma tekrarlı toplamadır."
+    },
+    {
+     "etk": "bolme",
+     "ad": "Bölme",
+     "meb": "MAT.2.2.4",
+     "ders": "Bölme eşit paylaştırmadır: 15 havuç 5 sepete → her sepette 3. 15 ÷ 5 = 3."
+    },
+    {
+     "etk": "carpim-balon",
+     "ad": "Çarpım Balonları",
+     "meb": "MAT.2.2.5",
+     "ders": "Aynı sonucu veren farklı çarpmalar vardır: 4 × 5 = 5 × 4 = 10 × 2."
+    },
+    {
+     "etk": "sagla",
+     "ad": "Sağlama",
+     "meb": "MAT.2.2.5",
+     "ders": "Çarpmanın sağlaması bölmeyle yapılır: 5 × 4 = 20 → 20 ÷ 4 = 5."
+    },
+    {
+     "etk": "carpim-tablosu",
+     "ad": "Çarpım Tablosu",
+     "meb": "MAT.2.2.5",
+     "ders": "5’e kadar çarpım tablosunu öğreniriz: 5 × 1 = 5, 5 × 2 = 10…"
+    },
+    {
+     "etk": "esitlik",
+     "ad": "Eşitlik Terazisi",
+     "meb": "MAT.2.2.6",
+     "ders": "“=” işareti sonuçları eşit iki işlem arasında kullanılır: 3 × 8 = 4 × 6."
+    }
+   ]
+  },
+  "t4": {
+   "no": 4,
+   "ad": "Sayılar ve Nicelikler 2",
+   "etkinlikler": [
+    {
+     "etk": "kesir",
+     "ad": "Bütün, Yarım, Çeyrek",
+     "meb": "MAT.2.1.7",
+     "ders": "Bir bütünü iki eş parçaya bölünce her biri yarım, dört eş parçaya bölünce her biri çeyrektir. 1 bütün = 2 yarım = 4 çeyrek."
+    },
+    {
+     "etk": "para-topla",
+     "ad": "Paralarımız",
+     "meb": "MAT.2.1.8",
+     "ders": "Kâğıt paralarımız 5, 10, 20, 50, 100, 200 TL; madenî paralarımız 25 kr, 50 kr, 1 TL, 5 TL."
+    },
+    {
+     "etk": "para-ode",
+     "ad": "Fiyat Kadar Öde",
+     "meb": "MAT.2.1.8",
+     "ders": "Para üstü almadan, fiyat kadar parayı seçeriz. 1 TL = 2 tane 50 kr = 4 tane 25 kr."
+    },
+    {
+     "etk": "kurus",
+     "ad": "Lira ve Kuruş",
+     "meb": "MAT.2.1.8",
+     "ders": "Değeri 1 TL’den küçük paralara kuruş denir: 25 kr, 50 kr. 1 TL = 100 kr."
+    },
+    {
+     "etk": "saat",
+     "ad": "Saat Kaç?",
+     "meb": "MAT.2.1.9",
+     "ders": "Kısa kol akrep saati, uzun kol yelkovan dakikayı gösterir. Yelkovan 12’de tam, 6’da buçuk, 3’te çeyrek geçiyor, 9’da çeyrek var."
+    },
+    {
+     "etk": "takvim",
+     "ad": "Takvim Dedektifi",
+     "meb": "MAT.2.1.9",
+     "ders": "1 hafta 7 gün, 1 yıl 12 aydır. Takvimde günler ve aylar hep aynı sırayla gelir."
+    },
+    {
+     "etk": "gunun-bolumleri",
+     "ad": "Günün Bölümleri",
+     "meb": "MAT.2.1.9",
+     "ders": "Gün sabahla başlar: sabah, öğleden önce, öğle, öğleden sonra, akşam, gece."
+    },
+    {
+     "etk": "mevsimler",
+     "ad": "Mevsimler ve Aylar",
+     "meb": "MAT.2.1.9",
+     "ders": "1 yıl 4 mevsim, 1 mevsim 3 aydır."
+    },
+    {
+     "etk": "sure",
+     "ad": "Ne Kadar Sürer?",
+     "meb": "MAT.2.1.9",
+     "ders": "Bir ders 40 dakika, teneffüs 10 dakika, diş fırçalama 2 dakika sürer."
+    },
+    {
+     "etk": "uzunluk",
+     "ad": "Metre ve Santimetre",
+     "meb": "MAT.2.1.10",
+     "ders": "Uzunluk birimi metredir (m). 1 m’den kısalar için santimetre (cm) kullanırız. 1 m = 100 cm."
+    },
+    {
+     "etk": "kutle",
+     "ad": "Kilogram ve Gram",
+     "meb": "MAT.2.1.10",
+     "ders": "Kütle birimi kilogramdır (kg). 1 kg’dan hafif nesneler için gram (g) kullanırız."
+    },
+    {
+     "etk": "kutle-karsilastir",
+     "ad": "Ağır mı, Hafif mi?",
+     "meb": "MAT.2.1.10",
+     "ders": "Kütleleri ve uzunlukları karşılaştırır, farkı buluruz."
+    },
+    {
+     "etk": "olcu-tahmin",
+     "ad": "Ölçmede Tahmin",
+     "meb": "MAT.2.1.11",
+     "ders": "Bildiğimiz bir nesneyle karşılaştırarak tahmin ederiz: ataş yaklaşık 5 cm, cetvel 30 cm."
+    }
+   ]
+  },
+  "t5": {
+   "no": 5,
+   "ad": "Nesnelerin Geometrisi 2",
+   "etkinlikler": [
+    {
+     "etk": "konum",
+     "ad": "Nerede?",
+     "meb": "MAT.2.3.6",
+     "ders": "Altında, üstünde, arasında, yakında, uzakta, etrafında, sağında, solunda… Krokide yerlerin konumunu buluruz."
+    },
+    {
+     "etk": "izgara",
+     "ad": "Izgarada Yol",
+     "meb": "MAT.2.3.6",
+     "ders": "Yukarı, aşağı, sağa, sola kaç kare gideceğimizi söyleyerek yol tarif ederiz."
+    },
+    {
+     "etk": "kroki",
+     "ad": "Kroki Oku",
+     "meb": "MAT.2.3.6",
+     "ders": "Kroki bir yerin basit çizimidir; yerlerin birbirine göre konumunu gösterir."
+    },
+    {
+     "etk": "yon-tarifi",
+     "ad": "Yol Tarifi",
+     "meb": "MAT.2.3.6",
+     "ders": "Yön sözcükleri: yukarı, aşağı, sağa, sola. Engelli karelerden geçilmez."
+    },
+    {
+     "etk": "simetri",
+     "ad": "Simetri",
+     "meb": "MAT.2.3.7",
+     "ders": "Ortadan katlandığında iki eş parça oluşuyorsa bu çizgi simetri çizgisidir. Kelebek kanatları simetriktir."
+    },
+    {
+     "etk": "simetri-harf",
+     "ad": "Simetrik Harfler",
+     "meb": "MAT.2.3.7",
+     "ders": "Bazı harfler simetriktir: A, H, M, O, T…"
+    },
+    {
+     "etk": "simetri-cizgisi",
+     "ad": "Simetri Çizgisi",
+     "meb": "MAT.2.3.7",
+     "ders": "Simetri çizgisinin iki yanı birbirinin yansımasıdır."
+    }
+   ]
+  },
+  "t6": {
+   "no": 6,
+   "ad": "Veriye Dayalı Araştırma",
+   "etkinlikler": [
+    {
+     "etk": "arastirma",
+     "ad": "Araştırma Sorusu",
+     "meb": "MAT.2.4.1",
+     "ders": "Araştırma sorusu açık ve net olmalı, uygun bir gruba sorulmalıdır."
+    },
+    {
+     "etk": "cetele",
+     "ad": "Çetele Tablosu",
+     "meb": "MAT.2.4.1",
+     "ders": "Çetelede her veri bir çizgidir; 5 çizgi bir demet yapar."
+    },
+    {
+     "etk": "sekil-grafigi",
+     "ad": "Şekil Grafiği",
+     "meb": "MAT.2.4.1",
+     "ders": "Verilerin şekillerle gösterilmesine şekil grafiği denir; her şekil belirli sayıda veriyi gösterir."
+    },
+    {
+     "etk": "karar",
+     "ad": "Veriyle Karar Ver",
+     "meb": "MAT.2.4.1",
+     "ders": "Tabloya bakarak en çok ve en az tercih edileni bulur, buna göre karar veririz."
+    },
+    {
+     "etk": "iki-grup",
+     "ad": "İki Sınıfı Karşılaştır",
+     "meb": "MAT.2.4.1",
+     "ders": "İki grubun verilerini karşılaştırır, toplar ve farkını buluruz."
+    },
+    {
+     "etk": "grafik-oku",
+     "ad": "Grafik Oku",
+     "meb": "MAT.2.4.1",
+     "ders": "Şekil grafiğinde her şekil bir veriyi gösterir; satırlardaki şekilleri sayar, satırları karşılaştırırız."
+    }
+   ]
+  }
+ }
+}

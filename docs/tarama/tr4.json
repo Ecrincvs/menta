@@ -1,0 +1,474 @@
+{
+ "sinif": 4,
+ "ders": "turkce",
+ "adalar": {
+  "t1": {
+   "no": 1,
+   "ad": "Sözcüklerin Dünyası",
+   "etkinlikler": [
+    {
+     "etk": "okuma-sozcuk",
+     "ad": "Oku, Sözcüğü Yakala",
+     "meb": "T.O.4.2.h",
+     "ders": "Metni oku. Sözcüklerin eş, zıt ve eş sesli anlamlarına dikkat et."
+    },
+    {
+     "etk": "es-anlam",
+     "ad": "Eş Anlam Köprüsü",
+     "meb": "T.O.4.2.h",
+     "ders": "Eş anlamlı sözcüklerin yazılışı farklı, anlamı aynıdır: konuk – misafir, yanıt – cevap."
+    },
+    {
+     "etk": "zit-anlam",
+     "ad": "Zıt Anlam Terazisi",
+     "meb": "T.O.4.2.h",
+     "ders": "Anlamca birbirinin karşıtı olan sözcükler zıt anlamlıdır: cömert – cimri, derin – sığ."
+    },
+    {
+     "etk": "es-sesli",
+     "ad": "Eş Sesli Sözcükler",
+     "meb": "T.O.4.2.h",
+     "ders": "Yazılışı ve okunuşu aynı, anlamı farklı sözcükler eş seslidir: yüz (surat), yüz (100), yüz- (yüzmek)."
+    },
+    {
+     "etk": "cift-sepet",
+     "ad": "Eş mi, Zıt mı?",
+     "meb": "T.O.4.2.h",
+     "ders": "Çifte bak: iki sözcük aynı şeyi mi anlatıyor, yoksa birbirinin karşıtı mı?"
+    },
+    {
+     "etk": "okuma-sozcuk-2",
+     "ad": "Sözcük Avı",
+     "meb": "T.O.4.2.h",
+     "ders": "Üç yeni metin: sözcüklerin eş, zıt ve eş sesli anlamlarını metinde bul."
+    },
+    {
+     "etk": "es-anlam-sec",
+     "ad": "Eş Anlamlısını Seç",
+     "meb": "T.O.4.2.h",
+     "ders": "Cümledeki sözcüğün yerine aynı anlama gelen başka bir sözcük koyabilir misin?"
+    },
+    {
+     "etk": "zit-hafiza",
+     "ad": "Zıt Anlam Kartları",
+     "meb": "T.O.4.2.h",
+     "ders": "Kartları çevir; zıt anlamlı sözcükleri eşleştir."
+    },
+    {
+     "etk": "es-sesli-balon",
+     "ad": "Eş Sesli Balonlar",
+     "meb": "T.O.4.2.h",
+     "ders": "Bazı sözcüklerin yazılışı aynı, anlamı farklıdır: gül (çiçek) – gül (gülmek)."
+    },
+    {
+     "etk": "zit-var-mi",
+     "ad": "Zıttı Var mı?",
+     "meb": "T.O.4.2.h",
+     "ders": "Her sözcüğün zıt anlamlısı yoktur. “Uzun”un zıttı “kısa”dır; “masa”nın zıttı yoktur."
+    },
+    {
+     "etk": "sozluk-sirasi",
+     "ad": "Sözlük Sırası",
+     "meb": "TODO-dogrula",
+     "ders": "Sözlükte sözcükler alfabetik sıradadır. İlk harfler aynıysa sonraki harflere bakılır."
+    },
+    {
+     "etk": "sozcuk-dy",
+     "ad": "Sözcük Bilgisi",
+     "meb": "T.O.4.2.h",
+     "ders": "Eş, zıt ve eş sesli sözcüklerle ilgili ifadeler doğru mu, yanlış mı?"
+    }
+   ]
+  },
+  "t2": {
+   "no": 2,
+   "ad": "Gerçek, Mecaz ve Terim",
+   "etkinlikler": [
+    {
+     "etk": "okuma-anlam",
+     "ad": "Oku, Anlamı Bul",
+     "meb": "T.O.4.3.d",
+     "ders": "Metni oku. Sözcükler gerçek, mecaz ya da terim anlamıyla mı kullanılmış?"
+    },
+    {
+     "etk": "gercek-mecaz",
+     "ad": "Gerçek mi, Mecaz mı?",
+     "meb": "T.O.4.3.d",
+     "ders": "Gerçek anlam: sözcüğün akla ilk gelen anlamı. Mecaz anlam: gerçek anlamından uzaklaşıp kazandığı yeni anlam."
+    },
+    {
+     "etk": "terim",
+     "ad": "Terim Avcısı",
+     "meb": "T.O.4.3.d",
+     "ders": "Bir bilim, sanat, spor ya da meslek dalına özgü sözcüklere terim denir: açı, nota, yarımada."
+    },
+    {
+     "etk": "terim-hafiza",
+     "ad": "Terim Kartları",
+     "meb": "T.O.4.3.d",
+     "ders": "Kartları çevir; terimi ait olduğu alanla eşleştir."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.4.3.d",
+     "ders": "Cümledeki sözcüğün anlamını düşün: gerçek mi, mecaz mı?"
+    },
+    {
+     "etk": "okuma-anlam-2",
+     "ad": "Sözün Derin Anlamı",
+     "meb": "T.O.4.3.d",
+     "ders": "Üç yeni metin: mecaz ve terim anlamlı sözleri metnin içinde yakala."
+    },
+    {
+     "etk": "gercek-mecaz-sec",
+     "ad": "Hangi Anlamda?",
+     "meb": "T.O.4.3.d",
+     "ders": "Aynı sözcük bir cümlede gerçek, başka bir cümlede mecaz anlamda kullanılabilir."
+    },
+    {
+     "etk": "mecaz-esle",
+     "ad": "Mecazlı Sözler",
+     "meb": "T.O.4.3.d",
+     "ders": "“Eli açık” gerçekten eli açık demek değildir; cömert demektir."
+    },
+    {
+     "etk": "mecaz-balon",
+     "ad": "Mecaz Balonları",
+     "meb": "T.O.4.3.d",
+     "ders": "“Tatlı kurabiye” gerçek, “tatlı dil” mecaz anlamdadır."
+    },
+    {
+     "etk": "terim-sepet",
+     "ad": "Terim Sepetleri",
+     "meb": "T.O.4.3.d",
+     "ders": "Terimler bir alana özgüdür: çarpım matematiğin, melodi müziğin, penaltı sporun terimidir."
+    },
+    {
+     "etk": "olay-sirasi",
+     "ad": "Olay Sırası",
+     "meb": "T.O.4.3.a",
+     "ders": "Okuduğun metinlerdeki olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "terim-dy",
+     "ad": "Terim Bilgisi",
+     "meb": "T.O.4.3.d",
+     "ders": "Sözcük terim olarak mı, gerçek anlamıyla mı kullanılmış?"
+    }
+   ]
+  },
+  "t3": {
+   "no": 3,
+   "ad": "Deyimler ve Atasözleri",
+   "etkinlikler": [
+    {
+     "etk": "okuma-deyim",
+     "ad": "Oku, Deyimi Anla",
+     "meb": "T.K.4.2.o",
+     "ders": "Metni oku. İçindeki deyim ve atasözlerinin ne anlattığını bul."
+    },
+    {
+     "etk": "deyim",
+     "ad": "Deyim Eşleştir",
+     "meb": "T.K.4.2.o",
+     "ders": "Deyimler, gerçek anlamından uzaklaşmış kalıplaşmış söz gruplarıdır: kulak kesilmek, göz atmak."
+    },
+    {
+     "etk": "atasozu",
+     "ad": "Atasözü Bilgesi",
+     "meb": "T.K.4.2.ö",
+     "ders": "Atasözleri, atalarımızın deneyimlerinden doğan ve öğüt veren kalıplaşmış cümlelerdir."
+    },
+    {
+     "etk": "deyim-atasozu",
+     "ad": "Deyim mi, Atasözü mü?",
+     "meb": "T.Y.4.3.c",
+     "ders": "Deyim bir durumu anlatır ve genellikle “-mek/-mak” ile biter. Atasözü öğüt veren bir cümledir."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.K.4.2.o",
+     "ders": "Deyim ve atasözleriyle ilgili ifadeleri dikkatle oku."
+    },
+    {
+     "etk": "okuma-deyim-2",
+     "ad": "Metinde Deyim Avı",
+     "meb": "T.K.4.2.o",
+     "ders": "Üç yeni metin: deyim ve atasözlerinin metne kattığı anlamı bul."
+    },
+    {
+     "etk": "deyim-sec",
+     "ad": "Duruma Uygun Deyim",
+     "meb": "T.K.4.3.f",
+     "ders": "Her durumu en iyi anlatan bir deyim vardır. Durumu oku, uygun deyimi seç."
+    },
+    {
+     "etk": "atasozu-tamamla",
+     "ad": "Atasözünü Tamamla",
+     "meb": "T.K.4.3.g",
+     "ders": "Atasözleri kalıplaşmış sözlerdir. Başını gör, sonunu getir."
+    },
+    {
+     "etk": "deyim-balon",
+     "ad": "Deyim Balonları",
+     "meb": "T.K.4.2.o",
+     "ders": "“Eve girmek” deyim değildir; “göze girmek” (beğeni kazanmak) deyimdir."
+    },
+    {
+     "etk": "atasozu-konu",
+     "ad": "Atasözünün Konusu",
+     "meb": "T.K.4.2.ö",
+     "ders": "Her atasözü bir konuda öğüt verir. Atasözünü oku, konusunu bul."
+    },
+    {
+     "etk": "olay-sirasi",
+     "ad": "Olay Sırası",
+     "meb": "T.O.4.3.a",
+     "ders": "Okuduğun metinlerdeki olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "atasozu-dy",
+     "ad": "Söz Bilgisi",
+     "meb": "T.K.4.2.ö",
+     "ders": "Deyim ve atasözlerinin anlamları doğru verilmiş mi?"
+    }
+   ]
+  },
+  "t4": {
+   "no": 4,
+   "ad": "Cümlenin Anlamı",
+   "etkinlikler": [
+    {
+     "etk": "okuma-cumle",
+     "ad": "Oku, İlişkiyi Bul",
+     "meb": "T.Y.4.2.u",
+     "ders": "Metni oku. Neden–sonuç, karşılaştırma ve benzetme cümlelerine dikkat et."
+    },
+    {
+     "etk": "cumlede-anlam",
+     "ad": "Cümle Büyüteci",
+     "meb": "T.Y.4.2.u",
+     "ders": "Neden–sonuç: bir olayın nedeni ve sonucu birlikte verilir. Karşılaştırma: iki şey kıyaslanır. Benzetme: bir şey başkasına benzetilir."
+    },
+    {
+     "etk": "neden-sonuc",
+     "ad": "Neden–Sonuç Zinciri",
+     "meb": "T.K.4.3.d",
+     "ders": "Soldaki olay neden, sağdaki olay sonuçtur. Doğru çiftleri bul."
+    },
+    {
+     "etk": "gercek-hayal",
+     "ad": "Gerçek mi, Hayal mi?",
+     "meb": "T.O.4.2.ğ",
+     "ders": "Gerçek hayatta olabilecek olaylar gerçektir. Yalnızca düşlerde olabilenler hayal ürünüdür."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.Y.4.2.e",
+     "ders": "Cümledeki anlam ilişkisini düşün ve karar ver."
+    },
+    {
+     "etk": "okuma-cumle-2",
+     "ad": "Amaç, Koşul, Görüş",
+     "meb": "T.O.4.2.e",
+     "ders": "Üç yeni metin: amaç, koşul, kişisel görüş ve 5N1K sorularının cevaplarını bul."
+    },
+    {
+     "etk": "amac-kosul",
+     "ad": "Amaç mı, Koşul mu?",
+     "meb": "T.Y.4.2.j",
+     "ders": "Amaç: bir iş hangi hedefle yapılıyor? Koşul: bir işin olması neye bağlı?"
+    },
+    {
+     "etk": "soru-cevap",
+     "ad": "5N1K Eşleştir",
+     "meb": "T.O.4.3.a",
+     "ders": "Bir cümle birçok soruya cevap verebilir: kim, ne zaman, nerede, nasıl, neden?"
+    },
+    {
+     "etk": "benzetme-balon",
+     "ad": "Benzetme Balonları",
+     "meb": "T.Y.4.2.t",
+     "ders": "Benzetme: “pamuk gibi eller”. Eller yumuşaklığıyla pamuğa benzetilmiştir."
+    },
+    {
+     "etk": "oznel-nesnel",
+     "ad": "Öznel mi, Nesnel mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Nesnel: herkes için aynı, kanıtlanabilir. Öznel: kişinin beğenisine, görüşüne bağlı."
+    },
+    {
+     "etk": "olay-sirasi",
+     "ad": "Neden–Sonuç Sırası",
+     "meb": "T.O.4.3.a",
+     "ders": "Olayları oluş sırasına göre diz: önce neden, sonra sonuç."
+    },
+    {
+     "etk": "oznel-dy",
+     "ad": "Cümle Bilgisi",
+     "meb": "T.Y.4.2.j",
+     "ders": "Öznel–nesnel, amaç ve koşul cümleleriyle ilgili ifadeleri değerlendir."
+    }
+   ]
+  },
+  "t5": {
+   "no": 5,
+   "ad": "Yazım ve Noktalama",
+   "etkinlikler": [
+    {
+     "etk": "okuma-isaret",
+     "ad": "Oku, İşareti Gör",
+     "meb": "T.O.4.3.g",
+     "ders": "Metni oku. Noktalama işaretleri metnin anlamına nasıl yardım ediyor?"
+    },
+    {
+     "etk": "yazim",
+     "ad": "Yazım Dedektifi",
+     "meb": "T.Y.4.3.d",
+     "ders": "Bağlaç olan “de” ve “ki” ayrı yazılır. Pekiştirmeli sözcükler bitişik, çok sözcüklü sayılar ayrı yazılır."
+    },
+    {
+     "etk": "isaret-gorev",
+     "ad": "İşaretlerin Görevi",
+     "meb": "T.Y.4.3.e",
+     "ders": "Nokta cümleyi bitirir, virgül sıralar, iki nokta açıklar, tırnak aktarılan sözü gösterir."
+    },
+    {
+     "etk": "cumle-sonu",
+     "ad": "Cümlenin Sonu",
+     "meb": "T.Y.4.3.e",
+     "ders": "Cümle bilgi mi veriyor, soru mu soruyor, yoksa güçlü bir duygu mu bildiriyor?"
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.Y.4.3.d",
+     "ders": "Yazım ve noktalama kurallarını hatırla."
+    },
+    {
+     "etk": "okuma-isaret-2",
+     "ad": "İşaretlerin İzinde",
+     "meb": "T.O.4.3.g",
+     "ders": "Üç yeni metin: noktalama işaretleri ve kısaltmalar metinde ne işe yarıyor?"
+    },
+    {
+     "etk": "buyuk-harf",
+     "ad": "Büyük Harf Avcısı",
+     "meb": "T.Y.4.3.d",
+     "ders": "Kişi, yer, dil, kurum, kitap ve gezegen adları büyük harfle başlar. Belirli tarihlerdeki ay ve gün adları da büyük yazılır."
+    },
+    {
+     "etk": "kisaltma",
+     "ad": "Kısaltma Kartları",
+     "meb": "T.Y.4.3.d",
+     "ders": "TDK: Türk Dil Kurumu, kg: kilogram, vb.: ve benzeri. Kartları eşleştir."
+    },
+    {
+     "etk": "dogru-yazim-balon",
+     "ad": "Doğru Yazılanlar",
+     "meb": "T.Y.4.3.d",
+     "ders": "Bazı sözcüklerin yazımı sık karıştırılır: yanlış, sürpriz, eczane, makine."
+    },
+    {
+     "etk": "de-ki-mi",
+     "ad": "de, ki, mi Sepeti",
+     "meb": "T.Y.4.3.d",
+     "ders": "Bağlaç “de/ki” ve soru eki “mi” ayrı; ek olan “-de” (evde) ve “-ki” (evdeki) bitişik yazılır."
+    },
+    {
+     "etk": "cumle-kur",
+     "ad": "İşaretli Cümle Kur",
+     "meb": "T.Y.4.3.e",
+     "ders": "Parçaları doğru sıraya diz. Büyük harf ve noktalama işaretleri sana yol gösterir."
+    },
+    {
+     "etk": "yazim-dy",
+     "ad": "Yazım Bilgisi",
+     "meb": "T.Y.4.3.d",
+     "ders": "Sayıların, kısaltmaların ve “mi, de, ki”nin yazımıyla ilgili ifadeleri değerlendir."
+    }
+   ]
+  },
+  "t6": {
+   "no": 6,
+   "ad": "Metinler ve Anlama",
+   "etkinlikler": [
+    {
+     "etk": "okuma-metin",
+     "ad": "Oku, Anla",
+     "meb": "T.O.4.3.c",
+     "ders": "Metni oku. Türü, konusu ve ana fikri ne?"
+    },
+    {
+     "etk": "metin-bilgisi",
+     "ad": "Metin Bilgisi",
+     "meb": "T.O.4.3.b",
+     "ders": "Masal, fabl, şiir, fıkra… Her türün kendine özgü özellikleri vardır. Hikâye unsurları: olay, yer, zaman, kahramanlar."
+    },
+    {
+     "etk": "soru-sepet",
+     "ad": "Kim, Nerede, Ne Zaman?",
+     "meb": "T.O.4.3.a",
+     "ders": "5N1K soruları metni anlamamıza yardım eder: ne, nerede, ne zaman, nasıl, neden, kim."
+    },
+    {
+     "etk": "tur-hafiza",
+     "ad": "Metin Türü Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Kartları çevir; metin türünü özelliğiyle eşleştir."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.4.3.c",
+     "ders": "Metinlerle ilgili bilgileri hatırla ve karar ver."
+    },
+    {
+     "etk": "okuma-metin-2",
+     "ad": "Başlık, Konu, Kahraman",
+     "meb": "T.O.4.3.a",
+     "ders": "Üç yeni metin: başlık, konu, ana fikir ve hikâye unsurlarını bul."
+    },
+    {
+     "etk": "ana-fikir",
+     "ad": "Ana Fikir ve Başlık",
+     "meb": "T.O.4.3.c",
+     "ders": "Konu: metin neyi anlatıyor? Ana fikir: ne mesaj veriyor? Başlık: metne en uygun ad."
+    },
+    {
+     "etk": "kavram-esle",
+     "ad": "Metin Kavramları",
+     "meb": "T.O.4.3.b",
+     "ders": "Metinleri incelerken kullandığımız kavramları hatırla."
+    },
+    {
+     "etk": "masal-balon",
+     "ad": "Masal Balonları",
+     "meb": "T.O.4.2.ğ",
+     "ders": "Masallarda gerçek hayatta olmayan, olağanüstü varlıklar ve nesneler bulunur."
+    },
+    {
+     "etk": "cumle-turu",
+     "ad": "Hikâye mi, Bilgi mi?",
+     "meb": "T.O.4.2.ğ",
+     "ders": "Hikâye edici metinler olay anlatır; bilgilendirici metinler bilgi verir."
+    },
+    {
+     "etk": "olay-sirasi",
+     "ad": "Giriş, Gelişme, Sonuç",
+     "meb": "T.O.4.3.a",
+     "ders": "Olayları oluş sırasına göre diz: giriş, gelişme, sonuç."
+    },
+    {
+     "etk": "unsur-dy",
+     "ad": "Metin Bilgisi Testi",
+     "meb": "T.O.4.3.a",
+     "ders": "Hikâye unsurları ve metin türleriyle ilgili ifadeleri değerlendir."
+    }
+   ]
+  }
+ }
+}

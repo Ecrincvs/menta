@@ -3,13 +3,18 @@ import { bulutVar } from '../bulut/ayar'
 import { ODEME_ACIK } from './ayar'
 import type { PaketKodu, Plan } from './paketler'
 
-export interface Abonelik { premium: boolean; plan: 'ucretsiz' | Plan; /** ödeme olmadan her şeye erişen hesap */ tamErisim: boolean; durum: string; paket: PaketKodu | null; bitis: string | null; iptalEdilecek: boolean; faturaVar: boolean }
+export interface Abonelik { premium: boolean; plan: 'ucretsiz' | Plan; /** ödeme olmadan her şeye erişen hesap */ tamErisim: boolean; /** ödeme sayfası açıldı, sonucu henüz kesinleşmedi */ bekleyen?: boolean; durum: string; paket: PaketKodu | null; bitis: string | null; iptalEdilecek: boolean; faturaVar: boolean }
 
 const YAZI: Record<string, string> = {
   giris_gerekli: 'Premium için önce hesabınla giriş yapmalısın.',
   zaten_abone: 'Bu hesapta zaten bir abonelik var. “Aboneliği yönet”e dokun.',
+  odeme_isleniyor: 'Ödemen alındı, paketin açılıyor. Birkaç dakika sonra bu sayfayı yeniden aç.',
   abonelik_yok: 'Bu hesapta abonelik bulunamadı.',
   stripe_anahtari_yok: 'Ödeme sistemi henüz kurulmadı.',
+  billing_ayari_yok: 'Ödeme sistemi henüz kurulmadı.',
+  fatura_gecersiz: 'Bilgilerde eksik ya da hatalı bir yer var. Kontrol edip yeniden dene.',
+  kart_yok: 'Kart, ilk ödemeden sonra değiştirilebilir.',
+  iptal_edilemedi: 'Abonelik şu an değiştirilemiyor. Biraz sonra yeniden dene.',
   fiyat_yok: 'Ödeme sistemi henüz kurulmadı.',
 }
 export class OdemeHatasi extends Error {
@@ -39,14 +44,20 @@ async function iste<T>(yontem: 'GET' | 'POST', yol: string, veri?: unknown): Pro
   return c as T
 }
 
-/** tazele: ödeme sayfasından dönünce Stripe'a yeniden sorulur */
+/** tazele: ödeme sayfasından dönünce billing'e yeniden sorulur */
 export const aboneligiGetir = (tazele = false) => iste<Abonelik>('GET', `/durum${tazele ? '?tazele=1' : ''}`)
-const git = (adres: string) => {
-  sessionStorage.setItem(DONUS, '1')
+const git = (adres: string, ne: 'odeme' | 'kart') => {
+  sessionStorage.setItem(DONUS, ne)
   location.assign(adres)
 }
-export const odemeyeGit = async (paket: PaketKodu) => git((await iste<{ adres: string }>('POST', '/baslat', { paket })).adres)
-export const aboneligiYonet = async () => git((await iste<{ adres: string }>('POST', '/yonet')).adres)
+/** Satın alan velinin fatura bilgisi: yalnızca billing'e gider, MentaDers'te saklanmaz */
+export interface Fatura { ad: string; soyad: string; adres: string; sehir: string; postaKodu: string }
+/** fatura bilgisi ilk satın almada gerekir; yoksa 'fatura_gerekli' hatası döner */
+export const odemeyeGit = async (paket: PaketKodu, fatura?: Fatura) => git((await iste<{ adres: string }>('POST', '/baslat', { paket, fatura })).adres, 'odeme')
+/** kart Stripe'ın sayfasında değiştirilir */
+export const kartDegistir = async () => git((await iste<{ adres: string }>('POST', '/kart')).adres, 'kart')
+/** abonelik dönem sonunda biter; geriAl bunu iptal eder */
+export const aboneligiIptalEt = (geriAl = false) => iste<Abonelik>('POST', geriAl ? '/iptal-geri' : '/iptal')
 
 const DONUS = 'mk-odeme-gidis'
 export type OdemeDonusu = 'tamam' | 'vazgecildi' | 'yonet'
@@ -54,7 +65,9 @@ export type OdemeDonusu = 'tamam' | 'vazgecildi' | 'yonet'
 export function odemeDonusu(): OdemeDonusu | null {
   if (!ODEME_ACIK) return null
   const d = new URLSearchParams(location.search).get('odeme')
-  return sessionStorage.getItem(DONUS) && (d === 'tamam' || d === 'vazgecildi' || d === 'yonet') ? d : null
+  const ne = sessionStorage.getItem(DONUS)
+  if (!ne || (d !== 'tamam' && d !== 'vazgecildi')) return null
+  return ne === 'kart' ? 'yonet' : d // kart sayfası da aynı adreslere döner
 }
 export function odemeDonusuTemizle() {
   sessionStorage.removeItem(DONUS)

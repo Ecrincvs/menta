@@ -30,7 +30,7 @@ export function supabaseDeposu(url, gizliAnahtar, getir = fetch) {
   const tablo = `${url}/rest/v1/veli_abonelikleri`
   return {
     async al(uid) {
-      const y = await getir(`${tablo}?user_id=eq.${encodeURIComponent(uid)}&select=musteri,abonelik,durum,paket,bitis,iptal_edilecek`, { headers: baslik })
+      const y = await getir(`${tablo}?user_id=eq.${encodeURIComponent(uid)}&select=musteri,abonelik,durum,paket,bitis,iptal_edilecek,erisim,odendi,deneme`, { headers: baslik })
       if (!y.ok) throw new Error(`abonelik okunamadı (${y.status})`)
       return (await y.json())[0] ?? null
     },

@@ -1,0 +1,600 @@
+{
+ "sinif": 3,
+ "ders": "hayat",
+ "adalar": {
+  "a1": {
+   "no": 1,
+   "ad": "Ben ve Okulum",
+   "etkinlikler": [
+    {
+     "etk": "gucluyum-gelisiyorum",
+     "ad": "Güçlüyüm, Gelişiyorum",
+     "meb": "HB.3.1.1",
+     "ders": "İlgi duyduğumuz ve iyi yaptığımız alanlar güçlü alanlarımızdır. Sevip de zorlandığımız alanlar ise gelişime açık alanlarımızdır."
+    },
+    {
+     "etk": "ilgi-sepetleri",
+     "ad": "İlgi Sepetleri",
+     "meb": "HB.3.1.1",
+     "ders": "Güçlü ve gelişime açık yönlerimiz bilim, sanat veya spor alanında olabilir."
+    },
+    {
+     "etk": "karar-basamaklari",
+     "ad": "Karar Basamakları",
+     "meb": "HB.3.1.1",
+     "ders": "Amacımızı belirler, bilgi toplar, seçenekleri düşünür, seçer ve kararımızı gözden geçiririz."
+    },
+    {
+     "etk": "kime-sorabilirim",
+     "ad": "Kime Sorabilirim?",
+     "meb": "HB.3.1.1",
+     "ders": "Bilgi toplarken ailemize, rehber öğretmenimize ve güvenilir kaynaklara başvururuz."
+    },
+    {
+     "etk": "ornek-insanlar",
+     "ad": "Örnek İnsanlar",
+     "meb": "HB.3.1.1",
+     "ders": "Naim Süleymanoğlu halterde, İdil Biret piyanoda ülkemize gurur yaşattı."
+    },
+    {
+     "etk": "hak-mi-sorumluluk-mu",
+     "ad": "Hak mı, Sorumluluk mu?",
+     "meb": "HB.3.1.2",
+     "ders": "Okulda haklarımız olduğu gibi yerine getirmemiz gereken sorumluluklarımız da vardır."
+    },
+    {
+     "etk": "okul-haklari",
+     "ad": "Okuldaki Haklarım",
+     "meb": "HB.3.1.2",
+     "ders": "Haklarımızı bilmek güvenli, mutlu ve başarılı bir okul için önemlidir."
+    },
+    {
+     "etk": "hakkim-sorumlulugum",
+     "ad": "Hakkım da Var Sorumluluğum da",
+     "meb": "HB.3.1.2",
+     "ders": "Sorumluluğumuzu yerine getirdiğimizde başkalarının haklarını da koruruz."
+    },
+    {
+     "etk": "aysunun-gunu",
+     "ad": "Aysun’un Günü",
+     "meb": "HB.3.1.2",
+     "ders": "Aysun bazı sorumluluklarını yaptı, bazılarını aksattı. Sen olsan ne yapardın?"
+    },
+    {
+     "etk": "cocuk-haklari",
+     "ad": "Çocuğum, Haklarımla Varım",
+     "meb": "HB.3.1.3",
+     "ders": "Çocuk Hakları Sözleşmesi’ne göre 18 yaşına kadar herkes çocuktur. Bütün çocukların hakları eşittir."
+    },
+    {
+     "etk": "hak-kartlari",
+     "ad": "Hak Kartları",
+     "meb": "HB.3.1.3",
+     "ders": "Her madde çocukların mutlu ve güvenli büyümesi içindir."
+    },
+    {
+     "etk": "hak-balonlari",
+     "ad": "Hak Balonları",
+     "meb": "HB.3.1.3",
+     "ders": "Hak, herkesin sahip olması gereken şeydir; her istediğimiz hak değildir."
+    },
+    {
+     "etk": "farkindalik-projesi",
+     "ad": "Farkındalık Projesi",
+     "meb": "HB.3.1.3",
+     "ders": "Projenin adını, konusunu, amacını, hedef kitlesini, süresini ve yapılacakları belirleriz."
+    },
+    {
+     "etk": "hangi-hak",
+     "ad": "Hangi Hak?",
+     "meb": "HB.3.1.3",
+     "ders": "Kırık oyun parkı oyun hakkını, okula devam etmek eğitim hakkını ilgilendirir."
+    }
+   ]
+  },
+  "a2": {
+   "no": 2,
+   "ad": "Sağlığım ve Güvenliğim",
+   "etkinlikler": [
+    {
+     "etk": "saglik-dedektifi",
+     "ad": "Sağlık Dedektifi",
+     "meb": "HB.3.2.1",
+     "ders": "Önce davranışlarımızı değerlendiririz. Sağlıklı olmayan bir davranışımız varsa onu değiştiririz."
+    },
+    {
+     "etk": "korur-mu",
+     "ad": "Sağlığımı Korur mu?",
+     "meb": "HB.3.2.1",
+     "ders": "Uyku, beslenme, temizlik, giyinme ve spor sağlığımızı korur."
+    },
+    {
+     "etk": "yol-haritasi",
+     "ad": "Sağlıklı Yaşam Yol Haritası",
+     "meb": "HB.3.2.1",
+     "ders": "Davranışımızı değerlendirir, hedef belirler, plan yapar ve yeni alışkanlığımızı sürdürürüz."
+    },
+    {
+     "etk": "saglik-gunlugu",
+     "ad": "Sağlık Günlüğü",
+     "meb": "HB.3.2.1",
+     "ders": "Sağlıklı davranışlarımızı alışkanlık hâline getiririz."
+    },
+    {
+     "etk": "saglik-kapisi",
+     "ad": "Sağlık Kapısı",
+     "meb": "HB.3.2.1",
+     "ders": "Doğru cümleyle kapıları aç! Sağlığımızı korumak için her zaman doğru davranışlar sergileriz."
+    },
+    {
+     "etk": "guvende-miyim",
+     "ad": "Güvende miyim?",
+     "meb": "HB.3.2.2",
+     "ders": "Güvenli ve güvensiz durumları ayırt etmek kendimizi korumamıza yardım eder."
+    },
+    {
+     "etk": "ne-yaparim",
+     "ad": "Ne Yaparım?",
+     "meb": "HB.3.2.2",
+     "ders": "Kararlı bir “Hayır!” deriz, ortamdan uzaklaşırız ve güvendiğimiz bir büyüğe anlatırız."
+    },
+    {
+     "etk": "yuz-yuze-cevrim-ici",
+     "ad": "Yüz Yüze mi, Çevrim İçi mi?",
+     "meb": "HB.3.2.2",
+     "ders": "Tehlikeli durumlar sokakta da internette de olabilir."
+    },
+    {
+     "etk": "hayir-de",
+     "ad": "Hayır De, Uzaklaş, Anlat",
+     "meb": "HB.3.2.2",
+     "ders": "Güvenliğimiz tehlikedeyse hayır der, uzaklaşır ve güvendiğimiz bir yetişkinden yardım isteriz."
+    },
+    {
+     "etk": "guvenlik-afisi",
+     "ad": "Güvenlik Afişi",
+     "meb": "HB.3.2.2",
+     "ders": "İnternete izinle gireriz, bilgilerimizi paylaşmayız, rahatsız olursak ailemize anlatırız."
+    },
+    {
+     "etk": "kime-soylerim",
+     "ad": "Kime Söylerim?",
+     "meb": "HB.3.2.2",
+     "ders": "Bizi rahatsız eden durumları güvendiğimiz yetişkinlerle mutlaka paylaşırız."
+    },
+    {
+     "etk": "yaya-kurallari",
+     "ad": "Trafik Kurallarının Önemi",
+     "meb": "HB.3.2.3",
+     "ders": "Trafik kuralları herkes için geçerlidir. Kurallara uyarak kendimizi ve başkalarını koruruz."
+    },
+    {
+     "etk": "yaya-mi-surucu-mu",
+     "ad": "Yaya mı, Sürücü mü?",
+     "meb": "HB.3.2.3",
+     "ders": "Yayalar da sürücüler de trafik kurallarına uyar."
+    },
+    {
+     "etk": "karsiya-gecis",
+     "ad": "Güvenli Adımlar",
+     "meb": "HB.3.2.3",
+     "ders": "Sola, sağa, sonra tekrar sola bakarız. Arabada kemerimizi takarız."
+    },
+    {
+     "etk": "trafik-ornekleri",
+     "ad": "Doğrusu Ne?",
+     "meb": "HB.3.2.3",
+     "ders": "Nalan geçidi kullanmalı, Aykut yolun solundan yürümeli, Melis arka koltukta oturmalı."
+    }
+   ]
+  },
+  "a3": {
+   "no": 3,
+   "ad": "Ailem ve Toplum",
+   "etkinlikler": [
+    {
+     "etk": "aile-toplum",
+     "ad": "Aile ve Toplum",
+     "meb": "HB.3.3.1",
+     "ders": "Aile toplumun en küçük birimidir. Toplum; aynı yerde yaşayan, iletişim kuran, ortak kurallara uyan ve yardımlaşan insanlardan oluşur."
+    },
+    {
+     "etk": "aile-mi-toplum-mu",
+     "ad": "Ailede mi, Toplumda mı?",
+     "meb": "HB.3.3.1",
+     "ders": "Aile ve toplumun kendine özgü özellikleri vardır."
+    },
+    {
+     "etk": "aileden-topluma",
+     "ad": "Aileden Topluma",
+     "meb": "HB.3.3.1",
+     "ders": "İsraftan kaçınır, vergimizi zamanında verir, kurallara uyarız. Böylece toplumda düzen olur."
+    },
+    {
+     "etk": "kose-oyunu",
+     "ad": "Köşe Oyunu",
+     "meb": "HB.3.3.1",
+     "ders": "Katılıyor musun? Aile ve toplum arasındaki ilişkiyi düşün."
+    },
+    {
+     "etk": "hafta-sonu",
+     "ad": "Hatice’nin Hafta Sonu",
+     "meb": "HB.3.3.1",
+     "ders": "Hatice ailesiyle resim sergisine, sinemaya ve fidan dikme etkinliğine katıldı."
+    },
+    {
+     "etk": "yardima-kim",
+     "ad": "Yardıma Kim İhtiyaç Duyar?",
+     "meb": "HB.3.3.2",
+     "ders": "Çevremizdeki ihtiyaçları gözlemleyip farkında olmak önemlidir."
+    },
+    {
+     "etk": "yardim-kutusu",
+     "ad": "Yardım Kutusu",
+     "meb": "HB.3.3.2",
+     "ders": "Görme yetersizliği olan birine kitap okuyabilir, otobüste yaşlılara yer verebiliriz."
+    },
+    {
+     "etk": "yardim-projesi",
+     "ad": "Yardım Projesi",
+     "meb": "HB.3.3.2",
+     "ders": "Gözlemle, ihtiyacı belirle, ekibini kur, amacı seç, isim ver, iş bölümü yap ve değerlendir."
+    },
+    {
+     "etk": "yardimlasma",
+     "ad": "Yardımlaşma",
+     "meb": "HB.3.3.2",
+     "ders": "“Bir elin nesi var, iki elin sesi var.” Yardımlaşınca işler kolaylaşır, bağlarımız güçlenir."
+    },
+    {
+     "etk": "meslek-bilmeceleri",
+     "ad": "Meslek Bilmeceleri",
+     "meb": "HB.3.3.3",
+     "ders": "Her meslek toplumda farklı bir ihtiyacı karşılar."
+    },
+    {
+     "etk": "meslek-kartlari",
+     "ad": "Meslek Kartları",
+     "meb": "HB.3.3.3",
+     "ders": "İtfaiyeci yangını söndürür; hemşire hastaların ateşini, nabzını takip eder."
+    },
+    {
+     "etk": "meslek-zaman",
+     "ad": "Dün, Bugün, Yarın",
+     "meb": "HB.3.3.3",
+     "ders": "Teknoloji ve ihtiyaçlar değiştikçe meslekler de değişir."
+    },
+    {
+     "etk": "hangi-uzman",
+     "ad": "Hangi Uzman?",
+     "meb": "HB.3.3.3",
+     "ders": "Zararlı dosyaya siber güvenlik uzmanı, dumana itfaiyeci, dere taşkınına çevre mühendisi bakar."
+    },
+    {
+     "etk": "meslekler",
+     "ad": "Meslekler",
+     "meb": "HB.3.3.3",
+     "ders": "Her meslek sahibi birbirine ihtiyaç duyar. Herkes birbirinin emeğine değer verir."
+    }
+   ]
+  },
+  "a4": {
+   "no": 4,
+   "ad": "Yaşadığım Yer ve Ülkem",
+   "etkinlikler": [
+    {
+     "etk": "gezgin-kartlari",
+     "ad": "Gezgin Kartları",
+     "meb": "HB.3.4.1",
+     "ders": "Tarihî mekânlarımızı korumak geçmişimize saygıdır. Doğal güzellikleri korumak geleceğe yaşanabilir bir çevre bırakmaktır."
+    },
+    {
+     "etk": "boylece",
+     "ad": "Böylece…",
+     "meb": "HB.3.4.1",
+     "ders": "Çöpümüzü yere atmayız; böylece çevre temiz kalır ve canlılar zarar görmez."
+    },
+    {
+     "etk": "kim-korur",
+     "ad": "Kim Korur?",
+     "meb": "HB.3.4.1",
+     "ders": "Bakanlıklar, belediyeler, bilim insanları ve gönüllüler birlikte korur. Bu hepimizin görevidir."
+    },
+    {
+     "etk": "koruma-labirenti",
+     "ad": "Koruma Labirenti",
+     "meb": "HB.3.4.1",
+     "ders": "Doğru cümleyi bul, labirentte ilerle!"
+    },
+    {
+     "etk": "tarihi-mi-dogal-mi",
+     "ad": "Tarihî mi, Doğal mı?",
+     "meb": "HB.3.4.1",
+     "ders": "Tarihî mekânlar ve doğal güzellikler ülkemizin hazineleridir."
+    },
+    {
+     "etk": "cumhuriyet",
+     "ad": "Ülkemizin Yönetim Şekli",
+     "meb": "HB.3.4.2",
+     "ders": "Ülkemizin yönetim şekli cumhuriyettir. Cumhuriyette halk yöneticilerini seçimle belirler."
+    },
+    {
+     "etk": "yonetim-kavramlari",
+     "ad": "Yönetim Kavramları",
+     "meb": "HB.3.4.2",
+     "ders": "Milletvekilleri TBMM’de halkı temsil eder; anayasa devletin en üst yasasıdır."
+    },
+    {
+     "etk": "cumhuriyet-dy",
+     "ad": "Cumhuriyet Doğru mu?",
+     "meb": "HB.3.4.2",
+     "ders": "Cumhurbaşkanını halk seçer. Mecliste halkı milletvekilleri temsil eder."
+    },
+    {
+     "etk": "kaynak-sec",
+     "ad": "Kaynak Seç",
+     "meb": "HB.3.4.2",
+     "ders": "Bilgi toplarken kaynağın konuya uygun ve güvenilir olup olmadığını değerlendiririz."
+    },
+    {
+     "etk": "ataturkun-kisiligi",
+     "ad": "Atatürk’ün Kişiliği",
+     "meb": "HB.3.4.3",
+     "ders": "Atatürk çalışkan, azimli, adaletli, çözüm odaklı, ileri görüşlü ve güvenilirdi. Başarılarının temelinde bu özellikleri vardır."
+    },
+    {
+     "etk": "olay-ozellik",
+     "ad": "Olay ve Özellik",
+     "meb": "HB.3.4.3",
+     "ders": "Zorluklara rağmen vazgeçmemesi azmini, sözünü tutması güvenilirliğini gösterir."
+    },
+    {
+     "etk": "ataturkun-sozleri",
+     "ad": "Atatürk’ün Sözleri",
+     "meb": "HB.3.4.3",
+     "ders": "“Yurtta barış, dünyada barış.” sözü barışı, “Güçlükler karşısında yılmamak gerekir.” sözü azmi anlatır."
+    },
+    {
+     "etk": "ozellik-balonlari",
+     "ad": "Kişilik Balonları",
+     "meb": "HB.3.4.3",
+     "ders": "Atatürk’ün kişilik özellikleri bize örnektir."
+    },
+    {
+     "etk": "milli-manevi",
+     "ad": "Millî mi, Manevi mi?",
+     "meb": "HB.3.4.4",
+     "ders": "Millî ve manevi değerlerimize saygı göstermemiz çok önemlidir."
+    },
+    {
+     "etk": "birlikte-gucluyuz",
+     "ad": "Birlikte Güçlüyüz",
+     "meb": "HB.3.4.4",
+     "ders": "Zor günde birbirimize destek olur, mutlu anları neşeyle paylaşırız. Böylece millî birliğimiz güçlenir."
+    },
+    {
+     "etk": "toren-hazirligi",
+     "ad": "Tören Hazırlığı",
+     "meb": "HB.3.4.4",
+     "ders": "Fikirleri yazar, karar verir, görev paylaşır, prova yapar ve coşkuyla kutlarız."
+    },
+    {
+     "etk": "takvim-kartlari",
+     "ad": "Takvim Kartları",
+     "meb": "HB.3.4.4",
+     "ders": "Millî gün ve bayramlar millî kimliğimizi hatırlatır."
+    }
+   ]
+  },
+  "a5": {
+   "no": 5,
+   "ad": "Doğa ve Çevre",
+   "etkinlikler": [
+    {
+     "etk": "doganin-hediyeleri",
+     "ad": "Doğanın Hediyeleri",
+     "meb": "HB.3.5.1",
+     "ders": "Güneş ısıtır, hava nefes aldırır, toprak bitkiyi besler, ağaç gölge verir."
+    },
+    {
+     "etk": "nereden-geliyor",
+     "ad": "Nereden Geliyor?",
+     "meb": "HB.3.5.1",
+     "ders": "Yemek, ısınma ve barınma gibi ihtiyaçlarımızı doğadaki varlıklardan karşılarız."
+    },
+    {
+     "etk": "doga-bilgisi",
+     "ad": "Doğadaki Varlıklar",
+     "meb": "HB.3.5.1",
+     "ders": "Doğadaki her varlık bizi besler, iyileştirir ya da korur. Bizim görevimiz de doğayı korumaktır."
+    },
+    {
+     "etk": "doga-koleksiyonu",
+     "ad": "Doğa Koleksiyonu",
+     "meb": "HB.3.5.1",
+     "ders": "Doğa yürüyüşünde yaprak, kozalak ve taş toplayabiliriz."
+    },
+    {
+     "etk": "yon-bulmaca",
+     "ad": "Yön Bulmaca",
+     "meb": "HB.3.5.2",
+     "ders": "Dört ana yön kuzey, güney, doğu ve batıdır. Aralarındaki yönlere ara yön denir."
+    },
+    {
+     "etk": "ara-yonler",
+     "ad": "Ara Yönler",
+     "meb": "HB.3.5.2",
+     "ders": "Kuzey ile doğu arası kuzeydoğu, güney ile batı arası güneybatıdır."
+    },
+    {
+     "etk": "kroki-kurallari",
+     "ad": "Kroki Kuralları",
+     "meb": "HB.3.5.2",
+     "ders": "Kroki, bir yerin kuş bakışı görünümünün ölçü kullanılmadan kabataslak çizilmesidir."
+    },
+    {
+     "etk": "kroki-nerede",
+     "ad": "Kroki Nerede?",
+     "meb": "HB.3.5.2",
+     "ders": "Kartvizitte, el ilanında, alışveriş merkezinde ve turizm bürosunda kroki görürüz."
+    },
+    {
+     "etk": "kroki-ciziyorum",
+     "ad": "Kroki Çiziyorum",
+     "meb": "HB.3.5.2",
+     "ders": "Çevremizi yukarıdan düşünür, yolları çizgiyle, yerleri sembolle gösteririz."
+    },
+    {
+     "etk": "oncesi-ani-sonrasi",
+     "ad": "Öncesi, Anı, Sonrası",
+     "meb": "HB.3.5.3",
+     "ders": "Afetlerde yapılacakları üç grupta sınıflandırırız: afet öncesi, afet anı ve afet sonrası."
+    },
+    {
+     "etk": "afette-dogru",
+     "ad": "Afette Doğru Davranış",
+     "meb": "HB.3.5.3",
+     "ders": "Afet anında önce sakin oluruz. AFAD önerisi: Depremde çök, kapan, tutun. Hazırlıklı olursak güvende kalırız."
+    },
+    {
+     "etk": "afet-cantasi",
+     "ad": "Afet Çantası",
+     "meb": "HB.3.5.3",
+     "ders": "Afet çantası yardım gelene kadar ihtiyaçlarımızı karşılar. Düzenli kontrol ederiz."
+    },
+    {
+     "etk": "afet-sonrasi",
+     "ad": "Adım Adım Güvende",
+     "meb": "HB.3.5.3",
+     "ders": "Sakin kalır, güvende olduğumuzdan emin olur, çantamızı alır ve toplanma alanına gideriz."
+    },
+    {
+     "etk": "afet-labirenti",
+     "ad": "Afet Labirenti",
+     "meb": "HB.3.5.3",
+     "ders": "Afetlere hazırlıklı olmak hayat kurtarır."
+    },
+    {
+     "etk": "surdurulebilir",
+     "ad": "Sürdürülebilir Uygulamalar",
+     "meb": "HB.3.5.4",
+     "ders": "Geri dönüşüm, tasarruf, ağaçlandırma, güneş paneli, yeşil çatı ve elektrikli araçlar çevreyi korur."
+    },
+    {
+     "etk": "cevre-dostu-mu",
+     "ad": "Çevre Dostu mu?",
+     "meb": "HB.3.5.4",
+     "ders": "Çevremizde sürdürülebilirliğe zarar veren sorunlara karşı duyarlı oluruz."
+    },
+    {
+     "etk": "keremin-baraji",
+     "ad": "Çevresel Sürdürülebilirlik",
+     "meb": "HB.3.5.4",
+     "ders": "Sürdürülebilirlik bir şeyin uzun süre devam etmesidir. Kerem’in şehri su tasarrufu yapınca barajlar yeniden doldu."
+    },
+    {
+     "etk": "surdurulebilirlik-dy",
+     "ad": "Yeşil Dünya Doğru mu?",
+     "meb": "HB.3.5.4",
+     "ders": "Dünyamız bize atalarımızdan miras kaldı. Onu gelecek nesillere güzel bırakırız."
+    }
+   ]
+  },
+  "a6": {
+   "no": 6,
+   "ad": "Bilim, Teknoloji ve Sanat",
+   "etkinlikler": [
+    {
+     "etk": "zamanda-yolculuk",
+     "ad": "Zamanda Yolculuk",
+     "meb": "HB.3.6.1",
+     "ders": "İcatlar ve bilimsel gelişmeler olmasaydı hayatımız çok zor olurdu."
+    },
+    {
+     "etk": "bilimin-izinde",
+     "ad": "Bilimin İzinde",
+     "meb": "HB.3.6.1",
+     "ders": "Bilim, çevremizi daha iyi anlamamızı ve hayatımızı kolaylaştırmamızı sağlar."
+    },
+    {
+     "etk": "gelisme-etkisi",
+     "ad": "Gelişme ve Etkisi",
+     "meb": "HB.3.6.1",
+     "ders": "Depreme dayanıklı binalar, uydular, aşılar ve tarım makineleri bilimin ürünüdür."
+    },
+    {
+     "etk": "bilim-labirenti",
+     "ad": "Bilim Labirenti",
+     "meb": "HB.3.6.1",
+     "ders": "Doğru cümleyi seç, çıkışa ulaş!"
+    },
+    {
+     "etk": "gozlugun-hikayesi",
+     "ad": "Gözlüğün Hikâyesi",
+     "meb": "HB.3.6.1",
+     "ders": "Eskiden kuvars taşıyla yazı büyütülürdü. Gözlük zamanla gelişip saplı hâle geldi."
+    },
+    {
+     "etk": "eskiden-bugun",
+     "ad": "Eskiden ve Bugün",
+     "meb": "HB.3.6.2",
+     "ders": "Eskiden tebeşirle yazardık, bugün akıllı tahtaya parmağımızla yazıyoruz."
+    },
+    {
+     "etk": "teknoloji-nerede",
+     "ad": "Teknoloji Nerede?",
+     "meb": "HB.3.6.2",
+     "ders": "Teknoloji eğitim, ulaşım, iletişim ve sağlıkta hayatımızı kolaylaştırır."
+    },
+    {
+     "etk": "yararli-zararli",
+     "ad": "Yararı mı, Zararı mı?",
+     "meb": "HB.3.6.2",
+     "ders": "Teknolojiyi doğru kullanmazsak olumsuz etkilerini görebiliriz."
+    },
+    {
+     "etk": "teknoloji-bilgisi",
+     "ad": "Teknolojinin Etkisi",
+     "meb": "HB.3.6.2",
+     "ders": "Teknoloji hızla gelişir. Kullanım amacına ve süresine dikkat ederiz; dijital ayak izimizi unutmayız."
+    },
+    {
+     "etk": "akilli-kullanim",
+     "ad": "Akıllı Kullanım",
+     "meb": "HB.3.6.2",
+     "ders": "Uzun süre ekran başında kalmak göz ve uyku sağlığımızı etkileyebilir."
+    },
+    {
+     "etk": "sanatci-kartlari",
+     "ad": "Sanatçı Kartları",
+     "meb": "HB.3.6.3",
+     "ders": "Van Gogh Yıldızlı Gece’yi, Leonardo da Vinci Mona Lisa’yı yaptı."
+    },
+    {
+     "etk": "sanat-dali",
+     "ad": "Sanat Dalı Sepetleri",
+     "meb": "HB.3.6.3",
+     "ders": "Sanatçı; resim, müzik, tiyatro, edebiyat ya da mimaride eser verir."
+    },
+    {
+     "etk": "ben-kimim",
+     "ad": "Ben Kimim?",
+     "meb": "HB.3.6.3",
+     "ders": "Sanatçı; güzel sanatların bir dalında eser veren, sahne alan, eseri yorumlayan kişidir."
+    },
+    {
+     "etk": "sanatcilar-ne-katar",
+     "ad": "Sanatçılar Ne Katar?",
+     "meb": "HB.3.6.3",
+     "ders": "Sanatçılar hayal gücümüzü geliştirir, kültürümüzü gelecek nesillere taşır."
+    },
+    {
+     "etk": "poster",
+     "ad": "Sanatçı Posteri",
+     "meb": "HB.3.6.3",
+     "ders": "Güvenilir kaynaktan bilgi toplar, doğruluğunu kontrol eder ve posterimizi hazırlarız."
+    }
+   ]
+  }
+ }
+}

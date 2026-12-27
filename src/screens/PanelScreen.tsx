@@ -21,18 +21,27 @@ import { OgretmenMagaza } from './OgretmenMagaza'
 import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
 import { istekleriGuncelle } from '../state/istekler'
 import { OdevPaneli } from './OdevPaneli'
+import { useSinifOdevleri } from '../bulut/sinifOdev'
 import { OgretmenAna } from './OgretmenPaneli'
+import { CalismaPlani } from './CalismaPlani'
+import { MenuDalgasi } from '../plan/PlanCizim'
+import { GOREVLER_ACIK } from '../plan/ayar'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
 import { ODEME_ACIK } from '../odeme/ayar'
 import { odemeDonusu } from '../odeme/odeme'
+import { TestlerSekmesi } from '../tarama/TestlerSekmesi'
 import { LabSekmesi } from '../lab/LabSekmesi'
+import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
 import { SesDugmesi } from '../lab/SesDugmesi'
 
 // DEV koşulu: sayfanın kodu (fiyatlar) yayın paketine hiç girmez. Yayına alırken bu koşul kaldırılır (docs/ODEME.md)
 const AbonelikSekmesi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
-export type PanelSekme = 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab'
+export type PanelSekme = 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' | 'testler'
+
+/** arşivdeki ya da birleşen sekmelerin bugünkü karşılığı */
+const sekmeBul = (s: PanelSekme): PanelSekme => (s === 'dersler' ? 'ana' : s === 'gorevler' && !GOREVLER_ACIK ? 'plan' : s)
 
 const ART = '/assets/art/panel'
 const INK = '#1b2559'
@@ -48,14 +57,15 @@ const KARTLAR: { id: SubjectId; ad: string; bg: string; ink: string; golge: stri
 ]
 
 export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
+  useSinifOdevleri()
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<PanelSekme>(() => (odemeDonusu() ? 'abonelik' : ilk === 'dersler' ? 'ana' : ilk))
+  const [sekme, setSekme] = useState<PanelSekme>(() => (odemeDonusu() ? 'abonelik' : sekmeBul(ilk)))
   // panel zaten açıkken başka sekmeye gidilirse (ör. kilitli deneydeki “Menta Plus’a Geç” → Abonelik) sekme değişir
   const [sonIlk, setSonIlk] = useState(ilk)
   if (ilk !== sonIlk) {
     setSonIlk(ilk)
-    setSekme(ilk === 'dersler' ? 'ana' : ilk)
+    setSekme(sekmeBul(ilk))
   }
   // açık sekme ekran kaydına da yazılır: kitap ya da mağaza sayfasından "geri" gelince aynı sekme açılır
   useEffect(() => {
@@ -112,13 +122,17 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   // gelen arkadaşlık istekleri: günde bir kez yenilenir, sayısı Oyunlar düğmesinde kırmızı rozetle görünür
   const istekSayisi = useGame((x) => x.gelenIstekler.length + x.rovans.filter((a) => x.arkadaslar.includes(a)).length)
   useEffect(() => istekleriGuncelle(), [])
-  const sayacli = !ogretmen && sekme !== 'lab'
+  // seri, yıldız ve çiçek sayacı yalnız ana sayfada (proje sahibi, 2026-12-23)
+  const sayacli = !ogretmen && sekme === 'ana'
+  const planda = !ogretmen && sekme === 'plan'
   const sadeUst = !ogretmen && sekme === 'gorevler'
   // Kitaplar ve Mağazam: büyük tilki görseli yok, üstte yalnızca sayaçlar (referans: MentaBooks sayfası)
-  const ustsuz = sekme === 'kitaplar' || sekme === 'magazam' || sekme === 'lab'
+  const ustsuz = sekme === 'kitaplar' || sekme === 'magazam' || sekme === 'lab' || sekme === 'testler'
   const tumMenu: { id: string; ad: string; ikon: ReactNode; aktif?: boolean; rozet?: number; ac: () => void }[] = [
     { id: 'ana', ad: 'Ana Sayfa', ikon: <IkonEv />, aktif: sekme === 'ana', ac: () => setSekme('ana') },
+    { id: 'plan', ad: 'Çalışma Planım', ikon: <IkonGorev />, aktif: sekme === 'plan', ac: () => setSekme('plan') },
     { id: 'gorevler', ad: 'Görevler', ikon: <IkonGorev />, aktif: sekme === 'gorevler', ac: () => setSekme('gorevler') },
+    { id: 'testler', ad: 'Testler', ikon: <IkonTest />, aktif: sekme === 'testler', ac: () => setSekme('testler') },
     { id: 'oyunlar', ad: 'Oyunlar', ikon: <IkonOyun />, aktif: sekme === 'oyunlar', rozet: istekSayisi, ac: () => setSekme('oyunlar') },
     { id: 'lab', ad: 'Menta Lab', ikon: <IkonDeney />, aktif: sekme === 'lab', ac: () => setSekme('lab') },
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
@@ -127,18 +141,18 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     { id: 'abonelik', ad: 'Abonelik', ikon: <IkonTac />, aktif: sekme === 'abonelik', ac: () => setSekme('abonelik') },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
-  const ozelSekme = sekme === 'lab' || sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
+  const ozelSekme = sekme === 'lab' || sekme === 'testler' || sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
   const menu = (ogretmen
-    ? tumMenu.filter((m) => ['ana', 'oyunlar', 'lab', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
-    : tumMenu.filter((m) => m.id !== 'magazam')
-  ).filter((m) => (ODEME_ACIK || m.id !== 'abonelik') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
+    ? tumMenu.filter((m) => ['ana', 'testler', 'oyunlar', 'lab', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
+    : tumMenu.filter((m) => m.id !== 'magazam' && m.id !== 'abonelik') // Abonelik, Profil sayfasının menüsündedir (proje sahibi 2026-12-23)
+  ).filter((m) => (GOREVLER_ACIK || m.id !== 'gorevler') && (ODEME_ACIK || m.id !== 'abonelik') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
   }
 
   const dersKartlari = (
-    <div className="grid grid-cols-2 gap-[clamp(12px,2.2vw,20px)] sm:grid-cols-3 pc:grid-cols-6 pc:gap-[clamp(8px,1vw,14px)]">
+    <div className="grid grid-cols-2 gap-[clamp(10px,2.2vw,20px)] min-[560px]:grid-cols-3 pc:grid-cols-6 ks:grid-cols-6 ks:gap-2 pc:gap-[clamp(8px,1vw,14px)]">
       {KARTLAR.map((k, i) => {
         const acik = subjectOpenFor(k.id, grade)
         const s = SUBJECTS.find((x) => x.id === k.id)!
@@ -155,13 +169,13 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             className="relative flex flex-col overflow-hidden rounded-[26px] border-[3px] text-left"
             style={{ background: k.bg, borderColor: `color-mix(in oklab, ${k.ink} 30%, ${k.bg})`, boxShadow: `0 10px 22px ${k.golge}` }}
           >
-            <span className="mk-display whitespace-nowrap px-[7%] pt-[7%] text-[clamp(16px,1.75vw,26px)] leading-tight pc:text-[clamp(15px,1.45vw,24px)]" style={{ color: k.ink }}>
+            <span className="mk-display relative z-10 whitespace-nowrap px-[7%] pt-[7%] text-[clamp(16px,1.75vw,26px)] leading-tight pc:text-[clamp(15px,1.45vw,24px)] ks:px-[5%] ks:text-[clamp(10.5px,1.7vw,16px)]" style={{ color: k.ink }}>
               {k.ad}
             </span>
-            <img src={`${ART}/kart-${k.id}.webp`} alt="" draggable={false} className="mt-auto block w-full" style={{ filter: acik ? undefined : 'grayscale(0.85) opacity(0.6)' }} />
+            <img src={`${ART}/kart-${k.id}.webp`} alt="" draggable={false} className="mt-auto block w-full max-[559px]:-mt-[14px]" style={{ filter: acik ? undefined : 'grayscale(0.85) opacity(0.6)' }} />
             {!acik && (
               <span className="absolute inset-x-0 bottom-[10%] flex justify-center">
-                <span className="flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-[13px] font-extrabold shadow" style={{ color: SOFT }}>
+                <span className="flex items-center gap-1 rounded-full whitespace-nowrap bg-white/95 px-3 py-1 text-[13px] font-extrabold shadow ks:gap-0.5 ks:px-1.5 ks:text-[11px]" style={{ color: SOFT }}>
                   <Obj name="lock" size={18} shadow={false} /> {s.grades[0]}. sınıfta
                 </span>
               </span>
@@ -181,7 +195,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
         className="relative flex flex-col overflow-hidden rounded-[26px] border-[3px] text-left"
         style={{ background: '#fff0c2', borderColor: '#f3d27a', boxShadow: '0 10px 22px rgba(240,180,40,0.30)' }}
       >
-        <span className="mk-display whitespace-nowrap px-[7%] pt-[7%] text-[clamp(16px,1.75vw,26px)] leading-tight pc:text-[clamp(15px,1.45vw,24px)]" style={{ color: '#6b4300' }}>
+        <span className="mk-display whitespace-nowrap px-[7%] pt-[7%] text-[clamp(16px,1.75vw,26px)] leading-tight pc:text-[clamp(15px,1.45vw,24px)] ks:px-[5%] ks:text-[clamp(10.5px,1.7vw,16px)]" style={{ color: '#6b4300' }}>
           Yarışma Modu
         </span>
         <span className="relative mt-auto block aspect-[234/136] w-full">
@@ -238,7 +252,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   return (
     <div className="absolute inset-0 flex bg-[#f6ecdf]" style={{ color: INK }}>
       {/* ------------------------------------------------ sol menü */}
-      <aside className="relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)] shadow-[4px_0_24px_rgba(120,90,60,0.08)] pc:flex">
+      <aside className={`relative hidden w-[clamp(176px,17vw,285px)] shrink-0 flex-col shadow-[4px_0_24px_rgba(120,90,60,0.08)] pc:flex ${planda ? 'bg-[#fbfcff]' : 'bg-[linear-gradient(180deg,#fdf7f0,#f8ede1)]'}`}>
         <div className="px-[10%] pb-3 pt-5">
           <Logo size="panel" />
         </div>
@@ -248,10 +262,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
               key={m.id}
               onClick={tikla(m.ac)}
               aria-current={m.aktif ? 'page' : undefined}
-              className={`flex items-center gap-3 rounded-[16px] px-[10%] py-[clamp(9px,1.3vh,15px)] text-left text-[clamp(16px,1.45vw,21px)] font-bold transition-colors ${m.aktif ? 'bg-[#d9cdfa] text-[#2f2180]' : 'hover:bg-white'}`}
+              className={`flex items-center gap-3 rounded-[16px] px-[10%] max-[1300px]:gap-2 max-[1300px]:px-[5%] py-[clamp(9px,1.3vh,15px)] text-left text-[clamp(16px,1.45vw,21px)] font-bold transition-colors ${m.aktif ? (planda ? 'bg-[#ffe9d3] text-[#f26a0f]' : 'bg-[#d9cdfa] text-[#2f2180]') : 'hover:bg-white'}`}
             >
-              <span className={m.aktif ? 'text-[#5b3fd6]' : ''}>{m.ikon}</span>
-              {m.ad}
+              <span className={m.aktif ? (planda ? '' : 'text-[#5b3fd6]') : ''}>{m.ikon}</span>
+              <span className={m.id === 'plan' ? 'whitespace-nowrap text-[0.9em]' : ''}>{m.ad}</span>
               {!!m.rozet && <span className="ml-auto inline-grid h-6 min-w-6 place-items-center rounded-full bg-[#ef4444] px-1.5 text-[13px] font-black leading-none text-white" aria-label={`${m.rozet} yeni arkadaşlık isteği`}>{m.rozet}</span>}
             </button>
           ))}
@@ -262,15 +276,15 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             <span style={{ color: SOFT }}>Seviye {lv.level}</span>
           </button>
         )}
-        <img src={`${ART}/agac.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full" style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} />
+        {planda ? <MenuDalgasi /> : <img src={`${ART}/agac.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-x-0 bottom-0 w-full" style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 22%)' }} />}
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ${sekme === 'abonelik' ? 'bg-[#fbf4f3]' : ''}`}>
+      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ks:pb-[72px] ${sekme === 'abonelik' ? 'bg-[#fbf4f3]' : planda ? 'bg-[linear-gradient(160deg,#eef4ff,#f8f8ff_45%,#f5f6ff)] pc:!pb-0' : ''}`}>
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
-        <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden">
+        <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden ks:py-1">
           <Logo size="sm" />
-          <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="min-h-[38px] rounded-full border-2 border-[#b9a8ee] bg-white px-3.5 text-[14px] font-extrabold" style={{ color: INK }}>
+          <button onClick={tikla(() => go({ name: 'grade' }))} aria-label="Sınıfı değiştir" className="min-h-[44px] rounded-full border-2 border-[#b9a8ee] bg-white px-3.5 text-[14px] font-extrabold" style={{ color: INK }}>
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
@@ -278,10 +292,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           <Suspense fallback={null}>
             <AbonelikSekmesi anaSayfa={() => setSekme('ana')} />
           </Suspense>
-        ) : (<>
+        ) : planda ? <CalismaPlani /> : (<>
         <div className="relative">
           {/* Görevlerim sekmesinde büyük resim yok: başlık ve sayaçlar aynı satırda, görevler tek ekrana sığar */}
-          {!sadeUst && !ustsuz && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className="block aspect-[1387/380] max-h-[44dvh] min-h-[clamp(120px,calc(100dvh-640px),240px)] w-full object-cover object-[68%_50%] sm:object-[50%_50%]" />}
+          {!sadeUst && !ustsuz && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className={`block aspect-[1387/380] max-h-[44dvh] w-full object-cover object-[68%_50%] sm:object-[50%_50%] ks:aspect-auto ks:h-[104px] ks:min-h-0 ks:object-[50%_88%] ${sekme === 'ana' && !ogretmen ? 'min-h-[clamp(120px,calc(100dvh-690px),240px)]' : 'min-h-[clamp(120px,calc(100dvh-640px),240px)]'}`} />}
           {/* uyarı (ör. "Bu ders 4. sınıfta başlıyor"): yalnızca gerektiğinde, resmin altında küçük etiket */}
           {not && (
             <p className="mk-display absolute bottom-3 left-1/2 z-10 w-max max-w-[92%] -translate-x-1/2 rounded-full bg-white/95 px-4 py-1.5 text-center text-[clamp(14px,1.5vw,18px)] text-[#b8302c] shadow-[0_6px_18px_rgba(60,60,90,0.16)]" role="status">
@@ -289,7 +303,6 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </p>
           )}
           <div className={`flex items-center gap-[clamp(6px,0.9vw,14px)] ${sadeUst || ustsuz ? 'relative z-20 justify-end px-[clamp(14px,3vw,28px)] pt-[clamp(6px,1.2vw,16px)]' : 'absolute right-[2%] top-[clamp(8px,7%,28px)]'}`}>
-            {/* Menta Lab'da sayaç yok (proje sahibi, 2026-12-21) */}
             {sayacli && <Rozetcik ikon="fire" deger={`${seri} Gün`} alt="Öğrenme Serisi" />}
             {sayacli && <Rozetcik ikon="star" deger={st.stars.toLocaleString('tr-TR')} alt="Başarı Puanı" />}
             {sayacli && <Rozetcik ikon="flower" deger={st.coins.toLocaleString('tr-TR')} alt="Çiçeğim" onClick={() => go({ name: 'hazine', tab: 'album' })} />}
@@ -300,7 +313,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
           </div>
         </div>
 
-        <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : sekme === 'lab' ? 'pc:-mt-[clamp(44px,4.7vw,74px)]' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
+        <div className={`relative z-10 mt-[clamp(12px,2vw,18px)] flex flex-1 flex-col gap-[clamp(16px,2.2vw,24px)] px-[clamp(14px,3vw,28px)] ${sadeUst ? 'pc:-mt-[clamp(46px,4.6vw,72px)]' : sekme === 'lab' || sekme === 'testler' ? 'pc:-mt-[clamp(44px,4.7vw,74px)]' : sekme === 'ana' && !ogretmen ? '' : 'pc:-mt-[clamp(6px,1.2vw,18px)]'}`}>
           {ogretmen && !ozelSekme && (
             <>
               <OgretmenAna />
@@ -310,8 +323,10 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             </>
           )}
           {!ozelSekme && (ogretmen || sekme !== 'gorevler') && dersKartlari}
+          {!ogretmen && sekme === 'ana' && <SoruKutusuKarti />}
 
           {sekme === 'oyunlar' && <OyunlarSekmesi />}
+          {sekme === 'testler' && <TestlerSekmesi />}
           {sekme === 'lab' && <LabSekmesi />}
           {MENTABOOKS_ACIK && sekme === 'kitaplar' && <KitaplarSekmesi magazamAc={() => setSekme('magazam')} />}
           {MENTABOOKS_ACIK && sekme === 'magazam' && ogretmen && <OgretmenMagaza />}
@@ -337,9 +352,9 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </main>
 
       {/* ------------------------------------------------ telefon: alt menü */}
-      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgba(120,90,60,0.08)] sm:pb-4 sm:pt-3.5 pc:hidden" aria-label="Ana menü">
+      <nav className="absolute inset-x-0 bottom-0 z-20 flex justify-around border-t border-[#eadfd2] bg-[#fdf7f0] px-2 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgba(120,90,60,0.08)] sm:pb-4 sm:pt-3.5 pc:hidden ks:pb-[max(4px,env(safe-area-inset-bottom))] ks:pt-1" aria-label="Ana menü">
         {menu.map((m) => (
-          <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`flex min-w-0 max-w-[120px] flex-1 flex-col items-center gap-1 rounded-[18px] px-0.5 py-2 text-center text-[clamp(11px,2.9vw,16px)] font-bold leading-tight sm:py-2.5 ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
+          <button key={m.id} onClick={tikla(m.ac)} aria-label={m.ad} aria-current={m.aktif ? 'page' : undefined} className={`${m.id === 'basarilar' ? 'max-[519px]:hidden ' : ''}flex min-w-0 max-w-[120px] flex-1 flex-col items-center gap-1 rounded-[18px] px-0.5 py-2 text-center text-[clamp(11px,2.9vw,16px)] font-bold leading-tight sm:py-2.5 ks:min-h-[46px] ks:max-w-none ks:flex-row ks:justify-center ks:py-1 ks:text-[clamp(11px,1.7vw,14px)] ${m.aktif ? 'bg-[#e6defb] text-[#5b3fd6]' : ''}`}>
             <span className="relative text-[1.55em] leading-none">
               {m.ikon}
               {!!m.rozet && <span className="absolute -right-2.5 -top-1.5 inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ef4444] px-1 text-[11px] font-black leading-none text-white" aria-label={`${m.rozet} yeni arkadaşlık isteği`}>{m.rozet}</span>}
@@ -370,7 +385,7 @@ function Rozetcik({ ikon, deger, alt, onClick }: { ikon: string; deger: string; 
   const cls = 'flex items-center gap-[clamp(4px,0.6vw,10px)] rounded-full bg-white/90 py-[clamp(4px,0.6vw,10px)] pl-[clamp(6px,0.8vw,14px)] pr-[clamp(10px,1.2vw,20px)] shadow-[0_6px_16px_rgba(60,60,90,0.12)]'
   return onClick ? (
     <button
-      className={cls}
+      className={`${cls} relative before:absolute before:-inset-y-2 before:inset-x-0`}
       aria-label={`${deger} ${alt}`}
       onClick={() => {
         sfx('tap')
@@ -421,6 +436,11 @@ const IkonGorev = () => (
   <Svg>
     <rect x="4" y="4" width="16" height="16" rx="3" />
     <path d="m8.500 12 2.500 2.500 4.500-5" />
+  </Svg>
+)
+const IkonTest = () => (
+  <Svg>
+    <rect x="5" y="4" width="14" height="17" rx="2.5" /><path d="M9 4.2V3h6v1.2M8.5 10l1.2 1.2 2-2.200M14 10.500h2M8.500 15.500l1.200 1.200 2-2.200M14 16h2" />
   </Svg>
 )
 const IkonDeney = () => (

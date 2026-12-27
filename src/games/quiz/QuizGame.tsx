@@ -5,7 +5,7 @@
  */
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GameShell } from '../GameShell'
+import { GameShell, type OyunTemasi } from '../GameShell'
 import { useRoundEngine } from '../useRoundEngine'
 import { gameById, introFor } from '../../content/games'
 import { GENERATORS } from '../../content/generators'
@@ -33,6 +33,8 @@ import { makeRng, shuffle } from '../../learning/rng'
 import { LETTER_ORDER } from '../../content/letters'
 import type { Grade } from '../../content/types'
 import type { Feedback } from '../useRoundEngine'
+import type { Level } from '../../learning/mastery'
+import { turSayisi, UZUN_TUR } from '../../content/ek15/tur'
 
 type Answer = (correct: boolean, opts?: { explain?: string; hint?: string; delay?: number }) => void
 
@@ -44,10 +46,12 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
     sonMetin = ''
     return 0
   })
-  const grade = (useGame.getState().grade ?? meta.grades[0]) as Grade
+  const [grade] = useState(() => (useGame.getState().grade ?? meta.grades[0]) as Grade) // tur boyunca sabit
   const needsReview = useGame((s) => s.skills[meta.skill]?.needsReview ?? false)
   const make = useCallback((rng: Parameters<typeof gen>[0], g: Grade, l: Parameters<typeof gen>[2], h: Question[]) => gen(rng, g, l, h), [gen])
-  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: meta.total ?? 6, make })
+  // ilk denemede yanlış yapılan soru Soru Kutusu'na düşer
+  const onSoru = useCallback((q: Question, dogru: boolean, level: Level) => { if (!dogru) useGame.getState().kutuyaAt({ gameId, grade, level, q }) }, [gameId, grade])
+  const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: turSayisi(gameId, gen, grade, meta.total ?? 6), make, onSoru, devamli: UZUN_TUR.includes(grade) })
   const q = eng.question
 
   // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun);
@@ -67,6 +71,8 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
     <GameShell
       meta={meta}
       backdrop={meta.backdrop}
+      tema={oyunTemasi(q)}
+      genisAlan={!!oyunTemasi(q) || (q.type === 'choice' && q.layout === 'zipla')}
       host={meta.host}
       index={eng.index}
       total={eng.total}
@@ -76,6 +82,7 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
       result={eng.result}
       onContinueReveal={eng.continueAfterReveal}
       onReplay={onReplay}
+      yarim={eng.yarim}
       intro={
         meta.lesson
           ? { text: meta.lesson.text, demo: <LessonView lesson={meta.lesson} />, title: 'Öğrenelim' }
@@ -87,19 +94,34 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
           : null
       }
     >
-      <div key={eng.index} className="absolute inset-x-0 bottom-[56px] top-[86px] z-10 overflow-y-auto overflow-x-hidden pb-2 sm:top-[96px]">
-        {q.type === 'choice' && <ChoiceView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'order' && <OrderView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'sort' && <SortView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'match' && <MatchView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'input' && <InputView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'memory' && <MemoryView q={q} answer={eng.answer} />}
-        {q.type === 'trace' && <TraceView q={q} feedback={eng.feedback} answer={eng.answer} />}
-        {q.type === 'pop' && <PopView q={q} answer={eng.answer} />}
-        {q.type === 'search' && <SearchView q={q} answer={eng.answer} />}
-        {q.type === 'model' && <ModelView q={q} answer={eng.answer} />}
+      <div key={eng.index} className="mk-oyun-alani absolute inset-x-0 bottom-[56px] top-[86px] z-10 overflow-y-auto overflow-x-hidden pb-2 sm:top-[96px]">
+        <SoruGorunumu q={q} feedback={eng.feedback} answer={eng.answer} />
       </div>
     </GameShell>
+  )
+}
+
+/** ada sonu oyununun masal görünümü (diğer sorularda yok) */
+function oyunTemasi(q: Question): OyunTemasi | undefined {
+  if (q.type !== 'choice') return undefined
+  return q.layout === 'solucan' ? 'orman' : q.layout === 'labirent' || q.layout === 'firlat' || q.layout === 'kanat' || q.layout === 'kosu' ? q.layout : undefined
+}
+
+/** sorunun türüne göre ekranı (oyunlar ve Soru Kutusu testi ortak kullanır) */
+export function SoruGorunumu({ q, feedback, answer }: { q: Question; feedback: Feedback; answer: Answer }) {
+  return (
+    <>
+      {q.type === 'choice' && <ChoiceView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'order' && <OrderView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'sort' && <SortView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'match' && <MatchView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'input' && <InputView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'memory' && <MemoryView q={q} answer={answer} />}
+      {q.type === 'trace' && <TraceView q={q} feedback={feedback} answer={answer} />}
+      {q.type === 'pop' && <PopView q={q} answer={answer} />}
+      {q.type === 'search' && <SearchView q={q} answer={answer} />}
+      {q.type === 'model' && <ModelView q={q} answer={answer} />}
+    </>
   )
 }
 
@@ -225,7 +247,7 @@ function ChoiceView({ q, feedback, answer }: { q: ChoiceQ; feedback: Feedback; a
       </div>
       <div className={`flex w-full flex-1 items-center justify-center gap-6 ${q.visual ? 'flex-col gap-[clamp(16px,3vh,40px)] md:landscape:flex-row' : 'flex-col'}`}>
         {q.visual && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] bg-white/55 p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] backdrop-blur-[2px] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.7] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 16 }} className="relative grid max-w-[min(560px,90vw)] place-items-center rounded-[28px] border-[3px] border-[#d5c7f7] bg-[linear-gradient(175deg,rgba(255,255,255,0.96),rgba(241,234,255,0.94))] p-4 shadow-[inset_0_2px_0_#fff,0_6px_0_#c3b1f0,0_18px_28px_rgba(50,30,110,0.20)] [@media(max-width:520px)_and_(max-height:700px)]:p-2.5 [@media(max-width:520px)_and_(max-height:700px)]:[zoom:0.7] [@media(max-height:560px)]:p-2 [@media(max-height:560px)]:[zoom:0.55]">
             <VisualView v={q.visual} />
             {feedback === 'correct' && <StarBurst />}
           </motion.div>
@@ -245,11 +267,11 @@ function tileStyle(state: TileState) {
   const win = state === 'win'
   const glow = state === 'glow'
   return {
-    background: state === 'wrong' ? '#ebe7f1' : win ? '#4fbf3a' : '#ffffff',
-    border: `3px solid ${win ? '#3a8f1d' : glow ? '#5b3fd6' : '#ffffff'}`,
-    boxShadow: `0 10px 24px rgba(90,80,120,0.14)${glow ? ', 0 0 0 5px rgba(91,63,214,0.28)' : ''}`,
+    background: state === 'wrong' ? '#ece7f7' : win ? 'linear-gradient(180deg,#6fd34d,#46ab2a)' : 'linear-gradient(175deg,#fff 30%,#f1eaff)',
+    border: `3px solid ${win ? '#3a8f1d' : glow ? '#5b3fd6' : '#d5c7f7'}`,
+    boxShadow: state === 'wrong' ? 'none' : `inset 0 2px 0 rgba(255,255,255,0.9), 0 6px 0 ${win ? '#2f7a16' : glow ? '#4f22a8' : '#c3b1f0'}, 0 16px 24px rgba(50,30,110,0.20)${glow ? ', 0 0 0 6px rgba(91,63,214,0.30)' : ''}`,
     color: win ? '#fff' : '#1b2559',
-    opacity: state === 'wrong' ? 0.55 : 1,
+    opacity: state === 'wrong' ? 0.72 : 1,
   }
 }
 
@@ -257,6 +279,7 @@ function OptionTile({ o, wide, big: bigProp, state, shake, delay, onClick }: { o
   const big = !wide && !!bigProp
   return (
     <motion.button
+      data-dogru={state === 'glow' || undefined}
       aria-label={o.label ?? 'Seçenek'}
       initial={{ y: 40, opacity: 0, scale: 0.9 }}
       animate={shake ? { x: [0, -12, 12, -8, 8, 0], y: 0, opacity: 1, scale: 1 } : { y: 0, opacity: 1, x: 0, scale: state === 'win' || state === 'glow' ? 1.06 : 1 }}
@@ -369,7 +392,7 @@ function StoryView({ q, state, pick, shake }: { q: ChoiceQ; state: (i: number) =
   }, [p, q.prompt, q.spoken, grade])
   if (p.dinle && sesli) return <ListenView q={q} state={state} pick={pick} shake={shake} />
   return (
-    <div className="flex h-full items-center justify-center px-3">
+    <div className="flex min-h-full items-center justify-center px-3">
       <motion.div
         initial={{ rotateX: 30, scale: 0.85, opacity: 0 }}
         animate={{ rotateX: 0, scale: 1, opacity: 1 }}
@@ -642,7 +665,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
         <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" />
       </div>
       {/* öğeler */}
-      <div className="flex min-h-[110px] max-w-[1000px] flex-wrap content-start justify-center gap-3 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:gap-2">
+      <div className="flex min-h-[110px] max-w-[1000px] shrink-0 flex-wrap content-start justify-center gap-3 [@media(max-height:560px)]:mb-4 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:gap-2">
         {q.items.map((it, i) => {
           if (placed[i] || revealed) return null
           return (
@@ -689,7 +712,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
               onClick={() => selected !== null && drop(selected, b.id)}
               whileHover={selected !== null ? { scale: 1.04 } : {}}
               className="relative flex min-h-[clamp(150px,24vh,220px)] flex-1 flex-col items-center rounded-[26px] border-4 p-2 pt-10 [@media(max-height:560px)]:min-h-[92px] [@media(max-height:560px)]:pt-7"
-              style={{ borderColor: b.color, background: `linear-gradient(180deg, ${b.color}22, ${b.color}55)`, boxShadow: selected !== null ? `0 0 0 5px ${b.color}66` : '0 8px 20px rgba(0,0,0,0.12)', cursor: selected !== null ? 'pointer' : 'default' }}
+              style={{ borderColor: b.color, background: `linear-gradient(180deg, color-mix(in oklab, ${b.color} 8%, white), color-mix(in oklab, ${b.color} 30%, white))`, boxShadow: `inset 0 6px 12px color-mix(in oklab, ${b.color} 22%, transparent), 0 6px 0 color-mix(in oklab, ${b.color} 72%, black), 0 16px 24px rgba(50,30,110,0.22)${selected !== null ? `, 0 0 0 6px ${b.color}66` : ''}`, cursor: selected !== null ? 'pointer' : 'default' }}
             >
               <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ background: b.color }}>
                 {b.img && <Obj name={b.img} size={30} shadow={false} />}

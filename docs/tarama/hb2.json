@@ -1,0 +1,654 @@
+{
+ "sinif": 2,
+ "ders": "hayat",
+ "adalar": {
+  "a1": {
+   "no": 1,
+   "ad": "Ben ve Okulum",
+   "etkinlikler": [
+    {
+     "etk": "planli-olmak",
+     "ad": "Planlı Olmak",
+     "meb": "HB.2.1.1",
+     "ders": "Planlı olmak, yapacağımız işleri önceden belirleyip sıraya koymaktır. Planlı olursak işler zamanında biter, oyuna da vakit kalır."
+    },
+    {
+     "etk": "gunun-sepetleri",
+     "ad": "Günün Sepetleri",
+     "meb": "HB.2.1.1",
+     "ders": "Günümüzü dilimlere ayırıp planlarız: güne başlarken, okuldan sonra ve günü bitirirken."
+    },
+    {
+     "etk": "fatmanin-plani",
+     "ad": "Fatma’nın Planı",
+     "meb": "HB.2.1.1",
+     "ders": "Fatma önce dinlendi, sonra ödevini yaptı, kitap okudu, oyun oynadı ve erken yattı. Okula dinlenmiş gitti!"
+    },
+    {
+     "etk": "plan-cozucu",
+     "ad": "Plan Sorun Çözücü",
+     "meb": "HB.2.1.1",
+     "ders": "Dikkatimiz dağılırsa ekranı kapatır, iş zorsa adım adım yapar, yorulunca mola veririz."
+    },
+    {
+     "etk": "iletisim",
+     "ad": "İletişim Var, Sorun Yok",
+     "meb": "HB.2.1.2",
+     "ders": "İletişimde duygu ve düşüncelerimizi paylaşırız. Dinlerken konuşana döner, konuşurken göz teması kurarız."
+    },
+    {
+     "etk": "iyi-dinleyici",
+     "ad": "İyi Dinleyici",
+     "meb": "HB.2.1.2",
+     "ders": "Etkin dinlemede dikkatimizi konuşana veririz ve ne anladığımızı söyleriz."
+    },
+    {
+     "etk": "bosluk-avcisi",
+     "ad": "Boşluk Avcısı",
+     "meb": "HB.2.1.2",
+     "ders": "Anlamlı cümle, göz teması, nazik davranış, uygun ses tonu ve beden dili iyi iletişimin parçalarıdır."
+    },
+    {
+     "etk": "dinle-konus",
+     "ad": "Dinlerken mi, Konuşurken mi?",
+     "meb": "HB.2.1.2",
+     "ders": "İyi iletişimde hem iyi dinler hem de iyi konuşuruz."
+    },
+    {
+     "etk": "yuz-dili",
+     "ad": "Yüzün Ne Diyor?",
+     "meb": "HB.2.1.2",
+     "ders": "Bazen hiç konuşmadan, yüzümüzle ve bedenimizle de anlaşırız."
+    },
+    {
+     "etk": "arkadaslik",
+     "ad": "Arkadaşlık İlişkilerimiz",
+     "meb": "HB.2.1.3",
+     "ders": "Olumlu davranışlar güven ve sevgi, olumsuz davranışlar üzüntü ve öfke doğurur. Arkadaşlığı olumlu davranışlar büyütür."
+    },
+    {
+     "etk": "arkadaslik-terazisi",
+     "ad": "Arkadaşlık Terazisi",
+     "meb": "HB.2.1.3",
+     "ders": "Davranışlarımız arkadaşımızı etkiler. Olumlu davranışları artırırız."
+    },
+    {
+     "etk": "davranis-duygu",
+     "ad": "Davranış ve Duygu",
+     "meb": "HB.2.1.3",
+     "ders": "Yardım güven, tebrik mutluluk getirir. Alay etmek ise üzer."
+    },
+    {
+     "etk": "duygu-hafiza",
+     "ad": "Duygu Hafızası",
+     "meb": "HB.2.1.3",
+     "ders": "Kartları çevir, duyguyu yüzüyle eşleştir!"
+    },
+    {
+     "etk": "birlikte-karar",
+     "ad": "Birlikte Karar",
+     "meb": "HB.2.1.4",
+     "ders": "Fikrimi söylerim, arkadaşlarımı dinlerim, düşüncelerimizi paylaşır ve kararı değerlendiririz."
+    },
+    {
+     "etk": "oy-kutusu",
+     "ad": "Oy Kutusu",
+     "meb": "HB.2.1.4",
+     "ders": "Çoklu oylamada herkesin bir oyu vardır. En çok oy alan öneri karar olur."
+    },
+    {
+     "etk": "karar-merdiveni",
+     "ad": "Karar Merdiveni",
+     "meb": "HB.2.1.4",
+     "ders": "Sınıfla ilgili kararları birlikte alır, farklı görüşlere saygı duyar ve kararlara hep birlikte uyarız."
+    },
+    {
+     "etk": "karar-balon",
+     "ad": "Karar Balonları",
+     "meb": "HB.2.1.4",
+     "ders": "Ortak karar alırken herkes söz alır ve herkesin fikri değerlidir."
+    }
+   ]
+  },
+  "a2": {
+   "no": 2,
+   "ad": "Sağlığım ve Güvenliğim",
+   "etkinlikler": [
+    {
+     "etk": "saglikli-aliskanliklar",
+     "ad": "Sağlıklı Alışkanlıklar",
+     "meb": "HB.2.2.1",
+     "ders": "Beslenme, temizlik, kişisel bakım, diş sağlığı, uyku ve spor sağlıklı büyümemizi sağlar."
+    },
+    {
+     "etk": "saglikli-tabak",
+     "ad": "Sağlıklı Tabak",
+     "meb": "HB.2.2.1",
+     "ders": "Et, süt, yumurta, yoğurt, sebze, meyve ve baklagiller sağlıklıdır. Paketli yiyeceklerden uzak dururuz."
+    },
+    {
+     "etk": "alti-aliskanlik",
+     "ad": "Altı Alışkanlık",
+     "meb": "HB.2.2.1",
+     "ders": "Beslenme, uyku, spor, diş sağlığı, ortam temizliği ve kişisel bakım."
+    },
+    {
+     "etk": "cumle-tamamla",
+     "ad": "Cümle Tamamla",
+     "meb": "HB.2.2.1",
+     "ders": "Düzenli banyo, diş fırçalama, spor ve el yıkama bizi sağlıklı tutar."
+    },
+    {
+     "etk": "saglik-balon",
+     "ad": "Sağlık Balonları",
+     "meb": "HB.2.2.1",
+     "ders": "Sağlıklı alışkanlıkları her gün tekrar ederiz."
+    },
+    {
+     "etk": "cevrim-ici",
+     "ad": "Çevrim İçi Güvenliğim",
+     "meb": "HB.2.2.2",
+     "ders": "İnternette de kişisel alanımızı koruruz. Rahatsız olursak “Hayır!” der, çıkar ve güvendiğimiz büyüğe söyleriz."
+    },
+    {
+     "etk": "gizli-mi",
+     "ad": "Gizli mi?",
+     "meb": "HB.2.2.2",
+     "ders": "Kimlik ve iletişim bilgilerimizi, fotoğrafımızı, adresimizi ve şifremizi gizli tutarız."
+    },
+    {
+     "etk": "guvende-ol",
+     "ad": "Güvende Ol",
+     "meb": "HB.2.2.2",
+     "ders": "Fotoğraf ve bilgi paylaşmadan önce ailemize sorarız. Tanımadığımız kişilerin mesajlarını açmayız."
+    },
+    {
+     "etk": "guvenli-balon",
+     "ad": "Güvenli Ekran",
+     "meb": "HB.2.2.2",
+     "ders": "Yanlışlıkla bir şeye tıklasak bile hemen büyüğümüze söyleyebiliriz."
+    },
+    {
+     "etk": "levha-ne-diyor",
+     "ad": "Levha Ne Diyor?",
+     "meb": "HB.2.2.3",
+     "ders": "Trafik levhaları yayalara bilgi verir, sürücüleri uyarır ve trafiği düzenler. Kırmızı çember yasak demektir."
+    },
+    {
+     "etk": "levha-eslestir",
+     "ad": "Levha Eşleştir",
+     "meb": "HB.2.2.3",
+     "ders": "Levhaları tanırsak kendimizi ve başkalarını koruruz."
+    },
+    {
+     "etk": "levha-sepet",
+     "ad": "Bilgi mi, Düzen mi?",
+     "meb": "HB.2.2.3",
+     "ders": "Bilgi levhaları hastane, durak gibi yerleri gösterir. Dur ve dönülmez gibi levhalar trafiği düzenler."
+    },
+    {
+     "etk": "levha-hafiza",
+     "ad": "Levha Hafızası",
+     "meb": "HB.2.2.3",
+     "ders": "Kartları çevir; ışığı, kuralı ve güvenli davranışı eşiyle buluştur!"
+    },
+    {
+     "etk": "acilse",
+     "ad": "Acilse Ne Yaparım?",
+     "meb": "HB.2.2.4",
+     "ders": "Acil durumda 112 aranır. 112 her gün, gece gündüz ve ücretsiz hizmet verir. Gereksiz yere aranmaz."
+    },
+    {
+     "etk": "112-telefonu",
+     "ad": "112 Telefonu",
+     "meb": "HB.2.2.4",
+     "ders": "Kendimizi tanıtır, ne olduğunu, kaç kişinin etkilendiğini ve adresi söyleriz. Görevli deyince kapatırız."
+    },
+    {
+     "etk": "dogru-konusma",
+     "ad": "Doğru Konuşma",
+     "meb": "HB.2.2.4",
+     "ders": "Panik yapmadan, doğru bilgi veririz."
+    },
+    {
+     "etk": "acil-mi",
+     "ad": "Acil mi?",
+     "meb": "HB.2.2.4",
+     "ders": "Deprem, yangın, sel, gaz kaçağı, zehirlenme ve trafik kazası acil durumlardır."
+    },
+    {
+     "etk": "112-balon",
+     "ad": "112 Balonları",
+     "meb": "HB.2.2.4",
+     "ders": "Görevlinin söylediklerini yaparız."
+    }
+   ]
+  },
+  "a3": {
+   "no": 3,
+   "ad": "Ailem ve Toplum",
+   "etkinlikler": [
+    {
+     "etk": "canim-ailem",
+     "ad": "Canım Ailem",
+     "meb": "HB.2.3.1",
+     "ders": "İlk bilgi ve becerilerimizi ailemizden öğreniriz. Aile bağları bize güven verir; sevgi ve saygı aileyi bir arada tutar."
+    },
+    {
+     "etk": "cekirdek-genis",
+     "ad": "Çekirdek mi, Geniş mi?",
+     "meb": "HB.2.3.1",
+     "ders": "Aileler farklı olabilir. Her aile değerlidir."
+    },
+    {
+     "etk": "kus-ailesi",
+     "ad": "Kumru Ailesi",
+     "meb": "HB.2.3.1",
+     "ders": "Balkondaki kumru ailesi yumurtalarını korudu, yavrularını birlikte besledi. Aile sıcaklığı her canlıda var!"
+    },
+    {
+     "etk": "aile-onemli",
+     "ad": "Ailem Neden Önemli?",
+     "meb": "HB.2.3.1",
+     "ders": "Ailemizle mutlu günde de zor günde de birlikteyiz."
+    },
+    {
+     "etk": "nezaket-gorgu",
+     "ad": "Nezaket mi, Görgü mü?",
+     "meb": "HB.2.3.2",
+     "ders": "Nezaket başkalarına saygılı ve duyarlı davranmaktır. Görgü kuralları toplum içindeki davranışlarımızı düzenler."
+    },
+    {
+     "etk": "nerede-nasil",
+     "ad": "Nerede Nasıl?",
+     "meb": "HB.2.3.2",
+     "ders": "Kütüphanede sessiz oluruz, otobüste yer veririz, kantinde sıramızı bekleriz."
+    },
+    {
+     "etk": "ne-yaparsin",
+     "ad": "Ne Yaparsın?",
+     "meb": "HB.2.3.2",
+     "ders": "Nezaket ve görgü kurallarına uyunca huzur içinde yaşarız."
+    },
+    {
+     "etk": "kontrol-listesi",
+     "ad": "Nezaket Kontrol Listesi",
+     "meb": "HB.2.3.2",
+     "ders": "Nazik davranır, sözünü kesmeden dinler, sıramızı bekler ve sofrada görgü kurallarına uyarız."
+    },
+    {
+     "etk": "nazik-balon",
+     "ad": "Gizli Nezaket Takımı",
+     "meb": "HB.2.3.2",
+     "ders": "Nazik davranışlar çevremizi güzelleştirir."
+    },
+    {
+     "etk": "gorevim",
+     "ad": "Görevim, Sorumluluğum",
+     "meb": "HB.2.3.3",
+     "ders": "Hepimizin görev ve sorumlulukları vardır. Görevlerimizi zamanında ve eksiksiz yaparız; ortak alanları temiz kullanırız."
+    },
+    {
+     "etk": "sorumluluk-tamamla",
+     "ad": "Sorumluluk Tamamla",
+     "meb": "HB.2.3.3",
+     "ders": "Su ve elektriği tasarruflu kullanır, dersleri dikkatle dinler, sıramızı bekleriz."
+    },
+    {
+     "etk": "ev-okul-toplum",
+     "ad": "Ev mi, Okul mu, Toplum mu?",
+     "meb": "HB.2.3.3",
+     "ders": "Sorumluluklarımızı yapınca düzen ve huzura katkı sağlarız."
+    },
+    {
+     "etk": "gorev-hafiza",
+     "ad": "Görev Hafızası",
+     "meb": "HB.2.3.3",
+     "ders": "Kartları çevir, görevi resmiyle eşleştir!"
+    }
+   ]
+  },
+  "a4": {
+   "no": 4,
+   "ad": "Yaşadığım Yer ve Ülkem",
+   "etkinlikler": [
+    {
+     "etk": "tarih-doga",
+     "ad": "Tarihin ve Doğanın İzinde",
+     "meb": "HB.2.4.1",
+     "ders": "Tarihî mekânlarda geçmişte önemli olaylar yaşanmıştır. Doğal güzellikler ise doğada kendiliğinden oluşur. İkisi de değerlerimizdir."
+    },
+    {
+     "etk": "tarihi-dogal",
+     "ad": "Tarihî mi, Doğal mı?",
+     "meb": "HB.2.4.1",
+     "ders": "Ülkemiz tarihî mekânlar ve doğal güzellikler bakımından çok zengindir."
+    },
+    {
+     "etk": "hazine-haritasi",
+     "ad": "Türkiye Hazine Haritası",
+     "meb": "HB.2.4.1",
+     "ders": "Peribacaları Nevşehir’de, Pamukkale Denizli’de, Selimiye Camii Edirne’de."
+    },
+    {
+     "etk": "tur-hafiza",
+     "ad": "Tür Hafızası",
+     "meb": "HB.2.4.1",
+     "ders": "Kartları çevir, türü örneğiyle eşleştir!"
+    },
+    {
+     "etk": "kim-yonetir",
+     "ad": "Kim Yönetir?",
+     "meb": "HB.2.4.2",
+     "ders": "İli vali, ilçeyi kaymakam, köyü ve mahalleyi muhtar, belediyeyi belediye başkanı yönetir."
+    },
+    {
+     "etk": "yonetici-eslestir",
+     "ad": "Yönetici Eşleştir",
+     "meb": "HB.2.4.2",
+     "ders": "Yönetim birimleri hizmetlerin herkese düzenli ulaşmasını sağlar."
+    },
+    {
+     "etk": "buyukten-kucuge",
+     "ad": "Büyükten Küçüğe",
+     "meb": "HB.2.4.2",
+     "ders": "İl en büyük yerleşim birimidir. İlçe ilden küçüktür. Köy ve mahalle en küçüktür."
+    },
+    {
+     "etk": "kaynak-balon",
+     "ad": "Bilgi Nereden?",
+     "meb": "HB.2.4.2",
+     "ders": "Bilgiyi resmî kurumlardan ve kitaplardan öğreniriz."
+    },
+    {
+     "etk": "ataturk-ogrenci",
+     "ad": "Atatürk Nasıl Bir Öğrenciydi?",
+     "meb": "HB.2.4.3",
+     "ders": "Mustafa Kemal meraklı, çalışkan ve azimli bir öğrenciydi. Matematiği çok severdi. Öğretmeni ona “Kemal” adını verdi."
+    },
+    {
+     "etk": "ata-okullari",
+     "ad": "Atatürk’ün Okulları",
+     "meb": "HB.2.4.3",
+     "ders": "Mahalle Mektebi ile başladı; Askerî Rüştiye, Askerî İdadi, Harp Okulu ve Harp Akademisi’nde okudu."
+    },
+    {
+     "etk": "nasil-ogrenci",
+     "ad": "Örnek Öğrenci",
+     "meb": "HB.2.4.3",
+     "ders": "Öğrencilik yıllarındaki çalışkanlığı nasıl bir lider olacağını gösterir."
+    },
+    {
+     "etk": "bayram-takvimi",
+     "ad": "Bayram Takvimi",
+     "meb": "HB.2.4.4",
+     "ders": "23 Nisan’da Meclis açıldı, 19 Mayıs’ta Samsun’a gidildi, 29 Ekim’de cumhuriyet ilan edildi, 30 Ağustos’ta zafer kazanıldı."
+    },
+    {
+     "etk": "bayramlarla-gurur",
+     "ad": "Bayramlarımızla Gururluyuz",
+     "meb": "HB.2.4.4",
+     "ders": "Millî bayramlar kültürel mirasımızdır. Birlik ve beraberliğimizi güçlendirir."
+    },
+    {
+     "etk": "kutlama-balon",
+     "ad": "Kutlama Balonları",
+     "meb": "HB.2.4.4",
+     "ders": "Törenlerde İstiklâl Marşı okunur, saygı duruşu yapılır, her yer bayraklarla süslenir."
+    },
+    {
+     "etk": "bayram-gelince",
+     "ad": "Bayram Gelince",
+     "meb": "HB.2.4.5",
+     "ders": "Ramazan ve Kurban bayramları dinî bayramlarımızdır. Kandiller, Kadir Gecesi ve Aşure Günü dinî günlerimizdir. Ziyaret eder, paylaşır, yardımlaşırız."
+    },
+    {
+     "etk": "milli-dini",
+     "ad": "Millî mi, Dinî mi?",
+     "meb": "HB.2.4.5",
+     "ders": "Her iki bayram da birlik ve beraberliğimizi güçlendirir."
+    },
+    {
+     "etk": "bayram-balon",
+     "ad": "Bayram Sofrası",
+     "meb": "HB.2.4.5",
+     "ders": "Bayramda akrabalık ve komşuluk bağları güçlenir."
+    }
+   ]
+  },
+  "a5": {
+   "no": 5,
+   "ad": "Doğa ve Çevre",
+   "etkinlikler": [
+    {
+     "etk": "hava-olaylari",
+     "ad": "Hava Olayları",
+     "meb": "HB.2.5.1",
+     "ders": "Yağmur, kar, dolu ve rüzgâr hava olaylarıdır. Dolu, donan su damlacıklarından oluşur. Rüzgâr havanın yer değiştirmesidir."
+    },
+    {
+     "etk": "hava-eslestir",
+     "ad": "Hava Olayı Tanı",
+     "meb": "HB.2.5.1",
+     "ders": "Yağmur damla, kar tane, dolu buz parçası hâlinde yağar."
+    },
+    {
+     "etk": "mevsim-seridi",
+     "ad": "Mevsim Şeridi",
+     "meb": "HB.2.5.1",
+     "ders": "Sonbahar: eylül, ekim, kasım. Kış: aralık, ocak, şubat. İlkbahar: mart, nisan, mayıs. Yaz: haziran, temmuz, ağustos."
+    },
+    {
+     "etk": "ay-sepetleri",
+     "ad": "Ay Sepetleri",
+     "meb": "HB.2.5.1",
+     "ders": "Her mevsimin üç ayı vardır."
+    },
+    {
+     "etk": "mevsim-dy",
+     "ad": "Mevsimler Doğru mu?",
+     "meb": "HB.2.5.1",
+     "ders": "Bir hava olayı birden çok mevsimde görülebilir. Bir mevsimde de birden çok hava olayı olabilir."
+    },
+    {
+     "etk": "soguk-aylar",
+     "ad": "Serin ve Soğuk Aylar",
+     "meb": "HB.2.5.1",
+     "ders": "Sonbaharda havalar serinler, kışın soğur."
+    },
+    {
+     "etk": "ana-yonler",
+     "ad": "Ana Yönler",
+     "meb": "HB.2.5.2",
+     "ders": "Dört ana yön doğu, batı, kuzey ve güneydir. Güneş doğudan doğar. Kutup Yıldızı kuzeyi gösterir. En güvenilir araç pusuladır."
+    },
+    {
+     "etk": "pusula-kollari",
+     "ad": "Pusula Kolları",
+     "meb": "HB.2.5.2",
+     "ders": "Sağ kolumuzu Güneş’in doğduğu yere uzatırsak yüzümüz kuzeye bakar."
+    },
+    {
+     "etk": "doga-pusulasi",
+     "ad": "Doğa Pusulası",
+     "meb": "HB.2.5.2",
+     "ders": "Yön bulmak için Güneş’ten, Kutup Yıldızı’ndan ve pusuladan yararlanırız."
+    },
+    {
+     "etk": "golge-cubugu",
+     "ad": "Gölge Çubuğu",
+     "meb": "HB.2.5.2",
+     "ders": "Çubuğun gölge uçlarını birleştiren çizgi doğu-batı yönünü gösterir."
+    },
+    {
+     "etk": "yon-dy",
+     "ad": "Yön Doğru mu?",
+     "meb": "HB.2.5.2",
+     "ders": "Yosun ya da karınca yuvası güvenilir değildir. Güneş’e, Kutup Yıldızı’na ve pusulaya güveniriz."
+    },
+    {
+     "etk": "afet-onlem",
+     "ad": "Afet Önlemi Eşleştir",
+     "meb": "HB.2.5.3",
+     "ders": "Dere yatağına ev yapmayız, ormanda ateş yakmayız, evin sağlamlığını kontrol ettiririz."
+    },
+    {
+     "etk": "afete-hazirlik",
+     "ad": "Afete Hazırım",
+     "meb": "HB.2.5.3",
+     "ders": "Hazırlıklı olmak zararı azaltır. Ailece plan yapar, çanta hazırlar, toplanma alanını öğreniriz. Hazırlıklıysak güvende oluruz."
+    },
+    {
+     "etk": "afet-cantasi",
+     "ad": "Afet Çantası",
+     "meb": "HB.2.5.3",
+     "ders": "Afet çantası yardım gelene kadar ihtiyacımızı karşılar. Altı ayda bir yenilenir."
+    },
+    {
+     "etk": "tehlike-avi",
+     "ad": "Tehlike Avı",
+     "meb": "HB.2.5.3",
+     "ders": "Tehlikeli eşyayı bul, nasıl tehlikeli olduğunu düşün, sabitle ya da kaldır."
+    },
+    {
+     "etk": "tasarruf",
+     "ad": "Tasarruf Bizim İşimiz",
+     "meb": "HB.2.5.4",
+     "ders": "Su, orman, toprak, madenler ve enerji doğal kaynaklarımızdır. Sınırsız değildir; tasarruflu kullanırız."
+    },
+    {
+     "etk": "tasarruf-dedektifi",
+     "ad": "Tasarruf Dedektifi",
+     "meb": "HB.2.5.4",
+     "ders": "Gördüğümüz israfı büyüklerimize söyleriz."
+    },
+    {
+     "etk": "kaynak-eslestir",
+     "ad": "Hangi Kaynağı Korur?",
+     "meb": "HB.2.5.4",
+     "ders": "Lambayı kapatmak elektriği, kâğıt tasarrufu ormanları korur."
+    },
+    {
+     "etk": "tasarruf-sepet",
+     "ad": "Tasarruf mu, İsraf mı?",
+     "meb": "HB.2.5.4",
+     "ders": "Tasarruf israfı önler, kaynakların daha uzun süre kullanılmasını sağlar."
+    }
+   ]
+  },
+  "a6": {
+   "no": 6,
+   "ad": "Bilim, Teknoloji ve Sanat",
+   "etkinlikler": [
+    {
+     "etk": "bilim-kartlari",
+     "ad": "Bilim İnsanı Kartları",
+     "meb": "HB.2.6.1",
+     "ders": "Bilim insanları araştırır, keşfeder ve insanlığa katkı sağlar."
+    },
+    {
+     "etk": "kim-icat-etti",
+     "ad": "Kim Buldu?",
+     "meb": "HB.2.6.1",
+     "ders": "Ali Kuşçu güneş saatini, El-Cezerî robotları yaptı. Vecihi Hürkuş ilk yerli uçağı, Alper Gezeravcı uzaya giden ilk Türk astronottur."
+    },
+    {
+     "etk": "bilim-alanlari",
+     "ad": "Bilim Alanları",
+     "meb": "HB.2.6.1",
+     "ders": "Bilim insanları matematik, gök bilimi, tarih, uzay ve havacılık gibi alanlarda çalışır."
+    },
+    {
+     "etk": "dunyadan-bilim",
+     "ad": "Dünyadan Bilim İnsanları",
+     "meb": "HB.2.6.1",
+     "ders": "Marie Curie iki kez Nobel ödülü kazandı. Einstein fizik alanında çalıştı."
+    },
+    {
+     "etk": "bilim-gibi-ol",
+     "ad": "Bilim İnsanı Gibi Ol",
+     "meb": "HB.2.6.1",
+     "ders": "Bilim insanları meraklıdır, soru sorar ve cevabını araştırır."
+    },
+    {
+     "etk": "merak-sorulari",
+     "ad": "Seda’nın Merakı",
+     "meb": "HB.2.6.1",
+     "ders": "En küçük kuş arı sinek kuşudur. Kutup ayısının kılları hava doludur, onu soğuktan korur."
+    },
+    {
+     "etk": "arastirma",
+     "ad": "Araştırmacı Adımları",
+     "meb": "HB.2.6.1",
+     "ders": "Konuyu seç, kaynağı bul, başka kaynakla karşılaştır, not al, kaynağın adını yaz."
+    },
+    {
+     "etk": "guvenilir-kaynak",
+     "ad": "Güvenilir Kaynak",
+     "meb": "HB.2.6.1",
+     "ders": "Kütüphane, ansiklopedi, uzman kişiler ve resmî kurum siteleri güvenilir kaynaklardır. Bilgiyi başka kaynakla kontrol ederiz."
+    },
+    {
+     "etk": "bilmece",
+     "ad": "Bilmece Atölyesi",
+     "meb": "HB.2.6.2",
+     "ders": "Fırın, mikser, telefon ve kulaklık işlerimizi kolaylaştıran teknolojik ürünlerdir."
+    },
+    {
+     "etk": "dunden-bugune",
+     "ad": "Dünden Bugüne",
+     "meb": "HB.2.6.2",
+     "ders": "Eskiden mektup yazılırdı, bugün akıllı telefonla saniyeler içinde haberleşiriz."
+    },
+    {
+     "etk": "degisen-ayni",
+     "ad": "Değişen mi, Aynı mı?",
+     "meb": "HB.2.6.2",
+     "ders": "Dış görünüşün değişmesi değişimdir. İşin aynı kalması sürekliliktir."
+    },
+    {
+     "etk": "gecmis-gunumuz",
+     "ad": "Geçmişte mi, Bugün mü?",
+     "meb": "HB.2.6.2",
+     "ders": "Eski ürünleri müzelerde ve büyüklerimizin evlerinde görebiliriz."
+    },
+    {
+     "etk": "eskisi-yenisi",
+     "ad": "Eskisi, Yenisi",
+     "meb": "HB.2.6.2",
+     "ders": "Teknolojinin temelinde ihtiyaç ve merak vardır. İhtiyaçlar değiştikçe teknoloji gelişir."
+    },
+    {
+     "etk": "zaman-seridi",
+     "ad": "Zaman Şeridi",
+     "meb": "HB.2.6.2",
+     "ders": "Aynı ürünün eski ve yeni hâllerini sıralayalım."
+    },
+    {
+     "etk": "sanat-nerede",
+     "ad": "Sanat Nerede?",
+     "meb": "HB.2.6.3",
+     "ders": "Ebru eşarplarda, İznik çinisi fincanlarda, darbuka düğünlerde, Karagöz ile Hacivat gölge oyununda yaşar."
+    },
+    {
+     "etk": "sanat-faydasi",
+     "ad": "Sanat Ne İşe Yarar?",
+     "meb": "HB.2.6.3",
+     "ders": "Sanat yaratıcılığı geliştirir ve farkındalık yaratır."
+    },
+    {
+     "etk": "sanat-dallari",
+     "ad": "Sanat Dalları",
+     "meb": "HB.2.6.3",
+     "ders": "Sanat; duygu ve düşünceleri söz, yazı, resim ve müzikle anlatmaktır."
+    },
+    {
+     "etk": "hayat-sanatla-guzel",
+     "ad": "Hayat Sanatla Güzel",
+     "meb": "HB.2.6.3",
+     "ders": "Kilimdeki tek şekil motiftir; motifler birleşince desen olur. Sultan Ahmet Camii’ne çinileri yüzünden Mavi Cami denir."
+    }
+   ]
+  }
+ }
+}

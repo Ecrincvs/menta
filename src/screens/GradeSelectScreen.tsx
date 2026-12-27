@@ -8,6 +8,7 @@ import { BackButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { Logo } from '../components/Logo'
 import { GRADES } from '../content/grades'
+import { subjectOpenFor } from '../content/subjects'
 import type { Grade } from '../content/types'
 import { useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
@@ -18,6 +19,8 @@ const MOR = '#6a4fd8'
 
 export function GradeSelectScreen() {
   const { grade: current, setGrade, go, history, nickname } = useGame()
+  const sonra = useGame((s) => (s.screen.name === 'grade' ? s.screen.sonra : undefined))
+  const ders = useGame((s) => (s.screen.name === 'grade' ? s.screen.ders : undefined))
   const [picked, setPicked] = useState<Grade | null>(null)
 
   const choose = (g: Grade) => {
@@ -25,7 +28,11 @@ export function GradeSelectScreen() {
     sfx('star')
     setPicked(g)
     setGrade(g)
-    setTimeout(() => go({ name: 'panel' }), 700)
+    const ac = async () => {
+      if (!ders || !subjectOpenFor(ders, g)) return go(sonra ?? { name: 'panel' })
+      go((await import('../content/yollar')).dersGirisi(ders, g))
+    }
+    setTimeout(() => void ac(), 700)
   }
 
   return (

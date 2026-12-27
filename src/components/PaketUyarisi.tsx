@@ -25,9 +25,9 @@ export function PaketUyarisi() {
             <span className="[@media(max-height:480px)]:hidden"><Mascot pose="think" size={120} /></span>
             {uyari !== 'baglanti' ? (
               <>
-                <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] leading-tight">Bu {uyari === 'deney' ? 'deney' : 'etkinlik'} Menta Plus ve Menta Pro’da!</h2>
+                <h2 className="mk-title text-[clamp(22px,5.6vw,28px)] leading-tight">{uyari === 'tarama' ? 'Bu test' : uyari === 'kutu' ? 'Soru Kutusu testi' : uyari === 'deney' ? 'Bu deney' : 'Bu etkinlik'} Menta Plus ve Menta Pro’da!</h2>
                 <p className="text-[16px] font-bold leading-snug">
-                  {uyari === 'deney' ? `Her sınıfın ilk ${UCRETSIZ_ETKINLIK} deneyi ücretsiz.` : `Her konunun ilk ${UCRETSIZ_ETKINLIK} etkinliği ücretsiz.`} Devamını açmak için <b>Menta Plus</b> ya da <b>Menta Pro</b>’ya geçmek gerekir. Paketlere bir büyüğünle birlikte bak.
+                  {uyari === 'tarama' ? 'Her ünitenin 1. testi ücretsiz.' : uyari === 'kutu' ? 'Yanlış yaptığın sorular kutunda birikmeye devam eder.' : uyari === 'deney' ? `Her sınıfın ilk ${UCRETSIZ_ETKINLIK} deneyi ücretsiz.` : `Her konunun ilk ${UCRETSIZ_ETKINLIK} etkinliği ücretsiz.`} {uyari === 'kutu' ? 'Benzerlerini çözmek için' : 'Devamını açmak için'} <b>Menta Plus</b> ya da <b>Menta Pro</b>’ya geçmek gerekir. Paketlere bir büyüğünle birlikte bak.
                 </p>
                 <div className="grid w-full gap-2.5 sm:grid-cols-2">
                   <PanelDugme tur="ana" onClick={() => { kapat(); go({ name: 'panel', sekme: 'abonelik' }); plusaGit() }}>{uyari === 'deney' ? 'Menta Plus’a Geç' : 'Paketleri gör'}</PanelDugme>

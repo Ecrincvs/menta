@@ -67,7 +67,7 @@ describe('ödeme başlatma', () => {
     expect((await iste('POST', '/baslat', { govde: '{"paket":"pro_aylik"}' })).status).toBe(503)
     expect(cagrilar.some((x) => x.is === 'POST /checkout/sessions')).toBe(false)
   })
-  it('yıllık fiyat, 12 ayın %30 indirimlisidir', () => {
+  it('yıllık fiyat, 12 ayın %20 indirimlisidir', () => {
     for (const p of Object.values(PLANLAR)) expect(p.yillik).toBe((p.aylik * 12 * (100 - YILLIK_INDIRIM)) / 100)
   })
   it('fiyat değişse de eski abonenin paketi tanınır', () => {
@@ -165,6 +165,6 @@ it('kurulum dört fiyatı açar; ikinci çalıştırma hiçbir şeyi çoğaltmaz
   const o = { stripeAnahtar: 'sk_test_x', fetch: getir }
   expect(await stripeKur(o)).toBe(4)
   expect(await stripeKur(o)).toBe(0)
-  expect(fiyat.map((f) => f.unit_amount)).toEqual([20000, 168000, 65000, 546000])
+  expect(fiyat.map((f) => f.unit_amount)).toEqual([20000, 192000, 32000, 307200])
   expect(ayar).toHaveLength(1)
 })

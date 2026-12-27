@@ -39,6 +39,12 @@ export type Visual =
   | { kind: 'word'; img?: string; word: string; hide: number[] }
   | { kind: 'sequence'; items: (number | string)[] }
   | { kind: 'equation'; text: string }
+  /** tablo: ilk satır başlıktır (konu tarama testleri) */
+  | { kind: 'tablo'; satirlar: string[][] }
+  /** sayı doğrusu: iki ucu yazılı, aradaki işaretler oklu ya da harfli */
+  | { kind: 'sayi-dogrusu'; bas: number; son: number; adim: number; isaretler: { yer: number; harf?: string }[] }
+  /** şekil örüntüsünün adımları; null = boş adım. Nesne resmi ya da renkli daire/kare */
+  | { kind: 'adimlar'; sayilar: (number | null)[]; img?: string; sekil?: 'daire' | 'kare' }
 
 export type Relation = 'ustunde' | 'altinda' | 'icinde' | 'disinda' | 'onunde' | 'arkasinda' | 'saginda' | 'solunda' | 'yaninda' | 'arasinda'
 
@@ -54,6 +60,8 @@ interface Base {
   spoken?: string
   explain: string
   hint?: string
+  /** sorunun sorduğu öğeler (yazılmazsa sorudan çıkarılır): turda bir daha sorulmaz, bkz. content/tekrarsiz.ts */
+  oge?: string[]
 }
 
 export interface ChoiceQ extends Base {

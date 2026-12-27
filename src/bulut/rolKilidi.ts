@@ -1,10 +1,11 @@
 /**
- * ROL KİLİDİ — bir e-posta ya öğrenci ya öğretmen hesabıdır; ikisi birden olamaz.
- * Rol, hesap ilk açıldığında (ya da ilk girişte) hesaba yazılır; sonraki girişlerde seçilen rol
- * bununla aynı olmalıdır. Yalnızca yönetici adresi iki rolle de girebilir (adres düz yazıyla
+ * ROL KİLİDİ — bir e-posta tek türde hesaptır: aile (rol 'ogrenci'; çocuk ve veli AYNI e-postayı kullanır) ya da öğretmen.
+ * Rol, üye olurken hesaba yazılır; girişte sorulmaz, hesaptan okunur. Yalnızca yönetici adresi her rolle girebilir (adres düz yazıyla
  * tutulmaz, yalnızca izi karşılaştırılır).
  */
 export type Rol = 'ogrenci' | 'ogretmen'
+/** hesaba yazılmış tür; kısa süre denenen ayrı “veli” hesapları da aile hesabıdır */
+export const rolOku = (r: unknown): Rol | undefined => (r === 'ogretmen' ? r : r === 'ogrenci' || r === 'veli' ? 'ogrenci' : undefined)
 
 /** adresin kısa izi (küçük harf, boşluksuz): iki ayrı tohumla FNV-1a */
 export function epostaIzi(eposta: string): string {
@@ -18,16 +19,17 @@ export function epostaIzi(eposta: string): string {
 }
 
 const SERBEST = new Set(['4f3ed49c95eae1ae'])
-/** iki rolle de girebilen yönetici adresi mi? */
+/** her rolle girebilen yönetici adresi mi? */
 export const serbestMi = (eposta: string) => SERBEST.has(epostaIzi(eposta))
 
-const ROL_AD: Record<Rol, string> = { ogrenci: 'öğrenci', ogretmen: 'öğretmen' }
+const ROL_AD: Record<Rol, string> = { ogrenci: 'aile (öğrenci ve veli)', ogretmen: 'öğretmen' }
 /** Saf: bu adres seçilen rolle girebilir mi? Giremezse çocuğun/öğretmenin anlayacağı ileti döner. */
 export function rolDenetle(eposta: string, kayitliRol: unknown, secilen: Rol): { ok: true } | { ok: false; hata: string } {
   if (serbestMi(eposta)) return { ok: true }
-  if (kayitliRol !== 'ogrenci' && kayitliRol !== 'ogretmen') return { ok: true } // rol henüz yazılmamış: ilk girişte yazılır
-  if (kayitliRol === secilen) return { ok: true }
-  return { ok: false, hata: `Bu e-posta bir ${ROL_AD[kayitliRol]} hesabı. Yukarıdan “${kayitliRol === 'ogrenci' ? 'Öğrenciyim' : 'Öğretmenim'}” seçip öyle gir.` }
+  const kayitli = rolOku(kayitliRol)
+  if (!kayitli) return { ok: true } // rol henüz yazılmamış: ilk girişte yazılır
+  if (kayitli === secilen) return { ok: true }
+  return { ok: false, hata: `Bu e-posta bir ${ROL_AD[kayitli]} hesabı; ${ROL_AD[secilen]} üyeliği için başka bir e-posta kullan.` }
 }
 
 /* ---- bu cihazdaki kayıt (hesap sunucusu bağlı değilken de aynı adres iki rolde kullanılamasın) ---- */
@@ -39,7 +41,7 @@ const oku = (): Record<string, Rol> => {
     return {}
   }
 }
-export const yerelRol = (eposta: string): Rol | undefined => oku()[epostaIzi(eposta)]
+export const yerelRol = (eposta: string): Rol | undefined => rolOku(oku()[epostaIzi(eposta)])
 export function yerelRolYaz(eposta: string, rol: Rol) {
   if (serbestMi(eposta)) return
   try {

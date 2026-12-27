@@ -110,6 +110,8 @@ const BASE: GameMeta[] = [
   }),
   A({
     id: 'olasilik', subject: 'matematik', title: 'Olasılık Oyunu', blurb: 'İmkânsız mı, olabilir mi, kesin mi?', icon: 'target', grades: [4],
+    // 2026–2027'de 4. sınıf eski programda, olasılık konusu yok: gizli (proje sahibi 2026-12-24); 4. sınıf yeni programa geçince açılır
+    available: false, hidden: true,
     mechanic: 'sort', backdrop: 'park', host: 'robo', skill: 'mat.olasilik', tint: '#ffe0ea',
     theme: 'Olayların Olasılığı ve Veriye Dayalı Araştırma', meb: { 4: ['MAT.4.4.1'] },
     intro: 'Olayları imkânsız, olabilir ve kesin kutularına yerleştir!',

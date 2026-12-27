@@ -124,7 +124,7 @@ wss.on('connection', (ws) => {
       ws.pid = 'p' + crypto.randomBytes(4).toString('hex')
       oda.oyuncular.set(ws.pid, ws)
       gonder(ws, { t: 'katildi', pid: ws.pid })
-      gonder(oda.kurucu, { t: 'katil', pid: ws.pid, ad: adTemizle(m.ad), avatar: String(m.avatar ?? '').slice(0, 20) })
+      gonder(oda.kurucu, { t: 'katil', pid: ws.pid, ad: adTemizle(m.ad), avatar: String(m.avatar ?? '').slice(0, 40) })
       return
     }
     if (m.t === 'cevap' && ws.rol === 'oyuncu') {

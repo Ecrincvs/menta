@@ -272,6 +272,7 @@ const MINI: Mini[] = [
   { t: 'Uçurtma', text: 'Burak ile Ayça bahçeye çıktı. Rüzgâr esiyordu. Çocuklar uçurtma uçurdu. Uçurtma bulutlara kadar yükseldi.', img: 'kite', q: 'Çocuklar nerede uçurtma uçurdu?', a: 'bahçede', w: ['okulda', 'evde'] },
   { t: 'Yağmur', text: 'Sabah yağmur yağıyordu. Pınar şemsiyesini aldı. Okula giderken su birikintilerinden atlamadı. Okula kuru ayakkabılarla vardı.', img: 'umbrella', q: 'Pınar neden ıslanmadı?', a: 'Şemsiyesini aldığı için', w: ['Evde kaldığı için', 'Güneş açtığı için'] },
   { t: 'Piknik', text: 'Hafta sonu ailecek pikniğe gittik. Babam ateş yaktı. Ben ve kardeşim top oynadık. Dönerken bütün çöpleri topladık.', img: 'ball', q: 'Dönerken ne yaptılar?', a: 'Çöpleri topladılar', w: ['Ateş yaktılar', 'Uyudular'] },
+  { t: 'Onur ile Meral', text: 'Onur ekmek al. Meral elma al. Onur ile Meral okula nar ilet.', img: 'apple', q: 'Meral ne aldı?', a: 'elma', w: ['ekmek', 'nar'] },
 ]
 export const miniMetin: Gen = (rng, _g, _l, history) => {
   // soru sesli okunur; metin ve seçenekler öğrenilmiş harflerden olmalı
@@ -298,6 +299,13 @@ const EVENTS: string[][] = [
   ['Annem un ve yumurta aldı.', 'Hamuru yoğurdu.', 'Keki fırına koydu.', 'Hep birlikte keki yedik.'],
   ['Kar yağmaya başladı.', 'Çocuklar bahçeye çıktı.', 'Kardan adam yaptılar.', 'Eve dönüp sıcak çorba içtiler.'],
   ['Ali bir kitap seçti.', 'Kitabı okudu.', 'Kitabı arkadaşına anlattı.', 'Kitabı kütüphaneye geri verdi.'],
+  ['Mert ellerini ıslattı.', 'Sabunla köpürttü.', 'Suyla duruladı.', 'Havluyla kuruladı.'],
+  ['Tavuk yumurtladı.', 'Yumurtaların üstünde yattı.', 'Civcivler yumurtadan çıktı.', 'Civcivler büyüyüp tavuk oldu.'],
+  ['Zeynep kâğıt ve boya aldı.', 'Bir ev resmi çizdi.', 'Resmi boyadı.', 'Resmi duvara astı.'],
+  ['Hava karardı.', 'Yağmur yağdı.', 'Yağmur dindi.', 'Gökkuşağı çıktı.'],
+  ['Durağa gittik.', 'Otobüsü bekledik.', 'Otobüse bindik.', 'Parkta indik.'],
+  ['Efe’nin balonu patladı.', 'Efe ağladı.', 'Babası yeni balon aldı.', 'Efe gülümsedi.'],
+  ['Portakalları yıkadık.', 'Ortadan ikiye kestik.', 'Suyunu sıktık.', 'Bardaklara doldurduk.'],
 ]
 export const olaySirala: Gen = (rng, _g, level) => {
   const ev = pick(rng, EVENTS)
@@ -326,6 +334,13 @@ const BUYUK: [string, string[], string][] = [
   ['Kedimin adı Pamuk.', ['kedimin adı Pamuk.', 'Kedimin adı pamuk.'], 'Hayvanlara verilen özel adlar büyük harfle başlar.'],
   ['Biz Türkiye’de yaşıyoruz.', ['Biz türkiye’de yaşıyoruz.', 'biz Türkiye’de yaşıyoruz.'], 'Ülke adları ve cümlenin ilk harfi büyük yazılır.'],
   ['Atatürk Samsun’a gitti.', ['atatürk Samsun’a gitti.', 'Atatürk samsun’a gitti.'], 'Kişi ve yer adları büyük harfle başlar.'],
+  ['İzmir çok güzel bir şehir.', ['izmir çok güzel bir şehir.', 'İzmir Çok güzel bir şehir.'], 'Şehir adı büyük harfle başlar; “çok” özel ad değildir, küçük yazılır.'],
+  ['Öğretmenimizin adı Elif.', ['öğretmenimizin adı Elif.', 'Öğretmenimizin adı elif.'], 'Cümlenin ilk harfi ve kişi adları büyük yazılır.'],
+  ['Teyzem Bursa’da oturuyor.', ['teyzem Bursa’da oturuyor.', 'Teyzem bursa’da oturuyor.'], 'Şehir adları büyük harfle başlar.'],
+  ['Köpeğimiz Karabaş uyudu.', ['köpeğimiz Karabaş uyudu.', 'Köpeğimiz karabaş uyudu.'], 'Hayvanlara verilen adlar büyük harfle başlar.'],
+  ['Selin ve Can top oynadı.', ['selin ve Can top oynadı.', 'Selin ve can top oynadı.'], 'Kişi adları cümlenin neresinde olursa olsun büyük harfle başlar.'],
+  ['Yarın Van’a gideceğiz.', ['yarın Van’a gideceğiz.', 'Yarın van’a gideceğiz.'], 'Şehir adları büyük harfle başlar.'],
+  ['Kuşumun adı Boncuk.', ['kuşumun adı Boncuk.', 'Kuşumun adı boncuk.'], 'Hayvanlara verilen adlar büyük harfle başlar.'],
   ['Bugün Ali ile parka gittik.', ['bugün Ali ile parka gittik.', 'Bugün ali ile parka gittik.'], 'Cümlenin ilk harfi ve kişi adları büyük yazılır.'],
 ]
 export const buyukHarf: Gen = (rng) => {
@@ -341,6 +356,12 @@ const BENZETME: [string, string, string[]][] = [
   ['Bulutlar pamuk şeker gibiydi.', 'pamuk şeker', ['bulut', 'gökyüzü']],
   ['Dedem arı gibi çalışkan.', 'arı', ['dedem', 'çalışkan']],
   ['Bebeğin yanakları elma gibi kırmızı.', 'elma', ['bebek', 'yanak']],
+  ['Abim aslan gibi güçlü.', 'aslan', ['abim', 'güçlü']],
+  ['Bu karpuz bal gibi tatlı.', 'bal', ['karpuz', 'tatlı']],
+  ['Ayşe kuş gibi hafif.', 'kuş', ['Ayşe', 'hafif']],
+  ['Ellerim buz gibi soğuk.', 'buz', ['el', 'soğuk']],
+  ['Deniz çarşaf gibi düzdü.', 'çarşaf', ['deniz', 'düz']],
+  ['Kardeşim balık gibi yüzüyor.', 'balık', ['kardeşim', 'yüzmek']],
 ]
 export const benzetme: Gen = (rng) => {
   const [s, a, w] = pick(rng, BENZETME)
@@ -348,7 +369,7 @@ export const benzetme: Gen = (rng) => {
 }
 
 /** Boşlukları aç (Tema 6, T.Y.1.3.ç) */
-const BITISIK = ['Salı günü parka gittik.', 'Kedim süt içti.', 'Annem bana kitap aldı.', 'Okulda resim yaptık.', 'Kuşlar ağaçta ötüyor.']
+const BITISIK = ['Salı günü parka gittik.', 'Kedim süt içti.', 'Annem bana kitap aldı.', 'Okulda resim yaptık.', 'Kuşlar ağaçta ötüyor.', 'Babam çay demledi.', 'Dedem bize masal anlattı.', 'Yarın denize gideceğiz.', 'Kardeşim top oynuyor.', 'Çiçekleri her gün sularım.', 'Bugün hava çok sıcak.', 'Elif yeni ayakkabı giydi.']
 export const boslukAc: Gen = (rng) => {
   const s = pick(rng, BITISIK)
   const w = s.split(' ')
@@ -363,6 +384,14 @@ const ANLAMSIZ: [string, string[]][] = [
   ['Kedi ağaçta yüzdü.', ['Kedi ağaca tırmandı.', 'Balık suda yüzdü.']],
   ['Kalemle ekmek içtim.', ['Kalemle resim çizdim.', 'Bardakla su içtim.']],
   ['Güneş gece doğdu.', ['Güneş sabah doğdu.', 'Ay gece parladı.']],
+  ['Balık ağaçta uyudu.', ['Kuş ağaçta uyudu.', 'Balık denizde yüzdü.']],
+  ['Ayakkabımı başıma giydim.', ['Ayakkabımı ayağıma giydim.', 'Şapkamı başıma taktım.']],
+  ['Dedem taşı yedi.', ['Dedem elmayı yedi.', 'Ninem çayı içti.']],
+  ['Kar sıcak yağdı.', ['Kar beyaz yağdı.', 'Çorba sıcak geldi.']],
+  ['Masa koşarak geldi.', ['Çocuk koşarak geldi.', 'Masa odada duruyor.']],
+  ['Kitabı kulağımla okudum.', ['Kitabı gözümle okudum.', 'Müziği kulağımla dinledim.']],
+  ['İnek yumurtladı.', ['Tavuk yumurtladı.', 'İnek süt verdi.']],
+  ['Makasla çorba içtim.', ['Kaşıkla çorba içtim.', 'Makasla kâğıt kestim.']],
 ]
 export const anlamsizCumle: Gen = (rng) => {
   const [bad, good] = pick(rng, ANLAMSIZ)

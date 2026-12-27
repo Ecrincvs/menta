@@ -8,6 +8,9 @@ create table if not exists public.veli_abonelikleri (
   paket          text check (paket in ('plus_aylik', 'plus_yillik', 'pro_aylik', 'pro_yillik')),
   bitis          timestamptz,
   iptal_edilecek boolean not null default false,
+  erisim         text,   -- billing: granted / grace_period / suspended / blocked
+  odendi         boolean not null default false,
+  deneme         jsonb,  -- açık ödeme sayfası: { paket, anahtar, id }
   guncel         timestamptz not null default now()
 );
 alter table public.veli_abonelikleri enable row level security;

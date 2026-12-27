@@ -1,6 +1,9 @@
+import { haftaBasi, planIsle, type HaftaPlani } from '../plan/plan'
+import { yarimYaz, type YarimTur } from '../games/yarimTur'
 import { create } from 'zustand'
 import { yerelOturumGecerli } from '../bulut/yerelHesap'
 import { bulutVar } from '../bulut/ayar'
+import type { Rol } from '../bulut/rolKilidi'
 import type { Odev, OdevSonuc } from '../odev/odev'
 import type { Rapor } from '../odev/rapor'
 import type { Grup } from '../odev/tablo'
@@ -11,19 +14,26 @@ import type { AvatarConfig } from '../characters/avatarTypes'
 import { DEFAULT_AVATAR } from '../characters/avatarTypes'
 import { updateSkill, type SkillStat } from '../learning/mastery'
 import { newlyEarned } from '../rewards/badges'
+import { kutuSonucu, kutuyaEkle, type KutuKaydi } from '../kutu/kural'
+import type { TaramaKaydi, YarimTarama } from '../tarama/hesap'
 import { DEFAULT_LIMITS, dayKey, trimUsage, type Limits } from './screenTime'
 
 export type Screen =
   | { name: 'welcome' }
-  | { name: 'grade' }
+  /** sınıf seçilince açılacak yer: sonra = ekran, ders = o sınıfın ders yolu (ders o sınıfta yoksa ana sayfa) */
+  | { name: 'grade'; sonra?: Screen; ders?: SubjectId }
   /** ana sayfa: eğitim paneli */
   /** MentaDers karşılama sayfası (uygulama bununla açılır) */
-  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** “Hesap Oluştur” sekmesi açık gelsin */ yeni?: boolean }
+  | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** üyelik sayfası açık gelsin */ yeni?: boolean; /** girişten sonra abonelik sayfası açılsın */ yenile?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
-  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' | 'testler' }
   /** Menta Lab deneyi (src/lab/experimentsData.ts) */
   | { name: 'deney'; id: string }
+  /** Soru Kutusu: yanlış yapılan soruların benzerleri (src/kutu/); test: çözme ekranı, ders: yalnızca bu ders */
+  | { name: 'soru-kutusu'; test?: boolean; ders?: SubjectId }
+  /** Konu tarama testi (src/tarama/): yolun adasındaki no’lu test */
+  | { name: 'tarama'; yol: string; ada: string; no: number }
   /** MentaBooks: kitap sayfası, öğretmen mağazası sayfası, yönetici paneli */
   | { name: 'kitap'; id: string }
   | { name: 'magaza'; id: string }
@@ -35,6 +45,8 @@ export type Screen =
   | { name: 'game'; gameId: string }
   | { name: 'avatar' }
   | { name: 'parent' }
+  /** aile hesabıyla girişten sonra: çocuk mu, veli mi? */
+  | { name: 'kim'; bilgi?: string }
   | { name: 'okuma-yazma' }
   | { name: 'harf'; letter: string }
   | { name: 'matematik-yolu' }
@@ -83,6 +95,15 @@ interface PersistedState {
   gameResults: Record<string, GameResult>
   skills: Record<string, SkillStat>
   sessions: SessionLog[]
+  /** Soru Kutusu: ilk denemede yanlış yapılan sorular (en çok 60) ve kutudan öğrenilip çıkan soru sayısı */
+  soruKutusu: KutuKaydi[]
+  kutuOgrenilen: number
+  /** Konu tarama testleri (src/tarama/): test kimliği → son sonuç; yarım kalan testler; zayıf konuların etkinlikleri → doğru oranı (çalışma planına girer) */
+  taramalar: Record<string, TaramaKaydi>
+  taramaYarim: Record<string, YarimTarama>
+  zayif: Record<string, number>
+  /** yarım kalan etkinlikler: etkinlik kimliği → kaldığı yer (en çok 12) */
+  yarim: Record<string, YarimTur>
   treasures: { day: string; found: string[] }
   settings: Settings
   /** 1. sınıf ilk okuma yazma: öğrenilen son harfin sırası (src/content/letters.ts) */
@@ -92,6 +113,8 @@ interface PersistedState {
   /** kazanılan rozetler → tarih */
   badges: Record<string, string>
   treasureCount: number
+  /** haftalık çalışma planları (son 6 hafta; src/plan/plan.ts) */
+  planlar: HaftaPlani[]
   /** ödülü alınan görevler: `<görev>:<gün ya da hafta başı>` (son 80) */
   gorevOdul: string[]
   /** arkadaş olunan kaşif karakterleri (ad) — gerçek kişi değildir, veri cihazda kalır */
@@ -109,8 +132,8 @@ interface PersistedState {
   enIyiSeri: number
   /** rövanş isteyen kaşifler (son yenildiğin arkadaşlar) */
   rovans: string[]
-  /** girişte seçilen rol: öğretmen ödev hazırlar, öğrenci ödevlerini görür */
-  rol: 'ogrenci' | 'ogretmen'
+  /** hesabın türü: öğretmen ödev hazırlar, öğrenci ödevlerini görür, veli yalnızca Ebeveyn Paneli'ni kullanır */
+  rol: Rol
   /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
   hesap: string | null
   /** bu cihazda giriş yapılmış mı: sayfa yenilenince giriş sayfasına dönülmez ("Hesaptan çık" ile kapanır) */
@@ -133,6 +156,8 @@ interface PersistedState {
   extra: { day: string; min: number }
   /** ebeveyn sınırları (ebeveyn panelinden) */
   limits: Limits
+  /** aile hesabında Ebeveyn Paneli’nin 4 haneli şifresi (tuzlu özet; '' = henüz belirlenmedi) */
+  veliPin: string
 }
 
 interface State extends PersistedState {
@@ -148,6 +173,15 @@ interface State extends PersistedState {
   setAvatar: (a: AvatarConfig) => void
   setNickname: (n: string) => void
   recordAttempt: (skill: string, correct: boolean) => void
+  kutuyaAt: (k: Pick<KutuKaydi, 'gameId' | 'grade' | 'level' | 'q'>) => void
+  /** yarım kalan testi saklar; null siler */
+  taramaTut: (id: string, y: YarimTarama | null) => void
+  /** test bitti: sonuç, zayıf konular ve oturum kaydı; ödül yalnız en iyi sonuç yükselince verilir */
+  taramaBitir: (id: string, kayit: TaramaKaydi, zayif: Record<string, number>, yildiz: number, cicek: number) => void
+  /** kutudaki soru çözüldü; öğrenilip kutudan çıktıysa true */
+  kutuCevap: (id: string, dogru: boolean) => boolean
+  /** yarım kalan etkinliği saklar; null: siler */
+  yarimTut: (gameId: string, y: YarimTur | null) => void
   finishGame: (r: { gameId: string; stars: number; accuracy: number; seconds: number; coins: number; xp: number }) => void
   findTreasure: (id: string, coins: number) => boolean
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
@@ -157,6 +191,7 @@ interface State extends PersistedState {
   buy: (key: string, price: number) => boolean
   /** tamamlanan görevin çiçek ödülünü bir kez verir */
   gorevOdulAl: (anahtar: string, cicek: number) => void
+  planlarYaz: (l: HaftaPlani[]) => void
   arkadasDegistir: (ad: string, ekle: boolean) => void
   /** günde bir kez: arkadaş olmayan kaşiflerden yeni istek(ler) kutuya düşer */
   istekleriYenile: (adlar: string[], gun: string) => void
@@ -165,10 +200,12 @@ interface State extends PersistedState {
   rovansKapat: (ad: string) => void
   /** gelen isteği kabul et (arkadaş olur) ya da reddet */
   istekYanitla: (ad: string, kabul: boolean) => void
-  setRol: (r: 'ogrenci' | 'ogretmen') => void
+  setRol: (r: Rol) => void
   odevEkle: (o: Odev) => void
   odevSil: (id: string) => void
   odevSonucYaz: (id: string, r: OdevSonuc) => void
+  /** sınıftan gelen ödevlerle birlikte bütün liste (yeniden eskiye) */
+  odevlerYaz: (l: Odev[]) => void
   ogrenciListesiYaz: (l: string[]) => void
   gruplarYaz: (g: Grup[]) => void
   /** raporu kaydeder; öğrenci listede yoksa ekler */
@@ -207,12 +244,19 @@ const initial: PersistedState = {
   gameResults: {},
   skills: {},
   sessions: [],
+  soruKutusu: [],
+  kutuOgrenilen: 0,
+  yarim: {},
+  taramalar: {},
+  taramaYarim: {},
+  zayif: {},
   treasures: { day: today(), found: [] },
   letterIdx: 11,
   owned: [],
   badges: {},
   treasureCount: 0,
   gorevOdul: [],
+  planlar: [],
   arkadaslar: [],
   gelenIstekler: [],
   istekGunu: '',
@@ -233,6 +277,7 @@ const initial: PersistedState = {
   usage: {},
   extra: { day: '', min: 0 },
   limits: DEFAULT_LIMITS,
+  veliPin: '',
   settings: {
     voice: true,
     sfx: true,
@@ -257,6 +302,12 @@ function kayitYaz(ad: string, metin: string): void {
   localStorage.setItem(ad, metin)
 }
 
+/** en çok 40 ödev; görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır */
+const odevSigdir = (hepsi: Odev[]) => {
+  let l = hepsi.slice(0, 40)
+  while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
+  return l
+}
 export const useGame = create<State>()(
   persist(
     (set, get) => ({
@@ -285,6 +336,30 @@ export const useGame = create<State>()(
       setNickname: (n) => set({ nickname: adBenzersiz(n.slice(0, 16), KARAKTERLER.map((k) => k.ad)).slice(0, 16) }),
       recordAttempt: (skill, correct) =>
         set((st) => ({ skills: { ...st.skills, [skill]: updateSkill(st.skills[skill], correct) } })),
+      kutuyaAt: (k) => set((st) => (st.rol !== 'ogrenci' ? {} : { soruKutusu: kutuyaEkle(st.soruKutusu, k) })),
+      kutuCevap: (id, dogru) => {
+        const { kutu, ogrenildi } = kutuSonucu(get().soruKutusu, id, dogru)
+        set((st) => ({ soruKutusu: kutu, kutuOgrenilen: st.kutuOgrenilen + (ogrenildi ? 1 : 0) }))
+        return ogrenildi
+      },
+      taramaTut: (id, y) => set((st) => {
+        const { [id]: _, ...kalan } = st.taramaYarim
+        return { taramaYarim: y ? { ...kalan, [id]: y } : kalan }
+      }),
+      taramaBitir: (id, kayit, zayif, yildiz, cicek) => {
+        const { [id]: _, ...taramaYarim } = get().taramaYarim
+        const n = Object.values(kayit.konular).reduce((a, [, x]) => a + x, 0)
+        set((st) => ({
+          taramalar: { ...st.taramalar, [id]: kayit },
+          taramaYarim,
+          zayif,
+          stars: st.stars + yildiz,
+          coins: st.coins + cicek,
+          sessions: [...st.sessions, { gameId: `tarama:${id}`, date: kayit.tarih, stars: yildiz, accuracy: kayit.dogru / n, seconds: kayit.sn }].slice(-100),
+        }))
+        get().checkBadges()
+      },
+      yarimTut: (id, y) => set((st) => (y || st.yarim[id] ? { yarim: yarimYaz(st.yarim, id, y) } : {})),
       finishGame: ({ gameId, stars, accuracy, seconds, coins, xp }) => {
         set((st) => {
           const prev = st.gameResults[gameId]
@@ -297,6 +372,9 @@ export const useGame = create<State>()(
               [gameId]: { best: Math.max(prev?.best ?? 0, stars), plays: (prev?.plays ?? 0) + 1, lastAccuracy: accuracy },
             },
             sessions: [...st.sessions, { gameId, date: new Date().toISOString(), stars, accuracy, seconds }].slice(-100),
+            planlar: planIsle(st.planlar, gameId, haftaBasi()),
+            // testte zayıf çıkan konu etkinliğinde düzelince zayıflıktan çıkar
+            ...(accuracy >= 0.8 && gameId in st.zayif ? { zayif: Object.fromEntries(Object.entries(st.zayif).filter(([k]) => k !== gameId)) } : {}),
           }
         })
         get().checkBadges()
@@ -318,11 +396,9 @@ export const useGame = create<State>()(
       // aynı kimlikli ödev yeniden gelirse yerine yazılır (bağlantıya iki kez dokunma); en çok 40 ödev tutulur
       odevEkle: (o) =>
         set((st) => {
-          let l = [o, ...st.odevler.filter((x) => x.id !== o.id)].slice(0, 40)
-          // görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır
-          while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
-          return { odevler: l }
+          return { odevler: odevSigdir([o, ...st.odevler.filter((x) => x.id !== o.id)]) }
         }),
+      odevlerYaz: (l) => set({ odevler: odevSigdir(l) }),
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
@@ -356,6 +432,7 @@ export const useGame = create<State>()(
           arkadaslar: kabul ? [...new Set([...st.arkadaslar, ad])] : st.arkadaslar,
           istekRed: kabul ? st.istekRed : [...st.istekRed.filter((x) => x !== ad), ad].slice(-12),
         })),
+      planlarYaz: (planlar) => set({ planlar }),
       gorevOdulAl: (anahtar, cicek) => {
         const st = get()
         if (st.gorevOdul.includes(anahtar)) return
@@ -397,8 +474,8 @@ export const useGame = create<State>()(
         }),
       setLimits: (p) => set((st) => ({ limits: { ...st.limits, ...p } })),
       turnuvaIlerle: (key, asama) => set((st) => ({ turnuva: { ...st.turnuva, [key]: Math.max(st.turnuva[key] ?? 0, asama) } })),
-      // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını korur
-      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
+      // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını ve veli şifresini korur
+      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, veliPin: st.veliPin, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
     }),
     {
       name: 'minik-kasifler-v1',
@@ -416,11 +493,20 @@ export const useGame = create<State>()(
   ),
 )
 
+/** açılışta gösterilecek ekran: ana sayfa (sınıf seçilmediyse sınıf seçimi) */
+export const evEkrani = (): Screen => {
+  const s = useGame.getState()
+  return s.grade !== null ? { name: 'panel' } : { name: 'grade' }
+}
+/** e-posta ve şifreyle girişten sonra: aile hesabında “Kim giriyor?”, öğretmende ana sayfa */
+export const girisEkrani = (): Screen => (useGame.getState().rol === 'ogrenci' ? { name: 'kim' } : evEkrani())
+
 /** Hesapsız deneme: boş bir ilerlemeyle başlar. Cihazdaki kayıt olduğu gibi durur; çıkınca ya da sayfa yenilenince geri gelir. */
-export function misafirBasla(): void {
+export function misafirBasla(sonra?: Screen, ders?: SubjectId): void {
   misafirde = true
-  const { limits, usage, extra, settings } = useGame.getState()
-  useGame.setState({ ...initial, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade' }, history: [], badgeQueue: [] })
+  // veli şifresi de kalır: misafir girişi süre sınırını değiştirme yolu olmasın
+  const { limits, usage, extra, settings, veliPin } = useGame.getState()
+  useGame.setState({ ...initial, veliPin, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade', sonra, ders }, history: [], badgeQueue: [] })
 }
 /** Misafirin yaptıklarını atar, cihazdaki kaydı geri yükler (ekranı değiştirmez) */
 export function misafirBitir(): void {
@@ -430,7 +516,7 @@ export function misafirBitir(): void {
   void useGame.persist.rehydrate() // localStorage eşzamanlı okunur
 }
 
-/** Misafirlikten çıkar, “Hesap Oluştur” açık olarak giriş sayfasına götürür */
+/** Misafirlikten çıkar, üyelik sayfasına götürür */
 export function misafirdenCik(bilgi?: string) {
   misafirBitir()
   useGame.setState({ oturum: false, screen: { name: 'giris', yeni: true, bilgi }, history: [] })
@@ -441,8 +527,10 @@ export function misafirdenCik(bilgi?: string) {
   // hesap sunucusu bağlı değilken: açık görünen oturum bu cihazda açılmış gerçek bir hesaba ait değilse geçersizdir
   // (eski sürümde doğrulanmadan açılmış oturumlar yeniden giriş ister; ilerleme silinmez)
   if (!bulutVar && useGame.getState().oturum && !yerelOturumGecerli()) useGame.setState({ oturum: false })
+  // kısa süre denenen ayrı veli hesabı artık aile hesabıdır
+  if ((useGame.getState().rol as string) === 'veli') useGame.setState({ rol: 'ogrenci' })
   const s0 = useGame.getState()
-  useGame.setState({ screen: s0.oturum ? (s0.grade !== null ? { name: 'panel' } : { name: 'grade' }) : { name: 'giris' } })
+  useGame.setState({ screen: s0.oturum ? evEkrani() : { name: 'giris' } })
 }
 
 // yalnızca geliştirme: uçtan uca testler durumu doğrudan ayarlayabilsin (üretim derlemesinde yok)

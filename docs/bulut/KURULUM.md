@@ -92,3 +92,7 @@ metni + veli onayı eklemek gerekir.
 **Ödeme altyapısı:** henüz bağlı değil; sahte ödeme yoktur. Bağlanınca ödeme sağlayıcısının bildirimi
 (webhook) bir sunucu işlevinden `abonelik_etkinlestir` mantığını çağıracak şekilde eklenir; tablo yapısı
 (`abonelikler`, `odemeler.kaynak`, `odemeler.dis_kimlik`) buna hazırdır.
+
+## Aile hesabı ve sınıf bağı
+Veli ile çocuk aynı e-postayı kullanır; bunun için ek SQL gerekmez. 4 haneli veli şifresi özet olarak ilerleme kaydında durur (`veliPin`).
+Sınıf koduyla katılma yayına alınmadan ÖNCE `docs/bulut/uyelik.sql` Supabase → SQL Editor'de bir kez çalıştırılır. Çalıştırılmadan yayına alınırsa üye olma ve giriş yine çalışır; kodla bağlama “Bu bölüm sunucuda henüz açılmadı.” der.

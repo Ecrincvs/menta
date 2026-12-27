@@ -1,0 +1,558 @@
+{
+ "sinif": 4,
+ "ders": "fen",
+ "adalar": {
+  "u1": {
+   "no": 1,
+   "ad": "Yer Kabuğu ve Dünya’mızın Hareketleri",
+   "etkinlikler": [
+    {
+     "etk": "kayac-maden",
+     "ad": "Kayaç, Mineral, Maden",
+     "meb": "TODO-dogrula",
+     "ders": "Yer kabuğu kayaçlardan oluşur. Kayaçların içinde mineraller vardır; ekonomik değeri olan kayaçlara maden denir."
+    },
+    {
+     "etk": "yer-sozlugu",
+     "ad": "Yer Bilimi Sözlüğü",
+     "meb": "TODO-dogrula",
+     "ders": "Kayaç minerallerden oluşur; maden değerli kayaçtır; fosil taşlaşmış canlı kalıntısıdır."
+    },
+    {
+     "etk": "maden-kartlari",
+     "ad": "Maden Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Altın mücevherde, bakır kabloda, bor camda, grafit kalem ucunda kullanılır."
+    },
+    {
+     "etk": "madenden-mi",
+     "ad": "Madenden mi Üretildi?",
+     "meb": "TODO-dogrula",
+     "ders": "Madenler sanayide çok önemlidir: kablolar, köprüler, mücevherler ve cam madenlerden üretilir."
+    },
+    {
+     "etk": "fosil-balonlari",
+     "ad": "Fosil Balonları",
+     "meb": "TODO-dogrula",
+     "ders": "Fosil, çok eski zamanlarda yaşamış bitki ve hayvanların taşlaşmış kalıntısı ya da izidir."
+    },
+    {
+     "etk": "fosil-olusumu",
+     "ad": "Fosil Nasıl Oluşur?",
+     "meb": "TODO-dogrula",
+     "ders": "Fosilleşme için kalıntının üstü hemen örtülmeli, havayla teması kesilmelidir. Bu olay milyonlarca yıl sürer."
+    },
+    {
+     "etk": "fosil-dogru-mu",
+     "ad": "Fosil Dedektifi",
+     "meb": "TODO-dogrula",
+     "ders": "Fosilleri paleontologlar inceler. Fosiller, nesli tükenmiş canlıları tanımamızı sağlar."
+    },
+    {
+     "etk": "donme-dolanma",
+     "ad": "Dönme mi, Dolanma mı?",
+     "meb": "FB.4.3.3",
+     "ders": "Dünya kendi ekseni etrafında döner (1 gün), Güneş’in etrafında dolanır (1 yıl)."
+    },
+    {
+     "etk": "dunya-hareketleri",
+     "ad": "Dünya’nın Hareketleri",
+     "meb": "FB.4.3.3",
+     "ders": "Dünya batıdan doğuya doğru döner. Bu dönüş gece ile gündüzü oluşturur."
+    },
+    {
+     "etk": "zaman-eslestir",
+     "ad": "Gün ve Yıl",
+     "meb": "FB.4.3.3",
+     "ders": "Dünya’nın kendi etrafındaki bir turu bir gün, Güneş çevresindeki bir turu bir yıldır."
+    },
+    {
+     "etk": "gunes-ve-golge",
+     "ad": "Güneş ve Gölge",
+     "meb": "TODO-dogrula",
+     "ders": "Güneş doğudan doğar, batıdan batar gibi görünür. Aslında dönen Dünya’dır. Gölgeler öğle vakti en kısadır."
+    },
+    {
+     "etk": "gun-boyu",
+     "ad": "Gün Boyu Gökyüzü",
+     "meb": "TODO-dogrula",
+     "ders": "Gün içinde Güneş’in gökyüzündeki yeri ve gölgelerin boyu değişir."
+    },
+    {
+     "etk": "dunya-dogru-mu",
+     "ad": "Dünya Doğru mu?",
+     "meb": "FB.4.3.3",
+     "ders": "Dünya’nın iki hareketi vardır. Bu hareketlerin sonuçlarını karıştırmayalım!"
+    }
+   ]
+  },
+  "u2": {
+   "no": 2,
+   "ad": "Besinlerimiz",
+   "etkinlikler": [
+    {
+     "etk": "besin-icerikleri",
+     "ad": "Besin İçerikleri",
+     "meb": "FB.4.2.3",
+     "ders": "Besinlerde karbonhidrat, protein, yağ, vitamin, su ve mineral bulunur. Her birinin vücudumuzda ayrı bir görevi vardır."
+    },
+    {
+     "etk": "icerik-eslestir",
+     "ad": "İçerik Eşleştir",
+     "meb": "FB.4.2.1",
+     "ders": "Ekmekte karbonhidrat, yumurtada protein, zeytinde yağ, meyvede vitamin boldur."
+    },
+    {
+     "etk": "hangi-icerik",
+     "ad": "Hangi İçerik Bol?",
+     "meb": "FB.4.2.1",
+     "ders": "Besinleri içerdikleri besin içeriğine göre gruplayabiliriz."
+    },
+    {
+     "etk": "bitkisel-hayvansal",
+     "ad": "Bitkisel mi, Hayvansal mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Besinler elde edildikleri kaynağa göre bitkisel ve hayvansal olarak ikiye ayrılır."
+    },
+    {
+     "etk": "saglikli-secim",
+     "ad": "Sağlıklı Seçim",
+     "meb": "FB.4.2.3",
+     "ders": "Paketlenmiş yiyecekler yerine taze ve doğal besinleri seçeriz."
+    },
+    {
+     "etk": "dengeli-beslenme",
+     "ad": "Dengeli Beslenme",
+     "meb": "FB.4.2.3",
+     "ders": "Dengeli beslenme, her besin içeriğinden ihtiyacımız kadar almaktır. Hareketsizlik ve dengesiz beslenme obeziteye yol açar."
+    },
+    {
+     "etk": "taze-besin",
+     "ad": "Taze ve Güvenli Besin",
+     "meb": "TODO-dogrula",
+     "ders": "Besinlerin bir ömrü vardır. Paketli üründe son kullanma tarihine bakarız; besinleri kurutarak, tuzlayarak, dondurarak saklarız."
+    },
+    {
+     "etk": "market-kontrol",
+     "ad": "Market Kontrolü",
+     "meb": "TODO-dogrula",
+     "ders": "Alışverişte ambalajı ve tarihi kontrol ederiz. Meyve ve sebzeleri yemeden önce yıkarız."
+    },
+    {
+     "etk": "besin-dogru-mu",
+     "ad": "Sofrada Doğru mu?",
+     "meb": "FB.4.2.3",
+     "ders": "Sağlıklı yaşam için yeterli ve dengeli beslenmeliyiz."
+    },
+    {
+     "etk": "zararli-aliskanlik",
+     "ad": "Zararlı Alışkanlıklara Hayır",
+     "meb": "TODO-dogrula",
+     "ders": "Sigara ve alkol vücudumuza zarar verir ve bağımlılık yapar. Teklif edilirse kararlılıkla “Hayır” deriz."
+    },
+    {
+     "etk": "saglik-balonlari",
+     "ad": "Sağlık Balonları",
+     "meb": "TODO-dogrula",
+     "ders": "Sağlıklı yaşam için spor yapar, dengeli beslenir, zararlı alışkanlıklardan uzak dururuz."
+    },
+    {
+     "etk": "saglik-sozlugu",
+     "ad": "Sağlık Sözlüğü",
+     "meb": "TODO-dogrula",
+     "ders": "Kartları çevir; kavramı açıklamasıyla eşleştir!"
+    },
+    {
+     "etk": "zarar-dogru-mu",
+     "ad": "Yeşil Kalkan",
+     "meb": "TODO-dogrula",
+     "ders": "Sigara dumanı yalnızca içene değil, çevresindekilere de zarar verir."
+    }
+   ]
+  },
+  "u3": {
+   "no": 3,
+   "ad": "Kuvvetin Etkileri",
+   "etkinlikler": [
+    {
+     "etk": "kuvvet-etkisi",
+     "ad": "Kuvvet Ne Yapar?",
+     "meb": "TODO-dogrula",
+     "ders": "Kuvvet; duran cismi hareket ettirir, hareketli cismi hızlandırır, yavaşlatır, durdurur, yönünü ve şeklini değiştirebilir."
+    },
+    {
+     "etk": "hizlan-yavasla",
+     "ad": "Hızlan, Yavaşla",
+     "meb": "TODO-dogrula",
+     "ders": "Hareket yönünde uygulanan kuvvet cismi hızlandırır, zıt yönde uygulanan kuvvet yavaşlatır."
+    },
+    {
+     "etk": "yon-sekil",
+     "ad": "Yön mü, Şekil mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Kuvvet, hareketli cismin yönünü değiştirebilir; esnek ve yumuşak cisimlerin şeklini de değiştirebilir."
+    },
+    {
+     "etk": "itme-cekme",
+     "ad": "İtme mi, Çekme mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Kuvvet, itme ya da çekme olarak uygulanır."
+    },
+    {
+     "etk": "etki-eslestir",
+     "ad": "Olay ve Etki",
+     "meb": "TODO-dogrula",
+     "ders": "Bir olaya bakıp kuvvetin hangi etkisinin görüldüğünü söyleyebiliriz."
+    },
+    {
+     "etk": "kuvvet-dogru-mu",
+     "ad": "Kuvvet Doğru mu?",
+     "meb": "TODO-dogrula",
+     "ders": "İtme ve çekme birer kuvvettir. Kuvvetin etkilerini hatırlayalım."
+    },
+    {
+     "etk": "miknatis-ceker-mi",
+     "ad": "Mıknatıs Çeker mi?",
+     "meb": "FB.4.5.2",
+     "ders": "Mıknatıs her maddeyi çekmez. Demir, nikel ve kobaltı çeker; tahta, plastik, cam, altın ve bakırı çekmez."
+    },
+    {
+     "etk": "miknatis",
+     "ad": "Mıknatısın Sırları",
+     "meb": "FB.4.5.1",
+     "ders": "Mıknatısın N ve S olmak üzere iki kutbu vardır. Aynı kutuplar birbirini iter, zıt kutuplar çeker."
+    },
+    {
+     "etk": "kutup-kartlari",
+     "ad": "Kutup Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Kartları çevir; mıknatıs sözcüklerini açıklamasıyla eşleştir!"
+    },
+    {
+     "etk": "miknatis-nerede",
+     "ad": "Mıknatıs Nerede?",
+     "meb": "FB.4.5.3",
+     "ders": "Mıknatıslar günlük yaşamda pek çok yerde kullanılır: pusula, buzdolabı kapağı, hoparlör, kapı zili…"
+    },
+    {
+     "etk": "temas",
+     "ad": "Dokunmadan Kuvvet",
+     "meb": "TODO-dogrula",
+     "ders": "Bazı kuvvetler dokunarak uygulanır. Mıknatısın kuvveti ise temas gerektirmez."
+    },
+    {
+     "etk": "miknatis-deneyi",
+     "ad": "Mıknatıs Deneyi",
+     "meb": "TODO-dogrula",
+     "ders": "Deneyde önce tahmin eder, sonra dener, sonucu kaydederiz. Deneyleri bir büyüğün yardımıyla yaparız."
+    },
+    {
+     "etk": "miknatis-dogru-mu",
+     "ad": "Mıknatıs Doğru mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Mıknatıs bütün metalleri çekmez. Küçük mıknatıslar asla ağza alınmaz."
+    }
+   ]
+  },
+  "u4": {
+   "no": 4,
+   "ad": "Maddenin Özellikleri",
+   "etkinlikler": [
+    {
+     "etk": "madde-balonlari",
+     "ad": "Madde mi, Değil mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Kütlesi ve hacmi olan her şeye madde denir. Hava da bir maddedir!"
+    },
+    {
+     "etk": "yuzer-batar",
+     "ad": "Yüzer mi, Batar mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Maddeleri suda yüzme ve batma özelliklerine göre ayırabiliriz."
+    },
+    {
+     "etk": "suyu-emer-mi",
+     "ad": "Suyu Emer mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Bazı maddeler suyu emer, bazıları emmez. Yağmurluk ve şemsiye suyu geçirmeyen maddelerden yapılır."
+    },
+    {
+     "etk": "kutle-hacim",
+     "ad": "Kütle ve Hacim",
+     "meb": "TODO-dogrula",
+     "ders": "Kütle teraziyle, sıvıların hacmi dereceli kapla ölçülür. Net kütle = brüt kütle − dara."
+    },
+    {
+     "etk": "olcme-eslestir",
+     "ad": "Ölçme Sözlüğü",
+     "meb": "TODO-dogrula",
+     "ders": "Terazi kütleyi, dereceli silindir hacmi, termometre sıcaklığı ölçer."
+    },
+    {
+     "etk": "olcme-adimlari",
+     "ad": "Ölçme Adımları",
+     "meb": "TODO-dogrula",
+     "ders": "Şekli düzgün olmayan bir katının hacmini, dereceli kaptaki suyun ne kadar yükseldiğine bakarak buluruz."
+    },
+    {
+     "etk": "kati-sivi-gaz",
+     "ad": "Katı, Sıvı, Gaz",
+     "meb": "TODO-dogrula",
+     "ders": "Maddeler katı, sıvı ve gaz hâlinde bulunur."
+    },
+    {
+     "etk": "hal-ozellikleri",
+     "ad": "Hâllerin Özellikleri",
+     "meb": "TODO-dogrula",
+     "ders": "Katıların belirli şekli vardır. Sıvılar konuldukları kabın şeklini alır. Gazlar bulundukları ortama yayılır."
+    },
+    {
+     "etk": "hal-degisimi",
+     "ad": "Hâl Değişimi Kartları",
+     "meb": "FB.4.4.1",
+     "ders": "Madde ısı alınca ısınır, erir ya da buharlaşır; ısı verince soğur ya da donar."
+    },
+    {
+     "etk": "isi-al-ver",
+     "ad": "Isı Aldı mı, Verdi mi?",
+     "meb": "FB.4.4.1",
+     "ders": "Isı alan maddenin sıcaklığı artar, ısı veren maddenin sıcaklığı düşer. Sıcak kaplara dokunmayız; ocak işlerini büyükler yapar."
+    },
+    {
+     "etk": "saf-karisim",
+     "ad": "Saf mı, Karışım mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Karışım, birden çok maddenin kendi özelliğini kaybetmeden bir araya gelmesiyle oluşur."
+    },
+    {
+     "etk": "karisim-ayirma",
+     "ad": "Karışımı Ayır",
+     "meb": "TODO-dogrula",
+     "ders": "Karışımlar eleme, süzme ve mıknatısla ayırma gibi yöntemlerle ayrılır."
+    },
+    {
+     "etk": "madde-dogru-mu",
+     "ad": "Madde Doğru mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Maddenin hâllerini, ısı etkisini ve karışımları hatırlayalım."
+    }
+   ]
+  },
+  "u5": {
+   "no": 5,
+   "ad": "Aydınlatma ve Ses Teknolojileri",
+   "etkinlikler": [
+    {
+     "etk": "gecmis-bugun",
+     "ad": "Geçmişten Bugüne Işık",
+     "meb": "TODO-dogrula",
+     "ders": "İnsanlar önce ateşle aydınlandı: meşale, kandil, mum, gaz lambası. Ampulün icadıyla elektrikli aydınlatma başladı."
+    },
+    {
+     "etk": "lamba-kartlari",
+     "ad": "Lamba Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Kartları çevir; aydınlatma aracını özelliğiyle eşleştir!"
+    },
+    {
+     "etk": "zaman-tuneli",
+     "ad": "Zaman Tüneli",
+     "meb": "TODO-dogrula",
+     "ders": "Teknoloji zamanla gelişir: akkor ampulden sonra floresan, sonra LED lamba geldi."
+    },
+    {
+     "etk": "aydinlatma",
+     "ad": "Aydınlatma Teknolojileri",
+     "meb": "TODO-dogrula",
+     "ders": "Uygun aydınlatma; yeterli, doğru yönden gelen ve tasarruflu ışıktır. Göz sağlığımızı korur."
+    },
+    {
+     "etk": "uygun-aydinlatma",
+     "ad": "Uygun mu, Değil mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Ne az ne çok: ışık yeterli olmalı. Parlak ışığa doğrudan bakmayız."
+    },
+    {
+     "etk": "isik-kirliligi",
+     "ad": "Işık Kirliliği",
+     "meb": "FB.4.7.3",
+     "ders": "Işığın yanlış yerde, yanlış yönde ve gereğinden fazla kullanılması ışık kirliliğidir. Yıldızları görmeyi zorlaştırır, canlıları etkiler."
+    },
+    {
+     "etk": "kirlilik-sepeti",
+     "ad": "Karanlık Gökyüzü",
+     "meb": "FB.4.7.3",
+     "ders": "Sokak lambaları ışığı gökyüzüne değil, yere yöneltmelidir."
+    },
+    {
+     "etk": "ses-araclari",
+     "ad": "Ses Araçları",
+     "meb": "TODO-dogrula",
+     "ders": "Megafon sesi güçlendirir, stetoskop kalbi dinletir, işitme cihazı az duyanlara yardım eder."
+    },
+    {
+     "etk": "ses-teknolojisi",
+     "ad": "Ses Teknolojileri",
+     "meb": "TODO-dogrula",
+     "ders": "Telefonu Graham Bell, fonografı Edison icat etti. Şiddetli ses sağlığımıza zarar verir."
+    },
+    {
+     "etk": "ses-siddeti",
+     "ad": "Ses Aç, Ses Kıs",
+     "meb": "TODO-dogrula",
+     "ders": "Bazı teknolojiler sesin şiddetini artırır, bazıları bizi gürültüden korur."
+    },
+    {
+     "etk": "sessiz-balonlar",
+     "ad": "Gürültüye Karşı",
+     "meb": "TODO-dogrula",
+     "ders": "İnsanları rahatsız eden yüksek seslere gürültü denir. Gürültü ses kirliliğine yol açar."
+    },
+    {
+     "etk": "tekno-dogru-mu",
+     "ad": "Işık ve Ses Doğru mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Işığı ve sesi gerektiği kadar kullanırız: ne gözümüzü ne kulağımızı yorarız."
+    }
+   ]
+  },
+  "u6": {
+   "no": 6,
+   "ad": "İnsan ve Çevre",
+   "etkinlikler": [
+    {
+     "etk": "tasarruf-israf",
+     "ad": "Tasarruf mu, İsraf mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Su, elektrik ve besin sınırlı kaynaklardır. Bunları gerektiği kadar kullanmaya tasarruf denir."
+    },
+    {
+     "etk": "uc-kaynak",
+     "ad": "Üç Kaynak",
+     "meb": "TODO-dogrula",
+     "ders": "Elektriği, suyu ve besinleri tasarruflu kullanmanın pek çok yolu vardır."
+    },
+    {
+     "etk": "bilincli-tuketici",
+     "ad": "Bilinçli Tüketici",
+     "meb": "TODO-dogrula",
+     "ders": "Bilinçli tüketici ihtiyacı kadar alır, israf etmez, enerji verimliliği yüksek (A sınıfı) ürünleri seçer."
+    },
+    {
+     "etk": "donusum-kutulari",
+     "ad": "Geri Dönüşüm Kutuları",
+     "meb": "TODO-dogrula",
+     "ders": "Geri dönüşüm, atıkları ayrı ayrı toplamakla başlar: kâğıt, plastik, cam ve metal."
+    },
+    {
+     "etk": "donusur-mu",
+     "ad": "Dönüşür mü?",
+     "meb": "TODO-dogrula",
+     "ders": "Her atık geri dönüşüm kutusuna atılmaz. Islak mendil ve yemek artığı geri dönüşüm kutusuna girmez."
+    },
+    {
+     "etk": "geri-donusum",
+     "ad": "Geri Dönüşüm",
+     "meb": "TODO-dogrula",
+     "ders": "Geri dönüşümde atık işlenip yeni ürüne dönüşür. Yeniden kullanımda ise eşya atılmadan tekrar kullanılır."
+    },
+    {
+     "etk": "yeniden-kullan",
+     "ad": "Yeniden Kullan",
+     "meb": "TODO-dogrula",
+     "ders": "Yeniden kullanım, bir eşyayı aynı ya da farklı amaçla tekrar kullanmaktır."
+    },
+    {
+     "etk": "cevre-sozlugu",
+     "ad": "Çevre Sözlüğü",
+     "meb": "TODO-dogrula",
+     "ders": "Kartları çevir; çevre sözcüklerini açıklamasıyla eşleştir!"
+    },
+    {
+     "etk": "cevre-adimlari",
+     "ad": "Adım Adım Çevreci",
+     "meb": "TODO-dogrula",
+     "ders": "Atıklar önce ayrı toplanır, sonra tesiste işlenir ve yeni ürüne dönüşür."
+    },
+    {
+     "etk": "cevre-koruma",
+     "ad": "Çevremizi Koruyalım",
+     "meb": "TODO-dogrula",
+     "ders": "Toprak, hava ve su bütün canlılar için gereklidir. Çevre kirliliği canlılara zarar verir."
+    },
+    {
+     "etk": "cevre-dogru-mu",
+     "ad": "Çevre Doğru mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Kaynakları tasarruflu kullanmak ve çevreyi korumak hepimizin görevidir."
+    }
+   ]
+  },
+  "u7": {
+   "no": 7,
+   "ad": "Basit Elektrik Devreleri",
+   "etkinlikler": [
+    {
+     "etk": "devre-elemanlari",
+     "ad": "Devre Elemanları",
+     "meb": "FB.4.6.1",
+     "ders": "Basit elektrik devresi pil, ampul, anahtar ve iletken kablodan oluşur. Duy ampulü, pil yatağı pili tutar."
+    },
+    {
+     "etk": "eleman-gorev",
+     "ad": "Eleman ve Görevi",
+     "meb": "FB.4.6.1",
+     "ders": "Kablo elektriği taşır, anahtar devreyi açıp kapatır, ampul ışık verir."
+    },
+    {
+     "etk": "devre-bilmeceleri",
+     "ad": "Devre Bilmeceleri",
+     "meb": "FB.4.6.1",
+     "ders": "Kartları çevir; bilmeceyi doğru devre elemanıyla eşleştir!"
+    },
+    {
+     "etk": "eleman-mi",
+     "ad": "Devre Elemanı mı?",
+     "meb": "FB.4.6.1",
+     "ders": "Devre kurmak için gerekli malzemeleri diğerlerinden ayıralım."
+    },
+    {
+     "etk": "devre-kur",
+     "ad": "Devreyi Kur",
+     "meb": "FB.4.6.1",
+     "ders": "Elektrik, pilin bir kutbundan çıkıp bütün elemanlardan geçerek diğer kutba döner. Devreyi yalnızca pille ve bir büyüğümüzle kurarız."
+    },
+    {
+     "etk": "ariza-dedektifi",
+     "ad": "Arıza Dedektifi",
+     "meb": "FB.4.6.1",
+     "ders": "Ampul yanmıyorsa nedeni vardır: pil bitmiş, kablo kopmuş, ampul patlamış ya da anahtar açık kalmış olabilir."
+    },
+    {
+     "etk": "ariza-balonlari",
+     "ad": "Arıza Balonları",
+     "meb": "FB.4.6.1",
+     "ders": "Devrenin çalışması için bütün elemanlar sağlam ve birbirine bağlı olmalıdır."
+    },
+    {
+     "etk": "guvenli-deney",
+     "ad": "Güvenli Deney",
+     "meb": "FB.4.6.1",
+     "ders": "Prizdeki elektrik çok tehlikelidir. Devre deneylerinde yalnızca pil kullanırız; hasarlı kabloyu büyüğümüze gösteririz."
+    },
+    {
+     "etk": "evdeki-devre",
+     "ad": "Evdeki Devre",
+     "meb": "FB.4.6.1",
+     "ders": "Evimizdeki elektrik düğmeleri devredeki anahtar gibi çalışır: basınca devre tamamlanır, lamba yanar."
+    },
+    {
+     "etk": "devre-dogru-mu",
+     "ad": "Devre Doğru mu?",
+     "meb": "FB.4.6.1",
+     "ders": "Devre elemanlarını ve çalışan devrenin koşullarını hatırlayalım."
+    }
+   ]
+  }
+ }
+}

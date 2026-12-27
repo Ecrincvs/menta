@@ -9,18 +9,35 @@
  */
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { SpeechBubble } from '../../components/ui/SpeechBubble'
-import { Obj } from '../../components/ui/Obj'
 import { StarBurst } from '../../components/fx/Confetti'
 import { makeRng, shuffle } from '../../learning/rng'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
+import { DogruKart, OYUN, RENKLER, SikYazi, SoruPaneli, Yonerge, useBoy } from './oyunParca'
 import type { ChoiceQ } from './types'
-import { VisualView } from './Visuals'
 
 type Durum = 'idle' | 'wrong' | 'win' | 'glow'
-const RENK = ['#ffd9e0', '#cfe6ff', '#dcf5c6']
-const KENAR = ['#f08aa0', '#6aa8ee', '#7cc24f']
+const GRI = { acik: '#d6d2e0', orta: '#b4adc4', kenar: '#8f86a5', yazi: '#6b6480', isik: 'rgba(200,195,215,0.5)' }
+/** kemerli geçit: gövde ortası oyuk, kuş kemerin içinden geçer */
+function Gecit({ w, h, c }: { w: number; h: number; c: { acik: string; orta: string; kenar: string } }) {
+  if (w < 20 || h < 20) return null
+  const m = Math.max(5, w * 0.02), taban = Math.max(8, h * 0.11), ust = 3
+  const ic = w * (w < 230 ? 0.76 : 0.56) // dar ekranda yazıya yer kalsın diye kemer genişler
+  const k = Math.max(5, Math.min(18, w * 0.045)) // kemer pervazı
+  const x1 = (w - ic) / 2, x2 = w - x1, tepe = ust + k + h * 0.07, om = tepe + Math.min(h * 0.42, ic * 0.45)
+  const alt = h - taban - 2, R = Math.min(16, h * 0.14)
+  const kemer = (d: number) => `M${x1 - d} ${alt + taban} V${om} C${x1 - d} ${tepe - d + (om - tepe) * 0.3} ${x1 + ic * 0.16} ${tepe - d} ${w / 2} ${tepe - d} S${x2 + d} ${tepe - d + (om - tepe) * 0.3} ${x2 + d} ${om} V${alt + taban}`
+  return (
+    <svg width={w} height={h} className="absolute inset-0" aria-hidden>
+      <path d={`M${m} ${alt} V${ust + R} Q${m} ${ust} ${m + R} ${ust} H${w - m - R} Q${w - m} ${ust} ${w - m} ${ust + R} V${alt} H${x2} V${om} C${x2} ${tepe + (om - tepe) * 0.3} ${x2 - ic * 0.16} ${tepe} ${w / 2} ${tepe} S${x1} ${tepe + (om - tepe) * 0.3} ${x1} ${om} V${alt} Z`} fill={c.acik} stroke={c.kenar} strokeWidth="2.5" />
+      <path d={`M${m + 4} ${alt - 4} V${ust + R + 2} Q${m + 4} ${ust + 4} ${m + R + 2} ${ust + 4} H${w - m - R}`} fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="2.5" strokeLinecap="round" />
+      <path d={kemer(k / 2)} fill="none" stroke={c.kenar} strokeWidth={k + 3} />
+      <path d={kemer(k / 2)} fill="none" stroke={c.orta} strokeWidth={k - 1} />
+      <path d={kemer(k * 0.72)} fill="none" stroke="#fff" strokeOpacity="0.4" strokeWidth={k * 0.3} />
+      {[[1, x1 + 2], [x2 - 2, w - 1]].map(([a, b]) => <rect key={a} x={a} y={alt} width={b - a} height={taban} rx="4" fill={c.orta} stroke={c.kenar} strokeWidth="2" />)}
+    </svg>
+  )
+}
 const KUS_X = 0.2 // kuşun yatay konumu (alanın oranı)
 
 export function KanatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null }) {
@@ -127,35 +144,26 @@ export function KanatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
     return () => cancelAnimationFrame(id)
   }, [dalga, calm, varis])
 
+  const [alan, boy] = useBoy()
+  const kapiW = Math.max(148, Math.min(370, boy.w * 0.35)), kapiH = boy.h / n
+  const kusBoy = Math.min(boy.h * 0.27, boy.w * 0.21, 170)
+
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3">
-      <div className="z-20 flex w-[min(720px,94vw)] items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" size={q.prompt.length > 60 ? 'sm' : 'md'} />
-        </div>
-        {q.visual && (
-          <div className="grid max-h-[clamp(84px,17vh,150px)] shrink-0 place-items-center overflow-hidden rounded-[20px] border-2 border-white bg-white/90 p-1.5 shadow-[0_6px_16px_rgba(70,50,140,0.12)] [zoom:0.62]">
-            <VisualView v={q.visual} size="sm" />
-          </div>
-        )}
-      </div>
+      <SoruPaneli q={q} />
 
       <div
         role="application"
         aria-label="Kanat çırp oyunu: dokun ya da boşluk tuşuna bas"
-        className="relative min-h-[260px] w-[min(820px,96vw)] flex-1 cursor-pointer touch-none select-none overflow-hidden rounded-[30px] border-2 border-white shadow-[0_12px_30px_rgba(70,50,140,0.16)]"
-        style={{ background: 'linear-gradient(180deg, #bfe3ff 0%, #dff1ff 62%, #f4fbff 100%)' }}
+        className="relative min-h-[min(260px,50vh)] w-[min(1040px,94vw)] flex-1 cursor-pointer touch-none select-none overflow-hidden rounded-[30px] bg-[#8ed0f3]"
+        ref={alan}
         onPointerDown={cirp}
       >
-        {/* bulutlar ve uzak tepeler */}
-        <div className={`pointer-events-none absolute top-[8%] h-[10%] w-[20%] rounded-full bg-white/85 blur-[2px] ${calm ? 'left-[12%]' : 'mk-bulut-akis'}`} />
-        <div className={`pointer-events-none absolute top-[30%] h-[8%] w-[16%] rounded-full bg-white/75 blur-[2px] ${calm ? 'left-[60%]' : 'mk-bulut-akis'}`} style={{ animationDelay: '-9s' }} />
-        <div className="pointer-events-none absolute -bottom-[8%] -left-[6%] h-[22%] w-[52%] rounded-[50%] bg-[#c9ecae]" />
-        <div className="pointer-events-none absolute -bottom-[10%] right-[-8%] h-[24%] w-[60%] rounded-[50%] bg-[#b9e49a]" />
+        <img src={`${OYUN}/kanat-sahne.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
 
         {/* cevap duvarı: her aralık bir cevap */}
         {!cozuldu && (
-          <div ref={duvar} key={dalga} className="absolute inset-y-0 flex w-[clamp(150px,34%,260px)] flex-col" style={{ left: '115%' }} role="group" aria-label="Cevaplar">
+          <div ref={duvar} key={dalga} className="absolute inset-y-0 flex flex-col" style={{ left: '115%', width: kapiW }} role="group" aria-label="Cevaplar">
             {aralik.map((i, k) => {
               const o = q.options[i]
               const kapali = state(i) === 'wrong'
@@ -171,40 +179,31 @@ export function KanatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
                     sfx('tap')
                   }}
                   aria-label={o.label ?? 'seçenek'}
-                  className="relative m-[3px] flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] border-[3px] px-2 text-center"
-                  style={kapali ? { background: 'repeating-linear-gradient(45deg,#cfc6dd 0 12px,#bdb2cf 12px 24px)', borderColor: '#9c8fb5' } : { background: RENK[k % 3], borderColor: KENAR[k % 3] }}
+                  className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-0.5 text-center"
                 >
-                  {kapali ? (
-                    <span className="mk-display text-[26px] text-white">✕</span>
-                  ) : (
-                    <>
-                      {o.img && <Obj name={o.img} size={'clamp(30px, 6vh, 50px)'} shadow={false} />}
-                      {o.label && <span className="mk-display text-[clamp(15px,2vw,22px)] leading-tight text-[#1b2559]">{o.label}</span>}
-                    </>
-                  )}
+                  <span className="absolute inset-[4%]" style={{ background: `radial-gradient(closest-side, rgba(255,255,255,0.75), ${(kapali ? GRI : RENKLER[k % 3]).isik} 55%, transparent)` }} />
+                  <Gecit w={kapiW} h={kapiH} c={kapali ? GRI : RENKLER[k % 3]} />
+                  <span className="relative flex flex-col items-center justify-center pt-[14%]" style={{ width: kapiW * (kapiW < 230 ? 0.7 : 0.5) }}>
+                    {kapali ? <span className="mk-display text-[30px] text-[#6b6480]">✕</span> : <SikYazi o={o} renk={RENKLER[k % 3].yazi} boy={Math.max(16, Math.min(28, kapiW * 0.085))} img={`${Math.round(Math.min(50, kapiH * 0.34))}px`} />}
+                  </span>
                 </button>
               )
             })}
           </div>
         )}
 
-        {/* çözüldü: doğru cevap ortada */}
-        {cozuldu && (
-          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 rounded-[22px] border-[3px] border-[#3fb24a] bg-[#e3f5d6] px-5 py-2 shadow-[0_10px_22px_rgba(63,178,74,0.30)]">
-            {q.options[q.answer].img && <Obj name={q.options[q.answer].img!} size={46} shadow={false} />}
-            <span className="mk-display text-[clamp(18px,2.4vw,26px)] text-[#1b2559]">{q.options[q.answer].label}</span>
-          </motion.div>
-        )}
+        {cozuldu && <DogruKart q={q} />}
         {feedback === 'correct' && <StarBurst x="50%" y="50%" count={16} />}
 
         {/* kuş */}
         <div ref={kus} className="pointer-events-none absolute z-10" style={{ left: `${KUS_X * 100}%`, top: '50%', transform: 'translate(-50%, -50%)' }}>
           <motion.div animate={carpti ? { x: [0, -18, 6, 0], scale: [1, 0.9, 1] } : { x: 0, scale: 1 }} transition={{ duration: 0.45 }}>
-            <Obj name="bird" size={'clamp(46px, 8.5vh, 70px)'} shadow={false} style={{ transform: 'scaleX(-1)' }} />
+            <img src={`${OYUN}/kus.webp`} alt="" draggable={false} className={`block max-w-none ${calm ? '' : 'mk-kus-kanat'}`} style={{ height: kusBoy, width: 'auto', filter: 'drop-shadow(0 6px 6px rgba(40,70,60,0.25))' }} />
           </motion.div>
         </div>
+        <span className="pointer-events-none absolute inset-0 z-[15] rounded-[inherit] shadow-[inset_0_0_0_7px_#fffdf8,inset_0_0_10px_9px_rgba(40,80,120,0.12)]" />
       </div>
-      <p className="pb-1 text-center text-[13px] font-bold text-[var(--mk-ink-soft)]">Dokunarak kanat çırp, kuşu doğru cevabın aralığından geçir! Yanlış aralıktan geçersen can gider.</p>
+      <Yonerge>Dokunarak kanat çırp, kuşu doğru cevabın aralığından geçir! Yanlış aralıktan geçersen can gider.</Yonerge>
     </div>
   )
 }

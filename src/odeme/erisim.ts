@@ -5,7 +5,7 @@
 import { create } from 'zustand'
 import { sfx } from '../audio/sfx'
 import { bulutVar } from '../bulut/ayar'
-import type { Grade } from '../content/types'
+import type { Grade, SubjectId } from '../content/types'
 import { deneyKaydi } from '../lab/experimentsData'
 import { useGame, type Screen } from '../state/store'
 import { ODEME_ACIK } from './ayar'
@@ -20,7 +20,7 @@ interface Erisim {
   /** paket sunucudan okundu mu? */
   hazir: boolean
   /** açık uyarı: kilitli etkinliğe dokunuldu */
-  uyari: 'paket' | 'deney' | 'baglanti' | null
+  uyari: 'paket' | 'deney' | 'kutu' | 'tarama' | 'baglanti' | null
 }
 const BOS: Erisim = { plan: 'ucretsiz', tam: false, hazir: false, uyari: null }
 export const useErisim = create<Erisim>()(() => BOS)
@@ -94,19 +94,27 @@ export function useKilit() {
 }
 
 /** Etkinliği açar; paket dışındaysa uyarı gösterir. Bütün ekranlar etkinliği bununla açar. */
-export const etkinlikAc = (gameId: string) => kilitliAc(gameId, { name: 'game', gameId }, 'paket')
+export const etkinlikAc = (gameId: string) => kilitliAc(() => simdiKilitli(gameId), { name: 'game', gameId }, 'paket')
 /** Menta Lab deneyini açar (aynı paket kuralı) */
-export const deneyAc = (id: string) => kilitliAc(deneyKaydi(id), { name: 'deney', id }, 'deney')
+export const deneyAc = (id: string) => kilitliAc(() => simdiKilitli(deneyKaydi(id)), { name: 'deney', id }, 'deney')
 
-async function kilitliAc(gameId: string, hedef: Screen, uyari: 'paket' | 'deney') {
+/** Soru Kutusu testi Menta Plus/Pro özelliğidir; yanlışlar ücretsiz pakette de birikir */
+const kutuKilitli = (e: Erisim, rol: string) => ODEME_ACIK && !e.tam && rol !== 'ogretmen' && !planYeter(e.plan, 'plus')
+export const kutuTestiAc = (ders?: SubjectId) => kilitliAc(() => kutuKilitli(useErisim.getState(), useGame.getState().rol), { name: 'soru-kutusu', test: true, ders }, 'kutu')
+
+/** Konu tarama testleri: her ünitenin 1. testi ücretsiz, kalanı Menta Plus/Pro */
+export const taramaKilitli = (no: number, e: Erisim, rol: string) => no > 1 && kutuKilitli(e, rol)
+export const taramaAc = (yol: string, ada: string, no: number) => kilitliAc(() => taramaKilitli(no, useErisim.getState(), useGame.getState().rol), { name: 'tarama', yol, ada, no }, 'tarama')
+
+async function kilitliAc(kilit: () => boolean, hedef: Screen, uyari: 'paket' | 'deney' | 'kutu' | 'tarama') {
   let sorun = false
   // paket henüz okunmadıysa önce sorulur: abone olana yanlışlıkla uyarı çıkmasın
-  if (simdiKilitli(gameId) && !useErisim.getState().hazir && bulutVar && !useGame.getState().misafir) {
+  if (kilit() && !useErisim.getState().hazir && bulutVar && !useGame.getState().misafir) {
     const ekran = useGame.getState().screen
     await Promise.race([erisimYenile(), new Promise((_, r) => setTimeout(() => r(new Error('süre')), 6000))]).catch(() => (sorun = true))
     if (useGame.getState().screen !== ekran) return // beklerken başka sayfaya geçti
   }
-  if (simdiKilitli(gameId)) {
+  if (kilit()) {
     sfx('wrong')
     useErisim.setState({ uyari: sorun ? 'baglanti' : uyari })
     return

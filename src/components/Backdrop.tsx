@@ -459,14 +459,15 @@ function Atmosphere({ kind }: { kind: BackdropKind }) {
   )
 }
 
-export function Backdrop({ kind, children }: { kind: BackdropKind; children?: ReactNode }) {
+/** `canli`: soru ekranı — perde ince ve lavanta; kartların arkasında resim canlı kalır */
+export function Backdrop({ kind, children, canli = false }: { kind: BackdropKind; children?: ReactNode; canli?: boolean }) {
   const art = useBackgroundArt(kind as BackgroundId)
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
       {art ? <img src={art} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <StaticScene kind={kind} />}
       {!art && kind === 'forest' && <ForestLetters />}
       {!art && kind === 'park' && <ParkBalloons />}
-      {art ? <div className="pointer-events-none absolute inset-0" style={{ background: 'rgba(251,243,234,0.74)' }} /> : <Atmosphere kind={kind} />}
+      {art ? <div className="pointer-events-none absolute inset-0" style={{ background: canli ? 'linear-gradient(180deg,rgba(243,237,255,0.46),rgba(243,237,255,0.24) 45%,rgba(243,237,255,0.42))' : 'rgba(251,243,234,0.74)' }} /> : <Atmosphere kind={kind} />}
       {children}
     </div>
   )

@@ -6,7 +6,7 @@
 import { motion, type TargetAndTransition } from 'framer-motion'
 import { useId, useMemo, type CSSProperties, type ReactNode } from 'react'
 import {
-  HEIGHTS, bottomById, normalizeAvatar, shoeById, topById,
+  HEIGHTS, bottomById, normalizeAvatar, profilResmi, shoeById, topById,
   type AvatarConfig, type AvatarInput, type BottomItem, type ShoeItem, type TopItem,
 } from './avatarTypes'
 import { useGame } from '../state/store'
@@ -47,6 +47,7 @@ export function Avatar(props: Props) {
   const bustArt = useCharacterArt(artKey as CharacterId, 'bust')
   const view = props.bust ? 'bust' : (props.view ?? 'full')
   const size = props.size ?? 220
+  if (view === 'bust' && cfg.resim && !props.artId) return <img src={profilResmi(cfg.resim)} alt="Profil resmi" draggable={false} className={props.className} style={{ display: 'block', width: size, height: size, objectFit: 'cover', ...props.style }} />
   if (art && artKey !== 'none') {
     if (view === 'bust') {
       if (bustArt && /-bust./.test(bustArt)) return <img src={bustArt} alt="Kaşif" draggable={false} className={props.className} style={{ display: 'block', width: size, height: size, objectFit: 'cover', ...props.style }} />

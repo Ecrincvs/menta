@@ -36,9 +36,9 @@ export function HarfYolu() {
               aria-label={`${upperTR(l)} harfine kadar öğrendim`}
               className="mk-display grid h-11 min-w-11 place-items-center rounded-xl px-1.5 text-[20px] leading-none transition"
               style={{
-                background: learned ? GROUP_COL[g] : '#f1e6cf',
-                color: learned ? '#fff' : '#b9a27a',
-                boxShadow: current ? `0 0 0 4px #fff, 0 0 0 7px ${GROUP_COL[g]}` : learned ? 'inset 0 -3px 0 rgba(0,0,0,0.18)' : 'none',
+                background: learned ? GROUP_COL[g] : 'linear-gradient(180deg,#faf7ff,#e4dbfa)',
+                color: learned ? '#fff' : '#6f609f',
+                boxShadow: current ? `0 0 0 4px #fff, 0 0 0 7px ${GROUP_COL[g]}` : learned ? 'inset 0 -3px 0 rgba(0,0,0,0.18)' : 'inset 0 -3px 0 #d0c2f1',
                 textShadow: learned ? '0 2px 0 rgba(0,0,0,0.2)' : 'none',
               }}
             >

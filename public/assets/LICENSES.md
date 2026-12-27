@@ -58,3 +58,44 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 
 ## Abonelik sayfası üst görseli
 - `public/assets/art/panel/abonelik-hero.webp`: proje sahibinin sağladığı abonelik tasarımından (`docs/reference/abonelik-aylik-referans.png`, 2026-12-21) `scripts/art/abonelik-kirp.mjs` ile kesildi.
+
+## Soru Kutusu görselleri (`public/assets/art/kutu/`)
+- `tilki.webp`, `kutu.webp`, `kup.webp`: proje sahibinin sağladığı Soru Kutusu tasarımından (`docs/reference/soru-kutusu-referans.png`, 2026-12-22) `scripts/art/kutu-kirp.py` ile kesildi.
+- `kitaplar.webp`: aynı betikle, proje sahibinin sağladığı ebeveyn paneli tasarımından (`docs/reference/ebeveyn-paneli-referans.png`, 2026-12-22) kesildi.
+
+## Zıpla Geç sahnesi (`public/assets/art/zipla/`)
+- `manzara.webp`, `kopru.webp`: proje sahibinin sağladığı oyun tasarımından (`docs/reference/zipla-referans.png`, 2026-12-22) `scripts/art/zipla-kirp.py` ile hazırlandı.
+
+## Solucan oyunu görselleri (`public/assets/art/yilan/`)
+- Bütün dosyalar: proje sahibinin Google Gemini ile ürettirip sağladığı oyun tasarımından (`docs/reference/yilan-referans.jpeg`, 2026-12-22) `scripts/art/yilan-kirp.py` ile kesildi.
+- `orman.webp`, `orman-dik.webp`: proje sahibinin Google Gemini ile ürettirip sağladığı arka plan (`docs/reference/yilan-arka-plan.jpeg`, 2026-12-22).
+
+## Labirent, Fırlat, Kanat Çırp ve Kaşif Koşusu görselleri (`public/assets/art/oyun/`)
+- Hepsi proje sahibinin sağladığı dört oyun tasarımından (`docs/reference/{labirent,firlat,kanat,kosu}-referans.jpeg`, 2026-12-22) `scripts/art/oyunlar-kirp.py` ile kesildi. Koşu sahnesinin ağaç tepeleri ve ufku `docs/reference/yilan-arka-plan.jpeg` görselinden (proje sahibi) alındı.
+
+## Ders yolu ve etkinlik zemini (`public/assets/art/yol/`)
+- `zemin.webp`, `zemin-dik.webp`: proje sahibinin Google Gemini ile ürettirip sağladığı arka plan (`docs/reference/yol-zemin.jpeg`, 2026-12-22); küçültüldü, dik ekran için kırpıldı.
+
+## Canlı giriş sahnesi katmanları (`art/giris/katman/`)
+`scripts/art/giris-katman.py` ile kesildi. Kaynaklar proje sahibinin görselleridir: giriş arka planı (`docs/reference/mentaclass-giris-arka-plan.png`) ve aynı tilkinin gözü açık hâli, yaprak ve kelebek (`tilki-gozu-acik.png`, `giris-yaprak-kelebek.png`, `giris-kelebek.png`, 2026-12-23). Kuşlar ve çimen tutamları kodla çizilir.
+
+## Üyelik kartı resimleri (`art/giris/uye-*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/uyelik-referans.png`) `scripts/art/uyelik-kirp.py` ile kesildi.
+
+## Yarışma Modu resimleri (`art/yarisma/*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/yarisma-mavi-referans.png`) `scripts/art/yarisma-kirp.py` ile kesildi; tabletteki amblem düz yuvarlakla değiştirildi. Simgeler kodda çizildi.
+
+## Profil resimleri (`art/profil/*.webp`)
+Proje sahibinin verdiği görsellerden (`docs/reference/profil-referans.png`, `profil-telefon-referans.png`) `scripts/art/profil-kirp.py` ile kesildi; başların yanındaki çizgiler ve seçim işareti temizlendi. Menü simgeleri kodda çizildi.
+
+## Oyunlar sekmesi resimleri (`art/oyunlar/*.webp`)
+Proje sahibinin verdiği görselden (`docs/reference/oyunlar-referans.png`) `scripts/art/oyunlar-sekme-kirp.py` ile kesildi. Simgeler kodda çizildi.
+
+## Mavi giriş sahnesi (`art/giris/mavi/*.webp`)
+`art/giris` resimlerinin `scripts/art/giris-mavi.py` ile yeniden renklendirilmiş hâli.
+
+## “Kim giriyor?” anne-baba resmi
+- `public/assets/art/giris/kim-veli.webp`: proje sahibinin sağladığı tasarımdan (`docs/reference/kim-giriyor-referans.png`, 2026-12-23) `scripts/art/kim-kirp.py` ile kesildi.
+
+## Tanıtım filmi
+- `public/assets/video/tanitim.mp4`, `tanitim.webp` (2026-12-27): açılış ve kapanıştaki tilki klipleri proje sahibinin sağladığı videolar (Gemini ile üretilmiş); ortası uygulamanın kendi ekran kayıtları. Sesler ElevenLabs: anlatıcı “Sevimino” (kütüphane), tilki proje sahibinin kendi hesabına eklediği çocuk sesi; müzik koddan sentezlendi (`tanitim/muzik.mjs`, `tanitim/giris-kurgu.py`).

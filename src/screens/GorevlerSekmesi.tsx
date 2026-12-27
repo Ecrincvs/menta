@@ -4,6 +4,7 @@
  * Sıralama: uygulamanın sunucusu olmadığı için tabloda çocuğun karşısında KAŞİF KARAKTERLERİ yer alır
  * (gerçek kişi değildir; puanları haftanın gününe göre belirlenir ve ekranda böyle olduğu yazılır).
  */
+import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
 import { SponsorluAlan } from '../kitaplar/SponsorluAlan'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
@@ -16,6 +17,7 @@ import { Rozet } from './yarisma/parcalar'
 import { sfx } from '../audio/sfx'
 import { levelFromXp } from '../learning/mastery'
 import type { SubjectId } from '../content/types'
+import { haftaBasi } from '../plan/plan'
 import { SUBJECTS } from '../content/subjects'
 import { Mascot } from '../characters/Mascot'
 import { kalanGun as odevKalanGun, sonYazi } from '../odev/odev'
@@ -37,11 +39,17 @@ export interface Gorev {
 }
 
 const gun = (d: Date) => d.toISOString().slice(0, 10)
-/** haftanın pazartesi günü (UTC, oturum tarihleriyle aynı biçim) */
-export function haftaBasi(d = new Date()) {
-  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
-  x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7))
-  return gun(x)
+export { haftaBasi }
+
+/** haftalık hedefler (Görevlerim ve ebeveyn paneli ortak kullanır); `haftalik`: o haftanın oturumları */
+export function haftaHedefleri(haftalik: { gameId: string; date: string; stars: number }[], dersler: { id: SubjectId }[]) {
+  const h = (id: string, ad: string, is: string, ilerleme: number, hedef: number, odul: number) => ({ id, ad, is, ilerleme: Math.min(ilerleme, hedef), hedef, odul })
+  return [
+    h('h-gun', 'Düzenli Kaşif', 'Bu hafta 4 farklı gün oyna', new Set(haftalik.map((s) => s.date.slice(0, 10))).size, 4, 15),
+    h('h-etkinlik', 'Büyük Yolculuk', 'Bu hafta 20 etkinlik tamamla', haftalik.length, 20, 20),
+    h('h-yildiz', 'Yıldız Yağmuru', 'Bu hafta 10 kez 3 yıldız al', haftalik.filter((s) => s.stars === 3).length, 10, 20),
+    h('h-ders', 'Her Dersten', 'Bütün derslerinden en az birer etkinlik yap', dersler.filter((k) => haftalik.some((s) => gameById(s.gameId)?.subject === k.id)).length, Math.max(1, dersler.length), 15),
+  ]
 }
 
 export function useGorevler(dersler: { id: SubjectId; ad: string }[], dersAc: (id: SubjectId) => void, derslereGit: () => void) {
@@ -60,12 +68,7 @@ export function useGorevler(dersler: { id: SubjectId; ad: string }[], dersAc: (i
     g('oyun', bugun, 'Oyun Zamanı', 'Bir ada sonu oyunu oyna', bugunku.filter((s) => s.gameId.includes('-oyun-')).length, 1, 3, derslereGit),
     g('sure', bugun, 'Sabırlı Kaşif', '10 dakika öğren', Math.floor(bugunku.reduce((a, s) => a + s.seconds, 0) / 60), 10, 4, derslereGit),
   ]
-  const haftalikG: Gorev[] = [
-    g('h-gun', hafta, 'Düzenli Kaşif', 'Bu hafta 4 farklı gün oyna', new Set(haftalik.map((s) => s.date.slice(0, 10))).size, 4, 15, derslereGit),
-    g('h-etkinlik', hafta, 'Büyük Yolculuk', 'Bu hafta 20 etkinlik tamamla', haftalik.length, 20, 20, derslereGit),
-    g('h-yildiz', hafta, 'Yıldız Yağmuru', 'Bu hafta 10 kez 3 yıldız al', haftalik.filter((s) => s.stars === 3).length, 10, 20, derslereGit),
-    g('h-ders', hafta, 'Her Dersten', 'Bütün derslerinden en az birer etkinlik yap', dersler.filter((k) => haftalik.some((s) => dersi(s.gameId) === k.id)).length, Math.max(1, dersler.length), 15, derslereGit),
-  ]
+  const haftalikG: Gorev[] = haftaHedefleri(haftalik, dersler).map((x) => g(x.id, hafta, x.ad, x.is, x.ilerleme, x.hedef, x.odul, derslereGit))
   const haftaYildiz = haftalik.reduce((a, s) => a + s.stars, 0)
   return { gunluk, haftalik: haftalikG, haftaYildiz, hafta }
 }
@@ -233,6 +236,8 @@ export function GorevlerSekmesi({ gunluk, haftalik, hafta }: { gunluk: Gorev[]; 
           <p className="mt-1 text-[clamp(13px,1.3vw,16px)] font-semibold" style={{ color: SOFT }}>Bugünkü ve yaklaşan tüm görevlerini burada görebilirsin.</p>
         </div>
       </header>
+
+      <SoruKutusuKarti />
 
       {/* özet: bugünkü görevler + günlük ödül */}
       <section className="relative flex flex-col gap-[clamp(12px,1.6vw,24px)] overflow-hidden rounded-[28px] border-2 border-[#dccff5] p-[clamp(14px,2vw,30px)] shadow-[0_10px_24px_rgba(70,50,140,0.10)] sm:flex-row sm:items-center" style={{ background: 'linear-gradient(120deg,#ece6fd 0%,#e3dcfb 55%,#ddd5f9 100%)' }}>

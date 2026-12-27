@@ -19,14 +19,14 @@ const GUN = 86400_000
 /** yenileme bildirimi gecikirse erişim hemen kesilmesin */
 const PAY_GUN = 3
 
-class Hata extends Error {
+export class Hata extends Error {
   constructor(durum, kod) {
     super(kod)
     this.durum = durum
     this.kod = kod
   }
 }
-const json = (veri, status = 200) => new Response(JSON.stringify(veri), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
+export const json = (veri, status = 200) => new Response(JSON.stringify(veri), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } })
 
 /** iç içe nesneyi Stripe'ın form biçimine çevirir: { a: { b: 1 }, c: [2] } → a[b]=1&c[0]=2 */
 export function formla(nesne, on = '', p = new URLSearchParams()) {
@@ -94,10 +94,10 @@ export function kayitYap(a) {
 }
 
 /** istemciye giden özet: Stripe kimlikleri gönderilmez */
-const tamMi = (u, ortam) => !!u.email && !!u.email_confirmed_at && (ortam.tamErisim ?? []).includes(u.email.toLowerCase())
+export const tamMi = (u, ortam) => !!u.email && !!u.email_confirmed_at && (ortam.tamErisim ?? []).includes(u.email.toLowerCase())
 const ozet = (k, tamErisim) => ({ premium: premiumMu(k), plan: tamErisim ? 'pro' : premiumMu(k) ? (paketBul(k.paket)?.plan ?? 'plus') : 'ucretsiz', tamErisim, durum: k?.durum ?? 'yok', paket: k?.paket ?? null, bitis: k?.bitis ?? null, iptalEdilecek: !!k?.iptal_edilecek, faturaVar: !!k?.musteri })
 
-async function kullanici(istek, ortam) {
+export async function kullanici(istek, ortam) {
   const yetki = istek.headers.get('authorization') ?? ''
   if (!/^Bearer \S+$/.test(yetki)) throw new Hata(401, 'giris_gerekli')
   const y = await (ortam.fetch ?? fetch)(`${ortam.supabaseUrl}/auth/v1/user`, { headers: { authorization: yetki, apikey: ortam.supabaseAnon } })

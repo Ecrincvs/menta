@@ -12,6 +12,7 @@ import { raporCoz, type Rapor } from '../odev/rapor'
 import { gecTeslim, kalanGun } from '../odev/odev'
 import { odevDokumu, sonucTablosu } from '../odev/tablo'
 import { OdevPaneli } from './OdevPaneli'
+import { Siniflarim } from './Siniflarim'
 import { sfx } from '../audio/sfx'
 
 const INK = '#1b2559'
@@ -24,7 +25,7 @@ const gunOnce = (t: string) => {
   return g <= 0 ? 'bugün' : g === 1 ? 'dün' : `${g} gün önce`
 }
 
-function Kutu({ baslik, ikon, sag, children }: { baslik: string; ikon: string; sag?: ReactNode; children: ReactNode }) {
+export function Kutu({ baslik, ikon, sag, children }: { baslik: string; ikon: string; sag?: ReactNode; children: ReactNode }) {
   return (
     <section className="flex h-full flex-col rounded-[28px] border-2 border-[#dccff5] bg-white p-[clamp(12px,1.4vw,22px)] shadow-[0_10px_26px_rgba(70,50,140,0.14)]" style={{ color: INK }}>
       <h2 className="mk-display mb-3 flex items-center gap-2.5 text-[clamp(18px,1.75vw,25px)] leading-none">
@@ -51,16 +52,18 @@ const dugme = 'min-h-[40px] rounded-full border-2 border-[#b9a8ee] bg-white px-3
 
 export function OgretmenAna() {
   const { ogrenciListesi, raporlar, odevler, nickname } = useGame()
+  const [sinif, setSinif] = useState({ ogrenci: 0, yildiz: 0, odev: 0 })
   const gelen = ogrenciListesi.filter((a) => raporlar[anahtar(a)]).length
   return (
     <>
       <div className="grid grid-cols-2 gap-[clamp(10px,1.4vw,18px)] md:grid-cols-4">
-        <Ozet ikon="friends" deger={ogrenciListesi.length} ad="Öğrenci" />
-        <Ozet ikon="memo" deger={odevler.filter((o) => o.ogretmen === nickname).length} ad="Verilen ödev" />
-        <Ozet ikon="target" deger={`${gelen} / ${ogrenciListesi.length}`} ad="Raporu gelen" />
-        <Ozet ikon="star" deger={ogrenciListesi.reduce((a, x) => a + (raporlar[anahtar(x)]?.yildiz ?? 0), 0)} ad="Sınıfın yıldızı" />
+        <Ozet ikon="friends" deger={ogrenciListesi.length + sinif.ogrenci} ad="Öğrenci" />
+        <Ozet ikon="memo" deger={odevler.filter((o) => o.ogretmen === nickname).length + sinif.odev} ad="Verilen ödev" />
+        <Ozet ikon="target" deger={`${gelen + sinif.ogrenci} / ${ogrenciListesi.length + sinif.ogrenci}`} ad="Raporu gelen" />
+        <Ozet ikon="star" deger={ogrenciListesi.reduce((a, x) => a + (raporlar[anahtar(x)]?.yildiz ?? 0), sinif.yildiz)} ad="Sınıfın yıldızı" />
       </div>
       <div className="grid flex-1 items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.25fr_1fr]">
+        <Siniflarim sayac={setSinif} />
         <Ogrencilerim />
         <OdevPaneli />
         <OdevDokumu />

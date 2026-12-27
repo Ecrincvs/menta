@@ -20,6 +20,8 @@ const paketTemizle = () => ({
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), elevenlabsSes(), odemeSunucusu(), paketTemizle()],
+  // proje skill'leri izlenmez (çok dosya, bellek yer)
+  server: { watch: { ignored: ['**/.claude/**'] } },
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {

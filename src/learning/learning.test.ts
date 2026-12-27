@@ -7,6 +7,7 @@ import type { Grade } from '../content/types'
 import { GAMES } from '../content/games'
 import { SUBJECTS } from '../content/subjects'
 import { GENERATORS } from '../content/generators'
+import { turSayisi } from '../content/ek15/tur'
 import { LETTER_ORDER, isAllowed, setLearnedIdx } from '../content/letters'
 import type { Question, Visual } from '../games/quiz/types'
 import { STAGES } from '../content/okumaYazma'
@@ -160,12 +161,14 @@ describe('tüm etkinlikler × sınıflar × seviyeler — içerik doğrulama', (
     it(g.id, () => {
       for (const grade of g.grades)
         for (const level of [1, 2, 3] as Level[]) {
+          const tur = turSayisi(g.id, GENERATORS[g.id], grade, g.total ?? 6)
           const rng = makeRng(grade * 1000 + level * 17 + g.id.length)
           const hist: Question[] = []
           for (let i = 0; i < 40; i++) {
             const q = GENERATORS[g.id](rng, grade, level, hist)
             validate(q, `${g.id} ${grade}.sınıf sv${level} #${i}`)
             hist.push(q)
+            if (hist.length >= tur) hist.length = 0 // gerçek tur uzunluğu kadar; soru sayısı aynı
           }
         }
     }, 20000) // 120 soru üretilir; makine yoğunken 5 sn yetmeyebiliyor
@@ -285,6 +288,7 @@ describe('1. sınıf Türkçe — kitap kuralı: yalnızca öğrenilmiş harfler
           validate(q, `${g.id} harf=${LETTER_ORDER[idx]} #${i}`)
           for (const t of visibleTexts(q)) expect(isAllowed(t, idx), `${g.id} harf=${LETTER_ORDER[idx]}: “${t}”`).toBe(true)
           hist.push(q)
+          if (hist.length >= (g.total ?? 6)) hist.length = 0 // gerçek tur uzunluğu
         }
       }
       setLearnedIdx(11)
@@ -492,6 +496,7 @@ describe('Hayat Bilgisi Yolu — 6 öğrenme alanı adası (1. sınıf kitabı)'
       const q = GENERATORS[id](rng, 1, 2, h)
       if (q.type === 'choice') ans.add(q.answer)
       h.push(q)
+      if (h.length === 5) h.length = 0 // tur bitti: uzarsa komşu etkinlikten soru gelir
     }
     expect([...ans].sort()).toEqual([0, 1])
   })

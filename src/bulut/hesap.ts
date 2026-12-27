@@ -8,12 +8,13 @@
  * her hesap yalnızca kendi satırını okuyup yazabilir (docs/bulut/kurulum.sql).
  */
 import { bulutVar } from './ayar'
+import { birlestir } from './birlestir'
 import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { misafirBitir, useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
 import { ODEME_ACIK } from '../odeme/ayar'
-import { rolDenetle, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
+import { rolDenetle, rolOku, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const ANAHTAR = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -34,12 +35,55 @@ export interface Sonuc {
   bekle?: number
   /** kod doğrulandı (oturum açık) ama hesabın şifresi henüz belirlenmedi: içeri almadan önce şifre sorulmalı */
   sifreGerek?: boolean
+  /** hesabın türü bilinmiyor (eski hesap) ya da birden çok türle girebiliyor: kullanıcıya sorulmalı */
+  rolGerek?: boolean
   /** oturum yok (süresi dolmuş / başka yerden çıkılmış): baştan giriş gerekir */
   oturumYok?: boolean
 }
 
 /** giriş sayfasının yarım kalan kod/şifre adımı (sayfa yenilense de geri gelir) */
 export const BEKLEYEN_ANAHTAR = 'mk-kod-bekleyen'
+/**
+ * ÇIKIŞ KAYDI — “Hesaptan çık”a basıldığı an yazılır, yeni girişte silinir. Sunucudaki çıkış internet ister ve gecikebilir;
+ * o sırada sayfa yenilenirse cihazda kalan eski oturum şifresiz içeri almasın.
+ */
+const CIKILDI = 'mk-cikildi'
+function cikildiYaz(v: boolean) {
+  try {
+    if (v) localStorage.setItem(CIKILDI, '1')
+    else localStorage.removeItem(CIKILDI)
+  } catch {
+    /* depolama kapalı */
+  }
+}
+function cikildiMi(): boolean {
+  try {
+    return localStorage.getItem(CIKILDI) === '1'
+  } catch {
+    return false
+  }
+}
+/**
+ * BENİ HATIRLA — işaretsiz girişte oturum tarayıcı kapanınca biter (okuldaki ortak bilgisayar).
+ * Çerez süresizdir: bütün sekmelerde ortaktır, tarayıcı kapanınca kendiliğinden silinir; çerez yoksa oturum kabul edilmez.
+ */
+const HATIRLAMA = 'mk-hatirlama'
+export function hatirlaYaz(hatirla: boolean) {
+  try {
+    if (hatirla) localStorage.removeItem(HATIRLAMA)
+    else localStorage.setItem(HATIRLAMA, '1')
+    document.cookie = `${HATIRLAMA}=1; path=/; SameSite=Lax${hatirla ? '; max-age=0' : ''}`
+  } catch {
+    /* depolama kapalı */
+  }
+}
+function hatirlamaBitti(): boolean {
+  try {
+    return localStorage.getItem(HATIRLAMA) === '1' && !document.cookie.includes(`${HATIRLAMA}=1`)
+  } catch {
+    return false
+  }
+}
 /** kodla doğrulanmış ama şifresi belirlenmemiş oturum var mı */
 function sifreBekleniyor(): boolean {
   try {
@@ -66,8 +110,8 @@ export function hataYazi(e: unknown): string {
   const KODLAR: Record<string, string> = {
     invalid_credentials: 'E-posta ya da şifre yanlış.',
     email_not_confirmed: 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.',
-    user_already_exists: 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.',
-    email_exists: 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.',
+    user_already_exists: 'Bu e-postayla zaten bir hesap var. “Üye Girişi”nden gir.',
+    email_exists: 'Bu e-postayla zaten bir hesap var. “Üye Girişi”nden gir.',
     weak_password: 'Bu şifre çok zayıf. Harf ve rakam karışık, en az 8 karakterlik bir şifre seç.',
     same_password: 'Yeni şifren eskisinden farklı olmalı.',
     otp_expired: 'Kod yanlış ya da süresi dolmuş. Kodu kontrol et ya da “Kodu tekrar gönder”e dokun.',
@@ -77,12 +121,12 @@ export function hataYazi(e: unknown): string {
     email_address_invalid: 'E-posta adresi geçerli görünmüyor.',
     email_address_not_authorized: 'Bu adrese şu an e-posta gönderilemiyor. Lütfen bize yaz: dersmenta@gmail.com',
     signup_disabled: 'Yeni hesap açma şu an kapalı.',
-    user_not_found: 'Bu e-postayla bir hesap bulunamadı. “Hesap Oluştur” sekmesini kullan.',
+    user_not_found: 'Bu e-postayla bir hesap bulunamadı. “Hemen Üye Ol”a dokun.',
     session_not_found: 'Oturumun sona ermiş. Yeniden giriş yap.',
   }
   if (KODLAR[kod]) return KODLAR[kod]
   if (m.includes('invalid login')) return 'E-posta ya da şifre yanlış.'
-  if (m.includes('already registered') || m.includes('already been registered')) return 'Bu e-postayla zaten bir hesap var. “Giriş Yap” sekmesini kullan.'
+  if (m.includes('already registered') || m.includes('already been registered')) return 'Bu e-postayla zaten bir hesap var. “Üye Girişi”nden gir.'
   if (m.includes('not confirmed')) return 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.'
   if (m.includes('password') && m.includes('characters') && m.includes('at least 6')) return 'Şifre en az 6 karakter olmalı.'
   if (m.includes('password') && (m.includes('least') || m.includes('weak') || m.includes('short') || m.includes('should contain'))) return 'Bu şifre çok zayıf. Harf ve rakam karışık, en az 8 karakterlik bir şifre seç.'
@@ -100,31 +144,41 @@ export function hataYazi(e: unknown): string {
 /* ---------------------------------------------------------------- eşitleme */
 let aktif: string | null = null
 let zaman: ReturnType<typeof setTimeout> | undefined
+/** gönderilmeyi bekleyen ilk değişikliğin anı: oyun sürerken arka arkaya gelen değişiklikler gönderimi sonsuza dek ertelemesin */
+let bekleyenAn = 0
 let sonGonderilen = ''
 /** buluttaki satırın bildiğimiz son değişiklik anı; null = satır henüz yok */
 let sonGuncel: string | null = null
 let dinleniyor = false
 const ayniAn = (a: string | null, b: string | null) => (a && b ? Date.parse(a) === Date.parse(b) : a === b)
 
-/** buluttaki kaydı bu cihaza yükler; kayıt yoksa false */
-async function cek(uid: string): Promise<boolean> {
+/** buluttaki kaydı bu cihaza yükler; kayıt yoksa false. koru: bu cihazda değişip henüz gönderilmemiş alanlar kaybolmaz */
+async function cek(uid: string, koru = false): Promise<boolean> {
   const b = await al()
   const { data, error } = await b.from('ilerleme').select('veri,guncel').eq('user_id', uid).maybeSingle()
   if (error) throw error
   const gelen = data?.veri as Record<string, unknown> | undefined
   if (!data || !gelen || typeof gelen !== 'object' || !Object.keys(gelen).length) return false
-  useGame.setState({ ...suz(gelen, kayitli(), true), hesap: uid } as never)
+  // başka hesaba geçildiyse önceki ailenin veli şifresi bu hesaba taşınmaz
+  const onceki = useGame.getState().hesap === uid ? {} : { veliPin: '' }
+  const yerel = kayitli()
+  const uzak = suz(gelen, yerel, true)
+  const temel = koru && sonGonderilen ? (JSON.parse(sonGonderilen) as Record<string, unknown>) : {}
   sonGuncel = data.guncel as string
-  sonGonderilen = JSON.stringify(kayitli())
+  // iki cihazın yeni ortak hâli buluttaki kayıttır; bizde ondan farklı kalan alanlar sıradaki gönderimde yazılır
+  sonGonderilen = JSON.stringify({ ...yerel, ...onceki, ...uzak, hesap: uid })
+  useGame.setState({ ...onceki, ...birlestir(temel, yerel, uzak), hesap: uid } as never)
   return true
 }
 
 /**
  * Değişiklikleri buluta yazar. Yazma koşulludur: satır, bizim bildiğimiz son hâlindeyse güncellenir.
- * Başka bir cihaz arada daha yeni bir kayıt yazdıysa onun üstüne YAZILMAZ; o kayıt bu cihaza alınır.
+ * Başka bir cihaz arada daha yeni bir kayıt yazdıysa onun üstüne YAZILMAZ; o kayıt alınır, bu cihazın değişiklikleriyle
+ * birleştirilir (birlestir.ts) ve yeniden gönderilir.
  */
-export async function simdiGonder(): Promise<void> {
+export async function simdiGonder(deneme = 0): Promise<void> {
   clearTimeout(zaman)
+  bekleyenAn = 0
   const uid = aktif
   if (!uid) return
   const veri = kayitli()
@@ -139,7 +193,8 @@ export async function simdiGonder(): Promise<void> {
     const { data, error } = await b.from('ilerleme').update({ veri, guncel: yeni }).eq('user_id', uid).eq('guncel', sonGuncel).select('user_id')
     if (error) return
     if (!data || data.length === 0) {
-      await cek(uid)
+      // birleşen kayıt yeniden gönderilir; yine çakışırsa sonraki değişiklikte denenir
+      if ((await cek(uid, true)) && deneme < 3) await simdiGonder(deneme + 1)
       return
     }
   }
@@ -154,7 +209,7 @@ async function yenilikVarMi(): Promise<void> {
   try {
     const b = await al()
     const { data } = await b.from('ilerleme').select('guncel').eq('user_id', uid).maybeSingle()
-    if (data && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid)
+    if (data && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid, true)
   } catch {
     /* çevrimdışı: sonraki denemede */
   }
@@ -173,7 +228,7 @@ async function esitle(uid: string, takmaAd?: string): Promise<void> {
     if (st.hesap && st.hesap !== uid) {
       const rol = st.rol
       st.resetProgress()
-      useGame.setState({ rol })
+      useGame.setState({ rol, veliPin: '' })
     }
     useGame.setState({ hesap: uid })
     // kayıtta yazılan takma ad (onay bağlantısıyla dönüldüğünde form artık yoktur)
@@ -183,11 +238,12 @@ async function esitle(uid: string, takmaAd?: string): Promise<void> {
   aktif = uid
   if (!dinleniyor) {
     dinleniyor = true
-    // her değişiklikten 4 sn sonra toplu gönder; sekme arka plana geçerken bekletmeden gönder
+    // son değişiklikten 4 sn sonra, en geç 20 saniyede bir toplu gönder; sekme arka plana geçerken bekletmeden gönder
     useGame.subscribe(() => {
       if (!aktif) return
       clearTimeout(zaman)
-      zaman = setTimeout(() => void simdiGonder(), 4000)
+      bekleyenAn ||= Date.now()
+      zaman = setTimeout(() => void simdiGonder(), Math.max(0, Math.min(4000, bekleyenAn + 20_000 - Date.now())))
     })
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') void simdiGonder()
@@ -214,7 +270,8 @@ export function donusAdresi(): string {
   return yerel ? SITE_ADRESI : location.origin + location.pathname
 }
 
-export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise<Sonuc> {
+/** rol verilmezse hesabın kendi türü kullanılır; bilinmiyorsa { rolGerek } döner */
+export async function girisYap(eposta: string, sifre: string, rol: Rol | null = null): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
     if (!e.ok) return e
@@ -227,18 +284,11 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
       await b.auth.signOut()
       return { ok: false, onayGerek: true, hata: 'E-postan henüz onaylanmamış. E-postana gelen 6 haneli kodu yaz.' }
     }
-    // rol kilidi: hesap öğrenciyse öğrenci, öğretmense öğretmen olarak girilir
-    const kayitliRol = data.user.user_metadata?.rol ?? yerelRol(eposta)
-    const d = rolDenetle(eposta, kayitliRol, rol)
-    if (!d.ok) {
-      await b.auth.signOut()
-      return { ok: false, hata: d.hata }
+    if (!rol && (serbestMi(eposta) || !rolOku(data.user.user_metadata?.rol ?? yerelRol(eposta)))) {
+      await b.auth.signOut({ scope: 'local' })
+      return { ok: false, rolGerek: true }
     }
-    if (!serbestMi(eposta) && data.user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } }) // eski hesap: ilk girişte rolü yaz
-    yerelRolYaz(eposta, rol)
-    await esitle(data.user.id, data.user.user_metadata?.takma_ad)
-    useGame.setState({ rol }) // buluttan gelen kayıt rolü değiştirmesin
-    return { ok: true }
+    return await girisiTamamla(b, eposta, rol, data.user)
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
@@ -248,13 +298,13 @@ export async function girisYap(eposta: string, sifre: string, rol: Rol): Promise
  * Hesap açar. Şifre formda sorulmaz: sunucuya kimsenin bilmediği geçici bir şifre gider, kullanıcı şifresini
  * e-posta kodunu doğruladıktan sonra "Şifreni oluştur" adımında belirler (kayıt sırası: e-posta → kod → şifre).
  */
-export async function kayitOl(eposta: string, rol: Rol, takmaAd = ''): Promise<Sonuc> {
+export async function kayitOl(eposta: string, rol: Rol, takmaAd = '', /** onaylanan Gizlilik ve KVKK metninin tarihi */ metin = ''): Promise<Sonuc> {
   try {
     const e = epostaDenetle(eposta)
     if (!e.ok) return e
     const b = await al()
     const gecici = `${crypto.randomUUID()}Aa1!`
-    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: gecici, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}) } } })
+    const { data, error } = await b.auth.signUp({ email: eposta.trim(), password: gecici, options: { emailRedirectTo: donusAdresi(), data: { ...(serbestMi(eposta) ? {} : { rol }), ...(takmaAd.trim() ? { takma_ad: takmaAd.trim().slice(0, 16) } : {}), ...(metin ? { kvkk_onay: { metin, an: new Date().toISOString() } } : {}) } } })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x'), bekle: beklemeSuresi(error) }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
@@ -273,7 +323,7 @@ export const kodTemizle = (k: string) => k.replace(/\D/g, '').slice(0, 8)
 /** girişten sonra ortak adımlar: rol kilidi + bulut eşitleme */
 /** rol null: kod ekranında rol sorulmaz → hesabın kendi rolü kullanılır */
 async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | null, user: { id: string; user_metadata?: Record<string, unknown> }): Promise<Sonuc> {
-  const kayitliRol = (user.user_metadata?.rol as Rol | undefined) ?? yerelRol(eposta)
+  const kayitliRol = rolOku(user.user_metadata?.rol) ?? yerelRol(eposta)
   const rol: Rol = secilen ?? kayitliRol ?? useGame.getState().rol
   const d = rolDenetle(eposta, kayitliRol, rol)
   if (!d.ok) {
@@ -282,6 +332,7 @@ async function girisiTamamla(b: SupabaseClient, eposta: string, secilen: Rol | n
   }
   if (!serbestMi(eposta) && user.user_metadata?.rol !== rol) await b.auth.updateUser({ data: { rol } })
   yerelRolYaz(eposta, rol)
+  cikildiYaz(false)
   await esitle(user.id, user.user_metadata?.takma_ad as string | undefined)
   useGame.setState({ rol })
   return { ok: true }
@@ -298,6 +349,7 @@ export async function kodlaOnayla(eposta: string, kod: string): Promise<Sonuc> {
     const b = await al()
     const { data, error } = await b.auth.verifyOtp({ email: eposta.trim(), token, type: 'email' })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'invalid otp') }
+    cikildiYaz(false)
     return { ok: false, sifreGerek: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -323,8 +375,9 @@ export async function sifreOlustur(eposta: string, sifre: string, rol: Rol | nul
 
 /** şifre oluşturmadan vazgeçildi: kodla açılan oturum kapatılır */
 export async function sifresizOturumuKapat(): Promise<void> {
+  cikildiYaz(true)
   try {
-    await (await al()).auth.signOut()
+    await (await al()).auth.signOut({ scope: 'local' })
   } catch {
     /* çevrimdışı */
   }
@@ -372,12 +425,27 @@ export async function sifreSifirla(eposta: string): Promise<Sonuc> {
   }
 }
 
+/** açık oturumun şifresi doğru mu? (veli şifresi unutulunca; oturum ve ilerleme değişmez) */
+export async function sifreDogru(sifre: string): Promise<{ ok: true } | { ok: false; hata: string }> {
+  try {
+    const b = await al()
+    const email = (await b.auth.getSession()).data.session?.user.email
+    if (!email) return { ok: false, hata: hataYazi({ code: 'session_not_found' }) }
+    const { error } = await b.auth.signInWithPassword({ email, password: sifre })
+    if (!error) return { ok: true }
+    return { ok: false, hata: (error as { code?: string }).code === 'invalid_credentials' ? 'Hesap şifresi yanlış.' : hataYazi(error) }
+  } catch (e) {
+    return { ok: false, hata: hataYazi(e) }
+  }
+}
+
 /** şifre yenileme bağlantısıyla gelindiğinde yeni şifreyi kaydeder */
 export async function yeniSifreKaydet(sifre: string): Promise<Sonuc> {
   try {
     const b = await al()
     const { data, error } = await b.auth.updateUser({ password: sifre })
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x') }
+    cikildiYaz(false)
     await esitle(data.user.id)
     return { ok: true }
   } catch (e) {
@@ -412,7 +480,7 @@ export async function hesabiSil(): Promise<Sonuc> {
       /* depolama kapalı */
     }
     useGame.getState().resetProgress()
-    useGame.setState({ oturum: false, rol: 'ogrenci', screen: { name: 'giris' }, history: [] })
+    useGame.setState({ oturum: false, rol: 'ogrenci', veliPin: '', screen: { name: 'giris' }, history: [] })
     return { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -421,13 +489,15 @@ export async function hesabiSil(): Promise<Sonuc> {
 
 export async function cikisYap(): Promise<void> {
   if (!bulutVar) return
+  cikildiYaz(true) // beklemeden: bundan sonra eski oturum bu cihazda geçersizdir
   try {
-    await simdiGonder()
+    // son ilerleme gönderilir; internet takılırsa çıkış en çok 4 sn bekler
+    await Promise.race([simdiGonder().catch(() => {}), new Promise((t) => setTimeout(t, 4000))])
+    if (!cikildiMi()) return // bu arada yeniden giriş yapıldı: yeni oturum kapatılmasın
     aktif = null
-    const b = await al()
-    await b.auth.signOut()
+    await (await al()).auth.signOut({ scope: 'local' }) // oturumu cihazdan internet beklemeden siler
   } catch {
-    aktif = null
+    if (cikildiMi()) aktif = null
   }
 }
 
@@ -452,6 +522,11 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     })
     const { data } = await b.auth.getSession()
     if (kurtarma) return 'sifre'
+    // hesaptan çıkılmış (ya da “Beni hatırla” işaretsizdi ve tarayıcı kapandı) ama eski oturum cihazda kalmış: içeri alınmaz, oturum silinir
+    if (data.session && (cikildiMi() || hatirlamaBitti())) {
+      await b.auth.signOut({ scope: 'local' })
+      return 'yok'
+    }
     if (!data.session) {
       if (sifreBekleniyor()) localStorage.removeItem(BEKLEYEN_ANAHTAR)
       return 'yok'
@@ -461,8 +536,8 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     await esitle(data.session.user.id, data.session.user.user_metadata?.takma_ad)
     // açık oturumda da rol hesabınkiyle aynı kalır (yönetici adresi dışında)
     const u = data.session.user
-    const r = u.user_metadata?.rol
-    if ((r === 'ogrenci' || r === 'ogretmen') && !serbestMi(u.email ?? '')) useGame.setState({ rol: r })
+    const r = rolOku(u.user_metadata?.rol)
+    if (r && !serbestMi(u.email ?? '')) useGame.setState({ rol: r })
     return 'acik'
   } catch {
     return 'yok'

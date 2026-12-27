@@ -9,28 +9,22 @@
  */
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Avatar } from '../../characters/Avatar'
-import { SpeechBubble } from '../../components/ui/SpeechBubble'
-import { Obj } from '../../components/ui/Obj'
 import { StarBurst } from '../../components/fx/Confetti'
 import { makeRng, shuffle } from '../../learning/rng'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
+import { Kasif, OYUN, RENKLER, SikYazi, SoruPaneli, Yonerge } from './oyunParca'
 import type { ChoiceQ } from './types'
-import { VisualView } from './Visuals'
 
 type Durum = 'idle' | 'wrong' | 'win' | 'glow'
-const RENK = ['#ffd9e0', '#cfe6ff', '#dcf5c6']
-const KENAR = ['#f08aa0', '#6aa8ee', '#7cc24f']
 // alan oranları (x: soldan, y: alttan)
-const AX = 0.15, AY = 0.36 // sapanın çatalı
+const AX = 0.2, AY = 0.38 // sapanın çatalı
 const HEDEF_X = 0.7 // hedef duvarının sol kenarı
 const ZEMIN = 0.12
 const TAVAN = 0.98
 
 export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null }) {
   const calm = useGame((s) => s.settings.calm)
-  const avatar = useGame((s) => s.avatar)
   const cozuldu = feedback === 'correct' || feedback === 'reveal'
 
   // hedefler (yukarıdan aşağı): doğru + en çok 2 yanlış, rastgele sırada
@@ -150,34 +144,29 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
 
   // nişan çizgisi: uçuş yolunun ilk bölümü
   const { vx, vy } = hiz(aci, guc)
-  const noktalar = Array.from({ length: 9 }, (_, k) => {
-    const t = 0.07 + k * 0.075
+  const noktalar = Array.from({ length: 17 }, (_, k) => {
+    const t = 0.07 + k * 0.0375
     return { x: AX * boyut.w + vx * t, y: AY * boyut.h + vy * t - (g * t * t) / 2 }
   }).filter((p) => p.y > ZEMIN * boyut.h && p.x < HEDEF_X * boyut.w)
   // gerilmiş kaşifin konumu (çataldan geriye)
   const cekX = AX * boyut.w - Math.cos((aci * Math.PI) / 180) * guc * boyut.w * 0.1
   const cekY = AY * boyut.h - Math.sin((aci * Math.PI) / 180) * guc * boyut.w * 0.1
-  const kasifBoy = Math.max(46, Math.min(70, boyut.h * 0.15))
+  const kasifBoy = Math.max(62, Math.min(170, boyut.h * 0.31, boyut.w * 0.25))
+  const sapanH = Math.min(boyut.h * 0.37, boyut.w * 0.46)
+  const catal = sapanH * 0.17 // çatal uçlarının ortaya uzaklığı
+  const son = noktalar[noktalar.length - 1], once = noktalar[noktalar.length - 2]
+  const hedefW = (0.985 - HEDEF_X) * boyut.w, hedefH = ((TAVAN - ZEMIN) * boyut.h) / n
+  const olcek = Math.min(hedefW / 595, hedefH / 253) // tabela köşelerindeki ip ve bayrakların ölçeği
 
   return (
     <div className="flex h-full flex-col items-center gap-2 px-3">
-      <div className="z-20 flex w-[min(720px,94vw)] items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" size={q.prompt.length > 60 ? 'sm' : 'md'} />
-        </div>
-        {q.visual && (
-          <div className="grid max-h-[clamp(84px,17vh,150px)] shrink-0 place-items-center overflow-hidden rounded-[20px] border-2 border-white bg-white/90 p-1.5 shadow-[0_6px_16px_rgba(70,50,140,0.12)] [zoom:0.62]">
-            <VisualView v={q.visual} size="sm" />
-          </div>
-        )}
-      </div>
+      <SoruPaneli q={q} />
 
       <div
         ref={alan}
         role="application"
         aria-label="Fırlatma oyunu: geriye çekip bırak; klavyede oklarla nişan al, boşlukla fırlat"
-        className="relative min-h-[260px] w-[min(820px,96vw)] flex-1 cursor-grab touch-none select-none overflow-hidden rounded-[30px] border-2 border-white shadow-[0_12px_30px_rgba(70,50,140,0.16)] active:cursor-grabbing"
-        style={{ background: 'linear-gradient(180deg, #cfe9ff 0%, #eaf6ff 72%, #f6fbff 100%)' }}
+        className="relative min-h-[min(260px,50vh)] w-[min(1040px,94vw)] flex-1 cursor-grab touch-none select-none overflow-hidden rounded-[28px] bg-[#a9d8ee] active:cursor-grabbing"
         onPointerDown={(e) => {
           if (cozuldu || ucuyor) return
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -196,15 +185,12 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
           basla.current = null
         }}
       >
-        {/* bulutlar, tepeler, zemin */}
-        <div className="pointer-events-none absolute left-[20%] top-[8%] h-[10%] w-[20%] rounded-full bg-white/85 blur-[2px]" />
-        <div className="pointer-events-none absolute left-[44%] top-[24%] h-[8%] w-[15%] rounded-full bg-white/75 blur-[2px]" />
-        <div className="pointer-events-none absolute -left-[6%] h-[26%] w-[50%] rounded-[50%] bg-[#cdeeb2]" style={{ bottom: `${ZEMIN * 100 - 9}%` }} />
-        <div className="pointer-events-none absolute left-[36%] h-[22%] w-[46%] rounded-[50%] bg-[#bfe7a2]" style={{ bottom: `${ZEMIN * 100 - 8}%` }} />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 border-t-[3px] border-[#a8d98a] bg-[#c9ecae]" style={{ height: `${ZEMIN * 100}%` }} />
+        <img src={`${OYUN}/firlat-sahne.webp`} alt="" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" />
+        {/* tabela direkleri */}
+        {[0.16, 0.8].map((o) => <span key={o} className="pointer-events-none absolute rounded-b-[6px] bg-[linear-gradient(90deg,#6d4120,#a56a39_35%,#8a5429)]" style={{ left: (HEDEF_X + (0.985 - HEDEF_X) * o) * boyut.w, width: Math.max(8, hedefW * 0.07), top: '5%', bottom: '4%' }} />)}
 
         {/* cevap hedefleri: sağda üst üste */}
-        <div className="absolute flex flex-col" style={{ left: `${HEDEF_X * 100}%`, right: '1%', top: `${(1 - TAVAN) * 100}%`, bottom: `${ZEMIN * 100}%` }} role="group" aria-label="Cevaplar">
+        <div className="absolute flex flex-col" style={{ left: `${HEDEF_X * 100}%`, right: '1.5%', top: `${(1 - TAVAN) * 100}%`, bottom: `${ZEMIN * 100}%` }} role="group" aria-label="Cevaplar">
           {hedefler.map((i, k) => {
             const o = q.options[i]
             const kapali = state(i) === 'wrong'
@@ -213,62 +199,61 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
               <div
                 key={i}
                 aria-label={o.label ?? 'seçenek'}
-                className="relative m-[3px] flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[18px] border-[3px] px-2 text-center"
-                style={kapali ? { background: 'repeating-linear-gradient(45deg,#cfc6dd 0 12px,#bdb2cf 12px 24px)', borderColor: '#9c8fb5' } : dogruGoster ? { background: '#e3f5d6', borderColor: '#3fb24a', boxShadow: '0 0 0 4px rgba(63,178,74,0.25)' } : { background: RENK[k % 3], borderColor: KENAR[k % 3] }}
+                className="relative flex min-h-0 flex-1 flex-col items-center justify-center text-center"
+                style={{ filter: kapali ? 'grayscale(1) brightness(0.92)' : dogruGoster ? 'drop-shadow(0 0 10px #b6ff8a) drop-shadow(0 0 4px #3fb24a)' : 'drop-shadow(0 4px 4px rgba(50,35,10,0.3))' }}
               >
+                <span className="absolute inset-x-0 inset-y-[2px]" style={{ borderStyle: 'solid', borderColor: 'transparent', borderWidth: 0, borderImage: `url(${OYUN}/hedef-${RENKLER[k % 3].ad}.webp) 118 182 74 182 fill / ${118 * olcek}px ${182 * olcek}px ${74 * olcek}px ${182 * olcek}px stretch` }} />
+                <span className="absolute rounded-full opacity-40" style={{ width: Math.min(hedefH * 0.66, hedefW * 0.7), height: Math.min(hedefH * 0.66, hedefW * 0.7), background: `radial-gradient(closest-side, transparent 34%, ${k ? '#b98a52' : '#d9767c'} 35% 58%, transparent 59% 74%, ${k ? '#b98a52' : '#d9767c'} 75% 98%, transparent 99%)` }} />
+                <span className="relative flex max-w-[82%] flex-col items-center justify-center">
                 {kapali ? (
-                  <span className="mk-display text-[26px] text-white">✕</span>
+                  <span className="mk-display text-[30px] text-[#5c4a3a]">✕</span>
                 ) : (
-                  <>
-                    {o.img && <Obj name={o.img} size={'clamp(28px, 5.5vh, 46px)'} shadow={false} />}
-                    {o.label && <span className="mk-display text-[clamp(14px,1.9vw,21px)] leading-tight text-[#1b2559]">{o.label}</span>}
-                  </>
+                  <SikYazi o={o} renk={RENKLER[k % 3].yazi} boy={Math.max(14, Math.min(26, hedefW * 0.09))} img={`${Math.round(Math.min(48, hedefH * 0.36))}px`} />
                 )}
+                </span>
               </div>
             )
           })}
         </div>
-        {feedback === 'correct' && <StarBurst x="84%" y="45%" count={16} />}
+        {feedback === 'correct' && <StarBurst x="84%" y={`${100 - (ZEMIN + ((TAVAN - ZEMIN) * (n - 0.5 - hedefler.indexOf(q.answer))) / n) * 100}%`} count={16} />}
 
         {/* sapan ve nişan */}
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          {/* gövde */}
-          <line x1={AX * boyut.w} y1={boyut.h * (1 - ZEMIN)} x2={AX * boyut.w} y2={boyut.h * (1 - AY) + 22} stroke="#a9713c" strokeWidth="9" strokeLinecap="round" />
-          <line x1={AX * boyut.w} y1={boyut.h * (1 - AY) + 22} x2={AX * boyut.w - 16} y2={boyut.h * (1 - AY) - 8} stroke="#a9713c" strokeWidth="8" strokeLinecap="round" />
-          <line x1={AX * boyut.w} y1={boyut.h * (1 - AY) + 22} x2={AX * boyut.w + 16} y2={boyut.h * (1 - AY) - 8} stroke="#a9713c" strokeWidth="8" strokeLinecap="round" />
-          {!ucuyor && !cozuldu && (
-            <>
-              {/* lastik */}
-              <line x1={AX * boyut.w - 16} y1={boyut.h * (1 - AY) - 8} x2={cekX} y2={boyut.h - cekY} stroke="#6b4a2a" strokeWidth="4" strokeLinecap="round" />
-              <line x1={AX * boyut.w + 16} y1={boyut.h * (1 - AY) - 8} x2={cekX} y2={boyut.h - cekY} stroke="#6b4a2a" strokeWidth="4" strokeLinecap="round" />
-              {/* uçuş yolu noktaları */}
-              {noktalar.map((p, k) => (
-                <circle key={k} cx={p.x} cy={boyut.h - p.y} r={Math.max(2.5, 5.5 - k * 0.35)} fill="#5b3fd6" opacity={0.75 - k * 0.06} />
-              ))}
-            </>
-          )}
-        </svg>
+        {!ucuyor && !cozuldu && (
+          <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+            <line x1={AX * boyut.w + catal} y1={boyut.h * (1 - AY) + sapanH * 0.05} x2={cekX} y2={boyut.h - cekY} stroke="#8a6238" strokeWidth="5" strokeLinecap="round" />
+          </svg>
+        )}
+        <img src={`${OYUN}/sapan.webp`} alt="" draggable={false} className="pointer-events-none absolute max-w-none" style={{ height: sapanH, width: 'auto', left: AX * boyut.w - sapanH * 0.235, top: boyut.h * (1 - AY) - sapanH * 0.05 }} />
+        {!ucuyor && !cozuldu && (
+          <svg className="pointer-events-none absolute inset-0 z-[11] h-full w-full" aria-hidden>
+            <line x1={AX * boyut.w - catal} y1={boyut.h * (1 - AY) + sapanH * 0.07} x2={cekX} y2={boyut.h - cekY} stroke="#a87a48" strokeWidth="5" strokeLinecap="round" />
+            {/* uçuş yolu: ışıltılı mor noktalar ve ok ucu */}
+            <g style={{ filter: 'drop-shadow(0 0 5px rgba(190,120,255,0.95))' }}>
+              {noktalar.slice(0, -1).map((p, k) => <circle key={k} cx={p.x} cy={boyut.h - p.y} r={k % 2 ? 3.6 : 6} fill="#a259ec" stroke="#e2c4ff" strokeWidth="1" />)}
+              {son && once && <path d="M-9 -11 14 0 -9 11 -4 0Z" fill="#9a4ce8" stroke="#e2c4ff" strokeWidth="1.5" strokeLinejoin="round" transform={`translate(${son.x} ${boyut.h - son.y}) rotate(${(Math.atan2(once.y - son.y, son.x - once.x) * 180) / Math.PI})`} />}
+            </g>
+          </svg>
+        )}
 
-        {/* kaşif: sapanda ya da havada */}
-        <div ref={mermi} className="pointer-events-none absolute z-10" style={ucuyor ? undefined : { left: cekX, bottom: cekY, transform: 'translate(-50%, 50%)' }}>
-          <span className="grid place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#dcf1ff] shadow-[0_6px_14px_rgba(70,50,140,0.22)]" style={{ width: kasifBoy, height: kasifBoy }}>
-            <Avatar config={avatar} bust size={kasifBoy} />
-          </span>
+        {/* kaşif: sapanda (lastiği ellerinden tutar) ya da havada */}
+        <div ref={mermi} className="pointer-events-none absolute z-10" style={ucuyor ? undefined : { left: cekX, bottom: cekY, transform: 'translate(-74%, 48%)' }}>
+          <Kasif poz="kasif-sapan" boy={kasifBoy} />
         </div>
 
         {/* ıskalama mesajı ve fırlat düğmesi */}
         {iska && !ucuyor && !cozuldu && (
-          <motion.span initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="pointer-events-none absolute left-[3%] top-[4%] max-w-[60%] rounded-full bg-white/90 px-3 py-1 text-[13px] font-extrabold text-[#5b6486] shadow">
+          <motion.span initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="pointer-events-none absolute left-[3%] top-[4%] z-20 max-w-[60%] rounded-[16px] bg-white/90 px-3 py-1 text-[13px] font-extrabold text-[#5b6486] shadow">
             {iska}
           </motion.span>
         )}
         {!cozuldu && !ucuyor && (
-          <button onPointerDown={(e) => e.stopPropagation()} onClick={firlat} aria-label="Fırlat" className="mk-display absolute bottom-2 left-[3%] rounded-full bg-[#5b3fd6] px-5 py-2 text-[18px] text-white shadow-[0_6px_14px_rgba(91,63,214,0.35)]">
+          <button onPointerDown={(e) => e.stopPropagation()} onClick={firlat} aria-label="Fırlat" className="mk-display absolute bottom-3 left-[2.5%] z-20 rounded-full bg-[linear-gradient(180deg,#b366f5,#7a2fd0)] px-6 py-2 text-[clamp(17px,2vw,24px)] [@media(max-height:480px)]:bottom-2 [@media(max-height:480px)]:px-4 [@media(max-height:480px)]:py-1 [@media(max-height:480px)]:text-[15px] text-white shadow-[inset_0_3px_3px_rgba(255,255,255,0.5),inset_0_-4px_4px_rgba(60,10,120,0.35),0_0_0_3px_#f6d9a0,0_0_0_5px_#a87440,0_7px_12px_4px_rgba(50,30,10,0.3)] active:scale-95">
             Fırlat!
           </button>
         )}
+        <span className="pointer-events-none absolute inset-0 z-[15] rounded-[inherit] shadow-[inset_0_0_0_2px_#a87440,inset_0_0_0_6px_#ecc98f,inset_0_0_0_7.5px_#a87440]" />
       </div>
-      <p className="pb-1 text-center text-[13px] font-bold text-[var(--mk-ink-soft)]">Kaşifi geriye çekip bırak: mor noktalar nereye gideceğini gösterir. Doğru cevabın hedefini vur!</p>
+      <Yonerge>Kaşifi geriye çekip bırak: mor noktalar nereye gideceğini gösterir. Doğru cevabın hedefini vur!</Yonerge>
     </div>
   )
 }
