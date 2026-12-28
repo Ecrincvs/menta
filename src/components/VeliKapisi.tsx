@@ -1,6 +1,6 @@
 /**
  * EBEVEYN KAPISI — aile hesabında veli şifresi (4 rakam) sorulur; şifre henüz yoksa yazılı çarpma sorusu çıkar.
- * `belirle` verilirse (Ebeveyn Paneli’ne ilk giriş) sorudan sonra veli şifresi belirlenir.
+ * `belirle` verilirse (Ebeveyn Paneli → Ayarlar ilk kez açılırken) sorudan sonra veli şifresi belirlenir.
  */
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { hesapSifresiDogru, pinDene, pinDenemeSil, pinOzeti, pinTam, pinTemizle } from '../bulut/veliPin'
@@ -96,7 +96,7 @@ export function PinBelirle({ onTamam, onCancel }: { onTamam: () => void; onCance
     onTamam()
   }
   return (
-    <Cerceve baslik="Veli Şifresi Belirleyin" yazi="Ebeveyn Paneli bu 4 rakamla açılır. Çocuğunuzla paylaşmayın." hata={hata} dugme="Kaydet" mesgul={mesgul} gonder={() => void kaydet()} onCancel={onCancel}>
+    <Cerceve baslik="Veli Şifresi Belirleyin" yazi="Süre sınırı gibi ayarlar ve satın alma bu 4 rakamla açılır. Çocuğunuzla paylaşmayın." hata={hata} dugme="Kaydet" mesgul={mesgul} gonder={() => void kaydet()} onCancel={onCancel}>
       <div className="grid grid-cols-2 gap-3 text-[15px] font-bold">
         <label className="flex flex-col items-center gap-1">Yeni şifre<input type="password" inputMode="numeric" autoComplete="off" autoFocus aria-label="Yeni veli şifresi" value={pin} onChange={(e) => { setHata(''); setPin(pinTemizle(e.target.value)) }} className={`${KUTU} w-full tracking-[0.2em]`} /></label>
         <label className="flex flex-col items-center gap-1">Tekrar<input type="password" inputMode="numeric" autoComplete="off" aria-label="Veli şifresi tekrar" value={tekrar} onChange={(e) => { setHata(''); setTekrar(pinTemizle(e.target.value)) }} className={`${KUTU} w-full tracking-[0.2em]`} /></label>

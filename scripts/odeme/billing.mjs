@@ -9,11 +9,16 @@ import { PAKETLER } from '../../src/odeme/paketler.ts'
 /** bizim paket kodumuz → billing'deki kalıcı fiyat kodu: plus_aylik → MENTA_PLUS_AYLIK */
 export const fiyatKodu = (paket) => `MENTA_${paket.toUpperCase()}`
 
-/** ortam: { BILLING_API_URL, BILLING_CLIENT_ID, BILLING_SECRET_KEY }; şimdilik yalnızca test anahtarı kabul edilir */
-export function billingIstemcisi(ortam, ek = {}) {
+/**
+ * ortam: { BILLING_API_URL, BILLING_CLIENT_ID, BILLING_SECRET_KEY }
+ * canli: yalnız yayındaki sunucu (worker.mjs) true verir. Yerelde canlı anahtar, yayında test anahtarı kabul edilmez:
+ * yerelde yanlışlıkla gerçek para çekilmesin, yayında deneme kartıyla paket açılmasın.
+ */
+export function billingIstemcisi(ortam, ek = {}, canli = false) {
   const { BILLING_API_URL: baseUrl, BILLING_CLIENT_ID: clientId, BILLING_SECRET_KEY: clientSecret } = ortam
   if (!baseUrl || !clientId || !clientSecret) throw new Error('BILLING_API_URL, BILLING_CLIENT_ID ve BILLING_SECRET_KEY gerekli (.env.local)')
-  if (!clientId.startsWith('cli_test_') || !clientSecret.startsWith('sk_test_')) throw new Error('Yerelde yalnızca billing TEST anahtarı kullanılır')
+  if (canli && (!clientId.startsWith('cli_live_') || clientSecret.startsWith('sk_test_'))) throw new Error('Yayında yalnızca billing CANLI anahtarı kullanılır')
+  if (!canli && (!clientId.startsWith('cli_test_') || !clientSecret.startsWith('sk_test_'))) throw new Error('Yerelde yalnızca billing TEST anahtarı kullanılır')
   return new AicirkitBilling({ baseUrl, clientId, clientSecret, ...ek })
 }
 

@@ -33,7 +33,7 @@ const gez = async ([w, h]) => {
     // kartlar ve ders şeridi
     await p.evaluate(() => document.querySelector('#tn-neler').scrollIntoView()); await cek('1b-neler')
     await p.evaluate(() => document.querySelector('.mk-tn').scrollTo(0, 0))
-    await dugme('Tanıtım Videosunu İzle').click(); await p.waitForFunction(() => { const v = document.querySelector('video[aria-label="MentaDers tanıtım"]'); return v && !v.paused && v.currentTime > 0.5 && v.videoWidth > 0 }, null, { timeout: 20000 }); await cek('1d-video'); await p.evaluate(() => document.querySelector('video[aria-label="MentaDers tanıtım"]').pause())
+    await dugme('MentaDers tanıtım videosunu oynat').click(); await p.waitForFunction(() => { const v = document.querySelector('video[aria-label="MentaDers tanıtım"]'); return v && !v.paused && v.currentTime > 0.5 && v.videoWidth > 0 }, null, { timeout: 20000 }); await cek('1d-video'); await p.evaluate(() => document.querySelector('video[aria-label="MentaDers tanıtım"]').pause())
     // tam ekranda video kırpılmaz
     await p.evaluate(() => document.addEventListener('keydown', () => document.querySelector('video[aria-label="MentaDers tanıtım"]').requestFullscreen(), { once: true })); await p.keyboard.press('f'); await p.waitForFunction(() => document.fullscreenElement); await p.waitForTimeout(700)
     if (await p.evaluate(() => getComputedStyle(document.fullscreenElement).objectFit) !== 'contain') sorun.push(`${w}×${h}: tam ekranda video kırpılıyor`)

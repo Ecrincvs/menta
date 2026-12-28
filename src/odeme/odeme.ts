@@ -2,6 +2,7 @@
 import { bulutVar } from '../bulut/ayar'
 import { ODEME_ACIK } from './ayar'
 import type { PaketKodu, Plan } from './paketler'
+import { SATIS_TARIHI } from './satis'
 
 export interface Abonelik { premium: boolean; plan: 'ucretsiz' | Plan; /** ödeme olmadan her şeye erişen hesap */ tamErisim: boolean; /** ödeme sayfası açıldı, sonucu henüz kesinleşmedi */ bekleyen?: boolean; durum: string; paket: PaketKodu | null; bitis: string | null; iptalEdilecek: boolean; faturaVar: boolean }
 
@@ -16,6 +17,8 @@ const YAZI: Record<string, string> = {
   kart_yok: 'Kart, ilk ödemeden sonra değiştirilebilir.',
   iptal_edilemedi: 'Abonelik şu an değiştirilemiyor. Biraz sonra yeniden dene.',
   fiyat_yok: 'Ödeme sistemi henüz kurulmadı.',
+  onay_gerekli: 'Satış sözleşmesi yenilendi. Sayfayı yenileyip yeniden dene.',
+  tekrar_dene: 'Az önce başka bir ödeme sayfası açıldı. Biraz bekleyip yeniden dene.',
 }
 export class OdemeHatasi extends Error {
   kod: string
@@ -52,8 +55,9 @@ const git = (adres: string, ne: 'odeme' | 'kart') => {
 }
 /** Satın alan velinin fatura bilgisi: yalnızca billing'e gider, MentaDers'te saklanmaz */
 export interface Fatura { ad: string; soyad: string; adres: string; sehir: string; postaKodu: string }
-/** fatura bilgisi ilk satın almada gerekir; yoksa 'fatura_gerekli' hatası döner */
-export const odemeyeGit = async (paket: PaketKodu, fatura?: Fatura) => git((await iste<{ adres: string }>('POST', '/baslat', { paket, fatura })).adres, 'odeme')
+/** Yalnız veli satış sözleşmesini onayladıktan sonra çağrılır (onay sunucuda kaydedilir).
+ *  Fatura bilgisi ilk satın almada gerekir; yoksa 'fatura_gerekli' hatası döner */
+export const odemeyeGit = async (paket: PaketKodu, fatura?: Fatura) => git((await iste<{ adres: string }>('POST', '/baslat', { paket, fatura, onay: SATIS_TARIHI })).adres, 'odeme')
 /** kart Stripe'ın sayfasında değiştirilir */
 export const kartDegistir = async () => git((await iste<{ adres: string }>('POST', '/kart')).adres, 'kart')
 /** abonelik dönem sonunda biter; geriAl bunu iptal eder */

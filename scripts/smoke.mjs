@@ -125,16 +125,19 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     await sleep(1500)
     if (await dene('deneme@ornek.com', 'Yanlis42sifre')) throw new Error('yanlış şifreyle girildi')
     if (!(await dene('deneme@ornek.com', 'Kelebek42mavi'))) throw new Error('doğru şifreyle girilemedi')
-    // tek aile hesabı: çocuk mu veli mi sorulur; veli şifresiz panele giremez
+    // tek aile hesabı: çocuk mu veli mi sorulur; panel şifresiz açılır, Ayarlar veli şifresi ister
     await page.getByRole('heading', { name: 'Kim giriyor?' }).waitFor({ timeout: 8000 })
     await sleep(600)
     await s('02-kim-giriyor')
     await page.getByRole('button', { name: /^Veli/ }).click()
+    await page.getByRole('heading', { name: 'Ebeveyn Paneli' }).waitFor({ timeout: 8000 })
+    await page.locator('nav:visible').getByRole('button', { name: 'Ayarlar' }).click()
     await page.getByLabel('Veli şifresi', { exact: true }).fill('1111')
     await page.getByRole('button', { name: 'Gir', exact: true }).click()
     await page.getByText('Veli şifresi yanlış.').waitFor({ timeout: 8000 })
     await page.getByRole('button', { name: 'Vazgeç' }).click()
     await sleep(400)
+    await store(page, () => window.__mkStore.setState({ screen: { name: 'kim' }, history: [] }))
     await page.getByRole('button', { name: /^Çocuk: Deneme/ }).click()
     await page.waitForFunction(() => window.__mkStore.getState().screen.name === 'panel')
     await store(page, () => window.__mkStore.setState({ grade: null, screen: { name: 'grade' }, history: [] }))
@@ -198,7 +201,11 @@ for (const [cihaz, viewport] of [['tablet', { width: 1180, height: 820 }], ['tel
     await page.getByRole('button', { name: /Menta Plus’a Geç/ }).click()
     await page.getByLabel('Veli şifresi', { exact: true }).fill('4826') // satın alma veli şifresi ister
     await page.getByRole('button', { name: 'Gir', exact: true }).click()
+    // ödemeden önce sipariş özeti ve satış sözleşmesi onayı
+    await page.getByLabel('Satış sözleşmesi onayı').check({ timeout: 4000 })
+    await page.getByRole('button', { name: 'Siparişi onayla' }).click()
     await page.getByText(/giriş yapmalısın/).waitFor({ timeout: 4000 }) // yerel modda hesap sunucusu yok
+    await page.getByRole('dialog', { name: 'Sipariş özeti' }).getByRole('button', { name: 'Vazgeç' }).click()
     await store(page, () => window.__mkStore.getState().back())
     await sleep(600)
     await page.getByRole('button', { name: /^Oyunlar/ }).filter({ visible: true }).first().click()

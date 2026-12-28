@@ -3,7 +3,7 @@
 Durum: **yalnızca yerelde**, `odeme` dalında. Canlı sitede ve telefon uygulamasında kapalı.
 
 ## Akış
-Profil → Abonelik → paket seç → veli şifresi → fatura bilgisi (yalnız ilk seferde) → Stripe'ın ödeme sayfası → dönüş → sonuç billing'e sorulur.
+Profil → Abonelik → paket seç → veli şifresi → sipariş özeti + satış sözleşmesi onayı → fatura bilgisi (yalnız ilk seferde) → Stripe'ın ödeme sayfası → dönüş → sonuç billing'e sorulur.
 Uygulama Stripe ile doğrudan konuşmaz. Kart bilgisi MentaDers'e hiç gelmez. Paket, sayfa dönünce değil, billing ilk dönemin ödendiğini söyleyince açılır.
 Sunucu: `scripts/odeme/billing-cekirdek.mjs`; istemci: `src/odeme/odeme.ts`; pencereler: `src/screens/AbonelikPencereleri.tsx`. (`cekirdek.mjs` ve `kur.mjs` eski, doğrudan Stripe sürümüdür; yalnız ortak yardımcıları kullanılır.)
 
@@ -13,6 +13,13 @@ SDK (`@aicirkit/billing-sdk` 0.6.0) yönergeden farklıdır, SDK belgesine uyulu
 - Müşteri açmak için velinin adı, soyadı ve adresi zorunludur; yalnız billing'e gider, bizde saklanmaz.
 - Hesap silinince abonelik hemen değil dönem sonunda biter (yenilenmez); hemen iptal yalnız panelden.
 
+## Satış sözleşmesi (2026-12-28, TASLAK)
+- Metin `src/components/SatisBelgeleri.tsx`, satıcı bilgisi ve belge tarihi `src/odeme/satis.ts`. Sayfa `/satis`; ödeme kapalıyken yayında yoktur. Metin değişince `SATIS_TARIHI` değişir.
+- Sunucu, güncel metin onaylanmadan ödeme açmaz; onayı `satis_onaylari` tablosuna ekler (yerelde `.odeme-yerel/billing.json.onaylar.jsonl`). İspat için en az 3 yıl saklanır.
+- Dayanak (mevzuat.gov.tr, 2026-12-28'de okundu): Mesafeli Sözleşmeler Yön. m. 5–12, 15, 20; 6502 sayılı Kanun m. 52. Belirli süreli abonelik kendiliğinden uzayamaz (52/3), bu yüzden abonelik “belirsiz süreli”dir; veli hemen bitirirse kalan ücret 15 gün içinde iade edilir (52/5).
+- Metindeki 14 gün koşulsuz iade bir TERCİHTİR: Yön. m. 15/1-ğ ve h anında verilen elektronik hizmette istisna tanır. İade kararını yönergeyi gönderen kişi verir.
+- Hemen bitirme ve iade uygulamadan yapılamaz (SDK izin vermez): e-posta gelir, panelden elle yapılır.
+
 ## Yerelde deneme
 1. `.env.local` (git'e girmez, `VITE_` ile başlamaz): `BILLING_API_URL`, `BILLING_APP_ID`, `BILLING_CLIENT_ID` (cli_test_…), `BILLING_SECRET_KEY`; ayrıca `VITE_ODEME=1`.
 2. `node scripts/odeme/billing-kontrol.mjs` bağlantıyı ve fiyatları, `node scripts/odeme/billing-deneme.mjs` ödeme sayfasının açıldığını doğrular.
@@ -20,7 +27,7 @@ SDK (`@aicirkit/billing-sdk` 0.6.0) yönergeden farklıdır, SDK belgesine uyulu
 3. `npm run dev`, gerçek bir MentaDers hesabıyla giriş, Profil → Abonelik.
 4. Kartlar: `4242 4242 4242 4242` başarılı, `4000 0027 6000 3184` 3D Secure, `4000 0000 0000 0002` reddedilir. Tarih ileri bir ay, CVC herhangi 3 rakam.
 
-Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yerel kayıt: `.odeme-yerel/billing.json`.
+Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yayın sunucusu Cloudflare motorunda, bütün servisler taklit: `npm i wrangler --prefix <klasör>`, sonra `WRANGLER=<klasör> node scripts/odeme/worker-dene.mjs`. Yerel kayıt: `.odeme-yerel/billing.json`.
 
 ## Paket kuralları
 - Menta Lab: her sınıfın ilk 4 deneyi ücretsiz, 5. deneyi Menta Plus/Pro (`src/lab/experimentsData.ts` sırası belirler).
@@ -29,17 +36,21 @@ Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yerel kay�
 - Tam erişim: `.env.local` → `ODEME_TAM_ERISIM=eposta1,eposta2` (yayında Cloudflare değişkeni). Bu hesaplarda hiçbir kilit yoktur. E-posta koda yazılmaz.
 - Kilit uygulamanın içindedir (içerik zaten cihazda durur); paketi her zaman sunucu söyler.
 
-## Yayına almadan önce (hiçbiri yapılmadı)
+## Yayına almadan önce
 - [x] Uygulamada henüz olmayan özellikler (Menta AI soru hakları, kişisel çalışma programı) paket sayfasından çıkarıldı (2026-12-24); yapılınca geri eklenir
 - [x] **Haftalık çalışma planı** yapıldı (2026-12-24): menü → Çalışma Planım, Plus ve Pro; ücretsiz pakette konu durumu açık, plan ve eksikler kilitli
 - [ ] Stripe hesabı işletme adına, işletmenin yetkilisi tarafından açılıp onaylanır; ülke desteği kontrol edilir
 - [ ] Gerçek fiyat, vergi/fatura düzeni (mali müşavir)
-- [ ] Mesafeli satış sözleşmesi, ön bilgilendirme, iptal/iade koşulları ve satıcı bilgisi sayfaları
-- [ ] Gizlilik/KVKK metnine AICirkit billing, Stripe, velinin fatura bilgisi ve abonelik kaydı eklenir; CLAUDE.md kişisel veri kuralı için proje sahibinin kararı alınır
+- [x] Mesafeli satış sözleşmesi, ön bilgilendirme, iptal/iade taslağı ve onay adımı (2026-12-28)
+- [ ] `src/odeme/satis.ts` → satıcı unvanı, MERSİS/vergi no, adres, telefon doldurulur; metni hukukçu inceler; iade kuralı onaylanır
+- [ ] Satın alınca sözleşme kopyası veliye e-postayla da gönderilir (şimdilik yalnız “Kopyasını indir”)
+- [x] Gizlilik/KVKK metnine ödeme bölümü eklendi (yalnız `ODEME_ACIK` iken görünür)
+- [ ] Yayın günü `GIZLILIK_TARIHI` güncellenir; yurt dışına aktarım (Stripe) hukukçuya sorulur; CLAUDE.md kişisel veri kuralı için proje sahibinin kararı alınır
 - [ ] `docs/bulut/odeme.sql` Supabase'de çalıştırılır
-- [ ] Worker girişi `scripts/odeme/worker.mjs` billing sürümüne geçirilip bağlanır; gizli değerler Cloudflare Secret olarak girilir
-- [ ] Billing panelinde canlı uygulama, fiyatlar (onaydan sonra; MENTA_PLUS_AYLIK vergisi “dahil” yapılır), yönlendirme ve dönüş adresleri; `billing.mjs` içindeki yalnız-test koruması kaldırılır
-- [ ] `src/odeme/ayar.ts` açılır, `PanelScreen.tsx` ve `App.tsx` içindeki `import.meta.env.DEV` koşulu kaldırılır, gerçek kartla küçük bir ödeme ve iade denenir
+- [x] Worker girişi `scripts/odeme/worker.mjs` billing sürümüne geçirildi, Cloudflare motorunda denendi (2026-12-28)
+- [ ] `scripts/odeme/wrangler.ornek.jsonc` Cloudflare'deki proje adıyla köke `wrangler.jsonc` olarak konur; gizli değerler Cloudflare Secret olarak girilir
+- [ ] Billing panelinde canlı uygulama, fiyatlar (onaydan sonra; MENTA_PLUS_AYLIK vergisi “dahil” yapılır), yönlendirme ve dönüş adresleri (yayın sunucusu yalnız canlı, yerel sunucu yalnız test anahtarı kabul eder)
+- [ ] `src/odeme/ayar.ts` açılır, `import.meta.env.DEV && ODEME_ACIK` geçen yerlerde (`App`, `main`, `PanelScreen`, `AvatarScreen`, `GirisScreen`) `DEV` koşulu kaldırılır, gerçek kartla küçük bir ödeme ve iade denenir
 
 ## Veli ve paket
 Veli ile çocuk aynı hesabı kullanır: velinin aldığı paket çocukta da açılır. Satın alma ve “Aboneliği yönet” veli şifresi ister, sayfa herkese açıktır.

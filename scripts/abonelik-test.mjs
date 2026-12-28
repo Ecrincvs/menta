@@ -48,7 +48,13 @@ const gez = async ([w, h]) => {
     await p.goto(URL_); await p.waitForFunction(() => window.__mkStore); await p.waitForTimeout(500); await ac()
     await p.evaluate(() => window.__mkStore.getState().go({ name: 'panel', sekme: 'abonelik' }))
     await p.getByRole('button', { name: 'Menta Plus’a Geç' }).click(); await veli()
+    const sip = p.getByRole('dialog', { name: 'Sipariş özeti' }); await sip.waitFor(); await sip.getByText('200 TL / ay').waitFor(); await cek('siparis')
+    await sip.getByRole('button', { name: 'Siparişi onayla' }).click(); await sip.getByText(/kutuyu işaretleyin/).waitFor()
+    if (istekler.some(([y]) => y === 'baslat')) throw new Error('onaysız ödeme istendi')
+    await sip.getByRole('button', { name: /satış sözleşmesini/ }).click(); await sip.getByText('6. Cayma hakkı').waitFor(); await cek('sozlesme')
+    await sip.getByRole('button', { name: 'Geri' }).click(); await sip.getByLabel('Satış sözleşmesi onayı').check(); await sip.getByRole('button', { name: 'Siparişi onayla' }).click()
     const form = p.getByRole('dialog', { name: 'Fatura bilgileri' }); await form.waitFor()
+    if (!istekler.find(([y]) => y === 'baslat')[1].onay) throw new Error('onay gitmedi')
     await form.getByRole('button', { name: 'Ödemeye geç' }).click(); await form.getByText('Adınızı ve soyadınızı yazın.').waitFor(); await cek('fatura')
     for (const [a, v] of [['Ad', 'Deneme'], ['Soyad', 'Veli'], ['Adres', 'Deneme Sokak 1'], ['Şehir', 'Ankara'], ['Posta kodu', '06100']]) await form.getByLabel(a, { exact: true }).fill(v)
     ab = { ...ab, bekleyen: true }

@@ -14,7 +14,7 @@
 ## ✅ Aşama 4a — Ödül ve ekran süresi
 - Hazine Odam: 20 rozet (öğrenmeye bağlı, bonus altın, kutlama), 48 çıkartmalık albüm (çocuk seçer; rastgele paket yok)
 - Evcil dost ve arka planlar kazanılmış altınla sahiplenilir
-- Ebeveyn: günlük süre sınırı, mola hatırlatıcısı (20-20-20), uyku saati; oyun ortasında kesmez, ek süre ebeveyn kapısıyla
+- Ebeveyn: günlük süre sınırı, uyku saati; oyun ortasında kesmez, ek süre ebeveyn kapısıyla
 
 ## ✅ Aşama 4b — 1. sınıf kitap yolları
 - Okuma Yazma Yolu (29 harf adası), Matematik Yolu (7 tema adası)

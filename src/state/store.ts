@@ -220,10 +220,7 @@ interface State extends PersistedState {
   popBadge: () => void
   /** misafir girişi: hiçbir ilerleme kaydedilmez (kalıcı değil; bkz. misafirBasla) */
   misafir: boolean
-  /** son moladan beri geçen saniye (kalıcı değil) */
-  sinceBreak: number
   addUsage: (sec: number) => void
-  takeBreak: () => void
   grantExtra: (min: number) => void
   setLimits: (p: Partial<Limits>) => void
   turnuvaIlerle: (key: string, asama: number) => void
@@ -319,7 +316,6 @@ export const useGame = create<State>()(
       bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
       tepki: null,
-      sinceBreak: 0,
       veil: null,
       setVeil: (c) => set({ veil: c }),
       go: (s) => set((st) => ({ history: [...st.history, st.screen].slice(-20), screen: s })),
@@ -464,9 +460,8 @@ export const useGame = create<State>()(
       addUsage: (sec) =>
         set((st) => {
           const d = dayKey()
-          return { usage: trimUsage({ ...st.usage, [d]: (st.usage[d] ?? 0) + sec }, d), sinceBreak: st.sinceBreak + sec }
+          return { usage: trimUsage({ ...st.usage, [d]: (st.usage[d] ?? 0) + sec }, d) }
         }),
-      takeBreak: () => set({ sinceBreak: 0 }),
       grantExtra: (min) =>
         set((st) => {
           const d = dayKey()
@@ -475,7 +470,7 @@ export const useGame = create<State>()(
       setLimits: (p) => set((st) => ({ limits: { ...st.limits, ...p } })),
       turnuvaIlerle: (key, asama) => set((st) => ({ turnuva: { ...st.turnuva, [key]: Math.max(st.turnuva[key] ?? 0, asama) } })),
       // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını ve veli şifresini korur
-      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, veliPin: st.veliPin, screen: { name: 'grade' }, history: [], badgeQueue: [], sinceBreak: 0 })),
+      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, veliPin: st.veliPin, screen: { name: 'grade' }, history: [], badgeQueue: [] })),
     }),
     {
       name: 'minik-kasifler-v1',

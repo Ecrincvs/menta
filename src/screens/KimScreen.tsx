@@ -1,14 +1,11 @@
 /**
  * KİM GİRİYOR? — aile hesabıyla girişten sonra (veli ve çocuk aynı e-postayı kullanır).
  * Tasarım: docs/reference/kim-giriyor-referans.png (1697×927). Ölçüler --u ile: yatay ekranda resmin 1 pikseli, dik ekranda genişliğe göre.
- * Çocuk resmine dokunup oyuna girer; veli 4 haneli şifresiyle Ebeveyn Paneli’ni açar.
+ * Çocuk resmine dokunup oyuna girer; veli resmine dokunan Ebeveyn Paneli’ne girer (şifresiz; proje sahibi 2026-12-28).
  */
-import { AnimatePresence } from 'framer-motion'
-import { useState } from 'react'
 import { Avatar } from '../characters/Avatar'
 import { Logo } from '../components/Logo'
-import { hesaptanCik, Modal } from '../components/SettingsDialog'
-import { ParentGate } from '../components/VeliKapisi'
+import { hesaptanCik } from '../components/SettingsDialog'
 import { evEkrani, useGame } from '../state/store'
 import { sfx } from '../audio/sfx'
 
@@ -24,7 +21,6 @@ const ALT = { fontSize: u(25.5, 15), marginTop: u(16, 2), lineHeight: 1.35 }
 export function KimScreen() {
   const { nickname, avatar, grade, go } = useGame()
   const bilgi = useGame((s) => (s.screen.name === 'kim' ? s.screen.bilgi : undefined))
-  const [kapi, setKapi] = useState(false)
   return (
     <div className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-[linear-gradient(180deg,#c5cffe_0%,#d9d9fd_22%,#e7dffc_49%,#eee6fd_80%,#eee7fd_100%)] text-[#150b42] [--u:calc(100vw/900)] landscape:[--u:min(calc(100vw/1697),calc(100dvh/927))]">
       <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
@@ -45,7 +41,7 @@ export function KimScreen() {
             <span className="flex w-full items-center justify-center [container-type:inline-size]" style={{ marginTop: AD.marginTop, height: `calc(${AD.fontSize} * 1.2)` }}><span className="mk-display block min-w-0 truncate" style={{ lineHeight: AD.lineHeight, fontSize: `min(${AD.fontSize}, max(14px, ${Math.round(1650 / Math.max(6, nickname.length)) / 10}cqw))` }}>{nickname}</span></span>
             <span className="font-semibold" style={ALT}>{grade ? `Çocuk · ${grade}. sınıf` : 'Çocuk'}</span>
           </button>
-          <button onClick={() => { sfx('tap'); setKapi(true) }} aria-label="Veli: Ebeveyn Paneli" className={`${KART} bg-[#fef6f1]`} style={KART_OLCU}>
+          <button onClick={() => { sfx('tap'); go({ name: 'parent' }) }} aria-label="Veli: Ebeveyn Paneli" className={`${KART} bg-[#fef6f1]`} style={KART_OLCU}>
             <span className={`${RESIM} bg-[#d7d5ed]`} style={{ width: u(318, 96) }}><img src="/assets/art/giris/kim-veli.webp" alt="" draggable={false} className="h-full w-full scale-[1.015] object-cover" /></span>
             <span className="mk-display" style={AD}>Veli</span>
             <span className="font-semibold" style={ALT}>Ebeveyn Paneli</span>
@@ -53,9 +49,6 @@ export function KimScreen() {
         </div>
         <button onClick={() => { sfx('tap'); hesaptanCik() }} className="rounded-full border-[1.5px] border-[#ccc2f4] bg-[#fcf8fe] font-bold text-[#5b3bc4]" style={{ minHeight: u(71, 44), padding: `0 ${u(39, 22)}`, fontSize: u(25, 16), marginTop: u(29, 10) }}>Hesaptan çık</button>
       </main>
-      <AnimatePresence>
-        {kapi && <Modal onClose={() => setKapi(false)} label="Veli girişi"><ParentGate belirle onPass={() => go({ name: 'parent' })} onCancel={() => setKapi(false)} /></Modal>}
-      </AnimatePresence>
     </div>
   )
 }

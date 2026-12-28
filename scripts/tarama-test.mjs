@@ -41,9 +41,16 @@ async function boy([w, h]) {
   }
   const git = (e) => p.evaluate((x) => window.__mkStore.getState().go(x), e)
   const test = await p.evaluate(async ([y, a]) => (await (await import('/src/tarama/kayit.ts')).uniteYukle(y, a)).testler.map((t) => t.map((s) => s.q.answer)), [YOL, ADA])
-  const HARF = YOL === 'oy1' // harf gruplarının sayfası yok: menüdeki Testler'den açılır
+  const HARF = YOL === 'oy1' || !!process.env.MENU // harf gruplarının sayfası yok: menüdeki Testler'den açılır (MENU=1: her ünite)
   await git(HARF ? { name: 'panel', sekme: 'testler' } : YOL === 'mat1' ? { name: 'tema', tema: ADA } : YOL === 'hb1' ? { name: 'hb-alan', alan: ADA } : { name: 'ada', yol: YOL, ada: ADA })
-  const bolum = HARF ? p.getByRole('listitem').filter({ hasText: `${ADA.slice(1)}. Harf Grubu` }) : p.getByRole('region', { name: 'Konu tarama testleri' })
+  const ac = async () => { // menüdeki Testler: ders düğmesi → ünite kartı → test penceresi
+    if (!HARF) return p.getByRole('region', { name: 'Konu tarama testleri' })
+    const ders = { oy: 'Türkçe', tr: 'Türkçe', mat: 'Matematik', hb: 'Hayat Bilgisi', fen: 'Fen Bilimleri', sos: 'Sosyal Bilgiler' }[YOL.slice(0, -1)]
+    await p.getByRole('button', { name: ders, exact: true }).click(); await bak('0-menu')
+    await p.getByRole('button', { name: new RegExp(`^${ADA.slice(1)}\\. .*testlere git$`) }).first().click()
+    return p.getByRole('dialog')
+  }
+  const bolum = await ac()
   await bolum.scrollIntoViewIfNeeded(); await bak('1-unite')
   // 1. test: 1. soru boş, 2. ve 3. yanlış, gerisi doğru; ortasında çıkıp geri dönülür
   await bolum.getByRole('button', { name: /(^|, )1\. Test/ }).click()
@@ -59,6 +66,7 @@ async function boy([w, h]) {
     if (w === 390 || (process.env.HEPSI && w === 1440)) await bak(`soru-${String(i + 1).padStart(2, '0')}`)
     if (i === 6) {
       await p.getByRole('button', { name: 'Testten çık' }).click()
+      if (HARF) await ac()
       await bolum.getByRole('button', { name: /(^|, )1\. Test, Yarım kald[ıi]/ }).click()
       await p.getByRole('heading', { name: /^7\. soru:/ }).waitFor()
       bekle(await sik(c[6]).getAttribute('aria-checked') === 'true', 'dönünce cevap kayıp')

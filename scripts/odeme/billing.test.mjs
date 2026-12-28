@@ -18,3 +18,9 @@ describe('billing', () => {
     expect(() => billingIstemcisi({ ...ortam, BILLING_SECRET_KEY: '' })).toThrow()
   })
 })
+
+it('ödeme yayına bağlanmadan önce satıcı bilgisi doldurulmuş olmalı (ön bilgilendirmede zorunlu)', async () => {
+  const { existsSync } = await import('node:fs')
+  const { saticiTamam } = await import('../../src/odeme/satis.ts')
+  if (existsSync('wrangler.jsonc')) expect(saticiTamam()).toBe(true)
+})

@@ -1,23 +1,24 @@
 import { ConflictError, NotFoundError } from '@aicirkit/billing-sdk'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PAKETLER } from '../../src/odeme/paketler.ts'
+import { SATIS_TARIHI } from '../../src/odeme/satis.ts'
 import { fiyatKodu } from './billing.mjs'
 import { acikMi, billingIstegi, faturaOku, musteriNo } from './billing-cekirdek.mjs'
 
 const fatura = { ad: 'Deneme', soyad: 'Veli', adres: 'Deneme Sokak 1', sehir: 'Ankara', postaKodu: '06100' }
 const ileri = () => new Date(Date.now() + 30 * 86400_000).toISOString()
 const hata = (T, reason, status) => new T('x', { code: 'X', kind: 'conflict', status, requestId: null, details: { reason } })
-let no = 0, uid, kayit, musteri, abonelikler, odemeler, ortam, billing
+let no = 0, uid, onaylar, kayit, musteri, abonelikler, odemeler, ortam, billing
 
 const abone = (ek = {}) => ({ id: 'sub_1', customerId: 'cus_1', priceId: 'prc_plus_aylik', lifecycleStatus: 'active', accessStatus: 'granted', currentPeriodEnd: ileri(), lastPaidPeriodStart: '2026-12-24T00:00:00Z', startedAt: '2026-12-24T00:00:00Z', cancelAt: null, ...ek })
 const iste = (yol, govde, yetki = 'iyi') =>
-  billingIstegi(new Request(`http://localhost/api/odeme${yol}`, { method: yol.startsWith('/durum') ? 'GET' : 'POST', headers: yetki ? { authorization: `Bearer ${yetki}` } : {}, body: govde ? JSON.stringify(govde) : undefined }), ortam)
+  billingIstegi(new Request(`http://localhost/api/odeme${yol}`, { method: yol.startsWith('/durum') ? 'GET' : 'POST', headers: yetki ? { authorization: `Bearer ${yetki}` } : {}, body: govde ? JSON.stringify({ onay: SATIS_TARIHI, ...govde }) : undefined }), ortam)
 const durum = async () => (await iste('/durum?tazele=1')).json()
 
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   uid = `u${++no}`
-  kayit = {}; musteri = null; abonelikler = []; odemeler = new Map()
+  onaylar = []; kayit = {}; musteri = null; abonelikler = []; odemeler = new Map()
   billing = {
     customers: {
       getByReference: vi.fn(async () => { if (!musteri) throw hata(NotFoundError, undefined, 404); return musteri }),
@@ -39,7 +40,12 @@ beforeEach(() => {
     },
   }
   ortam = {
-    billing, uygulama: 'app_1', supabaseUrl: 'https://s.test', supabaseAnon: 'a', depo: { al: async (u) => kayit[u] ?? null, yaz: async (u, k) => void (kayit[u] = k) },
+    billing, uygulama: 'app_1', supabaseUrl: 'https://s.test', supabaseAnon: 'a', depo: {
+      al: async (u) => kayit[u] ?? null,
+      onayYaz: async (o) => void onaylar.push(o),
+      yaz: async (u, k) => void (kayit[u] = { ...kayit[u], ...k }),
+      denemeDegistir: async (u, eski, yeni) => (kayit[u]?.deneme?.anahtar ?? null) === eski && !!(kayit[u] = { ...kayit[u], deneme: yeni }),
+    },
     fetch: async (_a, s) => new Response(JSON.stringify({ id: uid, email: 'veli@ornek.com', email_confirmed_at: '2026-01-01' }), { status: s.headers.authorization === 'Bearer iyi' ? 200 : 401 }),
   }
 })
@@ -50,6 +56,15 @@ describe('satın alma', () => {
     expect((await iste('/baslat', { paket: 'plus_aylik' }, null)).status).toBe(401)
     expect((await iste('/baslat', { paket: 'plus_aylik' }, 'kotu')).status).toBe(401)
     expect((await iste('/baslat', { paket: 'bedava' })).status).toBe(400)
+  })
+  it('satış sözleşmesi onaylanmadan ya da eski metinle ödeme açılmaz; onay kaydedilir', async () => {
+    for (const onay of [null, '1 Ocak 2020']) expect((await iste('/baslat', { paket: 'plus_aylik', fatura, onay })).status).toBe(400)
+    expect(onaylar).toEqual([])
+    await satinAl()
+    expect(onaylar).toEqual([{ user_id: uid, paket: 'plus_aylik', tutar: 20000, metin: SATIS_TARIHI }])
+    ortam.depo.onayYaz = async () => { throw new Error('yazılamadı') }
+    expect((await iste('/baslat', { paket: 'pro_aylik', fatura })).status).toBe(500)
+    expect(odemeler.size).toBe(1)
   })
   it('ilk seferde fatura bilgisi istenir; bilgi yalnızca billing’e gider, bizde kalmaz', async () => {
     expect(await (await iste('/baslat', { paket: 'plus_aylik' })).json()).toEqual({ hata: 'fatura_gerekli' })
@@ -63,6 +78,19 @@ describe('satın alma', () => {
     expect(await a.json()).toEqual(await b.json())
     expect(odemeler.size).toBe(1)
     expect(billing.customers.create).toHaveBeenCalledTimes(1)
+  })
+  it('sunucunun iki kopyası aynı anda çalışsa da tek ödeme açılır (yayın)', async () => {
+    ortam.cokKopya = true
+    const c = await Promise.all([satinAl(), satinAl(), satinAl()])
+    expect(new Set(await Promise.all(c.map(async (x) => (await x.json()).adres))).size).toBe(1)
+    expect(odemeler.size).toBe(1)
+  })
+  it('iki kopyada aynı anda farklı paket seçilirse yalnız biri açılır', async () => {
+    await iste('/baslat', { paket: 'plus_aylik', fatura: { ...fatura, postaKodu: '' } })
+    ortam.cokKopya = true
+    const c = await Promise.all([satinAl(), iste('/baslat', { paket: 'pro_aylik', fatura })])
+    expect(c.map((x) => x.status).sort()).toEqual([200, 409])
+    expect(odemeler.size).toBe(1)
   })
   it('cevap yolda kaybolursa aynı anahtarla yeniden denenir', async () => {
     const ac = billing.checkouts.open.getMockImplementation()

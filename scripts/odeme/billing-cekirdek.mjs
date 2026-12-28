@@ -9,10 +9,12 @@
  *    değiştirmediği için aynı ödeme iki kez işlenmez.
  *  - Velinin fatura bilgisi yalnızca billing'e gider: kaydedilmez, günlüğe yazılmaz.
  *
- * ortam: { billing (AicirkitBilling), uygulama, supabaseUrl, supabaseAnon, depo, tamErisim?, fetch? }
+ * ortam: { billing (AicirkitBilling), uygulama, supabaseUrl, supabaseAnon, depo, tamErisim?, fetch?, cokKopya? }
+ * cokKopya: yayında (Cloudflare) sunucunun birçok kopyası çalışır; istekler bellekte sıraya konmaz, depo.denemeDegistir korur
  */
 import { BillingError, ConflictError, NotFoundError, ValidationError } from '@aicirkit/billing-sdk'
 import { PAKETLER, paketBul } from '../../src/odeme/paketler.ts'
+import { SATIS_TARIHI } from '../../src/odeme/satis.ts'
 import { fiyatFarklari, fiyatKodu } from './billing.mjs'
 import { Hata, json, kullanici, tamMi, YOL } from './cekirdek.mjs'
 
@@ -31,7 +33,7 @@ export const acikMi = (k, simdi = Date.now()) =>
   !!k && k.odendi === true && ['active', 'trialing', 'past_due'].includes(k.durum) && ['granted', 'grace_period'].includes(k.erisim) && !!k.bitis && Date.parse(k.bitis) + PAY_GUN * GUN > simdi
 
 /** billing aboneliği → bizim kayıt */
-export function kayitYap(a, planlar, eski) {
+export function kayitYap(a, planlar, eski) { // "deneme" (açık ödeme) burada yoktur: yalnız denemeDegistir yazar
   const kod = planlar.find((p) => p.priceId === a.priceId)?.code
   return {
     musteri: a.customerId,
@@ -42,10 +44,9 @@ export function kayitYap(a, planlar, eski) {
     iptal_edilecek: !!a.cancelAt,
     erisim: a.accessStatus,
     odendi: !!a.lastPaidPeriodStart,
-    deneme: eski?.deneme ?? null,
   }
 }
-const BOS = { musteri: null, abonelik: null, durum: 'yok', paket: null, bitis: null, iptal_edilecek: false, erisim: null, odendi: false, deneme: null }
+const BOS = { musteri: null, abonelik: null, durum: 'yok', paket: null, bitis: null, iptal_edilecek: false, erisim: null, odendi: false }
 
 /** istemciye giden özet: billing kimlikleri gönderilmez */
 function ozet(k, tamErisim) {
@@ -66,14 +67,16 @@ async function tazele(ortam, uid) {
   const { items } = await ortam.billing.subscriptions.list({ customerId: k.musteri, applicationId: ortam.uygulama, pageSize: 50 })
   const sirali = [...items].sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
   const a = sirali.find((x) => YASAYAN.includes(x.lifecycleStatus)) ?? sirali[0]
-  let yeni = a ? kayitYap(a, await planlariAl(ortam), k) : { ...k, ...BOS, musteri: k.musteri, deneme: k.deneme }
-  if (yeni.deneme) {
-    const kapandi = acikMi(yeni) || (yeni.deneme.id && ['failed', 'expired'].includes((await ortam.billing.checkouts.get(yeni.deneme.id)).status))
-    if (kapandi) yeni = { ...yeni, deneme: null }
-  }
+  const yeni = a ? kayitYap(a, await planlariAl(ortam), k) : { ...BOS, musteri: k.musteri }
   await ortam.depo.yaz(uid, yeni)
+  let deneme = k.deneme ?? null
+  if (deneme && (acikMi(yeni) || (deneme.id && ['failed', 'expired'].includes((await ortam.billing.checkouts.get(deneme.id)).status)))) {
+    // bu arada yeni bir ödeme açıldıysa ona dokunulmaz
+    if (!(await ortam.depo.denemeDegistir(uid, deneme.anahtar, null))) return ortam.depo.al(uid)
+    deneme = null
+  }
   taze.set(uid, Date.now())
-  return yeni
+  return { ...yeni, deneme }
 }
 
 const temiz = (s, en) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, en) : '')
@@ -114,6 +117,8 @@ async function musteriBul(ortam, u, fatura) {
 async function baslat(ortam, u, govde) {
   const paket = paketBul(govde?.paket)
   if (!paket) throw new Hata(400, 'paket_yok')
+  // veli, bugünkü satış sözleşmesini onaylamış olmalı
+  if (govde.onay !== SATIS_TARIHI) throw new Hata(400, 'onay_gerekli')
   const musteri = await musteriBul(ortam, u, govde.fatura)
   const once = await ortam.depo.al(u.id)
   if (once?.musteri !== musteri) await ortam.depo.yaz(u.id, { ...BOS, musteri })
@@ -131,11 +136,19 @@ async function baslat(ortam, u, govde) {
     if (c.status === 'completed') throw new Hata(409, 'odeme_isleniyor')
     deneme = null
   }
+  // onayın ispatı satıcıdadır (Mesafeli Sözleşmeler Yön. m. 5/6, 20): kaydedilemezse ödeme açılmaz
+  await ortam.depo.onayYaz({ user_id: u.id, paket: paket.kod, tutar: paket.tutar, metin: SATIS_TARIHI })
   // anahtar önce kaydedilir: cevap yolda kaybolursa yeniden denemek ikinci bir ödeme açmaz
-  deneme ??= { paket: paket.kod, anahtar: `menta:${crypto.randomUUID()}`, id: null }
-  await ortam.depo.yaz(u.id, { ...k, deneme })
+  if (!deneme) {
+    deneme = { paket: paket.kod, anahtar: `menta:${crypto.randomUUID()}`, id: null }
+    if (!(await ortam.depo.denemeDegistir(u.id, k.deneme?.anahtar ?? null, deneme))) {
+      // aynı anda başka bir istek ödeme açtı: aynı paketse onun anahtarı kullanılır, sonuç aynı ödeme sayfasıdır
+      deneme = (await ortam.depo.al(u.id))?.deneme
+      if (deneme?.paket !== paket.kod) throw new Hata(409, 'tekrar_dene')
+    }
+  }
   const c = await ortam.billing.checkouts.open({ customerReference: musteriNo(u.id), priceId, idempotencyKey: deneme.anahtar })
-  await ortam.depo.yaz(u.id, { ...k, deneme: { ...deneme, id: c.checkoutAttemptId } })
+  await ortam.depo.denemeDegistir(u.id, deneme.anahtar, { ...deneme, id: c.checkoutAttemptId })
   if (!c.redirectUrl) throw new Hata(502, 'odeme_acilamadi')
   return json({ adres: c.redirectUrl })
 }
@@ -216,7 +229,8 @@ export async function billingIstegi(istek, ortam) {
       if (url.pathname.endsWith('/durum')) return json(ozet(null, tamMi(u, ortam)))
       throw new Hata(503, 'billing_ayari_yok')
     }
-    return await siraylaYap(u.id, () => is(ortam, u, govde, url))
+    const yap = () => is(ortam, u, govde, url)
+    return await (ortam.cokKopya ? yap() : siraylaYap(u.id, yap))
   } catch (e) {
     if (e instanceof Hata) {
       if (e.durum >= 500) console.error('[odeme]', url.pathname, e.kod)

@@ -1,5 +1,5 @@
 /** Tanıtım sayfasında gösterilen ekranların ham görüntüsü (örnek öğrenci “Ela”; gerçek kullanıcı verisi yok): dev sunucusu açıkken
- *  node scripts/art/tanitim-cek.mjs → screenshots/tanitim/ham/{veli,ders}.png, sonra python scripts/art/tanitim-kirp.py */
+ *  node scripts/art/tanitim-cek.mjs → screenshots/tanitim/ham/veli.png, sonra python scripts/art/tanitim-kirp.py */
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
 mkdirSync('screenshots/tanitim/ham', { recursive: true })
@@ -17,7 +17,7 @@ await p.evaluate(async () => {
   const sessions = Array.from({ length: 40 }, (_, i) => ({ gameId: g[i % 4], date: new Date(Date.now() - (39 - i) * 6.3 * 3600000).toISOString(), stars: 1 + (i % 3), accuracy: 0.55 + (i % 4) * 0.12, seconds: 300 + (i % 5) * 60 }))
   st.setState({ sessions, stars: 1240, badges: { 'ilk-adim': sessions[0].date } }); useErisim.setState({ plan: 'pro', hazir: true })
 })
-for (const [ad, ekran] of [['veli', { name: 'parent' }], ['ders', { name: 'yol', yol: 'mat3' }]]) {
+for (const [ad, ekran] of [['veli', { name: 'parent' }]]) {
   await p.evaluate((e) => window.__mkStore.getState().go(e), ekran)
   await p.waitForTimeout(1500); await p.getByText('Dünya hazırlanıyor').first().waitFor({ state: 'hidden' }); await p.waitForTimeout(1000)
   await p.screenshot({ path: `screenshots/tanitim/ham/${ad}.png` })

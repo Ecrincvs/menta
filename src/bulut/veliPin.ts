@@ -1,5 +1,5 @@
 /**
- * VELİ ŞİFRESİ — veli ve çocuk aynı e-postayı (tek aile hesabı) kullanır; Ebeveyn Paneli bu 4 haneli şifreyle açılır.
+ * VELİ ŞİFRESİ — veli ve çocuk aynı e-postayı (tek aile hesabı) kullanır; Ebeveyn Paneli’nin Ayarlar bölümü ve satın alma bu 4 haneli şifreyle açılır.
  * Şifre düz yazıyla saklanmaz: kayıttaki `veliPin` = "tuz$özet". Unutulursa hesabın şifresiyle yenilenir (hesapSifresiDogru).
  */
 import { kilitSuresi, sifreOzeti, yeniTuz, yerelSifreDogru, type Denetim } from './yerelHesap'

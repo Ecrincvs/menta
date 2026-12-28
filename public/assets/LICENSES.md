@@ -99,3 +99,15 @@ Proje sahibinin verdiği görselden (`docs/reference/oyunlar-referans.png`) `scr
 
 ## Tanıtım filmi
 - `public/assets/video/tanitim.mp4`, `tanitim.webp` (2026-12-27): açılış ve kapanıştaki tilki klipleri proje sahibinin sağladığı videolar (Gemini ile üretilmiş); ortası uygulamanın kendi ekran kayıtları. Sesler ElevenLabs: anlatıcı “Sevimino” (kütüphane), tilki proje sahibinin kendi hesabına eklediği çocuk sesi; müzik koddan sentezlendi (`tanitim/muzik.mjs`, `tanitim/giris-kurgu.py`).
+
+## Ana sayfa kartları
+- `public/assets/art/ana/*.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/ana-sayfa-referans.png`) `scripts/art/ana-kirp.py` ile kesildi; görsel önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi, bozulan küçük ayrıntılar kodla yeniden çizildi. `simge-*.svg`: projeye özgü çizim.
+
+## Tanıtım sayfasının üst kısmı
+- `public/assets/art/tanitim/ust-*.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/tanitim-referans-3.png`) `scripts/art/tanitim-3-kirp.py` ile kesildi; görsel önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi. `ust-kapak.webp` tanıtım filminin 1,45. saniyesindeki karedir.
+
+## Testler sayfası simgeleri
+- `public/assets/art/testler/*.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/testler-referans-3.png`; deney şişesi ve küre `ana-sayfa-referans.png`) `scripts/art/testler-kirp.py` ile kesildi; önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi.
+
+## Üyelik sayfası resimleri
+- `public/assets/art/giris/{uye-*,cali-*}.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/uyelik-referans-2.png`) `scripts/art/uyelik-kirp.py` ile kesildi; önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi.

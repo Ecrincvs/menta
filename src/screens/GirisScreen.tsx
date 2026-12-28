@@ -14,7 +14,7 @@ import type { Grade } from '../content/types'
 import { ODEME_ACIK } from '../odeme/ayar'
 import { UyelikSayfasi, type MenuHedef } from './UyelikSayfasi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { BEKLEYEN_ANAHTAR, bulutVar, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { BEKLEYEN_ANAHTAR, bulutVar, cikisYap, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
 import { TanitimSayfasi } from './tanitim/TanitimSayfasi'
 import { sfx } from '../audio/sfx'
 
@@ -43,7 +43,7 @@ const D = {
 }
 function Girdi({ ikon, olcek, children }: { ikon: string; olcek: number; children: ReactNode }) {
   return (
-    <label className="flex items-center border-[1.5px] border-[color:var(--g-d5d0ea,#d5d0ea)] bg-white focus-within:border-[color:var(--g-7b5fe0,#7b5fe0)]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: 15 * olcek, paddingInline: 16 * olcek, gap: 12 * olcek }}>
+    <label className="flex items-center border-[1.5px] border-[color:var(--g-d5d0ea,#d5d0ea)] bg-white focus-within:border-[color:var(--g-7b5fe0,#7b5fe0)]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: Math.max(16, 15 * olcek) /* 16’dan küçükse iPhone sayfayı yakınlaştırır */, paddingInline: 16 * olcek, gap: 12 * olcek }}>
       <Ikon d={ikon} boy={20 * olcek} renk="var(--g-4a4d78,#4a4d78)" kalin={1.8} />
       {children}
     </label>
@@ -111,7 +111,7 @@ const BEKLEME_SN = 61
 
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 /** tur verilirse üyelik formu, yoksa giriş paneli; dar: dik ekrandaki kısa ve geniş hâli */
-function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ yenile?: boolean }) {
+function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ yenile?: boolean }) {
   const setNickname = useGame((s) => s.setNickname)
   const sekme = tur ? 'yeni' : 'giris'
   const [gizlilik, setGizlilik] = useState(false)
@@ -128,7 +128,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
   /* üyelik formunun ek alanları */
   const [sinif, setSinif] = useState<Grade | null>(ilk?.ek?.sinif ?? null)
   const [pin, setPin] = useState('')
-  const kodlu = tur === 'sinif' || !!sinifla
+  const kodlu = tur === 'sinif' || !!sinifla || (!tur && !!ilk?.ek?.kod) // sayfa yenilense de yazılan sınıf kodu unutulmaz
   const [sinifKodu, setSinifKodu] = useState(ilk?.ek?.kod ?? '')
   /** veli şifresi yalnızca özet olarak bekletilir */
   const ekRef = useRef<Ek | undefined>(ilk?.ek)
@@ -170,11 +170,17 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
   const devam = async (yeniAd?: string) => {
     sfx('whoosh')
     hatirlaYaz(!!tur || hatirla)
+    if (kodlu && useGame.getState().rol === 'ogretmen') {
+      // sınıfa öğrenci hesabı katılır: öğretmen sessizce panele düşmesin
+      void cikisYap()
+      return setAdim('form', 'Bu bir öğretmen hesabı. Sınıfa katılmak için çocuğun aile hesabıyla giriş yapın.')
+    }
     if (yeniAd) setNickname(yeniAd)
     if (tur) ekiUygula(ekRef.current) // üyelik formunda yazılan sınıf ve veli şifresi
     if (yeniAd) void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
     const kodu = ekRef.current?.kod
-    if (kodlu && kodu && useGame.getState().rol !== 'ogretmen') {
+    if (kodlu && !kodu) return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi: 'Giriş yapıldı ama sınıf kodu yazılmadı. Kodu Veli → Ayarlar bölümünde yazabilirsiniz.' }, history: [] })
+    if (kodlu && kodu) {
       setMesgul(true)
       const k = await sinifaKatil(kodu)
       setMesgul(false)
@@ -291,6 +297,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
   const unuttum = async () => {
     sfx('tap')
     if (!bulutVar) return setNot('Şifre yenileme henüz bağlı değil.')
+    if (kodlu && sinifKodu.length === 6) ekRef.current = { ...ekRef.current, kod: sinifKodu } // şifre yenilenince sınıfa yine katılınsın
     if (adim === 'form') return setAdim('unuttum')
     const e = epostaDenetle(eposta)
     if (!e.ok) return setNot(e.hata)
@@ -367,7 +374,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
   const sifreAlani = (yer: string, eski = false) => (
     <Girdi ikon={D.kilit} olcek={olcek}>
       <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={yer} aria-label={yer} autoComplete={eski ? 'current-password' : 'new-password'} className={giris} />
-      <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
+      <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster} className="-mr-3 grid h-11 w-11 shrink-0 place-items-center">
         <Ikon d={D.goz} boy={f(21)} renk="var(--g-4a4d78,#4a4d78)" kalin={1.8} />
       </button>
     </Girdi>
@@ -476,7 +483,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
             <Girdi ikon={D.kalkan} olcek={olcek}>
               <input type={goster ? 'text' : 'password'} inputMode="numeric" value={pin} onChange={(e) => setPin(pinTemizle(e.target.value))} placeholder="Veli şifresi (4 rakam)" aria-label="Veli şifresi (4 rakam)" autoComplete="off" className={giris} />
             </Girdi>
-            <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>Ebeveyn Paneli bu 4 rakamla açılır. Çocuğunuzla paylaşmayın.</p>
+            <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>Süre sınırı gibi ayarlar ve satın alma bu 4 rakamla açılır. Çocuğunuzla paylaşmayın.</p>
           </>
         )}
         {!sifreYenile && <Girdi ikon={D.posta} olcek={olcek}>
@@ -499,11 +506,11 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
           </label>
         )}
         {!tur && !sifreYenile && <div className="flex items-center justify-between" style={{ fontSize: f(14.5) }}>
-          <label className="flex cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
+          <label className="flex min-h-[44px] cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[color:var(--g-6a4fd8,#6a4fd8)]" style={{ width: f(19), height: f(19) }} />
             Beni hatırla
           </label>
-          <button type="button" onClick={() => void unuttum()} className="font-medium" style={{ color: MOR }}>
+          <button type="button" onClick={() => void unuttum()} className="min-h-[44px] font-medium" style={{ color: MOR }}>
             Şifremi unuttum?
           </button>
         </div>}
@@ -515,8 +522,9 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla }: { /** girişten 
           </>
         )}
         {notKutusu}
+        {uyeOl && !sifreYenile && <p className="text-center font-medium" style={{ fontSize: f(14.5), color: SOFT }}>Hesabın yok mu? <button type="button" onClick={() => { sfx('tap'); uyeOl() }} className="min-h-[44px] px-1 font-bold underline" style={{ color: MOR }}>Üye ol</button></p>}
         {/* hesap açmadan önce okunabilsin (üyelik formunda onay kutusunun içindedir) */}
-        {!tur && <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
+        {!tur && <button type="button" onClick={() => setGizlilik(true)} className="mx-auto min-h-[44px] px-3 font-semibold underline" style={{ fontSize: f(13.5), color: MOR }}>
           Gizlilik ve KVKK
         </button>}
       </form>
@@ -571,18 +579,18 @@ export function GirisScreen() {
     if (hedef === 'ana') { vazgec(); setUyelik(false); setTur(null); setYenile(false); return }
     if (hedef === 'gelisim') return giriseDon(false, 'Gelişim raporu Ebeveyn Paneli’nde. Hesabınızla giriş yapıp “Veli”yi seçin.')
     // hesapsız gezinti: sınıf seçilir, istenen bölüm açılır
-    misafirBasla(hedef === 'oyunlar' || hedef === 'dersler' || hedef === 'lab' ? { name: 'panel', sekme: hedef } : { name: 'hazine', tab: 'rozet' })
+    misafirBasla(hedef === 'oyunlar' || hedef === 'dersler' || hedef === 'lab' || hedef === 'testler' ? { name: 'panel', sekme: hedef } : { name: 'hazine', tab: 'rozet' })
   }
   if (uyelik)
     return (
-      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={() => { giriseDon(false, 'Hesabınla giriş yap, sınıf kodunu da yaz.'); setSinifla(true) }} yenile={() => giriseDon(true, 'Üyeliğini yenilemek için hesabınla giriş yap.')} form={tur && <Kart key={tur} tur={tur} yenile={yenile} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} />
+      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={() => { giriseDon(false, 'Hesabınla giriş yap, sınıf kodunu da yaz.'); setSinifla(true) }} yenile={() => giriseDon(true, 'Üyeliğini yenilemek için hesabınla giriş yap.')} form={tur && <Kart key={tur} tur={tur} yenile={yenile} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
     )
   return (
     <>
       <TanitimSayfasi kapali={acik} girisYap={() => setAcik(true)} uyeOl={() => uyeOl()} git={git} dersAc={(d) => misafirBasla(undefined, d)} paketler={Paketler && <Suspense fallback={<div className="min-h-[600px]" />}><Paketler anaSayfa={() => uyeOl()} hesapAc={() => uyeOl(true)} /></Suspense>} />
       {acik && <GirisPenceresi kapat={kapat}>
         {bilgi && <p role="status" className="mb-2 rounded-[16px] bg-white px-4 py-2 text-center text-[16px] font-bold" style={{ color: INK }}>{bilgi}</p>}
-        <div className="rounded-[37px] bg-white"><Kart key={`${yenile}${sinifla}${zorunlu}`} olcek={w >= 700 ? 1.15 : 1} dar={w < 480} yenile={yenile} sinifla={sinifla} /></div>
+        <div className="rounded-[37px] bg-white"><Kart key={`${yenile}${sinifla}${zorunlu}`} olcek={w >= 700 ? 1.15 : 1} dar={w < 480} yenile={yenile} sinifla={sinifla} uyeOl={() => { vazgec(); setSinifla(false); setBilgi(''); uyeOl(yenile) }} /></div>
       </GirisPenceresi>}
     </>
   )

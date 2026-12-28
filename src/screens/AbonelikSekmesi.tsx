@@ -11,7 +11,7 @@ import { misafirdenCik, useGame } from '../state/store'
 import { erisimYenile } from '../odeme/erisim'
 import { aboneligiIptalEt, kartDegistir, odemeDonusu, odemeDonusuTemizle, odemeyeGit, OdemeHatasi, type Abonelik, type Fatura } from '../odeme/odeme'
 import { PLANLAR, paketBul, YILLIK_INDIRIM, type Donem, type PaketKodu, type Plan } from '../odeme/paketler'
-import { AbonelikYonet, FaturaFormu } from './AbonelikPencereleri'
+import { AbonelikYonet, FaturaFormu, SiparisOnayi } from './AbonelikPencereleri'
 
 const tl = (n: number) => `${n.toLocaleString('tr-TR')} TL`
 const tarih = (iso: string) => new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -95,13 +95,16 @@ export function AbonelikSekmesi({ anaSayfa, hesapAc }: { anaSayfa: () => void; /
   }
   /** açık pencere: fatura formu (hangi paket için) ya da abonelik yönetimi */
   const [pencere, setPencere] = useState<PaketKodu | 'yonet' | null>(null)
-  const pencereKapat = () => { if (!bekle) { setPencere(null); setNot(null) } }
+  /** sözleşmesi onaylanacak paket; onaydan sonra ödeme (ilk seferde fatura formu) açılır */
+  const [siparis, setSiparis] = useState<PaketKodu | null>(null)
+  const pencereKapat = () => { if (!bekle) { setPencere(null); setSiparis(null); setNot(null) } }
   const satinAl = (paket: PaketKodu, fatura?: Fatura) => git(paketBul(paket)!.plan, async () => {
     try {
       await odemeyeGit(paket, fatura)
     } catch (e) {
       if (!(e instanceof OdemeHatasi && e.kod === 'fatura_gerekli')) throw e
       setBekle(null)
+      setSiparis(null)
       setPencere(paket) // ilk satın alma: önce fatura bilgisi
     }
   })
@@ -126,6 +129,15 @@ export function AbonelikSekmesi({ anaSayfa, hesapAc }: { anaSayfa: () => void; /
   return (
     <div className={`flex min-h-full shrink-0 flex-col bg-[linear-gradient(180deg,#fdf3ee,#fbf4f3)] text-[#1f1147] ${hesapAc ? '' : 'min-[2200px]:[zoom:1.35]'}`}>
       {onay && <Modal onClose={() => setOnay(null)} label="Veli onayı"><ParentGate onPass={onay} onCancel={() => setOnay(null)} /></Modal>}
+      {siparis && (() => {
+        const p = paketBul(siparis)!
+        return (
+          <Modal onClose={pencereKapat} label="Sipariş özeti">
+            <SiparisOnayi ad={PLANLAR[p.plan].ad} donem={p.donem === 'yillik' ? 'yıl' : 'ay'} fiyat={tl(PLANLAR[p.plan][p.donem])} maddeler={KARTLAR.find((k) => k.id === p.plan)!.maddeler}
+              mesgul={!!bekle} hata={not?.yazi} onayla={() => void satinAl(siparis)} vazgec={pencereKapat} />
+          </Modal>
+        )
+      })()}
       {pencere && (
         <Modal onClose={pencere === 'yonet' ? pencereKapat : () => {} /* form yanlışlıkla kapanmasın: yalnız Vazgeç kapatır */} label={pencere === 'yonet' ? 'Aboneliği yönet' : 'Fatura bilgileri'}>
           {pencere !== 'yonet' ? <FaturaFormu mesgul={!!bekle} hata={not?.yazi} gonder={(f) => void satinAl(pencere, f)} vazgec={pencereKapat} />
@@ -156,7 +168,7 @@ export function AbonelikSekmesi({ anaSayfa, hesapAc }: { anaSayfa: () => void; /
       </header>
 
       <div className="mx-auto flex w-full max-w-[1420px] flex-1 flex-col px-[clamp(14px,3.2vw,50px)] pb-6 pc:pb-0">
-        {not && !pencere && (
+        {not && !pencere && !siparis && (
           <p role="status" className={`mx-auto mt-4 rounded-[16px] px-5 py-2.5 text-center text-[16px] font-bold ${not.iyi ? 'bg-[#dcf5df] text-[#17632b]' : 'bg-[#fff0d6] text-[#7a3b00]'}`}>{not.yazi}</p>
         )}
         {ab?.tamErisim && <p className="mx-auto mt-4 rounded-[16px] bg-[#dcf5df] px-5 py-2.5 text-center text-[16px] font-bold text-[#17632b]">Bu hesapta bütün özellikler açık, paket almana gerek yok.</p>}
@@ -184,7 +196,7 @@ export function AbonelikSekmesi({ anaSayfa, hesapAc }: { anaSayfa: () => void; /
               if (useGame.getState().misafir) { sfx('tap'); return misafirdenCik('Paket almak için önce bir büyüğünle hesap aç.') }
               // abonesi olan ikinci kez ödemez: yönetme penceresi açılır
               const paket: PaketKodu = `${k.id}_${donem}`
-              onayla(ab?.premium ? () => setPencere('yonet') : () => void satinAl(paket))
+              onayla(ab?.premium ? () => setPencere('yonet') : () => setSiparis(paket))
             }
             return (
               <section key={k.id} id={`paket-${k.id}`} aria-label={k.ad} className={`relative scroll-mt-7 flex flex-col rounded-[clamp(24px,2.2vw,36px)] border-[3px] bg-[linear-gradient(180deg,#fff,#fcf8ff)] ${k.id === 'plus' ? 'shadow-[0_12px_30px_rgba(242,106,15,0.2)]' : 'shadow-[0_12px_28px_rgba(120,85,210,0.15)]'}`} style={{ borderColor: k.kenar }}>
@@ -241,7 +253,7 @@ export function AbonelikSekmesi({ anaSayfa, hesapAc }: { anaSayfa: () => void; /
 
         <p className="mt-[clamp(18px,1.7vw,34px)] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-[clamp(14px,1.25vw,20px)] font-bold text-[#4b4570]">
           <svg viewBox="0 0 24 24" width="1.35em" height="1.35em" aria-hidden><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" /><rect x="4" y="10" width="16" height="12" rx="3" fill="currentColor" /><circle cx="12" cy="16" r="1.8" fill="#fff" /></svg>
-          <span>Stripe Güvenli Ödeme</span><Nokta /><span>SSL</span><Nokta /><span>İstediğin Zaman İptal</span>
+          <span>Stripe Güvenli Ödeme</span><Nokta /><span>SSL</span><Nokta /><span>İstediğin Zaman İptal</span><Nokta /><a href="/satis" target="_blank" rel="noreferrer" className="underline underline-offset-4">Satış Sözleşmesi ve İade</a>
         </p>
       </div>
     </div>

@@ -90,7 +90,6 @@ export function hesaptanCik() {
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { settings, setSetting, go, grade, rol, misafir } = useGame()
-  const [gate, setGate] = useState(false)
   // hesap silme: ebeveyn kapısı → açık onay → silme; gizlilik metni ayrı sayfa
   const [adim, setAdim] = useState<null | 'silKapi' | 'silOnay' | 'gizlilik'>(null)
   const [silNot, setSilNot] = useState('')
@@ -136,15 +135,6 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
             <PanelDugme tur="sil" onClick={() => void sil()}>{siliniyor ? 'Siliniyor…' : 'Evet, kalıcı olarak sil'}</PanelDugme>
           </div>
         </div>
-      ) : gate ? (
-        <ParentGate
-          belirle
-          onPass={() => {
-            onClose()
-            go({ name: 'parent' })
-          }}
-          onCancel={() => setGate(false)}
-        />
       ) : (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
@@ -162,7 +152,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           )}
           {/* yedek: ilerleme yalnızca bu cihazda durduğu için dosyaya alınıp başka cihaza taşınabilir */}
           <div className={GRUP}>
-            {rol === 'ogrenci' && <Satir ikon="ebeveyn" onClick={() => setGate(true)}>Ebeveyn Paneli</Satir>}
+            {rol === 'ogrenci' && <Satir ikon="ebeveyn" onClick={() => { onClose(); go({ name: 'parent' }) }}>Ebeveyn Paneli</Satir>}
             {yonetici && <Satir ikon="kitap" onClick={() => { onClose(); go({ name: 'yonetici' }) }}>MentaBooks Yönetici Paneli</Satir>}
             {!bulutVar && !misafir && <Satir ikon="yedekle" onClick={() => { yedekIndir(); setYedekNot('Yedek dosyası indirildi. Başka cihazda “Yedekten yükle” ile açabilirsin.') }}>İlerlemeyi yedekle</Satir>}
             {!bulutVar && !misafir && <Satir ikon="yukle" onClick={() => yedekDosya.current?.click()}>Yedekten yükle</Satir>}

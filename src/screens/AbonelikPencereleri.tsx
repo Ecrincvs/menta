@@ -1,5 +1,6 @@
-/** Abonelik sayfasının iki penceresi: satın alan velinin fatura bilgisi ve aboneliği yönetme (veli şifresinden sonra açılır). */
+/** Abonelik sayfasının pencereleri: sipariş özeti ve sözleşme onayı, satın alan velinin fatura bilgisi, aboneliği yönetme (veli şifresinden sonra açılır). */
 import { useState, type FormEvent } from 'react'
+import { SatisMetni, satisIndir } from '../components/SatisBelgeleri'
 import { PanelDugme } from '../components/SettingsDialog'
 import type { Abonelik, Fatura } from '../odeme/odeme'
 
@@ -10,6 +11,46 @@ const ALANLAR: { ad: keyof Fatura; yazi: string; tamamla: string; en: number; ya
   { ad: 'sehir', yazi: 'Şehir', tamamla: 'address-level1', en: 60, yarim: true },
   { ad: 'postaKodu', yazi: 'Posta kodu', tamamla: 'postal-code', en: 5, yarim: true },
 ]
+
+/** Siparişten hemen önce: paket, vergiler dahil fiyat, yenileme, cayma hakkı ve ödeme yükümlülüğü (Mesafeli Sözleşmeler Yön. m. 6–8) */
+export function SiparisOnayi({ ad, donem, fiyat, maddeler, mesgul, hata, onayla, vazgec }: { ad: string; donem: 'ay' | 'yıl'; fiyat: string; maddeler: string[]; mesgul: boolean; hata?: string; onayla: () => void; vazgec: () => void }) {
+  const [belge, setBelge] = useState(false)
+  const [onay, setOnay] = useState(false)
+  const [eksik, setEksik] = useState(false)
+  if (belge) return (
+    <div className="flex max-h-[70dvh] flex-col gap-3">
+      <div data-satis-metni className="overflow-y-auto pr-1"><SatisMetni /></div>
+      <div className="grid shrink-0 grid-cols-2 gap-2.5">
+        <PanelDugme onClick={satisIndir}>Kopyasını indir</PanelDugme>
+        <PanelDugme tur="ana" onClick={() => setBelge(false)}>Geri</PanelDugme>
+      </div>
+    </div>
+  )
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="mk-display text-center text-[26px] leading-tight">Sipariş Özeti</h2>
+      <div className="rounded-[16px] border-2 border-[#cdbbf6] bg-white px-4 py-3">
+        <p className="mk-display flex flex-wrap items-baseline justify-between gap-x-3 text-[20px]"><span>{ad}</span><span>{fiyat} / {donem}</span></p>
+        <p className="text-[16px] font-semibold leading-snug">{maddeler.join(' · ')}</p>
+      </div>
+      <ul className="ml-5 list-disc text-[16px] font-semibold leading-snug">
+        <li>Bütün vergiler dahildir, ek masraf yoktur.</li>
+        <li>Siz iptal edene kadar her {donem} {fiyat} alınır.</li>
+        <li>14 gün içinde cayabilirsiniz, ödemenin tamamı iade edilir.</li>
+      </ul>
+      <label className="flex items-start gap-3 text-[16px] font-semibold leading-snug">
+        <input type="checkbox" checked={onay} onChange={(e) => { setOnay(e.target.checked); setEksik(false) }} aria-label="Satış sözleşmesi onayı" className="mt-0.5 h-6 w-6 shrink-0 accent-[#5a2fd0]" />
+        <span><button type="button" onClick={(e) => { e.preventDefault(); setBelge(true) }} className="text-left font-extrabold text-[#5a2fd0] underline">Ön bilgilendirme ve satış sözleşmesini</button> okudum, onaylıyorum.</span>
+      </label>
+      <p className="text-center text-[16px] font-bold leading-snug">Siparişi onaylamak, ödeme yükümlülüğü altına girmek demektir.</p>
+      {(eksik || hata) && <p role="alert" className="text-center font-black text-[var(--mk-red-dark)]">{eksik ? 'Devam etmek için sözleşmeyi okuyup kutuyu işaretleyin.' : hata}</p>}
+      <div className="grid grid-cols-2 gap-2.5">
+        <PanelDugme onClick={() => { if (!mesgul) vazgec() }}>Vazgeç</PanelDugme>
+        <PanelDugme tur="ana" onClick={() => { if (mesgul) return; if (onay) onayla(); else setEksik(true) }}>{mesgul ? 'Açılıyor…' : 'Siparişi onayla'}</PanelDugme>
+      </div>
+    </div>
+  )
+}
 
 export function FaturaFormu({ mesgul, hata, gonder, vazgec }: { mesgul: boolean; hata?: string; gonder: (f: Fatura) => void; vazgec: () => void }) {
   const [f, setF] = useState<Fatura>({ ad: '', soyad: '', adres: '', sehir: '', postaKodu: '' })

@@ -447,6 +447,7 @@
 /* tanıtım sayfası (src/screens/tanitim): iki düğme, yüzen kartlar, telefondaki alt çubuk */
 .mk-tn-dugme, .mk-tn-cizgi { font-family: var(--font-display); font-weight: 600; line-height: 1.1; border-radius: 999px; transition: filter 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out; }
 .mk-tn-dugme { color: #fff; background: linear-gradient(180deg, #e05a00, #c44a00); box-shadow: 0 6px 16px rgba(210, 83, 4, 0.28); }
+.mk-tn-parlak { background: linear-gradient(180deg, #f7730a, #dd3d00); box-shadow: 0 6px 14px rgba(226, 80, 10, 0.26); }
 .mk-tn-cizgi { color: #16265c; background: #fff; border: 2px solid #16265c; }
 .mk-tn { font-weight: 500; }
 .mk-tn .mk-display { font-weight: 600; }
@@ -456,6 +457,4 @@
 .mk-tn-dugme:active, .mk-tn-cizgi:active { scale: 0.98; }
 @media (hover: hover) { .mk-tn-dugme:hover { filter: brightness(1.07); } .mk-tn-cizgi:hover { background: #eef4ff; } }
 .mk-tn-dugme:focus-visible, .mk-tn-cizgi:focus-visible, .mk-tn button:focus-visible { outline: 3px solid #2f6fe0; outline-offset: 3px; }
-.mk-tn-cubuk { animation: tn-cubuk 260ms ease-out; }
-@keyframes tn-cubuk { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { .mk-tn-cubuk { animation: none; } .mk-tn-kart { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mk-tn-kart { transition: none; } }
