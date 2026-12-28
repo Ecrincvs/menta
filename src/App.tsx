@@ -7,6 +7,10 @@ import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
 import { baglantiyiAl, bekleyeniEkle } from './odev/gelenBaglanti'
 import { AdSecimi } from './components/AdSecimi'
+import { cocuklariGetir } from './bulut/kardes'
+import { sayaciBaslat } from './olcum/say'
+import { haftaBasi } from './plan/plan'
+import { ozetYaz } from './plan/haftaOzet'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
@@ -87,6 +91,15 @@ export default function App() {
   useEffect(() => {
     useGame.getState().checkBadges(true)
   }, [])
+  useEffect(() => {
+    sayaciBaslat()
+    // veliye giden haftalık özet, her biten etkinlikte yenilenir
+    return useGame.subscribe((s, o) => {
+      if (s.sessions === o.sessions || s.misafir) return
+      const haftaOzet = ozetYaz(s.haftaOzet, s.sessions, haftaBasi(), s.grade)
+      if (haftaOzet !== s.haftaOzet) useGame.setState({ haftaOzet })
+    })
+  }, [])
   // kayıtlı oturum varsa ilerlemeyi buluttan al ve giriş sayfasını atla; şifre yenileme bağlantısıysa yeni şifre sor
   useEffect(() => {
     const sifre = () => useGame.setState({ screen: { name: 'giris', sifre: true }, history: [] })
@@ -108,6 +121,11 @@ export default function App() {
         if (!st.oturum) useGame.setState({ oturum: true })
         const s2 = useGame.getState()
         if (s2.screen.name === 'giris') useGame.setState({ screen: evEkrani(), history: [] })
+        // birkaç çocuğun kullandığı hesapta uygulama açılınca kimin oynayacağı sorulur
+        void cocuklariGetir().then((l) => {
+          const s3 = useGame.getState()
+          if (l && l.length > 1 && s3.screen.name === 'panel' && !s3.history.length) useGame.setState({ screen: { name: 'kim' }, history: [] })
+        })
       }
       hazir = true
       bekleyeniEkle()

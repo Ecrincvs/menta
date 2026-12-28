@@ -57,4 +57,40 @@ esit('ad değişince eskisi boşa çıkar', [(await al('can', 'Işık')).ok, (aw
 esit('çok kısa ad alınmaz', (await al('ada', ' - ')).ok, false)
 await red('takma ad tablosu okunamaz', () => olarak('ada', 'select * from public.takma_adlar'))
 await red('oturumsuz ad alınamaz', () => olarak(null, `select public.takma_ad_al('Zed')`))
+/* kardeşler */
+const kardes = (kim, ad, sinif = 2) => bir(kim, 'select public.kardes_ekle($1,$2)', [ad, sinif])
+const k1 = await kardes('ada', 'Defne'); esit('kardeş eklenir; alınmış adla ya da sınıfsız eklenmez', [k1.ok, (await kardes('ada', 'defne')).neden, (await kardes('ada', 'Ece Su', 7)).neden], [true, 'alinmis', 'bilgi'])
+esit('en çok üç kardeş', [(await kardes('ada', 'Mira')).ok, (await kardes('ada', 'Arda')).ok, (await kardes('ada', 'Bora')).neden], [true, true, 'dolu'])
+esit('yalnız kendi çocuklarını görür', [(await olarak('ada', 'select id from public.kardesler')).length, (await olarak('can', 'select id from public.kardesler')).length], [3, 0])
+await olarak('ada', `update public.kardesler set veri = '{"nickname":"Defne","stars":5}', guncel = now() where id = $1`, [k1.id])
+esit('başkası değiştiremez', (await olarak('can', `update public.kardesler set veri = '{}' where id = $1 returning id`, [k1.id])).length, 0)
+await red('kardeş başka hesaba taşınamaz', () => olarak('ada', 'update public.kardesler set hesap = $1', [K.can])); await red('oturumsuz okunamaz', () => olarak(null, 'select * from public.kardesler'))
+const cAl = (kim, ad, c) => bir(kim, 'select public.takma_ad_al($1,$2)', [ad, c])
+esit('kardeşin adı ayrı durur, ilk çocuğunki kalır', [(await cAl('ada', 'Defne Su', k1.id)).ok, (await cAl('can', 'Ali Can', k1.id)).neden, (await bak('can', 'Defne')).bos, (await db.query('select count(*)::int n from public.takma_adlar where kisi=$1', [K.ada])).rows[0].n], [true, 'bilgi', true, 4])
+await olarak('can', 'select public.kardes_sil($1)', [k1.id]); const once = (await olarak('ada', 'select id from public.kardesler')).length; await olarak('ada', 'select public.kardes_sil($1)', [k1.id])
+esit('yalnız kendi kardeşini siler; adı boşa çıkar', [once, (await olarak('ada', 'select id from public.kardesler')).length, (await bak('can', 'Defne Su')).bos], [3, 2, true])
+await db.exec(fs.readFileSync('docs/bulut/uyelik.sql', 'utf8')); esit('dosya yeniden çalışınca kardeşler kalır', (await olarak('ada', 'select id from public.kardesler')).length, 2)
+/* sayaç */
+await olarak(null, 'select public.say($1)', [JSON.stringify([{ o: 'acilis' }, { o: 'acilis' }, { o: 'oyun-basla', a: 'oy-ş-oyun' }, { o: 'uydurma' }, { o: 'oyun-basla', a: '<b>' }])])
+esit('sayaç yalnız bilinen olayları sayar', (await db.query('select olay, ayrinti, adet from public.sayac order by olay')).rows, [{ olay: 'acilis', ayrinti: '', adet: 2 }, { olay: 'oyun-basla', ayrinti: 'oy-ş-oyun', adet: 1 }])
+esit('sayaç özeti', [(await db.query('select son_7_gun::int n from public.sayac_ozet order by olay')).rows.map((x) => x.n), (await db.query('select bitirme_yuzdesi::int n from public.sayac_oyun')).rows[0].n], [[2, 1], 0])
+await red('sayaç dışarıdan okunamaz', () => olarak('ada', 'select * from public.sayac_ozet')); await red('sayaç tablosu dışarıdan okunamaz', () => olarak(null, 'select * from public.sayac'))
+/* haftalık özet: e-posta servisi, zamanlayıcı ve gizli değer kasası taklit edilir */
+await db.exec(`create schema net; create schema cron; create schema vault; create table net._http_response(id bigint, status_code int, timed_out boolean); create table net.giden(id bigserial, body jsonb, headers jsonb);
+  create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds int) returns bigint language sql as $$ insert into net.giden(body, headers) values (body, headers) returning id $$;
+  create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ select 1::bigint $$; create table vault.decrypted_secrets(name text, decrypted_secret text);
+  alter table auth.users add column if not exists email text; alter table auth.users add column if not exists email_confirmed_at timestamptz; update auth.users set email = ad || '@ornek.com', email_confirmed_at = now();`)
+const ozetSql = fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\n/g, ''); await db.exec(ozetSql); await db.exec(ozetSql)
+const hafta = (await db.query(`select (date_trunc('week', ((now() at time zone 'Europe/Istanbul')::date - 6)::timestamp)::date)::text h`)).rows[0].h
+const oz = (x) => ({ haftaOzet: { [hafta]: { gun: 3, dk: 42, etkinlik: 9, iyi: ['Toplama'], zor: ['Saat okuma'], ...x } } }), gonder = async () => (await db.query('select public.ozet_gonder() n')).rows[0].n
+await db.query('update public.ilerleme set veri = $2 where user_id = $1', [K.ada, { nickname: '<b>Ada', ...oz({}) }]); await db.query('update public.ilerleme set veri = $2 where user_id = $1', [K.can, { nickname: 'Can', ...oz({}) }])
+await db.query(`update public.kardesler set veri = $1 where veri ->> 'nickname' = 'Mira'`, [{ nickname: 'Mira', ...oz({ gun: 1, zor: [] }) }])
+await bir('ada', 'select public.ozet_izni_yaz(true)'); await bir('ece', 'select public.ozet_izni_yaz(true)')
+esit('anahtar girilmeden gönderilmez', await gonder(), 0); await db.query(`insert into vault.decrypted_secrets values ('resend_ozet','x')`)
+esit('yalnız isteyen ve o hafta çalışan aileye gider', await gonder(), 1)
+const p0 = (await db.query('select body from net.giden')).rows[0].body[0]
+esit('iki kardeş tek e-postada, ad güvenli yazılır', [p0.to[0], p0.html.includes('&lt;b&gt;Ada'), p0.html.includes('Mira'), p0.html.includes('Saat okuma'), p0.html.includes('Can'), p0.html.includes('null')], ['ada@ornek.com', true, true, true, false, false])
+esit('aynı hafta ikinci kez gitmez', await gonder(), 0); await db.exec('insert into net._http_response select istek, 500, false from public.ozet_izni where istek is not null'); esit('gidemeyen e-posta yeniden denenir', await gonder(), 1)
+await olarak(null, 'select public.ozet_iptal($1)', [p0.html.match(/ozet-iptal=([\w-]+)/)[1]]); esit('e-postadaki bağlantı aboneliği bitirir', [await bir('ada', 'select public.ozet_izni_oku()'), await bir('ece', 'select public.ozet_izni_oku()')], [false, true])
+await red('gönderimi kullanıcı başlatamaz', () => olarak('ada', 'select public.ozet_gonder()')); await red('izin listesi okunamaz', () => olarak('ada', 'select * from public.ozet_izni'))
 console.log(kotu ? `✗ ${kotu} sorun` : '✓ sorun yok'); process.exit(kotu ? 1 : 0)

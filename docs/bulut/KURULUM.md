@@ -97,3 +97,14 @@ metni + veli onayı eklemek gerekir.
 Veli ile çocuk aynı e-postayı kullanır; bunun için ek SQL gerekmez. Ayrı veli şifresi yoktur; ayarlar ve satın alma hesabın kendi şifresiyle onaylanır.
 Takma adın her hesapta farklı olması da `uyelik.sql` ile gelir (`takma_adlar`); çalıştırılana kadar aynı ad engellenmez. Dosya daha önce çalıştırıldıysa yeniden çalıştırmak zararsızdır.
 Sınıf koduyla katılma yayına alınmadan ÖNCE `docs/bulut/uyelik.sql` Supabase → SQL Editor'de bir kez çalıştırılır. Çalıştırılmadan yayına alınırsa üye olma ve giriş yine çalışır; kodla bağlama “Bu bölüm sunucuda henüz açılmadı.” der.
+
+## Kardeşler ve isimsiz sayaç (2026-12-28)
+`uyelik.sql` dosyasına eklendi: dosyanın **tamamı** SQL Editor'de bir kez daha çalıştırılır (hesaplara ve ilerlemeye dokunmaz). Çalıştırılana kadar uygulamada “Çocuklarım” görünmez, sayaç sessizce durur.
+Sayıları görmek için SQL Editor'de: `select * from sayac_ozet;` (siteye giriş → üyelik → üye oldu) ve `select * from sayac_oyun;` (hangi etkinlik yarım kalıyor).
+
+## Haftalık özet e-postası (2026-12-28)
+1. Önce `uyelik.sql`, sonra `haftalik-ozet.sql` çalıştırılır. Çalıştırılana kadar panelde “Haftalık Özet” görünmez.
+2. Resend → API Keys → **yalnız gönderme izinli (Sending access)** yeni anahtar açılır. Anahtar dosyaya, sohbete ya da koda yazılmaz.
+3. SQL Editor'de bir kez: `select vault.create_secret('ANAHTAR', 'resend_ozet');` Sonra bu sorgu sekmesi silinir (anahtar geçmişte kalmasın).
+4. Pazar, pazartesi, salı 18.00'de günde en çok 80 e-posta gider. Resend'in ücretsiz günlük sınırı üyelik kodlarıyla ortaktır; aile sayısı artınca paket yükseltilir ve dosyadaki `limit 80` büyütülür.
+Durdurmak için: `select cron.unschedule('haftalik-ozet');`

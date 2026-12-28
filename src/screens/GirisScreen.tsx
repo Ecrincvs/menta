@@ -4,6 +4,7 @@
  * Veli ve çocuk aynı e-postayı kullanır (aile hesabı): girişten sonra “Kim giriyor?” (KimScreen.tsx). Öğretmen ana sayfasına girer.
  */
 import { useEffect, useState, type CSSProperties, type ReactNode, useRef } from 'react'
+import { say } from '../olcum/say'
 import { girisEkrani, misafirBasla, misafirBitir, useGame, type Screen } from '../state/store'
 import { GIZLILIK_TARIHI, GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
@@ -573,7 +574,7 @@ export function GirisScreen() {
     if (bulutVar && bekleyenOku()?.adim === 'sifreOlustur') void sifresizOturumuKapat()
     bekleyenYaz(null)
   }
-  const uyeOl = (abone = false) => { setAcik(false); setYenile(abone); setTur(null); setUyelik(true) }
+  const uyeOl = (abone = false) => { say('uyelik-ac'); setAcik(false); setYenile(abone); setTur(null); setUyelik(true) }
   const giriseDon = (y = false, not = '') => { vazgec(); setUyelik(false); setTur(null); setAcik(true); setYenile(y); setSinifla(false); setBilgi(not) }
   const kapat = () => { sfx('tap'); vazgec(); setAcik(false); setYenile(false); setSinifla(false); setBilgi('') }
   const git = (hedef: MenuHedef) => {

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -12,7 +12,10 @@ const paketTemizle = () => ({
   closeBundle() {
     for (const d of ['dist', 'dist-test']) for (const y of ['assets/art/raw', 'assets/art/generation-log.jsonl']) rmSync(`${d}/${y}`, { recursive: true, force: true })
     // herkese açık gizlilik sayfası: /gizlilik adresi sunucu ayarı gerektirmeden açılsın
-    for (const d of ['dist', 'dist-test']) if (existsSync(`${d}/index.html`)) { mkdirSync(`${d}/gizlilik`, { recursive: true }); copyFileSync(`${d}/index.html`, `${d}/gizlilik/index.html`) }
+    for (const d of ['dist', 'dist-test']) if (existsSync(`${d}/index.html`)) { mkdirSync(`${d}/gizlilik`, { recursive: true })
+      // sayfanın kendi başlığı ve adresi olsun (arama motorları ana sayfanın kopyası sanmasın)
+      writeFileSync(`${d}/gizlilik/index.html`, readFileSync(`${d}/index.html`, 'utf8').replace(/<title>.*?<\/title>/, '<title>Gizlilik ve KVKK · MentaDers</title>').replace('rel="canonical" href="https://mentaders.com/"', 'rel="canonical" href="https://mentaders.com/gizlilik/"'))
+    }
   },
 })
 

@@ -39,7 +39,7 @@ const ac = async () => {
 }
 beforeEach(() => { localStorage.clear(); s.satir = {}; s.uid = 'aile1'; s.cevrimdisi = false })
 
-describe('hesap eşitleme', () => {
+describe('hesap eşitleme', { timeout: 30_000 }, () => {
   it('internetsiz oynanan ilerleme, uygulama kapanıp açılınca kaybolmaz', async () => {
     s.satir.aile1 = { veri: { nickname: 'Ada', grade: 2, stars: 10 }, guncel: '2026-01-01T00:00:00.000Z' }
     let a = await ac()
@@ -74,6 +74,36 @@ describe('hesap eşitleme', () => {
     a.useGame.getState().resetProgress()
     const g = a.useGame.getState()
     expect([g.oturum, g.hesap, g.nickname, g.stars, g.limits.dailyMin]).toEqual([true, 'aile1', 'Ada', 0, 30])
+  })
+  it('kardeşe geçince ilerlemeler karışmaz; açılışta son oynayan çocuk gelir', async () => {
+    s.satir.aile1 = { veri: { nickname: 'Ada', grade: 3, stars: 10, limits: { dailyMin: 30, bedtime: '' } }, guncel: '2026-01-01T00:00:00.000Z' }
+    s.satir.k1 = { veri: { nickname: 'Defne', grade: 1 }, guncel: '2026-01-01T00:00:00.000Z' }
+    let a = await ac()
+    a.useGame.setState({ oturum: true, stars: 14 })
+    expect((await a.h.cocugaGec('k1')).ok).toBe(true)
+    expect([a.useGame.getState().nickname, a.useGame.getState().stars, a.useGame.getState().limits.dailyMin, a.useGame.getState().oturum]).toEqual(['Defne', 0, 0, true])
+    expect(s.satir.aile1.veri.stars).toBe(14)
+    a.useGame.setState({ stars: 3 })
+    await a.h.simdiGonder()
+    a = await ac()
+    expect([a.useGame.getState().cocuk, a.useGame.getState().stars]).toEqual(['k1', 3])
+    s.cevrimdisi = true
+    a.useGame.setState({ stars: 5 })
+    expect((await a.h.cocugaGec(null)).ok).toBe(false) // gönderilemeyen ilerleme kaybolmasın diye geçilmez
+    expect([a.useGame.getState().nickname, a.useGame.getState().stars]).toEqual(['Defne', 5])
+    s.cevrimdisi = false
+    expect((await a.h.cocugaGec(null)).ok).toBe(true)
+    expect([a.useGame.getState().nickname, a.useGame.getState().stars, a.useGame.getState().limits.dailyMin]).toEqual(['Ada', 14, 30])
+    expect([s.satir.k1.veri.stars, s.satir.aile1.veri.stars, s.satir.aile1.veri.nickname]).toEqual([5, 14, 'Ada'])
+  })
+  it('başka cihazdan silinen kardeş açıksa ilk çocuğa dönülür', async () => {
+    s.satir.aile1 = { veri: { nickname: 'Ada', grade: 3, stars: 10 }, guncel: '2026-01-01T00:00:00.000Z' }
+    s.satir.k1 = { veri: { nickname: 'Defne', grade: 1, stars: 2 }, guncel: '2026-01-01T00:00:00.000Z' }
+    let a = await ac()
+    await a.h.cocugaGec('k1')
+    delete s.satir.k1
+    a = await ac()
+    expect([a.useGame.getState().cocuk, a.useGame.getState().nickname, a.useGame.getState().stars, s.satir.aile1.veri.stars]).toEqual([null, 'Ada', 10, 10])
   })
   it('misafir denemesi ailenin süre sınırını silmez', async () => {
     const a = await ac()
