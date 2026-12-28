@@ -1,5 +1,5 @@
 -- MentaDers · SINIF BAĞI: öğretmen ↔ sınıf ↔ öğrenci (veli ile çocuk aynı hesabı kullanır, aralarında bağ yoktur)
---            + TAKMA AD: her aile hesabının takma adı farklıdır (takma_adlar)
+--            + TAKMA AD: her çocuğun takma adı farklıdır (takma_adlar) + KARDEŞLER (kardesler) + isimsiz SAYAÇ (sayac)
 -- Önce kurulum.sql çalıştırılmış olmalı. Bu dosya yayına alınırken Supabase → SQL Editor'de bir kez "Run" edilir
 -- (yeniden çalıştırmak zararsızdır).
 --
@@ -237,6 +237,29 @@ create table if not exists public.takma_adlar (
 );
 alter table public.takma_adlar enable row level security;
 revoke all on public.takma_adlar from anon, authenticated;
+-- bir hesapta birkaç çocuk olabilir: ilk çocuk sıfır kimlik, kardeşler kardesler.id
+alter table public.takma_adlar add column if not exists cocuk uuid not null default '00000000-0000-0000-0000-000000000000';
+alter table public.takma_adlar drop constraint if exists takma_adlar_pkey;
+alter table public.takma_adlar drop constraint if exists takma_adlar_cocuk;
+alter table public.takma_adlar add constraint takma_adlar_cocuk primary key (kisi, cocuk);
+
+/* ---------------------------------------------------------------- kardeşler */
+-- ilk çocuk ilerleme tablosundadır; ikinci ve sonraki çocukların kaydı burada durur (hesap başına en çok 3 kardeş)
+create table if not exists public.kardesler (
+  id     uuid primary key default gen_random_uuid(),
+  hesap  uuid not null references auth.users (id) on delete cascade,
+  veri   jsonb not null default '{}'::jsonb,
+  guncel timestamptz not null default now(),
+  tarih  timestamptz not null default now()
+);
+create index if not exists kardesler_hesap on public.kardesler (hesap);
+alter table public.kardesler enable row level security;
+revoke all on public.kardesler from anon, authenticated;
+grant select, update (veri, guncel) on public.kardesler to authenticated;
+drop policy if exists "kendi cocuklarini oku" on public.kardesler;
+drop policy if exists "kendi cocugunu guncelle" on public.kardesler;
+create policy "kendi cocuklarini oku" on public.kardesler for select to authenticated using ((select auth.uid()) = hesap);
+create policy "kendi cocugunu guncelle" on public.kardesler for update to authenticated using ((select auth.uid()) = hesap) with check ((select auth.uid()) = hesap);
 
 -- bugüne kadar açılmış hesaplar: aynı ad birkaç hesaptaysa en eski hesapta kalır, ötekilere girişte yeni ad sorulur
 insert into public.takma_adlar (kisi, ad, anahtar)
@@ -265,18 +288,79 @@ begin
 end $$;
 
 -- adı açık hesaba yazar; hesabın önceki adı boşa çıkar. Aynı anda iki kişi isterse benzersizlik kuralı yalnız birine verir
-create or replace function public.takma_ad_al(p_ad text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+drop function if exists public.takma_ad_al(text);
+create or replace function public.takma_ad_al(p_ad text, p_cocuk uuid default null) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
 declare v_ben uuid := public.uyelik_ben(); v_ad text := left(btrim(coalesce(p_ad, '')), 16);
 begin
-  if char_length(public.takma_ad_anahtar(v_ad)) < 2 then return jsonb_build_object('ok', false, 'neden', 'bilgi'); end if;
+  if char_length(public.takma_ad_anahtar(v_ad)) < 2 or (p_cocuk is not null and not exists (select 1 from public.kardesler where id = p_cocuk and hesap = v_ben)) then return jsonb_build_object('ok', false, 'neden', 'bilgi'); end if;
   begin
-    insert into public.takma_adlar (kisi, ad, anahtar) values (v_ben, v_ad, public.takma_ad_anahtar(v_ad))
-      on conflict (kisi) do update set ad = excluded.ad, anahtar = excluded.anahtar, tarih = now();
+    insert into public.takma_adlar (kisi, cocuk, ad, anahtar) values (v_ben, coalesce(p_cocuk, '00000000-0000-0000-0000-000000000000'), v_ad, public.takma_ad_anahtar(v_ad))
+      on conflict (kisi, cocuk) do update set ad = excluded.ad, anahtar = excluded.anahtar, tarih = now();
   exception when unique_violation then
     return public.takma_ad_bak(v_ad) || jsonb_build_object('ok', false, 'neden', 'alinmis');
   end;
   return jsonb_build_object('ok', true);
 end $$;
+
+-- kardeş ekler: adı ayırtır, boş kaydı açar
+create or replace function public.kardes_ekle(p_ad text, p_sinif int) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare v_ben uuid := public.uyelik_ben(); v_id uuid := gen_random_uuid(); v_ad text := left(btrim(coalesce(p_ad, '')), 16);
+begin
+  if char_length(public.takma_ad_anahtar(v_ad)) < 2 or p_sinif is null or p_sinif not between 1 and 4 then return jsonb_build_object('ok', false, 'neden', 'bilgi'); end if;
+  perform pg_advisory_xact_lock(hashtext(v_ben::text));
+  if (select count(*) from public.kardesler where hesap = v_ben) >= 3 then return jsonb_build_object('ok', false, 'neden', 'dolu'); end if;
+  begin
+    insert into public.takma_adlar (kisi, cocuk, ad, anahtar) values (v_ben, v_id, v_ad, public.takma_ad_anahtar(v_ad));
+  exception when unique_violation then
+    return public.takma_ad_bak(v_ad) || jsonb_build_object('ok', false, 'neden', 'alinmis');
+  end;
+  insert into public.kardesler (id, hesap, veri) values (v_id, v_ben, jsonb_build_object('nickname', v_ad, 'grade', p_sinif));
+  return jsonb_build_object('ok', true, 'id', v_id);
+end $$;
+create or replace function public.kardes_sil(p_id uuid) returns void language plpgsql volatile security definer set search_path = '' as $$
+declare v_ben uuid := public.uyelik_ben();
+begin
+  delete from public.kardesler where id = p_id and hesap = v_ben;
+  if found then delete from public.takma_adlar where kisi = v_ben and cocuk = p_id; end if;
+end $$;
+
+/* ---------------------------------------------------------------- isimsiz sayaç */
+-- yalnız “bugün şu kadar kez oldu” sayısı tutulur: kim, hangi cihaz, hangi adres yazılmaz (src/olcum/say.ts)
+create table if not exists public.sayac (
+  gun     date not null,
+  olay    text not null,
+  ayrinti text not null default '',
+  adet    int  not null default 0,
+  primary key (gun, olay, ayrinti)
+);
+alter table public.sayac enable row level security;
+revoke all on public.sayac from anon, authenticated;
+create or replace function public.say(p_olaylar jsonb) returns void language plpgsql volatile security definer set search_path = '' as $$
+declare v jsonb; v_gun date := (now() at time zone 'Europe/Istanbul')::date; v_yer boolean;
+begin
+  if jsonb_typeof(p_olaylar) is distinct from 'array' or jsonb_array_length(p_olaylar) > 40 then return; end if;
+  -- uydurma ayrıntılarla tablo şişirilemesin: günde en çok 4000 satır
+  v_yer := (select count(*) from public.sayac where gun = v_gun) < 4000;
+  for v in select x from jsonb_array_elements(p_olaylar) x order by x ->> 'o', x ->> 'a' loop
+    if (v ->> 'o') in ('acilis', 'uyelik-ac', 'kod-gonder', 'uye-oldu', 'misafir', 'oyun-basla', 'oyun-bitti') and coalesce(v ->> 'a', '') ~ '^[a-z0-9çğıöşü-]{0,60}$' then
+      update public.sayac set adet = least(adet + 1, 2000000000) where gun = v_gun and olay = v ->> 'o' and ayrinti = coalesce(v ->> 'a', '');
+      if not found and v_yer then
+        insert into public.sayac values (v_gun, v ->> 'o', coalesce(v ->> 'a', ''), 1) on conflict (gun, olay, ayrinti) do update set adet = public.sayac.adet + 1;
+      end if;
+    end if;
+  end loop;
+end $$;
+-- okumak için SQL Editor: select * from sayac_ozet;   select * from sayac_oyun;
+create or replace view public.sayac_ozet as
+  select case olay when 'acilis' then '1. Site açıldı' when 'uyelik-ac' then '2. Üyelik formu açıldı' when 'kod-gonder' then '3. E-posta kodu istendi' when 'uye-oldu' then '4. Üye oldu'
+                   when 'misafir' then '5. Üye olmadan denedi' when 'oyun-basla' then '6. Etkinlik başladı' else '7. Etkinlik bitti' end as olay,
+         sum(adet) filter (where gun > current_date - 7) as son_7_gun, sum(adet) filter (where gun > current_date - 14 and gun <= current_date - 7) as onceki_7_gun, sum(adet) as toplam
+    from public.sayac group by 1 order by 1;
+create or replace view public.sayac_oyun as
+  select ayrinti as etkinlik, sum(adet) filter (where olay = 'oyun-basla') as baslayan, coalesce(sum(adet) filter (where olay = 'oyun-bitti'), 0) as bitiren,
+         round(100.0 * coalesce(sum(adet) filter (where olay = 'oyun-bitti'), 0) / nullif(sum(adet) filter (where olay = 'oyun-basla'), 0)) as bitirme_yuzdesi
+    from public.sayac where olay in ('oyun-basla', 'oyun-bitti') and gun > current_date - 30 group by 1 having sum(adet) filter (where olay = 'oyun-basla') > 0 order by 2 desc;
+revoke all on public.sayac_ozet, public.sayac_oyun from anon, authenticated;
 
 /* ---------------------------------------------------------------- yetkiler */
 do $$ declare f text; begin
@@ -284,9 +368,10 @@ do $$ declare f text; begin
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
   foreach f in array array['sinif_ac(text,int)','siniflarim()','sinif_sil(uuid)','siniftan_cikar(uuid,uuid)','sinifa_katil(text)','katildigim_siniflar()','siniftan_ayril(uuid)',
-                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)','takma_ad_al(text)','takma_ad_bak(text)'] loop
+                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)','takma_ad_al(text,uuid)','takma_ad_bak(text)','kardes_ekle(text,int)','kardes_sil(uuid)','say(jsonb)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
 grant execute on function public.takma_ad_bak(text) to anon;
+grant execute on function public.say(jsonb) to anon;

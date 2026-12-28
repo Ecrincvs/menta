@@ -3,6 +3,10 @@
  * Tasarım: docs/reference/kim-giriyor-referans.png (1697×927). Ölçüler --u ile: yatay ekranda resmin 1 pikseli, dik ekranda genişliğe göre.
  * Çocuk resmine dokunup oyuna girer; veli resmine dokunan Ebeveyn Paneli’ne girer (şifresiz; proje sahibi 2026-12-28).
  */
+import { useEffect, useState } from 'react'
+import { cocugaGec } from '../bulut/hesap'
+import { cocuklariGetir, useCocuklar } from '../bulut/kardes'
+import { DEFAULT_AVATAR } from '../characters/avatarTypes'
 import { Avatar } from '../characters/Avatar'
 import { Logo } from '../components/Logo'
 import { hesaptanCik } from '../components/SettingsDialog'
@@ -19,7 +23,22 @@ const AD = { fontSize: u(46, 21), marginTop: u(12, 6), lineHeight: 1.2 }
 const ALT = { fontSize: u(25.5, 15), marginTop: u(16, 2), lineHeight: 1.35 }
 
 export function KimScreen() {
-  const { nickname, avatar, grade, go } = useGame()
+  const go = useGame((s) => s.go), acik = useGame((s) => s.cocuk), cocuklar = useCocuklar()
+  const [bekle, setBekle] = useState(false)
+  const [hata, setHata] = useState('')
+  useEffect(() => void cocuklariGetir(), [])
+  const gir = async (id: string | null) => {
+    if (bekle) return
+    sfx('whoosh'); setHata('')
+    if (id !== acik) {
+      setBekle(true)
+      const r = await cocugaGec(id)
+      setBekle(false)
+      if (!r.ok) return setHata(r.hata ?? 'Geçilemedi.')
+    }
+    useGame.setState({ screen: evEkrani(), history: [] })
+  }
+  const cok = cocuklar.length > 1
   const bilgi = useGame((s) => (s.screen.name === 'kim' ? s.screen.bilgi : undefined))
   return (
     <div className="absolute inset-0 overflow-y-auto overflow-x-hidden bg-[linear-gradient(180deg,#c5cffe_0%,#d9d9fd_22%,#e7dffc_49%,#eee6fd_80%,#eee7fd_100%)] text-[#150b42] [--u:calc(100vw/900)] landscape:[--u:min(calc(100vw/1697),calc(100dvh/927))]">
@@ -34,14 +53,17 @@ export function KimScreen() {
         <span className="ks:hidden" style={{ fontSize: u(42, 24), marginBottom: u(34, 10) }}><Logo size="ham" /></span>
         <h1 className="mk-display text-center" style={{ fontSize: u(63, 28), lineHeight: 1.2, marginBottom: u(32, 10) }}>Kim giriyor?</h1>
         {bilgi && <p role="status" className="max-w-[560px] rounded-[18px] bg-white/90 px-5 py-2.5 text-center text-[16px] font-bold leading-snug" style={{ marginBottom: u(22, 10) }}>{bilgi}</p>}
-        <div className="grid w-full grid-cols-2" style={{ gap: u(33, 12) }}>
-          <button onClick={() => { sfx('whoosh'); useGame.setState({ screen: evEkrani(), history: [] }) }} aria-label={`Çocuk: ${nickname}`} className={`${KART} bg-[#f5eefe]`} style={KART_OLCU}>
-            <span className={`${RESIM} bg-[#c3def8]`} style={{ width: u(318, 96) }}><Avatar config={avatar} bust still size={318} style={{ width: '100%', height: '100%' }} /></span>
+        {hata && <p role="alert" className="mb-3 rounded-[18px] bg-white px-5 py-2.5 text-center text-[16px] font-semibold text-[#b3261e]">{hata}</p>}
+        <div className={`grid w-full grid-cols-2 ${cok ? 'landscape:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]' : ''}`} style={{ gap: u(33, 12), ['--n' as string]: cocuklar.length + 1 }}>
+          {cocuklar.map(({ id, ad: nickname, sinif: grade, avatar }) => (
+          <button key={id ?? 'ilk'} disabled={bekle} onClick={() => void gir(id)} aria-label={`Çocuk: ${nickname}`} className={`${KART} bg-[#f5eefe]`} style={KART_OLCU}>
+            <span className={`${RESIM} bg-[#c3def8]`} style={{ width: u(318, 96) }}><Avatar config={avatar ?? DEFAULT_AVATAR} bust still size={318} style={{ width: '100%', height: '100%' }} /></span>
             {/* uzun takma ad kesilmesin: dar kartta harf sayısına göre küçülür */}
             <span className="flex w-full items-center justify-center [container-type:inline-size]" style={{ marginTop: AD.marginTop, height: `calc(${AD.fontSize} * 1.2)` }}><span className="mk-display block min-w-0 truncate" style={{ lineHeight: AD.lineHeight, fontSize: `min(${AD.fontSize}, max(14px, ${Math.round(1650 / Math.max(6, nickname.length)) / 10}cqw))` }}>{nickname}</span></span>
             <span className="font-semibold" style={ALT}>{grade ? `Çocuk · ${grade}. sınıf` : 'Çocuk'}</span>
           </button>
-          <button onClick={() => { sfx('tap'); go({ name: 'parent' }) }} aria-label="Veli: Ebeveyn Paneli" className={`${KART} bg-[#fef6f1]`} style={KART_OLCU}>
+          ))}
+          <button onClick={() => { sfx('tap'); go({ name: 'parent' }) }} aria-label="Veli: Ebeveyn Paneli" className={`${KART} bg-[#fef6f1] ${cok && cocuklar.length % 2 === 0 ? 'portrait:col-span-2 portrait:mx-auto portrait:w-1/2' : ''}`} style={KART_OLCU}>
             <span className={`${RESIM} bg-[#d7d5ed]`} style={{ width: u(318, 96) }}><img src="/assets/art/giris/kim-veli.webp" alt="" draggable={false} className="h-full w-full scale-[1.015] object-cover" /></span>
             <span className="mk-display" style={AD}>Veli</span>
             <span className="font-semibold" style={ALT}>Ebeveyn Paneli</span>

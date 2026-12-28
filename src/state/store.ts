@@ -1,3 +1,5 @@
+import type { Cocuk } from '../bulut/kardes'
+import type { HaftaOzeti } from '../plan/haftaOzet'
 import { haftaBasi, planIsle, type HaftaPlani } from '../plan/plan'
 import { yarimYaz, type YarimTur } from '../games/yarimTur'
 import { create } from 'zustand'
@@ -136,6 +138,10 @@ interface PersistedState {
   rol: Rol
   /** giriş yapılan bulut hesabının kimliği (yoksa null: ilerleme yalnızca bu cihazda) */
   hesap: string | null
+  /** bu cihazda oynayan çocuk: null = hesabın ilk çocuğu, değilse kardeşin kimliği (src/bulut/kardes.ts) */
+  cocuk: string | null
+  /** veliye giden haftalık e-postanın sayıları: hafta başı → özet (son iki hafta; src/plan/haftaOzet.ts) */
+  haftaOzet: Record<string, HaftaOzeti>
   /** bu cihazda giriş yapılmış mı: sayfa yenilenince giriş sayfasına dönülmez ("Hesaptan çık" ile kapanır) */
   oturum: boolean
   /** bu cihazdaki ödevler (öğretmenin hazırladıkları ve öğrenciye gelenler) */
@@ -166,6 +172,8 @@ interface State extends PersistedState {
   bildir: (m: string | null) => void
   /** takma ad başka bir hesabın çıktı: yeni ad seçtirilir (kalıcı değil) */
   adSor: { ad: string; oneri: string[] } | null
+  /** hesaptaki çocuklar; null: bilinmiyor ya da sunucuda kurulmadı (kalıcı değil) */
+  cocuklar: Cocuk[] | null
   /** ortasında kesilmeyecek iş sayısı (test, ödev, yarışma): süre kilidi bunlar bitince açılır (bkz. sureKilidi.ts) */
   sureBekle: number
   go: (s: Screen) => void
@@ -269,6 +277,8 @@ const initial: PersistedState = {
   rovans: [],
   rol: 'ogrenci',
   hesap: null,
+  cocuk: null,
+  haftaOzet: {},
   oturum: false,
   odevler: [],
   odevSonuc: {},
@@ -330,6 +340,7 @@ export const useGame = create<State>()(
       misafir: false,
       bildirim: null,
       adSor: null,
+      cocuklar: null,
       sureBekle: 0,
       bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
@@ -493,7 +504,7 @@ export const useGame = create<State>()(
       // sıfırlama yalnız ilerlemeyi siler: hesap, takma ad, resim, ayarlar, ebeveyn sınırları, bugünkü süre ve verilen ödevler kalır
       resetProgress: () =>
         set((st) => ({
-          ...initial, hesap: st.hesap, oturum: st.oturum, rol: st.rol, nickname: st.nickname, avatar: st.avatar, settings: st.settings, limits: st.limits, usage: st.usage, extra: st.extra,
+          ...initial, hesap: st.hesap, cocuk: st.cocuk, oturum: st.oturum, rol: st.rol, nickname: st.nickname, avatar: st.avatar, settings: st.settings, limits: st.limits, usage: st.usage, extra: st.extra,
           odevler: st.odevler, ogrenciListesi: st.ogrenciListesi, gruplar: st.gruplar, raporlar: st.raporlar, screen: { name: 'grade' }, history: [], badgeQueue: [],
         })),
     }),

@@ -180,26 +180,31 @@ function ortakOku(uid: string): Iz {
 }
 const ayniAn = (a: string | null, b: string | null) => (a && b ? Date.parse(a) === Date.parse(b) : a === b)
 
+/** açık çocuk: null = hesabın ilk çocuğu (ilerleme tablosu), değilse kardeşin kimliği (kardesler tablosu; bkz. kardes.ts) */
+let aktifCocuk: string | null = null
+const yer = (cocuk: string | null) => (cocuk ? { tablo: 'kardesler', alan: 'id' } : { tablo: 'ilerleme', alan: 'user_id' })
+const izAdi = (uid: string, cocuk: string | null) => (cocuk ? `${uid}/${cocuk}` : uid)
+
 /** buluttaki kaydı bu cihaza yükler; kayıt yoksa false. Bu cihazda değişip henüz gönderilmemiş alanlar kaybolmaz */
-async function cek(uid: string): Promise<boolean> {
+async function cek(uid: string, cocuk = aktifCocuk): Promise<boolean> {
   const benim = nesil
   const b = await al()
-  const { data, error } = await b.from('ilerleme').select('veri,guncel').eq('user_id', uid).maybeSingle()
+  const { data, error } = await b.from(yer(cocuk).tablo).select('veri,guncel').eq(yer(cocuk).alan, cocuk ?? uid).maybeSingle()
   if (error) throw error
   if (benim !== nesil) throw new Error('hesap değişti')
   const gelen = data?.veri as Record<string, unknown> | undefined
   if (!data || !gelen || typeof gelen !== 'object' || !Object.keys(gelen).length) return false
-  // cihazdaki kayıt başka hesabınsa hiçbir alanı bu hesaba taşınmaz: boş kayıttan başlanır
-  const bizim = useGame.getState().hesap === uid
+  // cihazdaki kayıt başka hesabın ya da kardeşinse hiçbir alanı buna taşınmaz: boş kayıttan başlanır
+  const bizim = useGame.getState().hesap === uid && useGame.getState().cocuk === cocuk
   const yerel: Record<string, unknown> = bizim ? { ...ilkKayit(), ...kayitli() } : ilkKayit()
   const uzak = suz(gelen, yerel, true)
-  const temel = bizim ? ortakOku(uid) : {}
+  const temel = bizim ? ortakOku(izAdi(uid, cocuk)) : {}
   sonGuncel = data.guncel as string
   // iki cihazın yeni ortak hâli buluttaki kayıttır; bizde ondan farklı kalan alanlar sıradaki gönderimde yazılır
-  sonGonderilen = JSON.stringify({ ...yerel, ...uzak, hesap: uid })
+  sonGonderilen = JSON.stringify({ ...yerel, ...uzak, hesap: uid, cocuk })
   const { rol, oturum } = useGame.getState()
-  useGame.setState({ ...(bizim ? {} : { ...yerel, rol, oturum }), ...birlestir(temel, yerel, uzak), hesap: uid } as never)
-  ortakYaz(uid, uzak)
+  useGame.setState({ ...(bizim ? {} : { ...yerel, rol, oturum, badgeQueue: [], adSor: null }), ...birlestir(temel, yerel, uzak), hesap: uid, cocuk } as never)
+  ortakYaz(izAdi(uid, cocuk), uzak)
   return true
 }
 
@@ -220,20 +225,20 @@ async function gonder(deneme: number): Promise<void> {
   clearTimeout(sureZaman)
   sureZaman = undefined
   bekleyenAn = 0
-  const uid = aktif
+  const uid = aktif, cocuk = aktifCocuk, benim = nesil
   if (!uid) return
   const veri = kayitli()
   const metin = JSON.stringify(veri)
   if (metin === sonGonderilen) return
   const b = await al()
-  if (aktif !== uid) return
+  if (benim !== nesil) return
   const yeni = new Date().toISOString()
   if (sonGuncel === null) {
     const { error } = await b.from('ilerleme').upsert({ user_id: uid, veri, guncel: yeni })
-    if (error || aktif !== uid) return
+    if (error || benim !== nesil) return
   } else {
-    const { data, error } = await b.from('ilerleme').update({ veri, guncel: yeni }).eq('user_id', uid).eq('guncel', sonGuncel).select('user_id')
-    if (error || aktif !== uid) return
+    const { data, error } = await b.from(yer(cocuk).tablo).update({ veri, guncel: yeni }).eq(yer(cocuk).alan, cocuk ?? uid).eq('guncel', sonGuncel).select(yer(cocuk).alan)
+    if (error || benim !== nesil) return
     if (!data || data.length === 0) {
       // birleşen kayıt yeniden gönderilir; yine çakışırsa sonraki değişiklikte denenir
       if ((await cek(uid)) && deneme < 3) await gonder(deneme + 1)
@@ -242,17 +247,17 @@ async function gonder(deneme: number): Promise<void> {
   }
   sonGuncel = yeni
   sonGonderilen = metin
-  ortakYaz(uid, veri)
+  ortakYaz(izAdi(uid, cocuk), veri)
 }
 
 /** öne gelince: başka cihazda ilerleme olduysa onu al */
 async function yenilikVarMi(): Promise<void> {
-  const uid = aktif
+  const uid = aktif, cocuk = aktifCocuk, benim = nesil
   if (!uid) return
   try {
     const b = await al()
-    const { data } = await b.from('ilerleme').select('guncel').eq('user_id', uid).maybeSingle()
-    if (data && aktif === uid && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid)
+    const { data } = await b.from(yer(cocuk).tablo).select('guncel').eq(yer(cocuk).alan, cocuk ?? uid).maybeSingle()
+    if (data && benim === nesil && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid)
   } catch {
     /* çevrimdışı: sonraki denemede */
   }
@@ -268,7 +273,14 @@ async function esitle(uid: string, takmaAd?: string): Promise<void> {
   sonGuncel = null
   misafirBitir() // misafirin yaptıkları hesaba karışmaz
   const st = useGame.getState()
-  if (!(await cek(uid))) {
+  aktifCocuk = st.hesap === uid ? st.cocuk : null
+  let geldi = await cek(uid)
+  if (!geldi && aktifCocuk) {
+    // bu cihazda açık olan kardeş başka cihazdan silinmiş: ilk çocuğa dönülür
+    aktifCocuk = null
+    geldi = await cek(uid)
+  }
+  if (!geldi) {
     // cihazdaki ilerleme başka ailenin: yeni hesap boş başlar
     if (st.hesap && st.hesap !== uid) useGame.setState({ ...ilkKayit(), rol: st.rol, settings: st.settings, oturum: st.oturum, badgeQueue: [] })
     useGame.setState({ hesap: uid })
@@ -303,6 +315,29 @@ async function esitle(uid: string, takmaAd?: string): Promise<void> {
   }
   await simdiGonder()
   if (benim === nesil) void adiSahiplen()
+}
+
+/** aynı hesapta başka çocuğa geçer. Açık çocuğun kaydı önce gönderilir; gönderilemezse geçilmez ki ilerlemesi kaybolmasın */
+export async function cocugaGec(cocuk: string | null): Promise<Sonuc> {
+  if (useGame.getState().cocuk === cocuk) return { ok: true }
+  const uid = aktif, YOK = { ok: false, hata: 'Geçiş için internet gerekiyor. Bağlantını kontrol edip yeniden dene.' }
+  if (!uid) return YOK
+  await simdiGonder()
+  if (aktif !== uid || JSON.stringify(kayitli()) !== sonGonderilen) return YOK
+  const eski = { cocuk: aktifCocuk, sonGuncel, sonGonderilen }
+  aktif = null
+  const benim = ++nesil
+  try {
+    if (!(await cek(uid, cocuk))) throw new Error('kayıt yok')
+  } catch {
+    if (benim === nesil) { sonGuncel = eski.sonGuncel; sonGonderilen = eski.sonGonderilen; aktif = uid }
+    return YOK
+  }
+  if (benim !== nesil) return YOK
+  aktifCocuk = cocuk
+  aktif = uid
+  void adiSahiplen()
+  return { ok: true }
 }
 
 /** aile hesabının takma adını sunucuda ayırtır; ad başka hesabınsa yeni ad seçtirilir (bileşen: AdSecimi) */
@@ -368,6 +403,7 @@ export async function kayitOl(eposta: string, rol: Rol, takmaAd = '', /** onayla
     if (error || !data.user) return { ok: false, hata: hataYazi(error ?? 'x'), bekle: beklemeSuresi(error) }
     // onay açıkken kayıtlı e-posta için sunucu kimliksiz sahte kullanıcı döndürür
     if (data.user.identities && data.user.identities.length === 0) return { ok: false, hata: hataYazi('already registered') }
+    void import('../olcum/say').then((m) => m.say('kod-gonder'))
     yerelRolYaz(eposta, rol)
     if (!data.session) return { ok: true, onayGerek: true }
     // sunucuda e-posta onayı kapalıysa oturum hemen açılır: yine de önce şifre oluşturulur
@@ -427,7 +463,9 @@ export async function sifreOlustur(eposta: string, sifre: string, rol: Rol | nul
     if (error && !/same|different/i.test(error.message)) return { ok: false, hata: hataYazi(error) }
     const user = data.user ?? (await b.auth.getUser()).data.user
     if (!user) return { ok: false, hata: hataYazi({ code: 'session_not_found' }) }
-    return await girisiTamamla(b, eposta, rol, user)
+    const r = await girisiTamamla(b, eposta, rol, user)
+    if (r.ok) void import('../olcum/say').then((m) => m.say('uye-oldu'))
+    return r
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }

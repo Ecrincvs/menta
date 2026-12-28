@@ -22,7 +22,7 @@ async function sor(islev: 'takma_ad_bak' | 'takma_ad_al', ad: string): Promise<A
   if (adAnahtari(a).length < 2) return { ok: false, alinmis: false, hata: 'Takma ad en az 2 harf olmalı.', oneri: [] }
   const ayrilmis = AYRILMIS.has(adAnahtari(a))
   if (!bulutVar) return ayrilmis ? { ok: false, alinmis: true, hata: ALINMIS, oneri: [] } : { ok: true }
-  const r = await oku<Yanit>(ayrilmis ? 'takma_ad_bak' : islev, { p_ad: a })
+  const r = await oku<Yanit>(ayrilmis ? 'takma_ad_bak' : islev, { p_ad: a, ...(islev === 'takma_ad_al' && !ayrilmis && useGame.getState().cocuk ? { p_cocuk: useGame.getState().cocuk } : {}) })
   const y = r.ok ? r.veri : null
   if (!ayrilmis && (!y || y.bos || y.ok)) return { ok: true }
   return { ok: false, alinmis: true, hata: ALINMIS, oneri: (y?.oneri ?? []).slice(0, 3) }

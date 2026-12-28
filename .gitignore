@@ -22,3 +22,6 @@ dist-test
 # tanıtım videosu çıktıları (büyük; tanitim/*.mjs ile yeniden üretilir) ve Python önbelleği
 tanitim/cikti/
 __pycache__/
+
+# öğretmene verilecek kontrol dosyaları (scripts/ogretmen-dosyasi.mjs ile yeniden üretilir)
+ogretmen-kontrol/

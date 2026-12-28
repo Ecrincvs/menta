@@ -34,7 +34,7 @@ export function GizlilikMetni() {
       <B>Hangi bilgileri alıyoruz?</B>
       <L>
         <li><b>Hesap için:</b> e-posta adresi ve şifre (şifre okunamaz biçimde saklanır) ve hesabın türü (aile ya da öğretmen). Aile hesabı velinin e-postasıyla açılır. Üye olurken bu metne verilen onayın tarihi de saklanır.</li>
-        <li><b>Çocuk için:</b> takma ad, seçtiği avatar ve sınıfı. Her takma ad tektir: alınmış bir adı yazan kişi yalnızca “alınmış” yanıtını görür, kime ait olduğunu göremez.</li>
+        <li><b>Çocuk için:</b> takma ad, seçtiği avatar ve sınıfı. Veli isterse aynı hesaba kardeşleri de ekler. Her takma ad tektir: alınmış bir adı yazan kişi yalnızca “alınmış” yanıtını görür, kime ait olduğunu göremez.</li>
         <li><b>Öğrenme kaydı:</b> oynanan etkinlikler, yıldızlar, çiçekler, rozetler, hangi konularda zorlandığı ve yanlış yaptığı sorular (Soru Kutusu).</li>
         {MENTABOOKS_ACIK && <li><b>Mağaza açan öğretmen için:</b> mağaza adı, biyografi, uzmanlık alanı, profil fotoğrafı, sosyal medya bağlantıları, yüklediği kitap bilgileri ve abonelik durumu. Bu bilgiler mağaza sayfasında herkese görünür (abonelik durumu hariç).</li>}
       </L>
@@ -58,6 +58,9 @@ export function GizlilikMetni() {
       <B>Bu bilgileri ne için kullanıyoruz?</B>
       <P>Yalnızca çocuğun kaldığı yerden devam edebilmesi, etkinliklerin seviyesine göre ayarlanması ve velinin/öğretmenin ilerlemeyi görebilmesi için. Reklam, profil çıkarma ya da pazarlama için kullanılmaz.</P>
 
+      <P><b>Haftalık özet:</b> veli Ebeveyn Paneli → Ayarlar’dan açarsa, hesabın e-postasına haftada bir çocuğun takma adı, çalıştığı gün, süre ve iyi gittiği ya da zorlandığı konular gönderilir. Baştan kapalıdır; panelden ya da e-postadaki bağlantıyla istenen an kapatılır. E-postalar, üyelik kodlarında olduğu gibi Resend hizmetiyle gönderilir.</P>
+      <P><b>İsimsiz sayım:</b> siteyi iyileştirmek için yalnızca “bugün şu etkinlik şu kadar kez açıldı” gibi toplam sayılar tutulur. Bu sayılara hesap, takma ad, cihaz ya da internet adresi yazılmaz; çerez kullanılmaz.</P>
+
       <B>Bilgiler nerede durur?</B>
       <L>
         <li>Bu cihazda (tarayıcının ya da uygulamanın kendi deposunda).</li>
@@ -66,7 +69,7 @@ export function GizlilikMetni() {
       </L>
 
       <B>Kimlerle paylaşılır?</B>
-      <P>{ODEME_ACIK ? 'Kimseye satılmaz; satın alan velinin yukarıda yazan ödeme bilgisi dışında kimseyle paylaşılmaz. Uygulamada izleme aracı ve açık sohbet yoktur. ' : 'Kimseyle satılmaz ve paylaşılmaz. Uygulamada izleme aracı, uygulama içi satın alma ve açık sohbet yoktur. '}Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
+      <P>{ODEME_ACIK ? 'Kimseye satılmaz; satın alan velinin yukarıda yazan ödeme bilgisi dışında kimseyle paylaşılmaz. Uygulamada kişiyi izleyen bir araç ve açık sohbet yoktur. ' : 'Kimseyle satılmaz ve paylaşılmaz. Uygulamada kişiyi izleyen bir araç, uygulama içi satın alma ve açık sohbet yoktur. '}Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
       <P>Sınıfta Yarışma Modu kullanılırsa, çocuğun takma adı ve puanı yalnızca aynı okul ağındaki yarışma odasında görünür; okul dışına çıkmaz.</P>
       <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’nde gelişimi görür; süre sınırı gibi ayarları hesabın şifresiyle değiştirir. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Bu bağ Ebeveyn Paneli → Ayarlar’dan kaldırılabilir.</P>
       <P>Sınıf koduyla katılan öğrencinin sınıf ödevindeki cevapları ve sonucu, ödev bitince öğretmene kendiliğinden gider. Ortak çalışmada gruptaki öğrenciler birbirinin yalnızca takma adını ve bölümünü bitirip bitirmediğini görür. Dosya ya da bağlantıyla gelen ödevin sonucu, veli ya da öğrenci “gönder” dediğinde iletilir.</P>

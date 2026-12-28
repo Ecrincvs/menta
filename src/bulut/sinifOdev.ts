@@ -38,7 +38,7 @@ export async function teslimEt(o: Odev, s: OdevSonuc): Promise<boolean> {
 const atilan = new Set<string>()
 let suruyor = false
 export async function odevleriCek(): Promise<void> {
-  const uygun = () => { const s = useGame.getState(); return bulutVar && s.oturum && !s.misafir && s.rol !== 'ogretmen' }
+  const uygun = () => { const s = useGame.getState(); return bulutVar && s.oturum && !s.misafir && !s.cocuk && s.rol !== 'ogretmen' }
   if (suruyor || !uygun()) return
   suruyor = true
   try {

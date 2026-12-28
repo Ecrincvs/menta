@@ -226,7 +226,7 @@ function ResimSec({ secili, sec }: { secili?: string; sec: (id: string) => void 
 // ───────────────────────── hesap ve ilerleme
 const Kutu = ({ children, className = '' }: { children: ReactNode; className?: string }) => <section className={`rounded-[24px] border-2 border-[#e1ebf9] bg-white p-[clamp(14px,1.600vw,26px)] ${className}`}>{children}</section>
 function Hesap({ name, setName, adHata }: { name: string; setName: (s: string) => void; adHata: { yazi: string; oneri: string[] } | null }) {
-  const { grade, rol, hesap, go } = useGame()
+  const { grade, rol, hesap, go, cocuklar } = useGame()
   return (
     <div className="grid max-w-[900px] gap-3">
       <Kutu>
@@ -244,6 +244,7 @@ function Hesap({ name, setName, adHata }: { name: string; setName: (s: string) =
       <Kutu>
         <p className="mk-display text-[19px]">Hesabın</p>
         <p className="text-[17px] font-bold text-[#5c5f8f]">{hesap ? `${rol === 'ogretmen' ? 'Öğretmen' : 'Öğrenci'} hesabı açık. Bilgilerin hesabında saklanıyor.` : 'Hesap açık değil. Bilgilerin yalnızca bu cihazda duruyor.'}</p>
+        {cocuklar && cocuklar.length > 1 && <button onClick={() => { sfx('tap'); useGame.setState({ screen: { name: 'kim' }, history: [] }) }} className="mk-display mt-3 min-h-[48px] rounded-full border-2 border-[#c3d5ee] bg-white px-5 text-[17px]">Kardeşim oynayacak</button>}
       </Kutu>
     </div>
   )

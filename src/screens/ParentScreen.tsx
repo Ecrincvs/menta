@@ -27,6 +27,7 @@ import { BEDTIME_OPTIONS, DAILY_OPTIONS, dayKey } from '../state/screenTime'
 import { useGame, type SessionLog } from '../state/store'
 import { DERS_ADI, gunBitti, planBul } from '../plan/plan'
 import { haftaBasi, haftaHedefleri } from './GorevlerSekmesi'
+import { CocukSecimi, Cocuklarim, HaftalikOzet } from './VeliAyarlari'
 
 const INK = '#24095e'
 const SOFT = '#5f5386'
@@ -59,6 +60,7 @@ function zamanYaz(tarih: string) {
 export function ParentScreen() {
   const go = useGame((s) => s.go)
   const misafir = useGame((s) => s.misafir)
+  const cocuk = useGame((s) => s.cocuk)
   const [sekme, setSekme] = useState<Sekme>('ana')
   const kaydir = useRef<HTMLElement>(null)
   /** Ayarlar bir kez açılınca panelden çıkana dek yeniden şifre sorulmaz */
@@ -101,11 +103,12 @@ export function ParentScreen() {
               <p className="text-[clamp(13px,1.15vw,19px)] font-semibold leading-snug" style={{ color: SOFT }}>Çocuğunuzun öğrenme yolculuğunu buradan takip edebilirsiniz.</p>
             </div>
           </header>
+              {sekme !== 'etkinlik' && <CocukSecimi />}
               {sekme === 'ana' && <AnaSayfa tumu={() => ac('etkinlik')} />}
               {sekme === 'hedef' && <Hedefler />}
               {sekme === 'etkinlik' && <Etkinlikler />}
               {sekme === 'ayar' && <ScreenTimeSection />}
-              {sekme === 'ayar' && <>{!misafir && bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}<Sifirla /></>}
+              {sekme === 'ayar' && <>{!misafir && bulutVar && <><Cocuklarim Kart={Kart} /><HaftalikOzet Kart={Kart} /></>}{!misafir && !cocuk && bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}<Sifirla /></>}
         </div>
       </main>
 

@@ -13,6 +13,8 @@ const db = new PGlite()
 await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), email text unique, sifre text, meta jsonb default '{}', raw_user_meta_data jsonb, created_at timestamptz default now(), onayli boolean default false);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true),'')::uuid $$; grant usage on schema auth, public to anon, authenticated; alter default privileges in schema public grant all on tables to authenticated;`)
 for (const f of ['kurulum.sql', 'uyelik.sql']) await db.exec(fs.readFileSync(`docs/bulut/${f}`, 'utf8'))
+await db.exec(`create schema cron; create schema net; create schema vault; create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ select 1::bigint $$;`)
+await db.exec(fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\n/g, ''))
 const olarak = (kim, sql, par) => db.transaction(async (t) => { await t.query(`select set_config('request.uid',$1,true)`, [kim ?? '']); await t.exec(`set local role ${kim ? 'authenticated' : 'anon'}`); return (await t.query(sql, par)).rows })
 const kisi = async (al, deger) => (await db.query(`select * from auth.users where ${al}=$1`, [deger])).rows[0]
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url')
@@ -30,8 +32,13 @@ async function sunucu(yol, istek) {
   if (yol.pathname.endsWith('/logout')) return [204, null]
   const rpc = yol.pathname.match(/\/rpc\/(\w+)$/)?.[1]
   if (rpc) { const k = Object.keys(g); const r = await olarak(kim, `select * from public.${rpc}(${k.map((x, i) => `${x} => $${i + 1}`).join(',')})`, k.map((x) => g[x])); return [200, TABLO.includes(rpc) ? r : (r[0]?.[rpc] ?? null)] }
+  if (yol.pathname.endsWith('/kardesler')) {
+    const id = yol.searchParams.get('id')?.slice(3)
+    if (istek.method() === 'PATCH') return [200, await olarak(kim, 'update public.kardesler set veri=$1, guncel=$2 where id=$3 and guncel=$4 returning id', [g.veri, g.guncel, id, yol.searchParams.get('guncel').slice(3)])]
+    return [200, id ? await olarak(kim, 'select veri,guncel from public.kardesler where id=$1', [id]) : await olarak(kim, `select id, veri->>'nickname' ad, veri->'grade' sinif, veri->'avatar' avatar from public.kardesler order by tarih`, [])]
+  }
   if (yol.pathname.endsWith('/ilerleme')) {
-    if (istek.method() === 'GET') { const r = await olarak(kim, 'select veri,guncel from public.ilerleme', []); return [200, r] }
+    if (istek.method() === 'GET') { if (yol.searchParams.get('select').startsWith('ad:')) return [200, await olarak(kim, `select veri->>'nickname' ad, veri->'grade' sinif, veri->'avatar' avatar from public.ilerleme`, [])]; const r = await olarak(kim, 'select veri,guncel from public.ilerleme', []); return [200, r] }
     if (istek.method() === 'POST') { const v = Array.isArray(g) ? g[0] : g; await olarak(kim, 'insert into public.ilerleme values($1,$2,$3) on conflict (user_id) do update set veri=excluded.veri, guncel=excluded.guncel', [v.user_id, v.veri, v.guncel]); return [201, null] }
     const eski = yol.searchParams.get('guncel')?.slice(3); return [200, await olarak(kim, 'update public.ilerleme set veri=$1, guncel=$2 where user_id=auth.uid() and guncel=$3 returning user_id', [g.veri, g.guncel, eski])]
   }
@@ -123,6 +130,22 @@ await adim('adı başka hesapta olan eski öğrenci: ilerleme durur, önceki ail
 })
 await adim('abonelik düğmesi hesap şifresi ister', async () => {
   await st(v, () => window.__mkStore.getState().go({ name: 'panel', sekme: 'abonelik' })); await bas(v, 'Menta Plus’a Geç'); await v.getByLabel('Hesap şifresi', { exact: true }).waitFor(); await goster(v, 'abonelik-onay'); await bas(v, 'Vazgeç')
+})
+await adim('kardeş eklenir, “Kim giriyor?”da seçilir, ilerlemeler karışmaz', async () => {
+  const c = await cihaz('kardes', 1280, 800); await bas(c, 'Giriş Yap'); await yaz(c, 'E-posta adresi', 'aile@ornek.com'); await yaz(c, 'Şifre', SIFRE); await c.getByLabel('Şifre', { exact: true }).press('Enter')
+  await bas(c, 'Veli: Ebeveyn Paneli'); await bas(c, 'Ayarlar'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await bas(c, 'Kardeş ekle')
+  await yaz(c, 'Kardeşin takma adı', 'Ada'); await c.getByRole('radio', { name: '1. sınıf' }).click(); await bas(c, 'Ekle'); await c.getByText('Bu takma ad alınmış').waitFor()
+  await yaz(c, 'Kardeşin takma adı', 'Defne'); await bas(c, 'Ekle'); await c.getByText('Eklendi.').waitFor(); await goster(c, 'kardes-panel')
+  await c.getByRole('switch', { name: 'Özeti aç' }).click(); await c.getByText('Açıldı.').waitFor(); esit((await db.query('select count(*)::int n from public.ozet_izni')).rows[0].n, 1)
+  const once = await st(c, () => window.__mkStore.getState().stars)
+  await c.reload(); await c.getByRole('heading', { name: 'Kim giriyor?' }).waitFor(); await c.getByRole('button', { name: 'Çocuk: Defne' }).waitFor(); await goster(c, 'kardes-kim'); await c.setViewportSize({ width: 390, height: 844 }); await goster(c, 'kardes-kim-telefon'); await c.setViewportSize({ width: 844, height: 390 }); await goster(c, 'kardes-kim-yatay')
+  await bas(c, 'Çocuk: Defne'); await c.waitForFunction(() => window.__mkStore.getState().nickname === 'Defne' && window.__mkStore.getState().screen.name === 'panel'); esit(await st(c, () => [window.__mkStore.getState().stars, window.__mkStore.getState().grade]), [0, 1])
+  await st(c, () => { window.__mkStore.setState({ stars: 7, screen: { name: 'kim' }, history: [] }) }); await bas(c, 'Çocuk: Ada'); await c.waitForFunction(() => window.__mkStore.getState().nickname === 'Ada'); esit(await st(c, () => window.__mkStore.getState().stars), once)
+  esit((await db.query(`select (veri->>'stars')::int s from public.kardesler`)).rows, [{ s: 7 }])
+  await c.setViewportSize({ width: 390, height: 844 }); await st(c, () => window.__mkStore.getState().go({ name: 'parent' })); await c.getByRole('radio', { name: 'Defne' }).click(); await c.waitForFunction(() => window.__mkStore.getState().nickname === 'Defne'); await goster(c, 'kardes-secim'); esit(await st(c, () => document.documentElement.scrollWidth <= innerWidth), true)
+  await bas(c, 'Ayarlar'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await bas(c, 'Defne adlı çocuğu sil'); await bas(c, 'Evet, sil'); await c.getByText('Defne silindi.').waitFor(); esit(await st(c, () => window.__mkStore.getState().nickname), 'Ada')
+  const kod = (await db.query('select iptal from public.ozet_izni')).rows[0].iptal; await c.goto(`${process.env.URL ?? 'http://localhost:5173'}/?ozet-iptal=${kod}`); await c.getByText('e-postası kapatıldı').waitFor(); esit((await db.query('select count(*)::int n from public.ozet_izni')).rows[0].n, 0)
+  await c.context().close()
 })
 await adim('öğretmen öğrencinin durumunu görür', async () => {
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByRole('tab', { name: 'Katılım' }).click(); await o.getByText('42 yıldız').first().waitFor(); await goster(o, 'ogretmen')
