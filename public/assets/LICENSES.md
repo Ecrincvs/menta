@@ -105,6 +105,7 @@ Proje sahibinin verdiği görselden (`docs/reference/oyunlar-referans.png`) `scr
 
 ## Tanıtım sayfasının üst kısmı
 - `public/assets/art/tanitim/ust-*.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/tanitim-referans-3.png`) `scripts/art/tanitim-3-kirp.py` ile kesildi; görsel önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi. `ust-kapak.webp` tanıtım filminin 1,45. saniyesindeki karedir.
+- `public/assets/art/tanitim/manzara.webp`, `masal-*.webp`, `ust-{ders,oyun,plan,test}.webp` (2026-12-28, yenilendi): proje sahibinin sağladığı görsellerden (`docs/reference/tanitim-zemin-5.png`, `tanitim-referans-4.png`); yerelde Real-ESRGAN (BSD-3) ile netleştirildi, kesim `scripts/art/tanitim-4-kirp.py`.
 
 ## Testler sayfası simgeleri
 - `public/assets/art/testler/*.webp` (2026-12-28): proje sahibinin sağladığı tasarımdan (`docs/reference/testler-referans-3.png`; deney şişesi ve küre `ana-sayfa-referans.png`) `scripts/art/testler-kirp.py` ile kesildi; önce yerelde Real-ESRGAN (BSD-3) ile 4 kat netleştirildi.

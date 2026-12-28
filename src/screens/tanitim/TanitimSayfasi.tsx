@@ -1,5 +1,5 @@
 /**
- * TANITIM SAYFASI — üye olmadan ya da giriş yapmadan görünen sayfa (ilk üç bölüm: referans docs/reference/tanitim-referans-3.png = tablet görünümü, proje sahibi 2026-12-28; alttaki bölümler için yeni görsel gelecek, şimdilik tanitim-referans-2.png;
+ * TANITIM SAYFASI — üye olmadan ya da giriş yapmadan görünen sayfa (ilk üç bölüm: referans docs/reference/tanitim-referans-4.png = tablet görünümü, masal zemini, proje sahibi 2026-12-28; alttaki bölümler için yeni görsel gelecek, şimdilik tanitim-referans-2.png;
  * öncekinin yedeği menta-yedek/tanitim-2026-12-27). Yazılar ince: başlık Baloo 2 600, gövde Nunito 500 (index.css → .mk-tn).
  * Huni sırası: videolu karşılama → neler var → ders şeridi (dokununca örnek soru penceresi açılır, DersOrnegi.tsx; örneği henüz olmayan derste sınıf seçilir, o dersin yolu açılır) → üye olmadan dene (gerçek koşu oyunu ve deney) → veliler için (lacivert) → abonelik paketleri (yalnız ödeme açıkken; “Nasıl Çalışır?” kaldırıldı, proje sahibi 2026-12-27) → ücretsiz üyelik.
  * Yalnız doğru bilgi yazılır: uydurma öğrenci sayısı, yorum, geri sayım yok. Videolar VideoYeri.tsx'te takılır.
@@ -41,7 +41,7 @@ const SEKMELER: { id: Sekme; ad: string; yazi: string }[] = [
   { id: 'plan', ad: 'Çalışma Planı', yazi: 'Zorlandığın konudan başla' },
 ]
 const MENU: [string, Sekme | null][] = [['Keşfet', null], ['Dersler', 'ders'], ['Oyunlar', 'oyun'], ['Menta Lab', 'lab'], ['Testler', 'test']]
-/** “Neler Var?” kartları: resimler referansın kendisinden (scripts/art/tanitim-3-kirp.py); dokununca aşağıdaki deneme alanında o bölüm açılır */
+/** “Neler Var?” kartları: resimler referansın kendisinden (scripts/art/tanitim-4-kirp.py); dokununca aşağıdaki deneme alanında o bölüm açılır */
 const KARTLAR: { id: Sekme; ad: string; yazi: string }[] = [
   { id: 'ders', ad: 'İnteraktif Dersler', yazi: 'Türkçe, Matematik, Fen ve Hayat Bilgisi, sınıfına göre.' },
   { id: 'oyun', ad: 'Eğitici Oyunlar', yazi: 'Zıpla, yarış, labirentten çık; soruları oynarken çöz.' },
@@ -109,8 +109,8 @@ export function TanitimSayfasi({ girisYap, uyeOl, git, dersAc, paketler, kapali 
   return (
     <div ref={kok} inert={kapali} aria-hidden={kapali || undefined} className="mk-tn absolute inset-0 overflow-y-auto overflow-x-hidden bg-[#fffaf6] text-[#16265c]">
       {/* ---------------------------------------------- üst menü */}
-      <header className="sticky top-0 z-30 rounded-b-[clamp(16px,2.400vw,30px)] bg-[#fffdfd] shadow-[0_4px_16px_rgba(120,90,170,0.10)]">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-[clamp(12px,3vw,40px)] py-2.5">
+      <header className="sticky top-0 z-30 px-[1.100vw] pt-[clamp(5px,0.800vw,10px)]">
+        <div className="flex items-center justify-between gap-2 rounded-[clamp(16px,1.900vw,26px)] bg-[#fffbfb]/95 px-[clamp(12px,2.400vw,40px)] py-[clamp(5px,0.800vw,11px)] shadow-[0_4px_16px_rgba(120,90,170,0.14)]">
           <button onClick={goster(null)} aria-label="MentaDers, sayfanın başı" className="flex min-h-[44px] items-center text-[clamp(18px,2.1vw,30px)]"><Logo size="ham" /></button>
           <nav aria-label="Ana menü" className="hidden items-center gap-1 text-[17px] font-semibold lg:flex">
             {MENU.map(([ad, s]) => (
@@ -123,42 +123,29 @@ export function TanitimSayfasi({ girisYap, uyeOl, git, dersAc, paketler, kapali 
         </div>
       </header>
 
-      {/* ---------------------------------------------- karşılama */}
-      <section className="relative -mt-8 bg-[linear-gradient(100deg,#ffeee9,#fdf3fb_34%,#efe6ff_70%,#dccffc)] pt-8">
-        <svg viewBox="0 0 1716 700" preserveAspectRatio="none" className="absolute inset-x-0 top-6 h-[clamp(300px,41vw,640px)] w-full" aria-hidden>
-          <defs>
-            <linearGradient id="tn-seftali" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffd9c0" /><stop offset="0.45" stopColor="#fde3df" stopOpacity="0.6" /><stop offset="1" stopColor="#f8ecfb" stopOpacity="0" /></linearGradient>
-            <radialGradient id="tn-lila" gradientUnits="userSpaceOnUse" cx="1716" cy="120" r="760" gradientTransform="translate(1716 120) scale(1 0.8) translate(-1716 -120)"><stop stopColor="#c7b1fb" /><stop offset="0.6" stopColor="#d3c2fc" stopOpacity="0.85" /><stop offset="1" stopColor="#e9deff" stopOpacity="0" /></radialGradient>
-          </defs>
-          <path d="M0 400C190 370 300 220 420 130 520 58 620 34 720 36 860 38 960 66 1080 58 1180 50 1230 20 1290 0H1716V700H0z" fill="url(#tn-seftali)" />
-          <path d="M940 330C1060 90 1230 74 1400 0H1716V700H940z" fill="url(#tn-lila)" />
-          <path d="M1180 340C1330 90 1560 76 1716 0V420C1600 360 1400 460 1180 340z" fill="#fff" opacity="0.13" />
-        </svg>
-        <div className="relative mx-auto grid max-w-[1240px] items-center gap-[clamp(16px,2.600vw,44px)] px-[clamp(16px,3.600vw,56px)] pb-[clamp(44px,8vw,96px)] pt-[clamp(18px,3.200vw,44px)] min-[700px]:grid-cols-[minmax(0,0.32fr)_minmax(0,0.68fr)] pc:grid-cols-[minmax(0,0.35fr)_minmax(0,0.65fr)] ks:pb-10 ks:pt-3">
-          <div className="text-center min-[700px]:text-left">
+      {/* ---------------------------------------------- karşılama: zemin proje sahibinin resmi (docs/reference/tanitim-zemin-5.png), yerleşimi index.css → .mk-tnz */}
+      <section className="mk-tnz relative -mt-[84px] overflow-hidden pt-[84px]">
+        <div aria-hidden className="mk-tnz-manzara"><i /></div><div aria-hidden className="mk-tnz-manzara"><i /></div><div aria-hidden className="mk-tnz-manzara" />
+        <div className="relative grid items-center gap-x-[2.900vw] gap-y-[clamp(16px,2.600vw,44px)] px-[clamp(16px,4vw,28px)] pb-[clamp(30px,4.600vw,84px)] pt-[clamp(24px,8.400vw,170px)] min-[700px]:grid-cols-[minmax(0,0.3fr)_minmax(0,0.7fr)] min-[700px]:pl-[7.200vw] min-[700px]:pr-[13vw] ks:pt-4">
+          <div className="relative z-10 text-center min-[700px]:text-left">
             <p className="inline-block rounded-full bg-[#ffdcb8] px-[1.100em] py-[0.350em] text-[clamp(15px,1.500vw,18px)] font-bold leading-snug text-[#c23a00]">1–4. sınıflar için</p>
-            <h1 className="mk-display mt-[clamp(8px,1.300vw,16px)] text-[34px] leading-[1.060] text-[#12104f] [text-wrap:balance] min-[700px]:text-[clamp(36px,4.700vw,62px)] ks:mt-1.5 ks:text-[27px]">
+            <h1 className="mk-display mt-[clamp(8px,1.300vw,16px)] text-[34px] leading-[1.060] text-[#12104f] [text-wrap:balance] min-[700px]:text-[clamp(30px,4.150vw,68px)] ks:mt-1.5 ks:text-[27px]">
               {['Dersleri', 'Oyunlarla', 'Keşfet,', 'Öğrenirken'].map((x) => <span key={x} className="min-[700px]:block ks:inline">{x} </span>)}
               <span className="bg-[linear-gradient(180deg,#f98a0c,#ea5a00)] bg-clip-text text-transparent min-[700px]:block min-[700px]:text-[1.080em] ks:inline ks:text-[1em]">Eğlen!</span>
             </h1>
             <p className="mx-auto mt-[clamp(6px,0.900vw,12px)] max-w-[26em] text-[clamp(16px,1.500vw,19px)] leading-[1.350] text-[#26295f] [text-wrap:pretty] min-[700px]:mx-0 ks:text-[15px] ks:leading-[1.300]">MentaDers, ilkokul öğrencileri için MEB programına uygun interaktif dersler, eğitici oyunlar ve akıllı çalışma araçları sunar.</p>
-            <button onClick={dokun(uyeOl)} className="mk-tn-dugme mk-tn-parlak mt-[clamp(14px,2vw,24px)] min-h-[50px] px-[clamp(30px,3.400vw,48px)] text-[clamp(18px,1.700vw,22px)] ks:mt-2.5 ks:min-h-[44px]">Ücretsiz Başla</button>
+            <button onClick={dokun(uyeOl)} className="mk-tn-dugme mk-tn-parlak mt-[clamp(14px,2vw,24px)] min-h-[50px] whitespace-nowrap px-[clamp(24px,3.200vw,48px)] text-[clamp(18px,1.700vw,22px)] ks:mt-2.5 ks:min-h-[44px]">Ücretsiz Başla</button>
           </div>
+          <div>
           <div className="relative aspect-video w-full overflow-hidden rounded-[clamp(26px,4.800vw,62px)] border-[clamp(5px,0.750vw,9px)] border-white bg-[#cfe5fd] shadow-[0_12px_34px_rgba(112,82,214,0.32)]">
             <VideoYeri hangi="tanitim" ad="MentaDers tanıtım" />
+          </div>
           </div>
         </div>
       </section>
 
-      {/* ---------------------------------------------- neler var */}
-      <section aria-labelledby="tn-neler" className="relative bg-[linear-gradient(180deg,#fbf3fd,#f4ebfe_45%,#f3eafd_70%,#fdeff1)] px-[clamp(14px,5.200vw,64px)] pb-[clamp(30px,5vw,64px)] pt-[clamp(2px,0.600vw,10px)]">
-        {/* iki bölümün birleştiği yerdeki dalgalar */}
-        <svg viewBox="0 0 1716 190" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 top-0 h-[clamp(70px,11vw,170px)] w-full -translate-y-1/2" aria-hidden>
-          <defs><linearGradient id="tn-d1" x1="0" x2="1"><stop stopColor="#d9c8fc" /><stop offset="1" stopColor="#f1e8ff" /></linearGradient><linearGradient id="tn-d2" x1="0" x2="1"><stop stopColor="#fdeae6" /><stop offset="1" stopColor="#ffcf9e" /></linearGradient></defs>
-          <path d="M0 95C60 168 1100 40 1716 95V190H0z" fill="#fbf3fd" />
-          <path d="M0 12C90 44 160 80 260 80S420 48 540 48C420 70 300 122 200 150 130 168 60 172 0 164z" fill="url(#tn-d1)" />
-          <path d="M1716 8C1560 0 1480 90 1330 94 1420 122 1500 134 1580 122 1640 114 1690 126 1716 136z" fill="url(#tn-d2)" />
-        </svg>
+      {/* ---------------------------------------------- neler var: resmin altında düz kenarla başlar (bulut kaldırıldı, proje sahibi 2026-12-28) */}
+      <section aria-labelledby="tn-neler" className="mk-tnz relative overflow-x-clip bg-[linear-gradient(180deg,#f6effe,#fbecf3_45%,#feeae8)] px-[clamp(14px,7.200vw,140px)] pb-[clamp(26px,3vw,50px)] pt-[clamp(24px,3vw,52px)]">
         <div className="relative mx-auto max-w-[1160px]">
           <div className="text-center">
             <h2 id="tn-neler" className="mk-display text-[clamp(23px,7.300vw,30px)] leading-[1.100] min-[640px]:text-[clamp(27px,3.300vw,42px)] text-[#12104f]">MentaDers’te Neler Var?</h2>
@@ -166,8 +153,8 @@ export function TanitimSayfasi({ girisYap, uyeOl, git, dersAc, paketler, kapali 
           </div>
           <div className="mt-[clamp(16px,2.700vw,34px)] grid gap-x-[clamp(12px,2.500vw,32px)] gap-y-[clamp(12px,1.800vw,24px)] min-[640px]:grid-cols-2">
             {KARTLAR.map((k) => (
-              <button key={k.id} onClick={goster(k.id)} className="mk-tn-kart flex min-w-0 items-center gap-[clamp(12px,1.700vw,22px)] rounded-[clamp(22px,2.900vw,36px)] bg-[#fdfbff]/90 p-[clamp(12px,1.700vw,22px)] text-left shadow-[0_6px_18px_rgba(120,90,190,0.13)]">
-                <img src={`${UST}${k.id}.webp`} alt="" draggable={false} className="aspect-[322/242] w-[33%] max-w-[178px] shrink-0 rounded-[27%/36%] object-cover" />
+              <button key={k.id} onClick={goster(k.id)} className="mk-tn-kart flex min-w-0 items-center gap-[clamp(12px,1.700vw,22px)] rounded-[clamp(22px,2.900vw,36px)] bg-[#fffafa]/90 p-[clamp(12px,1.700vw,22px)] text-left shadow-[0_6px_18px_rgba(120,90,190,0.13)]">
+                <img src={`${UST}${k.id}.webp`} alt="" draggable={false} className="aspect-[536/380] w-[31%] max-w-[210px] shrink-0 rounded-[25%/36%] object-cover" />
                 <span className="min-w-0">
                   <b className="mk-display block text-[clamp(18px,2.150vw,25px)] leading-[1.150] text-[#12104f]">{k.ad}</b>
                   <span className="mt-1 block text-[clamp(15px,1.700vw,18.500px)] leading-[1.320] text-[#3c4070] [text-wrap:pretty]">{k.yazi}</span>
@@ -178,15 +165,13 @@ export function TanitimSayfasi({ girisYap, uyeOl, git, dersAc, paketler, kapali 
         </div>
       </section>
 
-      {/* ---------------------------------------------- ders şeridi */}
-      <section aria-labelledby="tn-dersler" className="relative overflow-hidden bg-[#fdeff1] px-[clamp(14px,8.200vw,110px)] pb-[clamp(84px,8.800vw,130px)] pt-[clamp(22px,2.900vw,44px)]">
-        <svg viewBox="0 0 1716 443" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
-          <defs><linearGradient id="tn-d3" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fee3d2" /><stop offset="0.35" stopColor="#ffe2cf" /><stop offset="0.75" stopColor="#fde2de" /><stop offset="1" stopColor="#fbedf8" /></linearGradient><linearGradient id="tn-d4" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dccffc" /><stop offset="1" stopColor="#e9e0fd" /></linearGradient></defs>
-          <path d="M0 84C70 0 210-10 330 24 420 44 560-2 820 0 1080 0 1200 42 1330 34 1480 10 1640 6 1716 90V443H0z" fill="url(#tn-d3)" />
-          <path d="M260 420C360 360 470 362 560 392 640 420 690 436 740 443H240zM980 443C1080 420 1160 372 1300 370 1400 370 1440 392 1500 420V443z" fill="url(#tn-d4)" />
+      {/* ---------------------------------------------- ders şeridi: şeftali tepe, altta yol ve çiçekler */}
+      <section aria-labelledby="tn-dersler" className="mk-tnz relative overflow-x-clip bg-[#feeae8] px-[clamp(20px,10.400vw,200px)] pb-[calc(118*var(--k))] pt-[clamp(18px,2.500vw,44px)]">
+        <svg viewBox="0 0 1130 308" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
+          <defs><linearGradient id="tn-d3" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fedcc8" /><stop offset="0.5" stopColor="#fedbc3" /><stop offset="1" stopColor="#fee3c8" /></linearGradient></defs>
+          <path d="M0 78C50 52 95 36 150 36 200 36 215 46 260 43 340 34 400 0 530 0 640 0 690 20 750 18 800 16 830 14 880 28 930 42 950 42 1010 38 1060 36 1100 46 1130 56V308H0z" fill="url(#tn-d3)" />
         </svg>
-        <img src={`${UST}cicek-sol.webp`} alt="" draggable={false} className="pointer-events-none absolute -bottom-px left-0 w-[clamp(150px,24vw,380px)]" />
-        <img src={`${UST}cicek-sag.webp`} alt="" draggable={false} className="pointer-events-none absolute -bottom-px right-0 w-[clamp(160px,26vw,410px)]" />
+        <i aria-hidden className="mk-tnz-alt left-0 bg-left-bottom" /><i aria-hidden className="mk-tnz-alt right-0 bg-right-bottom" />
         <div className="relative mx-auto max-w-[1160px]">
           <div className="text-center">
             <h2 id="tn-dersler" className="mk-display text-[clamp(20px,6.200vw,26px)] leading-[1.120] min-[640px]:text-[clamp(23px,2.700vw,36px)] text-[#12104f]">Derslerden İstediğine Tıkla!</h2>
