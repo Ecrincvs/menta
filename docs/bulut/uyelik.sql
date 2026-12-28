@@ -1,4 +1,5 @@
 -- MentaDers · SINIF BAĞI: öğretmen ↔ sınıf ↔ öğrenci (veli ile çocuk aynı hesabı kullanır, aralarında bağ yoktur)
+--            + TAKMA AD: her aile hesabının takma adı farklıdır (takma_adlar)
 -- Önce kurulum.sql çalıştırılmış olmalı. Bu dosya yayına alınırken Supabase → SQL Editor'de bir kez "Run" edilir
 -- (yeniden çalıştırmak zararsızdır).
 --
@@ -223,14 +224,69 @@ begin
   return true;
 end $$;
 
+/* ---------------------------------------------------------------- takma ad: her aile hesabında farklıdır */
+-- büyük/küçük harf, boşluk, noktalama ve Türkçe harf farkı sayılmaz (src/bulut/takmaAd.ts → adAnahtari ile aynı)
+create or replace function public.takma_ad_anahtar(p_ad text) returns text language sql immutable set search_path = '' as $$
+  select regexp_replace(lower(translate(coalesce(p_ad, ''), 'İIıŞşĞğÜüÖöÇçÂâÎîÛû', 'iiissgguuooccaaiiuu')), '[[:space:][:punct:]]', '', 'g')
+$$;
+create table if not exists public.takma_adlar (
+  kisi    uuid primary key references auth.users (id) on delete cascade,
+  ad      text not null check (char_length(ad) between 1 and 16),
+  anahtar text not null unique,
+  tarih   timestamptz not null default now()
+);
+alter table public.takma_adlar enable row level security;
+revoke all on public.takma_adlar from anon, authenticated;
+
+-- bugüne kadar açılmış hesaplar: aynı ad birkaç hesaptaysa en eski hesapta kalır, ötekilere girişte yeni ad sorulur
+insert into public.takma_adlar (kisi, ad, anahtar)
+select i.user_id, left(btrim(i.veri ->> 'nickname'), 16), public.takma_ad_anahtar(left(btrim(i.veri ->> 'nickname'), 16))
+  from public.ilerleme i join auth.users u on u.id = i.user_id
+ where coalesce(i.veri ->> 'rol', 'ogrenci') <> 'ogretmen' and coalesce(u.raw_user_meta_data ->> 'rol', 'ogrenci') <> 'ogretmen'
+   and char_length(public.takma_ad_anahtar(left(btrim(i.veri ->> 'nickname'), 16))) >= 2
+   and public.takma_ad_anahtar(i.veri ->> 'nickname') not in ('kasif', 'misafir')
+ order by u.created_at
+on conflict do nothing;
+
+-- ad boşta mı; değilse boştaki üç öneri. Adın kime ait olduğu söylenmez. (Üye olurken henüz oturum yoktur: anon da çağırır)
+create or replace function public.takma_ad_bak(p_ad text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare v_ad text := left(btrim(coalesce(p_ad, '')), 16); v_oneri text[] := '{}'; v_aday text; v_ek text; i int := 0;
+begin
+  if char_length(public.takma_ad_anahtar(v_ad)) >= 2 and not exists (select 1 from public.takma_adlar where anahtar = public.takma_ad_anahtar(v_ad) and kisi is distinct from auth.uid()) then
+    return jsonb_build_object('bos', true);
+  end if;
+  while coalesce(array_length(v_oneri, 1), 0) < 3 and i < 30 loop
+    i := i + 1;
+    v_ek := case when i <= 6 then (array[' Yıldız', ' Pati', ' Roket', ' Bulut', ' Gökçe', ' Deniz'])[i] else ' ' || (10 + floor(random() * 990))::int::text end;
+    v_aday := btrim(left(v_ad, 16 - char_length(v_ek))) || v_ek;
+    if not exists (select 1 from public.takma_adlar where anahtar = public.takma_ad_anahtar(v_aday)) and not v_aday = any (v_oneri) then v_oneri := v_oneri || v_aday; end if;
+  end loop;
+  return jsonb_build_object('bos', false, 'oneri', to_jsonb(v_oneri));
+end $$;
+
+-- adı açık hesaba yazar; hesabın önceki adı boşa çıkar. Aynı anda iki kişi isterse benzersizlik kuralı yalnız birine verir
+create or replace function public.takma_ad_al(p_ad text) returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare v_ben uuid := public.uyelik_ben(); v_ad text := left(btrim(coalesce(p_ad, '')), 16);
+begin
+  if char_length(public.takma_ad_anahtar(v_ad)) < 2 then return jsonb_build_object('ok', false, 'neden', 'bilgi'); end if;
+  begin
+    insert into public.takma_adlar (kisi, ad, anahtar) values (v_ben, v_ad, public.takma_ad_anahtar(v_ad))
+      on conflict (kisi) do update set ad = excluded.ad, anahtar = excluded.anahtar, tarih = now();
+  exception when unique_violation then
+    return public.takma_ad_bak(v_ad) || jsonb_build_object('ok', false, 'neden', 'alinmis');
+  end;
+  return jsonb_build_object('ok', true);
+end $$;
+
 /* ---------------------------------------------------------------- yetkiler */
 do $$ declare f text; begin
-  foreach f in array array['uyelik_kod_uret(int)','uyelik_ben()','uyelik_deneme(uuid)','uyelik_ozet(jsonb,text[])','uyelik_grup(jsonb,uuid)','uyelik_odev_benim(public.sinif_odevleri,uuid)'] loop
+  foreach f in array array['uyelik_kod_uret(int)','uyelik_ben()','uyelik_deneme(uuid)','uyelik_ozet(jsonb,text[])','uyelik_grup(jsonb,uuid)','uyelik_odev_benim(public.sinif_odevleri,uuid)','takma_ad_anahtar(text)'] loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
   foreach f in array array['sinif_ac(text,int)','siniflarim()','sinif_sil(uuid)','siniftan_cikar(uuid,uuid)','sinifa_katil(text)','katildigim_siniflar()','siniftan_ayril(uuid)',
-                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)'] loop
+                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)','takma_ad_al(text)','takma_ad_bak(text)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
 end $$;
+grant execute on function public.takma_ad_bak(text) to anon;

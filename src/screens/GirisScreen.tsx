@@ -9,7 +9,8 @@ import { GIZLILIK_TARIHI, GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
 import { rolDenetle, yerelRol, yerelRolYaz, type Rol } from '../bulut/rolKilidi'
 import { bagKodu, ekiUygula, sinifaKatil, turRolu, type Ek, type Tur } from '../bulut/uyelik'
-import { pinOzeti, pinTam, pinTemizle } from '../bulut/veliPin'
+import { adBos } from '../bulut/takmaAd'
+import { AdOnerileri } from '../components/AdSecimi'
 import type { Grade } from '../content/types'
 import { ODEME_ACIK } from '../odeme/ayar'
 import { UyelikSayfasi, type MenuHedef } from './UyelikSayfasi'
@@ -127,10 +128,10 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
   const [ad, setAd] = useState(ilk?.ad ?? '')
   /* üyelik formunun ek alanları */
   const [sinif, setSinif] = useState<Grade | null>(ilk?.ek?.sinif ?? null)
-  const [pin, setPin] = useState('')
+  /** yazılan takma ad alınmışsa boştaki adlar */
+  const [oneri, setOneri] = useState<string[]>([])
   const kodlu = tur === 'sinif' || !!sinifla || (!tur && !!ilk?.ek?.kod) // sayfa yenilense de yazılan sınıf kodu unutulmaz
   const [sinifKodu, setSinifKodu] = useState(ilk?.ek?.kod ?? '')
-  /** veli şifresi yalnızca özet olarak bekletilir */
   const ekRef = useRef<Ek | undefined>(ilk?.ek)
   const rol: Rol = tur ? turRolu(tur) : 'ogrenci'
   const aile = !!tur && rol === 'ogrenci'
@@ -176,7 +177,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
       return setAdim('form', 'Bu bir öğretmen hesabı. Sınıfa katılmak için çocuğun aile hesabıyla giriş yapın.')
     }
     if (yeniAd) setNickname(yeniAd)
-    if (tur) ekiUygula(ekRef.current) // üyelik formunda yazılan sınıf ve veli şifresi
+    if (tur) ekiUygula(ekRef.current) // üyelik formunda seçilen sınıf
     if (yeniAd) void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
     const kodu = ekRef.current?.kod
     if (kodlu && !kodu) return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi: 'Giriş yapıldı ama sınıf kodu yazılmadı. Kodu Veli → Ayarlar bölümünde yazabilirsiniz.' }, history: [] })
@@ -199,11 +200,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
       if (!ad.trim()) return setNot(AD_EKSIK)
       if (aile) {
         if (!sinif && !kodlu) return setNot('Çocuğun sınıfını seçin.')
-        // kod ekranından geri dönüldüyse yeniden yazılmadıkça önceki veli şifresi geçerlidir
-        if (pin ? !pinTam(pin) : !ekRef.current?.pin) return setNot('4 rakamlı bir veli şifresi belirleyin.')
-        setMesgul(true) // özet hesaplanırken ikinci kez basılmasın
-        ekRef.current = { sinif: sinif ?? undefined, kod: ekRef.current?.kod, pin: pin ? await pinOzeti(pin) : ekRef.current?.pin }
-        setMesgul(false)
+        ekRef.current = { sinif: sinif ?? undefined, kod: ekRef.current?.kod }
       }
     }
     // bulut kapalıysa (yapılandırılmamış): e-posta/şifre kullanılmaz, uygulama bu cihazdaki kayıtla açılır
@@ -247,6 +244,15 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
     if (tur && !onay) return setNot(ONAY_EKSIK)
     setMesgul(true)
     setNot('')
+    if (aile) {
+      // her çocuğun takma adı farklıdır: alınmışsa boştaki adlar önerilir
+      const a = await adBos(ad)
+      setOneri(a.ok ? [] : a.oneri)
+      if (!a.ok) {
+        setMesgul(false)
+        return setNot(a.hata)
+      }
+    }
     const r = sekme === 'yeni' ? await kayitOl(eposta, rol, ad, GIZLILIK_TARIHI) : await girisYap(eposta, sifre, secilen)
     if (r.rolGerek) {
       setMesgul(false)
@@ -395,7 +401,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
             'E-posta adresini yaz, sana 6 haneli bir kod gönderelim.'
           ) : adim === 'sifreOlustur' ? (
             <>
-              <b className="break-all" style={{ color: INK }}>{eposta}</b> doğrulandı. Girmeden önce hesabın için bir şifre belirle (en az 8 karakter, harf ve rakam).
+              <b className="break-all" style={{ color: INK }}>{eposta}</b> doğrulandı. Girmeden önce hesabın için bir şifre belirle (en az 8 karakter, harf ve rakam).{aile && ' Ebeveyn Paneli’ne de bu hesapla girilir.'}
             </>
           ) : (
             <>
@@ -469,9 +475,10 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
         )}
         {tur && (
           <Girdi ikon={D.kisiler} olcek={olcek}>
-            <input value={ad} onChange={(e) => setAd(e.target.value.slice(0, 16))} placeholder={aile ? 'Çocuğun takma adı' : 'Görünecek adın'} aria-label={aile ? 'Çocuğun takma adı' : 'Görünecek ad'} autoComplete="off" className={giris} />
+            <input value={ad} onChange={(e) => { setAd(e.target.value.slice(0, 16)); setOneri([]) }} placeholder={aile ? 'Çocuğun takma adı' : 'Görünecek adın'} aria-label={aile ? 'Çocuğun takma adı' : 'Görünecek ad'} autoComplete="off" className={giris} />
           </Girdi>
         )}
+        <AdOnerileri oneri={oneri} sec={(o) => { setAd(o); setOneri([]); setNot('') }} />
         {aile && (
           <>
             {/* sınıf koduyla katılanın sınıfı öğretmenin sınıfından gelir */}
@@ -480,10 +487,6 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
                 <button key={g} type="button" role="radio" aria-checked={sinif === g} onClick={() => { sfx('tap'); setSinif(g) }} className="flex-1 whitespace-nowrap border-[1.5px] font-bold transition" style={{ height: f(46), borderRadius: f(16), fontSize: f(14.5), borderColor: sinif === g ? MOR : 'var(--g-d3c9f1,#d3c9f1)', background: sinif === g ? MOR : '#fff', color: sinif === g ? '#fff' : INK }}>{g}. sınıf</button>
               ))}
             </div>}
-            <Girdi ikon={D.kalkan} olcek={olcek}>
-              <input type={goster ? 'text' : 'password'} inputMode="numeric" value={pin} onChange={(e) => setPin(pinTemizle(e.target.value))} placeholder="Veli şifresi (4 rakam)" aria-label="Veli şifresi (4 rakam)" autoComplete="off" className={giris} />
-            </Girdi>
-            <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>Süre sınırı gibi ayarlar ve satın alma bu 4 rakamla açılır. Çocuğunuzla paylaşmayın.</p>
           </>
         )}
         {!sifreYenile && <Girdi ikon={D.posta} olcek={olcek}>

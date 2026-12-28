@@ -94,5 +94,6 @@ metni + veli onayı eklemek gerekir.
 (`abonelikler`, `odemeler.kaynak`, `odemeler.dis_kimlik`) buna hazırdır.
 
 ## Aile hesabı ve sınıf bağı
-Veli ile çocuk aynı e-postayı kullanır; bunun için ek SQL gerekmez. 4 haneli veli şifresi özet olarak ilerleme kaydında durur (`veliPin`).
+Veli ile çocuk aynı e-postayı kullanır; bunun için ek SQL gerekmez. Ayrı veli şifresi yoktur; ayarlar ve satın alma hesabın kendi şifresiyle onaylanır.
+Takma adın her hesapta farklı olması da `uyelik.sql` ile gelir (`takma_adlar`); çalıştırılana kadar aynı ad engellenmez. Dosya daha önce çalıştırıldıysa yeniden çalıştırmak zararsızdır.
 Sınıf koduyla katılma yayına alınmadan ÖNCE `docs/bulut/uyelik.sql` Supabase → SQL Editor'de bir kez çalıştırılır. Çalıştırılmadan yayına alınırsa üye olma ve giriş yine çalışır; kodla bağlama “Bu bölüm sunucuda henüz açılmadı.” der.

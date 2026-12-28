@@ -106,9 +106,12 @@ export function KosuView({ q, state, pick, feedback, ilkSure = 7, yonergesiz }: 
   useEffect(() => {
     if (cozuldu) return
     let id = 0
-    const bas = performance.now()
+    let onceki = performance.now()
+    let gecen = 0
     const adim = (t: number) => {
-      const p = Math.min(1, Math.max(0, (t - bas) / (sure * 1000)))
+      gecen += Math.min(0.05, Math.max(0, (t - onceki) / 1000)) // sekme arkadayken ya da cihaz takılınca oyun ilerlemez
+      onceki = t
+      const p = Math.min(1, gecen / sure)
       cizRef.current(p)
       if (p < 1) id = requestAnimationFrame(adim)
       else varisRef.current()

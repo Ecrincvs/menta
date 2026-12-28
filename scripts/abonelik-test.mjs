@@ -36,9 +36,9 @@ const gez = async ([w, h]) => {
   }
   const ac = () => p.evaluate(async () => {
     const h = await import('/src/bulut/hesap.ts'); const i = await h.bulutIstemci(); i.auth.getSession = async () => ({ data: { session: { access_token: 'x' } } })
-    const s = window.__mkStore; s.setState({ grade: 2, nickname: 'Ada', oturum: true, misafir: false, rol: 'ogrenci', veliPin: null, settings: { ...s.getState().settings, voice: false, sfx: false } })
+    const s = window.__mkStore; s.setState({ grade: 2, nickname: 'Ada', oturum: true, misafir: false, rol: 'ogrenci', settings: { ...s.getState().settings, voice: false, sfx: false } })
   })
-  const veli = async () => { // veli şifresi yokken yazılı çarpma sorusu çıkar
+  const veli = async () => { // testte hesap yok: yazılı çarpma sorusu çıkar
     const d = p.getByRole('dialog', { name: 'Veli onayı' }); await d.waitFor()
     const yazi = await d.innerText(), k = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], s = yazi.match(/(\S+) çarpı (\S+)/)
     if (!s) throw new Error(`veli sorusu okunamadı: ${yazi.slice(0, 120)}`)

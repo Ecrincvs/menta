@@ -186,7 +186,7 @@ export function odevCoz(veri: string): Odev | null {
     const sorular = j.sorular.slice(0, 60).map((s): OdevSoru => {
       const sec = Array.isArray(s.secenekler) ? s.secenekler.slice(0, 5).map((x) => kes(x, 200)).filter(Boolean) : undefined
       return { soru: kes(s.soru, 600), secenekler: sec && sec.length >= 2 ? sec : undefined, dogru: typeof s.dogru === 'number' && sec && s.dogru >= 0 && s.dogru < sec.length ? s.dogru : undefined, cevap: s.cevap ? kes(s.cevap, 200) : undefined, gorsel: gorselGecerli(s.gorsel) ? s.gorsel : undefined }
-    }).filter((s) => s.soru)
+    }).map((s, i) => (s.gorsel && !s.soru ? { ...s, soru: `${i + 1}. soru (resimde)` } : s)).filter((s) => s.soru)
     if (!sorular.length) return null
     return { id: kes(j.id, 40), baslik: kes(j.baslik, 80) || 'Ödev', ogretmen: kes(j.ogretmen, 40), ogrenciler: Array.isArray(j.ogrenciler) ? j.ogrenciler.slice(0, 60).map((x) => kes(x, 40)).filter(Boolean) : [], tarih: kes(j.tarih, 30) || new Date().toISOString(), son: typeof j.son === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j.son) ? j.son : undefined, not: kes(j.not, 200).trim() || undefined, sorular }
   } catch {

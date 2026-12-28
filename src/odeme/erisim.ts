@@ -2,6 +2,7 @@
  * ERİŞİM — giriş yapan hesabın paketi (sunucudan) ve etkinlik kilidi.
  * Ödeme kapalıyken (ODEME_ACIK = false) hiçbir şey kilitlenmez. Öğretmen hesabında da kilit yoktur.
  */
+import { sureDolduysaDon } from '../state/sureKilidi'
 import { create } from 'zustand'
 import { sfx } from '../audio/sfx'
 import { bulutVar } from '../bulut/ayar'
@@ -107,6 +108,7 @@ export const taramaKilitli = (no: number, e: Erisim, rol: string) => no > 1 && k
 export const taramaAc = (yol: string, ada: string, no: number) => kilitliAc(() => taramaKilitli(no, useErisim.getState(), useGame.getState().rol), { name: 'tarama', yol, ada, no }, 'tarama')
 
 async function kilitliAc(kilit: () => boolean, hedef: Screen, uyari: 'paket' | 'deney' | 'kutu' | 'tarama') {
+  if (sureDolduysaDon()) return // “Sıradaki” ile süre sınırı atlanmasın
   let sorun = false
   // paket henüz okunmadıysa önce sorulur: abone olana yanlışlıkla uyarı çıkmasın
   if (kilit() && !useErisim.getState().hazir && bulutVar && !useGame.getState().misafir) {

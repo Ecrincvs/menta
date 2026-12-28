@@ -112,14 +112,15 @@ export function KanatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
     const sure = (dalga === 0 ? 8 : 5.5) * (calm ? 1.3 : 1) * 1000 // duvarın kuşa varma süresi
     const g = calm ? 0.95 : 1.25 // yer çekimi (alan yüksekliği / sn²)
     let onceki = performance.now()
-    const bas = onceki
+    let gecen = 0 // oyunda geçen süre (ms): sekme arkadayken duvar ilerlemez
     let id = 0
     const adim = (simdi: number) => {
       const dt = Math.min(0.05, (simdi - onceki) / 1000)
       onceki = simdi
+      gecen += dt * 1000
       if (!cozulduRef.current) {
         // başlamadan önce kuş yerinde süzülür (çocuk soruyu okusun); ilk çırpışta ya da 2,5 sn sonra yer çekimi başlar
-        if (!s.basladi && simdi - bas > 2500 && dalga === 0) s.basladi = true
+        if (!s.basladi && gecen > 2500 && dalga === 0) s.basladi = true
         if (s.hedef !== null) {
           s.v = (s.hedef - s.y) * 4
           s.y += s.v * dt
@@ -129,7 +130,7 @@ export function KanatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
         }
         if (s.y < 0.06) { s.y = 0.06; s.v = 0 }
         if (s.y > 0.94) { s.y = 0.94; s.v = 0 }
-        s.x = 1.15 - ((simdi - bas) / sure) * (1.15 - KUS_X)
+        s.x = 1.15 - (gecen / sure) * (1.15 - KUS_X)
         if (s.x <= KUS_X && !s.bitti) {
           s.bitti = true
           varis()

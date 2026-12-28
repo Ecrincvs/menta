@@ -4,7 +4,7 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 const { PGlite } = await import(pathToFileURL(path.join(process.env.PGLITE, 'node_modules/@electric-sql/pglite/dist/index.js')).href)
 const db = new PGlite()
-await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), ad text);
+await db.exec(`create role anon; create role authenticated; create schema auth; create table auth.users(id uuid primary key default gen_random_uuid(), ad text, raw_user_meta_data jsonb, created_at timestamptz default now());
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true),'')::uuid $$; grant usage on schema auth, public to anon, authenticated;`)
 for (const f of ['kurulum.sql', 'uyelik.sql', 'uyelik.sql']) await db.exec(fs.readFileSync(`docs/bulut/${f}`, 'utf8')) // ikinci kez çalıştırmak zararsız
 const K = {}; for (const a of ['ogr', 'ogr2', 'ada', 'can', 'ece', 'dis']) K[a] = (await db.query('insert into auth.users(ad) values($1) returning id', [a])).rows[0].id
@@ -45,4 +45,16 @@ await red('iç yardımcı çağrılamaz', () => olarak('ada', `select public.uye
 await red('oturumsuz çağrılamaz', () => olarak(null, 'select * from public.sinif_odevlerim()'))
 await bir('ada', 'select public.siniftan_ayril($1)', [S.id]); esit('sınıftan ayrılan ödev görmez, teslim edemez', [(await benim('ada')).length, await teslim('ada', o1.id)], [0, false])
 await olarak('ogr', 'select public.sinif_odev_sil($1)', [o1.id]); esit('öğretmen siler', (await benim('ece')).length, 0)
+/* takma ad: her hesapta farklı */
+const al = (kim, ad) => bir(kim, 'select public.takma_ad_al($1)', [ad]), bak = (kim, ad) => bir(kim, 'select public.takma_ad_bak($1)', [ad])
+await db.query('truncate public.takma_adlar'); await db.query(`update public.ilerleme set veri = jsonb_build_object('nickname', case when user_id = $1 then 'ECRİN' else 'Ecrin' end) where user_id in ($1,$2)`, [K.ada, K.can])
+await db.query(`update auth.users set created_at = now() - interval '1 day' where id = $1`, [K.can]); await db.exec(fs.readFileSync('docs/bulut/uyelik.sql', 'utf8'))
+esit('eski hesaplarda aynı ad: en eski hesapta kalır', (await db.query('select kisi from public.takma_adlar where anahtar = $1', ['ecrin'])).rows, [{ kisi: K.can }])
+const a1 = await al('ada', 'ecrin'); esit('alınmış ad verilmez, üç öneri gelir', [a1.ok, a1.neden, a1.oneri.length, a1.oneri.every((x) => x.length <= 16)], [false, 'alinmis', 3, true])
+esit('önerilen ad alınır; kendi adı kendine boştur', [(await al('ada', a1.oneri[0])).ok, (await bak('ada', a1.oneri[0])).bos, (await bak('can', a1.oneri[0])).bos], [true, true, false])
+esit('üye olurken (oturumsuz) sorulur', [(await bak(null, 'E c r i n')).bos, (await bak(null, 'Yeni Ad')).bos], [false, true])
+esit('ad değişince eskisi boşa çıkar', [(await al('can', 'Işık')).ok, (await al('ece', 'Ecrin')).ok, (await al('ada', 'ISIK')).ok], [true, true, false])
+esit('çok kısa ad alınmaz', (await al('ada', ' - ')).ok, false)
+await red('takma ad tablosu okunamaz', () => olarak('ada', 'select * from public.takma_adlar'))
+await red('oturumsuz ad alınamaz', () => olarak(null, `select public.takma_ad_al('Zed')`))
 console.log(kotu ? `✗ ${kotu} sorun` : '✓ sorun yok'); process.exit(kotu ? 1 : 0)

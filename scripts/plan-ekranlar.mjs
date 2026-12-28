@@ -60,7 +60,7 @@ const gez = async ([w, h]) => {
     if (!oyun) throw new Error('günün etkinliği açılmadı')
     await p.evaluate(() => window.__mkStore.getState().back()); await p.getByRole('heading', { name: 'Kişisel Çalışma Planım' }).waitFor() // geri: aynı sayfa
     // veli panelindeki kart
-    await p.evaluate(() => { window.__mkStore.setState({ veliPin: null }); window.__mkStore.getState().go({ name: 'parent' }) })
+    await p.evaluate(() => { window.__mkStore.getState().go({ name: 'parent' }) })
     await p.getByRole('button', { name: 'Hedefler' }).filter({ visible: true }).first().click(); await p.getByText('1 / 5 gün tamamlandı').waitFor(); await cek('veli')
     // yeni başlayan çocuk ve ücretsiz paket
     await kur('plus', {}, 1); await p.getByText('Bu hafta sınıfının konularıyla').waitFor(); await cek('yeni')

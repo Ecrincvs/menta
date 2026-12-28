@@ -95,6 +95,8 @@ const ALFABE = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'
 /** harf tahmini (adam asmaca türü): cevap tek kelime, 3–10 harf; en az 2 yanlış şık (bkz. HarfTahminView) */
 function harfUygun(q: Question): boolean {
   if (q.type !== 'choice' || q.options.length < 3) return false
+  // “Hangisi…” sorusu şıklar görünmeden çözülemez
+  if (/hangi(si|leri|sinde|sini)/i.test(q.prompt)) return false
   const a = q.options[q.answer]?.label?.trim().toLocaleUpperCase('tr-TR')
   return !!a && a.length >= 3 && a.length <= 10 && [...a].every((c) => ALFABE.includes(c))
 }

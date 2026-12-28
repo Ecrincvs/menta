@@ -1,4 +1,4 @@
-/** Abonelik sayfasının pencereleri: sipariş özeti ve sözleşme onayı, satın alan velinin fatura bilgisi, aboneliği yönetme (veli şifresinden sonra açılır). */
+/** Abonelik sayfasının pencereleri: sipariş özeti ve sözleşme onayı, satın alan velinin fatura bilgisi, aboneliği yönetme (hesap şifresinden sonra açılır). */
 import { useState, type FormEvent } from 'react'
 import { SatisMetni, satisIndir } from '../components/SatisBelgeleri'
 import { PanelDugme } from '../components/SettingsDialog'

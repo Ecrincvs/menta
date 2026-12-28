@@ -74,6 +74,11 @@ describe('Ekran süresi', () => {
     expect(screenTimeState({ limits, usedToday: 29 * 60, extraMin: 0, now: at(15) }).secondsLeft).toBe(60)
     expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 0, now: at(15) }).blocked).toBe('limit')
     expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 15, now: at(15) }).blocked).toBeNull()
+    // ek süre uyku saatini kaldırmaz; uyku kilidi ayrıca ve yalnız verilen süre kadar açılır
+    const gece = { limits: { dailyMin: 0, bedtime: '20:00' }, usedToday: 0, now: at(21) }
+    expect(screenTimeState({ ...gece, extraMin: 15 }).blocked).toBe('bedtime')
+    expect(screenTimeState({ ...gece, extraMin: 0, uykuAcik: at(21).getTime() + 60_000 }).blocked).toBeNull()
+    expect(screenTimeState({ ...gece, extraMin: 0, uykuAcik: at(21).getTime() }).blocked).toBe('bedtime')
   })
   it('uyku saati: akşam ve sabah 06:00 öncesi kilitli, gündüz açık', () => {
     expect(isBedtime(at(20, 30), '20:30')).toBe(true)

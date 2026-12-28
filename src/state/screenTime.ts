@@ -35,6 +35,8 @@ export interface TimeInput {
   limits: Limits
   usedToday: number
   extraMin: number
+  /** ebeveyn uyku saati kilidini bu ana (ms) kadar açtı */
+  uykuAcik?: number
   now: Date
 }
 
@@ -44,9 +46,9 @@ export interface TimeState {
   secondsLeft: number | null
 }
 
-export function screenTimeState({ limits, usedToday, extraMin, now }: TimeInput): TimeState {
+export function screenTimeState({ limits, usedToday, extraMin, uykuAcik = 0, now }: TimeInput): TimeState {
   const secondsLeft = limits.dailyMin > 0 ? limits.dailyMin * 60 + extraMin * 60 - usedToday : null
-  const blocked = isBedtime(now, limits.bedtime) && extraMin === 0 ? 'bedtime' : secondsLeft !== null && secondsLeft <= 0 ? 'limit' : null
+  const blocked = isBedtime(now, limits.bedtime) && now.getTime() >= uykuAcik ? 'bedtime' : secondsLeft !== null && secondsLeft <= 0 ? 'limit' : null
   return { blocked, secondsLeft }
 }
 

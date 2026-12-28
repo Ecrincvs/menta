@@ -2,6 +2,7 @@
  * DENEY EKRANI — iki aşama: Deneyi Yap → Neden Böyle Oldu? (deneye doğrudan başlanır, önce soru sorulmaz)
  * Simülasyonlar sınıf sınıf ayrı dosyalarda (lazy); burada yönerge, ipucu, efekt ve ödül yönetilir.
  */
+import { sureDolduysaDon } from '../state/sureKilidi'
 import { AnimatePresence, motion } from 'framer-motion'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
 import { Backdrop } from '../components/Backdrop'
@@ -54,7 +55,7 @@ export function DeneyScreen({ id }: { id: string }) {
   const d = deneyBul(id)
   const [tur, setTur] = useState(0)
   if (!d) return null
-  return <Akis key={tur} d={d} yeniden={() => setTur((t) => t + 1)} />
+  return <Akis key={tur} d={d} yeniden={() => { if (!sureDolduysaDon()) setTur((t) => t + 1) }} />
 }
 
 function Akis({ d, yeniden }: { d: Deney; yeniden: () => void }) {

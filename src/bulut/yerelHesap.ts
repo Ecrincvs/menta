@@ -119,7 +119,7 @@ export async function yerelGiris(eposta: string, sifre: string, simdi = Date.now
   // hesabın var olup olmadığı belli edilmez
   return izleGiris(epostaIzi(eposta), sifre, simdi, 'E-posta ya da şifre yanlış. Hesabın yoksa “Hemen Üye Ol”a dokun.')
 }
-/** bu cihazda açık olan hesabın şifresi doğru mu? (veli şifresi unutulunca) */
+/** bu cihazda açık olan hesabın şifresi doğru mu? (veli ayarları için) */
 export async function yerelSifreDogru(sifre: string): Promise<Denetim> {
   let iz: string | null = null
   try {

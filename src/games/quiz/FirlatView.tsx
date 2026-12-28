@@ -63,6 +63,9 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
   const vmax = Math.sqrt(g * Math.max(d * 2.1, (H + Math.hypot(H, d)) * 1.12))
   const hiz = useCallback((a: number, p: number) => ({ vx: Math.cos((a * Math.PI) / 180) * vmax * p, vy: Math.sin((a * Math.PI) / 180) * vmax * p }), [vmax])
 
+  /** oyundan çıkılınca uçuş durur: kapanmış soruya cevap yazılmasın */
+  const durdur = useRef(() => {})
+  useEffect(() => () => durdur.current(), [])
   const firlat = useCallback(() => {
     if (cozuldu || ucuyor) return
     setIska(null)
@@ -75,7 +78,8 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
     let id = 0
     const bitir = (mesaj: string | null, secenek?: number) => {
       cancelAnimationFrame(id)
-      setTimeout(
+      durdur.current = () => clearTimeout(z)
+      const z = setTimeout(
         () => {
           setUcuyor(false)
           if (mesaj) setIska(mesaj)
@@ -107,6 +111,7 @@ export function FirlatView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i
       }
       id = requestAnimationFrame(adim)
     }
+    durdur.current = () => cancelAnimationFrame(id)
     id = requestAnimationFrame(adim)
   }, [aci, boyut.h, boyut.w, calm, cozuldu, g, guc, hedefler, hiz, n, pick, q.answer, ucuyor])
 

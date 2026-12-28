@@ -61,7 +61,7 @@ const DERSLER: { ad: string; ders: SubjectId; simge: ReactNode }[] = [
 const VELI: { ad: string; yazi: string; d: string; renk: string }[] = [
   { ad: 'Hangi derste zorlandığını gör', yazi: 'Derslere göre doğru cevap oranı ve haftalık çalışma süresi panelinde.', d: 'M4 20h16M6.5 16v-4M12 16V6M17.5 16V9', renk: '#ffb27d' },
   { ad: 'Ekran süresini sen belirle', yazi: 'Günlük süre sınırı ve uyku saati koy.', d: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7.5V12l3 2', renk: '#86dba0' },
-  { ad: 'Reklam yok, sohbet yok', yazi: 'Süre ayarı ve satın alma yalnız senin veli şifrenle açılır.', d: 'M12 3l7.5 2.8v5.7c0 4.5-3 7.7-7.5 9.5-4.5-1.8-7.5-5-7.5-9.5V5.8zM8.7 12l2.4 2.4 4.3-4.6', renk: '#8ec2ff' },
+  { ad: 'Reklam yok, sohbet yok', yazi: 'Süre ayarı ve satın alma yalnız hesabının şifresiyle açılır.', d: 'M12 3l7.5 2.8v5.7c0 4.5-3 7.7-7.5 9.5-4.5-1.8-7.5-5-7.5-9.5V5.8zM8.7 12l2.4 2.4 4.3-4.6', renk: '#8ec2ff' },
 ]
 
 const Dalga = ({ d, renk, className = '' }: { d: string; renk: string; className?: string }) => (

@@ -152,12 +152,10 @@ interface PersistedState {
   turnuva: Record<string, number>
   /** gün → oynanan saniye (son 14 gün) */
   usage: Record<string, number>
-  /** ebeveynin bugün verdiği ek süre */
-  extra: { day: string; min: number }
+  /** ebeveynin bugün verdiği ek süre; uyku: uyku saati kilidinin açık kalacağı an (ms) */
+  extra: { day: string; min: number; uyku?: number }
   /** ebeveyn sınırları (ebeveyn panelinden) */
   limits: Limits
-  /** aile hesabında Ebeveyn Paneli’nin 4 haneli şifresi (tuzlu özet; '' = henüz belirlenmedi) */
-  veliPin: string
 }
 
 interface State extends PersistedState {
@@ -166,6 +164,10 @@ interface State extends PersistedState {
   /** bağlantıyla gelen ödev/rapor için ekranda gösterilen kısa bildirim (kalıcı değil) */
   bildirim: string | null
   bildir: (m: string | null) => void
+  /** takma ad başka bir hesabın çıktı: yeni ad seçtirilir (kalıcı değil) */
+  adSor: { ad: string; oneri: string[] } | null
+  /** ortasında kesilmeyecek iş sayısı (test, ödev, yarışma): süre kilidi bunlar bitince açılır (bkz. sureKilidi.ts) */
+  sureBekle: number
   go: (s: Screen) => void
   back: () => void
   home: () => void
@@ -221,7 +223,8 @@ interface State extends PersistedState {
   /** misafir girişi: hiçbir ilerleme kaydedilmez (kalıcı değil; bkz. misafirBasla) */
   misafir: boolean
   addUsage: (sec: number) => void
-  grantExtra: (min: number) => void
+  /** uyku: uyku saati kilidini bu kadar dakika açar; günlük süre de bittiyse o da uzar */
+  grantExtra: (min: number, uyku?: boolean) => void
   setLimits: (p: Partial<Limits>) => void
   turnuvaIlerle: (key: string, asama: number) => void
   /** binaya giriş geçişi: ekranı kaplayan ışık rengi (dünya kaybolurken boşluk görünmesin; kalıcı değil) */
@@ -231,6 +234,8 @@ interface State extends PersistedState {
 
 const today = () => new Date().toISOString().slice(0, 10)
 
+/** hiç kullanılmamış kayıt (yeni hesap, başka aileye geçiş) */
+export const ilkKayit = (): Record<string, unknown> => ({ ...initial })
 const initial: PersistedState = {
   nickname: 'Kaşif',
   grade: null,
@@ -274,7 +279,6 @@ const initial: PersistedState = {
   usage: {},
   extra: { day: '', min: 0 },
   limits: DEFAULT_LIMITS,
-  veliPin: '',
   settings: {
     voice: true,
     sfx: true,
@@ -296,13 +300,25 @@ function kayitYaz(ad: string, metin: string): void {
     for (const k of MISAFIRDE_YAZILAN) eski.state[k] = yeni[k]
     metin = JSON.stringify(eski)
   }
-  localStorage.setItem(ad, metin)
+  try {
+    localStorage.setItem(ad, metin)
+  } catch (e) {
+    console.warn('[kayit] cihaza yazılamadı', e) // depolama dolu: oyun sürer, sonraki değişiklikte yeniden denenir
+  }
 }
 
 /** en çok 40 ödev; görselli ödevler yer kaplar: tarayıcı kaydı (≈5 MB) dolmasın diye toplam 3,5 MB'ı aşınca en eskiler bırakılır */
-const odevSigdir = (hepsi: Odev[]) => {
-  let l = hepsi.slice(0, 40)
-  while (l.length > 1 && JSON.stringify(l).length > 3_500_000) l = l.slice(0, -1)
+/** önce çözülmüş ödevler (en eskiden), ancak yetmezse çözülmemişler bırakılır; en yeni ödev hep kalır */
+export const odevSigdir = (hepsi: Odev[], sonuc: Record<string, unknown> = {}) => {
+  const l = [...hepsi]
+  const boy = new Map(l.map((o) => [o.id, JSON.stringify(o).length]))
+  let toplam = [...boy.values()].reduce((a, b) => a + b, 0)
+  while (l.length > 1 && (l.length > 40 || toplam > 3_500_000)) {
+    let i = l.length - 1
+    while (i > 0 && !(l[i].id in sonuc)) i--
+    const [atilan] = l.splice(i > 0 ? i : l.length - 1, 1)
+    toplam -= boy.get(atilan.id) ?? 0
+  }
   return l
 }
 export const useGame = create<State>()(
@@ -313,6 +329,8 @@ export const useGame = create<State>()(
       history: [],
       misafir: false,
       bildirim: null,
+      adSor: null,
+      sureBekle: 0,
       bildir: (m) => set({ bildirim: m }),
       badgeQueue: [],
       tepki: null,
@@ -392,9 +410,9 @@ export const useGame = create<State>()(
       // aynı kimlikli ödev yeniden gelirse yerine yazılır (bağlantıya iki kez dokunma); en çok 40 ödev tutulur
       odevEkle: (o) =>
         set((st) => {
-          return { odevler: odevSigdir([o, ...st.odevler.filter((x) => x.id !== o.id)]) }
+          return { odevler: odevSigdir([o, ...st.odevler.filter((x) => x.id !== o.id)], st.odevSonuc) }
         }),
-      odevlerYaz: (l) => set({ odevler: odevSigdir(l) }),
+      odevlerYaz: (l) => set((st) => ({ odevler: odevSigdir(l, st.odevSonuc) })),
       odevSil: (id) => set((st) => ({ odevler: st.odevler.filter((x) => x.id !== id) })),
       odevSonucYaz: (id, r) => set((st) => ({ odevSonuc: { ...st.odevSonuc, [id]: r } })),
       ogrenciListesiYaz: (l) => set({ ogrenciListesi: l.slice(0, 60) }),
@@ -462,15 +480,22 @@ export const useGame = create<State>()(
           const d = dayKey()
           return { usage: trimUsage({ ...st.usage, [d]: (st.usage[d] ?? 0) + sec }, d) }
         }),
-      grantExtra: (min) =>
+      grantExtra: (min, uyku) =>
         set((st) => {
           const d = dayKey()
-          return { extra: { day: d, min: (st.extra.day === d ? st.extra.min : 0) + min } }
+          const eski = st.extra.day === d ? st.extra.min : 0
+          if (!uyku) return { extra: { ...st.extra, day: d, min: eski + min } }
+          const kalan = st.limits.dailyMin > 0 ? st.limits.dailyMin + eski - (st.usage[d] ?? 0) / 60 : Infinity
+          return { extra: { day: d, min: eski + Math.max(0, Math.ceil(min - kalan)), uyku: Date.now() + min * 60_000 } }
         }),
       setLimits: (p) => set((st) => ({ limits: { ...st.limits, ...p } })),
       turnuvaIlerle: (key, asama) => set((st) => ({ turnuva: { ...st.turnuva, [key]: Math.max(st.turnuva[key] ?? 0, asama) } })),
-      // sıfırlama ilerlemeyi siler ama ebeveyn sınırlarını ve veli şifresini korur
-      resetProgress: () => set((st) => ({ ...initial, limits: st.limits, veliPin: st.veliPin, screen: { name: 'grade' }, history: [], badgeQueue: [] })),
+      // sıfırlama yalnız ilerlemeyi siler: hesap, takma ad, resim, ayarlar, ebeveyn sınırları, bugünkü süre ve verilen ödevler kalır
+      resetProgress: () =>
+        set((st) => ({
+          ...initial, hesap: st.hesap, oturum: st.oturum, rol: st.rol, nickname: st.nickname, avatar: st.avatar, settings: st.settings, limits: st.limits, usage: st.usage, extra: st.extra,
+          odevler: st.odevler, ogrenciListesi: st.ogrenciListesi, gruplar: st.gruplar, raporlar: st.raporlar, screen: { name: 'grade' }, history: [], badgeQueue: [],
+        })),
     }),
     {
       name: 'minik-kasifler-v1',
@@ -499,14 +524,15 @@ export const girisEkrani = (): Screen => (useGame.getState().rol === 'ogrenci' ?
 /** Hesapsız deneme: boş bir ilerlemeyle başlar. Cihazdaki kayıt olduğu gibi durur; çıkınca ya da sayfa yenilenince geri gelir. */
 export function misafirBasla(sonra?: Screen, ders?: SubjectId): void {
   misafirde = true
-  // veli şifresi de kalır: misafir girişi süre sınırını değiştirme yolu olmasın
-  const { limits, usage, extra, settings, veliPin } = useGame.getState()
-  useGame.setState({ ...initial, veliPin, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade', sonra, ders }, history: [], badgeQueue: [] })
+  const { limits, usage, extra, settings } = useGame.getState()
+  useGame.setState({ ...initial, limits, usage, extra, settings, nickname: 'Misafir', oturum: true, misafir: true, screen: { name: 'grade', sonra, ders }, history: [], badgeQueue: [] })
 }
 /** Misafirin yaptıklarını atar, cihazdaki kaydı geri yükler (ekranı değiştirmez) */
 export function misafirBitir(): void {
   if (!misafirde) return
-  useGame.setState({ ...initial, misafir: false, history: [], badgeQueue: [] })
+  // süre alanları misafirken de cihaza yazılır: varsayılana dönerlerse ailenin süre sınırı silinirdi
+  const { limits, usage, extra } = useGame.getState()
+  useGame.setState({ ...initial, limits, usage, extra, misafir: false, history: [], badgeQueue: [] })
   misafirde = false
   void useGame.persist.rehydrate() // localStorage eşzamanlı okunur
 }
