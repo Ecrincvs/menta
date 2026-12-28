@@ -24,8 +24,8 @@ import { Obj } from '../../components/ui/Obj'
 
 /** açılabilen denemeler (main.tsx adresi buna göre denetler) */
 export type DeneAdi = 'kosu' | 'yuzme' | 'turkce' | 'matematik' | 'fen' | 'hayat'
-export type DeneHaber = { mentaDene: 'hazir' | 'bitti' | 'cik' }
-const haber = (mentaDene: DeneHaber['mentaDene']) => window.parent.postMessage({ mentaDene } satisfies DeneHaber, location.origin)
+export type DeneHaber = { mentaDene: 'hazir' | 'bitti' | 'cik'; /** hangi deneme: üst sayfa göndereni bundan tanır (DeneCerceve.tsx) */ ne: string | null }
+const haber = (mentaDene: DeneHaber['mentaDene']) => window.parent.postMessage({ mentaDene, ne: new URLSearchParams(location.search).get('dene') } satisfies DeneHaber, location.origin)
 
 const soru = (prompt: string, sik: string[], answer: number, explain: string): ChoiceQ => ({ type: 'choice', layout: 'kosu', prompt, spoken: prompt, options: sik.map((label) => ({ label })), answer, explain }) as ChoiceQ
 const SORULAR = [
