@@ -452,6 +452,23 @@
 .mk-tn { font-weight: 500; }
 .mk-tn .mk-display { font-weight: 600; }
 .mk-tn .mk-display[role='img'] { font-weight: 700; } /* logo */
+/* giriş sayfasının zemini: --k tasarım görselinin (1130 px) bir pikseli; telefonda en az 700 px genişlik sayılır.
+   Manzara iki kez çizilir: biri sola, biri sağa yaslı (geçiş videonun arkasında) → dik tablette ağaç da şato da görünür */
+.mk-tnz { --k: max(100vw / 1130, 0.62px); }
+.mk-tnz-manzara { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mk-tnz-manzara > i { position: absolute; top: 0; bottom: 0; aspect-ratio: 1672 / 941; min-width: 100%; background: url(/assets/art/tanitim/manzara.webp) 50% 30% / cover; }
+.mk-tnz-manzara:nth-of-type(1) > i { left: 0; }
+.mk-tnz-manzara:nth-of-type(2) { mask-image: linear-gradient(90deg, transparent 46%, #000 62%); }
+.mk-tnz-manzara:nth-of-type(2) > i { right: 0; }
+.mk-tnz-manzara:nth-of-type(3) { background: radial-gradient(ellipse 27% 66% at 20% 56%, rgba(255, 241, 246, 0.9), rgba(255, 241, 246, 0.78) 52%, rgba(255, 241, 246, 0) 100%); }
+@media (max-width: 699px) { /* telefonda manzara altta, videonun çevresinde; üstte gökyüzü */
+  .mk-tnz-manzara:nth-of-type(1) { display: none; }
+  .mk-tnz-manzara:nth-of-type(2) { mask-image: none; background: linear-gradient(180deg, #ded3fb, #c9c3fd 40%, #b4b7fe 58%); }
+  .mk-tnz-manzara:nth-of-type(2) > i { --b: max(420px, 66vw); top: auto; right: auto; bottom: -56px; min-width: 0; height: var(--b); left: calc(100% - var(--b) * 1.567); background-position: 0 0; mask-image: linear-gradient(180deg, transparent 9%, #000 17%); }
+  .mk-tnz-manzara:nth-of-type(3) { background: radial-gradient(ellipse 75% 34% at 50% 28%, rgba(255, 244, 249, 0.72), rgba(255, 244, 249, 0) 100%); }
+}
+.mk-tnz-alt { position: absolute; bottom: 0; width: 62%; height: calc(352 * var(--k)); background-image: url(/assets/art/tanitim/masal-alt.webp); background-size: auto 100%; background-repeat: no-repeat; pointer-events: none; }
+.mk-tnz-alt.right-0 { mask-image: linear-gradient(90deg, transparent, #000 36%); }
 .mk-tn-kart { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
 @media (hover: hover) { .mk-tn-kart:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(80, 60, 150, 0.14); } }
 .mk-tn-dugme:active, .mk-tn-cizgi:active { scale: 0.98; }
