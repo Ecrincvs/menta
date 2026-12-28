@@ -4,9 +4,14 @@
  * Her rozet bir kez kazanılır ve bonus altın verir; ilerleme çubuğu çocuğa "ne kadar kaldı"yı gösterir.
  */
 import { gameById } from '../content/games'
+import { LETTER_ORDER } from '../content/letters'
+import { harfBitti } from '../content/okumaYazmaGames'
 import { STICKER_PAGES } from './stickers'
 
 export type Tier = 'bronz' | 'gumus' | 'altin'
+
+/** harf rozetleri çocuğun gerçekten bitirdiği harfleri sayar (hangi sırayla olursa olsun) */
+const harfSayisi = (c: BadgeCtx) => LETTER_ORDER.filter((l) => harfBitti(l, c.gameResults)).length
 
 export interface BadgeCtx {
   grade: number | null
@@ -85,10 +90,10 @@ export const BADGES: Badge[] = [
   { id: 'mat-5', title: 'Sayı Dostu', desc: '5 Matematik oyunu tamamla', icon: 'abacus', tier: 'bronz', group: 'Matematik', reward: 5, progress: (c) => ({ cur: totalPlays(c, 'matematik'), target: 5 }) },
   { id: 'mat-25', title: 'Matematik Dehası', desc: '25 Matematik oyunu tamamla', icon: 'numbers', tier: 'altin', group: 'Matematik', reward: 15, progress: (c) => ({ cur: totalPlays(c, 'matematik'), target: 25 }) },
 
-  // ── Okuma Yazma (1. sınıf; harf sırası a n e t i l / o k u r ı m / ...)
-  { id: 'harf-6', title: 'İlk Sesler', desc: 'İlk 6 harfi (a n e t i l) öğren', icon: 'abc', tier: 'bronz', group: 'Okuma Yazma', reward: 5, grades: [1], progress: (c) => ({ cur: Math.min(6, c.letterIdx + 1), target: 6 }) },
-  { id: 'harf-12', title: 'Hece Ustası', desc: '12 harf öğren', icon: 'memo', tier: 'gumus', group: 'Okuma Yazma', reward: 10, grades: [1], progress: (c) => ({ cur: Math.min(12, c.letterIdx + 1), target: 12 }) },
-  { id: 'harf-29', title: 'Okuyorum!', desc: 'Bütün harfleri öğren', icon: 'scroll', tier: 'altin', group: 'Okuma Yazma', reward: 25, grades: [1], progress: (c) => ({ cur: Math.min(29, c.letterIdx + 1), target: 29 }) },
+  // ── Okuma Yazma (1. sınıf; harfler istenen sırada öğrenilir)
+  { id: 'harf-6', title: 'İlk Sesler', desc: '6 harf öğren', icon: 'abc', tier: 'bronz', group: 'Okuma Yazma', reward: 5, grades: [1], progress: (c) => ({ cur: Math.min(6, harfSayisi(c)), target: 6 }) },
+  { id: 'harf-12', title: 'Hece Ustası', desc: '12 harf öğren', icon: 'memo', tier: 'gumus', group: 'Okuma Yazma', reward: 10, grades: [1], progress: (c) => ({ cur: Math.min(12, harfSayisi(c)), target: 12 }) },
+  { id: 'harf-29', title: 'Okuyorum!', desc: 'Bütün harfleri öğren', icon: 'scroll', tier: 'altin', group: 'Okuma Yazma', reward: 25, grades: [1], progress: (c) => ({ cur: Math.min(29, harfSayisi(c)), target: 29 }) },
 
   // ── Süreklilik (her gün biraz)
   { id: 'seri-3', title: 'Düzenli Kaşif', desc: '3 gün üst üste oyna', icon: 'calendar', tier: 'bronz', group: 'Süreklilik', reward: 6, progress: (c) => ({ cur: streakDays(c.sessions, c.today), target: 3 }) },

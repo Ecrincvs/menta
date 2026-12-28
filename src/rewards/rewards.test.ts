@@ -5,6 +5,8 @@ import { isBedtime, screenTimeState, trimUsage, DEFAULT_LIMITS } from '../state/
 import { PETS, BACKGROUNDS } from '../characters/avatarTypes'
 import fs from 'node:fs'
 import path from 'node:path'
+import { LETTER_ORDER } from '../content/letters'
+import { harfIlerlet } from '../content/okumaYazmaGames'
 
 const base: BadgeCtx = { grade: 1, stars: 0, letterIdx: 0, sessions: [], gameResults: {}, owned: [], treasureCount: 0, today: '2026-11-19' }
 const objects = new Set(fs.readdirSync(path.resolve(__dirname, '../../public/assets/objects')).map((f) => f.replace(/\.png$/, '')))
@@ -33,7 +35,11 @@ describe('Rozetler', () => {
   it('okuma yazma rozetleri yalnızca 1. sınıfta', () => {
     expect(badgesFor(1).some((b) => b.id === 'harf-6')).toBe(true)
     expect(badgesFor(3).some((b) => b.id === 'harf-6')).toBe(false)
-    expect(newlyEarned({ ...base, letterIdx: 5 }, {}).map((b) => b.id)).toContain('harf-6')
+    const bitti = (l: string) => Object.fromEntries([...l].map((x) => [`oy-${x}-oyun`, { best: 3, plays: 1 }]))
+    expect(newlyEarned({ ...base, letterIdx: 28 }, {}).map((b) => b.id)).not.toContain('harf-6') // oynamadan rozet yok
+    expect(newlyEarned({ ...base, gameResults: bitti('jzbaşm') }, {}).map((b) => b.id)).toContain('harf-6') // sıra serbest
+    expect(harfIlerlet(11, LETTER_ORDER, bitti('j'))).toBe(11) // j tek başına bütün harfleri öğrenilmiş saydırmaz
+    expect(harfIlerlet(11, LETTER_ORDER, bitti('üsj'))).toBe(13)
   })
 
   it('seri: art arda günler sayılır, boşluk seriyi bozar', () => {

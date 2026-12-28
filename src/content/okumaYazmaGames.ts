@@ -96,5 +96,12 @@ export const OY_GAMES: GameMeta[] = STAGES.flatMap((st, i) => {
 
 /** Bir harfin etkinlik kimlikleri (sırayla; sonuncusu oyun) */
 export const harfOyunlari = (l: string) => OY_GAMES.filter((g) => g.id.startsWith(`oy-${l}-`))
+/** harf öğrenildi mi: adanın oyunu oynandı ya da ilk 4 etkinliği bitti (oyun pakette kilitli olabilir) */
+export const harfBitti = (l: string, results: Record<string, unknown>) => isLetterDone(l, results) || harfOyunlari(l).filter((g) => results[g.id]).length >= 4
+/** harfler istenen sırada öğrenilir; “şu harfe kadar biliyorum” sınırı yalnız arada boşluk kalmadıysa ilerler */
+export function harfIlerlet(idx: number, sira: readonly string[], results: Record<string, unknown>): number {
+  while (idx < sira.length - 1 && harfBitti(sira[idx + 1], results)) idx++
+  return idx
+}
 export const isLetterDone = (l: string, results: Record<string, unknown>) => !!results[`oy-${l}-oyun`]
 export { LETTER_ORDER }

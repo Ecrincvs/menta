@@ -25,6 +25,7 @@ import { SolucanView } from './SolucanView'
 import { Obj } from '../../components/ui/Obj'
 import { SpeechBubble } from '../../components/ui/SpeechBubble'
 import { StarBurst } from '../../components/fx/Confetti'
+import { harfIlerlet } from '../../content/okumaYazmaGames'
 import { harfTamam } from '../../odeme/erisim'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
@@ -59,8 +60,8 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
   useEffect(() => {
     const harf = eng.result ? harfTamam(gameId) : null
     if (!harf) return
-    const i = LETTER_ORDER.indexOf(harf)
     const st = useGame.getState()
+    const i = harfIlerlet(st.letterIdx, LETTER_ORDER, { ...st.gameResults, [`oy-${harf}-oyun`]: 1 })
     if (i > st.letterIdx) st.setLetterIdx(i)
   }, [eng.result, gameId])
 
