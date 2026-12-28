@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GAMES } from '../content/games'
+import { EK15 } from '../content/ek15'
+import type { Gen } from '../content/generators/helpers'
 import { GENERATORS } from '../content/generators'
 import type { Grade } from '../content/types'
 import type { Question } from '../games/quiz/types'
@@ -49,11 +51,23 @@ describe('benzer soru', () => {
     for (let t = 1; t <= 20; t++) {
       let q: Question
       const r = makeRng(t)
-      do q = GENERATORS[id](r, sinif, 1, []); while (!testlik(q))
+      // etkinliğin kendi üreticisinden: elle yazılmış ek soruların (ek15) sayısı değişmiş hâli yoktur
+      const gen = (GENERATORS[id] as Gen & { ham?: Gen }).ham ?? GENERATORS[id]
+      do q = gen(r, sinif, 1, []); while (!testlik(q))
       const b = benzeri(kayit(id, sinif, q), makeRng(t + 100))
       if (b.tur === 'benzer') { benzer++; expect(imza(b.q)).not.toBe(imza(q)) }
     }
     expect(benzer).toBeGreaterThanOrEqual(12)
+  })
+  it('elle yazılmış soru yanlışsa kutuda aynı konudan geçerli bir soru gelir', () => {
+    for (const id of ['my3-t1-basamak', 'fen4-u2-besin-gruplari', 'tr3-t1-saygi-sepet'].filter((x) => EK15[x]))
+      for (const [i, g] of EK15[id].entries()) {
+        const q = g(makeRng(i), Number(id.match(/\d/)![0]) as Grade, 1, [])
+        if (!testlik(q)) continue
+        const b = benzeri(kayit(id, Number(id.match(/\d/)![0]) as Grade, q), makeRng(i + 50))
+        if (b.tur === 'ayni') expect(imza(b.q)).toBe(imza(q))
+        if (b.q.type === 'choice') expect(b.q.options[b.q.answer]).toBeTruthy()
+      }
   })
   it('elma toplama: hikâye aynı, sayılar farklı; doğru şık işaretli', () => {
     const q = elmaSorusu(appleQuestion(makeRng(3), 1, 1)), b = benzeri(kayit('elma-toplama', 1, q), makeRng(9))

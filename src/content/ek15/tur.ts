@@ -1,6 +1,6 @@
 /**
- * 15 SORULUK TUR (2. sınıf) — bir etkinlikte kaç soru sorulacağını belirler;
- * o etkinliğe yazılmış ek sorular (ek15/*) üreticiye katılır. Turda tekrarı ../tekrarsiz.ts önler. Diğer sınıfların turu ve soruları DEĞİŞMEZ.
+ * 15 SORULUK TUR (2, 3 ve 4. sınıf) — bir etkinlikte kaç soru sorulacağını belirler;
+ * o etkinliğe yazılmış ek sorular (ek15/*) üreticiye katılır. Turda tekrarı ../tekrarsiz.ts önler. 1. sınıfın turu DEĞİŞMEZ.
  */
 import { makeRng } from '../../learning/rng'
 import type { Question } from '../../games/quiz/types'
@@ -9,7 +9,7 @@ import type { Grade } from '../types'
 
 export const TUR_SORU = 15
 /** 15 soruluk tura geçen sınıflar */
-export const UZUN_TUR: Grade[] = [2]
+export const UZUN_TUR: Grade[] = [2, 3, 4]
 /** tek turu başlı başına bir oyun olan türler: bunlarda soru sayısı artırılmaz */
 const OYUN_TUR: Question['type'][] = ['memory', 'pop', 'search', 'model', 'trace']
 
