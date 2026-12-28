@@ -26,7 +26,7 @@ const serit3 = (Y: number, dik: boolean) => {
 }
 const UFUK = { yatay: 0.44, dik: 0.4 }, VARIS = 0.86 // kapıların çıktığı ve kaşife vardığı yükseklik
 
-export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null }) {
+export function KosuView({ q, state, pick, feedback, ilkSure = 7, yonergesiz }: { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null; /** kapıların ilk gelişi (sn) */ ilkSure?: number; /** alttaki yönerge satırı yerine yol yükselir */ yonergesiz?: boolean }) {
   const calm = useGame((s) => s.settings.calm)
   const cozuldu = feedback === 'correct' || feedback === 'reveal'
 
@@ -79,7 +79,7 @@ export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: 
   }
 
   // ilk geliş daha yavaş: çocuk soruyu ve tabelaları okuyacak zamanı bulsun
-  const sure = (dalga === 0 ? 7 : 4.6) * (calm ? 1.35 : 1)
+  const sure = (dalga === 0 ? ilkSure : 4.6) * (calm ? 1.35 : 1)
   const kaydir = useRef<number | null>(null)
   const [alan, boy] = useBoy()
   const dik = boy.w > 0 && boy.w / boy.h < 1.2
@@ -206,7 +206,7 @@ export function KosuView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i: 
           ))}
         <span className="pointer-events-none absolute inset-0 z-[15] rounded-[inherit] shadow-[inset_0_0_0_4px_#f6e6b8,inset_0_0_0_5.5px_#b98d4e]" />
       </div>
-      <Yonerge>Tabelaları oku, doğru cevabın şeridine geç ve kapının içinden koş! Yanlışa çarparsan can gider.</Yonerge>
+      {!yonergesiz && <Yonerge>Tabelaları oku, doğru cevabın şeridine geç ve kapının içinden koş! Yanlışa çarparsan can gider.</Yonerge>}
     </div>
   )
 }

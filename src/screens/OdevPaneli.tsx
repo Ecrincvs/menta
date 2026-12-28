@@ -8,7 +8,6 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
-import { Obj } from '../components/ui/Obj'
 import { gecTeslim, kalanGun, odevCoz, odevKodla, sonYazi, type Odev, type OdevSoru } from '../odev/odev'
 import { sinifOdevVer } from '../bulut/sinifOdev'
 import { hedefHatasi, OdevHedefi, type Hedef } from './OdevHedefi'
@@ -37,13 +36,11 @@ const NASIL_OGRENCI = [
   'Öğretmenin bağlantıya dokununca ödev sonucun ve ilerlemen (yıldızların, tamamladığın etkinlikler) onun paneline işlenir.',
 ]
 
-function Kutu({ baslik, ikon, sag, children }: { baslik: string; ikon: string; sag?: ReactNode; children: ReactNode }) {
+function Kutu({ baslik, sag, children }: { baslik: string; sag?: ReactNode; children: ReactNode }) {
   return (
-    <section className="flex h-full flex-col rounded-[28px] border-2 border-[#dccff5] bg-white p-[clamp(12px,1.4vw,22px)] shadow-[0_10px_26px_rgba(70,50,140,0.14)]" style={{ color: INK }}>
-      <h2 className="mk-display mb-3 flex items-center gap-2.5 text-[clamp(18px,1.75vw,25px)] leading-none">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[12px] bg-[#ddd2fa]">
-          <Obj name={ikon} size={24} shadow={false} />
-        </span>
+    <section className="flex h-full min-w-0 flex-col overflow-hidden rounded-[clamp(24px,2.600vw,36px)] border-[3px] border-white bg-[linear-gradient(180deg,#fdfaff,#f3ebff)] p-[clamp(12px,1.400vw,20px)] pb-0 shadow-[0_8px_22px_rgba(150,110,110,0.16)]" style={{ color: INK }}>
+      <h2 className="mb-2 flex items-center gap-2.5 font-display text-[clamp(19px,1.800vw,26px)] font-semibold leading-none">
+        <img src="/assets/art/ana/simge-odev.svg" alt="" draggable={false} className="h-[clamp(36px,3vw,44px)] w-[clamp(36px,3vw,44px)] shrink-0 rounded-[30%]" />
         <span className="flex-1">{baslik}</span>
         {sag}
       </h2>
@@ -55,15 +52,15 @@ function Kutu({ baslik, ikon, sag, children }: { baslik: string; ikon: string; s
 function Nasil({ maddeler }: { maddeler: string[] }) {
   const [acik, setAcik] = useState(false)
   return (
-    <>
-      <button onClick={() => { sfx('tap'); setAcik((a) => !a) }} aria-expanded={acik} className="flex min-h-[40px] w-full items-center gap-2 rounded-[14px] bg-[#f3effd] px-3 text-left text-[14px] font-extrabold">
+    <div className="-mx-[clamp(12px,1.400vw,20px)] bg-[#ebe1fd] px-[clamp(12px,1.400vw,20px)]">
+      <button onClick={() => { sfx('tap'); setAcik((a) => !a) }} aria-expanded={acik} className="flex min-h-[54px] w-full items-center gap-2.5 px-1 text-left text-[15px] font-bold">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[13px] text-white" style={{ background: MOR }}>?</span>
         <span className="flex-1">Nasıl kullanılır?</span>
-        <span className="text-[12px] opacity-70">{acik ? 'Kapat ▲' : 'Aç ▼'}</span>
+        <span className="flex items-center gap-1 text-[14px]">{acik ? 'Kapat' : 'Aç'}<svg viewBox="0 0 24 24" className={`w-4 transition-transform ${acik ? 'rotate-180' : ''}`} aria-hidden><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="3.400" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
       </button>
       <AnimatePresence initial={false}>
         {acik && (
-          <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="flex flex-col gap-1.5 overflow-hidden">
+          <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="flex flex-col gap-1.5 overflow-hidden pb-3">
             {maddeler.map((m, i) => (
               <li key={i} className="flex gap-2 text-[13.5px] font-semibold leading-snug first:mt-2">
                 <span className="mk-display grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#ece6fb] text-[12px]">{i + 1}</span>
@@ -73,11 +70,12 @@ function Nasil({ maddeler }: { maddeler: string[] }) {
           </motion.ol>
         )}
       </AnimatePresence>
-    </>
+    </div>
   )
 }
 
 const dugme = 'min-h-[40px] rounded-full border-2 border-[#b9a8ee] bg-white px-3.5 text-[13.5px] font-extrabold transition active:scale-95'
+const ikili = 'flex min-h-[46px] flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-full border-2 border-[#d3c4f7] bg-white px-1 text-[13px] tab:text-[12.500px] pc:gap-1.5 pc:px-3 pc:text-[clamp(13.500px,1.050vw,15px)] font-bold shadow-[0_4px_10px_rgba(91,63,214,0.12)] transition active:scale-95'
 const tarihYaz = (t: string) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })
 
 export function OdevPaneli() {
@@ -101,12 +99,16 @@ function OgrenciKutusu() {
     setNot(`“${o.baslik}” ödevi eklendi.`)
   }
   return (
-    <Kutu baslik="Ödevlerim" ikon="memo" sag={<span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold">{benim.filter((o) => odevSonuc[o.id]).length} / {benim.length}</span>}>
+    <Kutu baslik="Ödevlerim" sag={<span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold">{benim.filter((o) => odevSonuc[o.id]).length} / {benim.length}</span>}>
       <div className="flex flex-1 flex-col gap-2.5">
         {benim.length === 0 ? (
-          <p className="rounded-[16px] bg-[#f8f5fe] px-3 py-4 text-center text-[14px] font-bold" style={{ color: SOFT }}>
-            Henüz ödevin yok. Öğretmenin ödev gönderince burada görünür.
-          </p>
+          <div className="flex flex-1 items-center justify-center gap-[clamp(10px,1.600vw,24px)] py-1">
+            <img src="/assets/art/ana/pano.webp" alt="" draggable={false} className="w-[clamp(100px,10vw,150px)] shrink-0" />
+            <p className="max-w-[230px] text-[clamp(15px,1.150vw,17px)] font-medium leading-snug text-[#4d4a86]">
+              <span className="mb-0.5 block font-display text-[1.180em] font-semibold" style={{ color: INK }}>Henüz ödevin yok.</span>
+              Öğretmenin ödev gönderince burada görünür.
+            </p>
+          </div>
         ) : (
           <ul className="flex max-h-[260px] flex-col gap-2 overflow-y-auto pr-0.5">
             {benim.map((o) => {
@@ -129,9 +131,9 @@ function OgrenciKutusu() {
             })}
           </ul>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-2">
-          <button onClick={() => dosya.current?.click()} className={dugme}>Ödev dosyası aç</button>
-          <button onClick={() => void raporGonder()} className={dugme}>Öğretmenime gönder</button>
+        <div className="mt-auto flex flex-wrap items-center gap-1.5">
+          <button onClick={() => dosya.current?.click()} className={ikili}><svg viewBox="0 0 24 24" className="w-[19px] shrink-0" aria-hidden><path d="M2 6.500A2.500 2.500 0 0 1 4.500 4h4l2.500 2.500h8.500A2.500 2.500 0 0 1 22 9v.500H7.500a2.500 2.500 0 0 0-2.400 1.800L2 19zM7.600 11.500H23l-2.700 7.200a2 2 0 0 1-1.900 1.300H4.200z" fill="#3a1fa8" /></svg>Ödev dosyası aç</button>
+          <button onClick={() => void raporGonder()} className={ikili}><svg viewBox="0 0 24 24" className="w-[18px] shrink-0" aria-hidden><path d="M22.500 2 1.500 10.500l6 2.600L18 6 9.700 14.200V21l3.600-4.500 5 2.300z" fill="#3a1fa8" /></svg>Öğretmenime gönder</button>
           <input ref={dosya} type="file" accept=".mentaodev,.json,application/json" className="hidden" onChange={(e) => { void ac(e.target.files?.[0]); e.target.value = '' }} />
           {not && <span className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</span>}
         </div>
@@ -167,7 +169,7 @@ function OgretmenKutusu() {
     }
   }
   return (
-    <Kutu baslik="Ödevlendirme" ikon="memo">
+    <Kutu baslik="Ödevlendirme">
       <div className="flex flex-1 flex-col gap-2.5">
         <button onClick={() => { sfx('tap'); setYeni(true) }} className="mk-display min-h-[48px] rounded-full px-5 text-[17px] text-white shadow-[0_8px_18px_rgba(91,63,214,0.32)] active:scale-[0.98]" style={{ background: MOR }}>
           + Yeni ödev hazırla

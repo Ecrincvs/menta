@@ -1,0 +1,474 @@
+{
+ "sinif": 1,
+ "ders": "matematik",
+ "adalar": {
+  "t1": {
+   "no": 1,
+   "ad": "Nesnelerin Geometrisi",
+   "etkinlikler": [
+    {
+     "etk": "ust-alt",
+     "ad": "Üstünde mi, Altında mı?",
+     "meb": "MAT.1.3.1",
+     "ders": "Bir şeyin üstünde olan yukarıda, altında olan aşağıdadır. Resme dikkatle bak!"
+    },
+    {
+     "etk": "on-arka",
+     "ad": "Önünde mi, Arkasında mı?",
+     "meb": "MAT.1.3.1",
+     "ders": "Önünde olanı tamamen görürüz; arkasında olanın bir kısmı saklanır."
+    },
+    {
+     "etk": "ic-dis",
+     "ad": "İçinde mi, Dışında mı?",
+     "meb": "MAT.1.3.1",
+     "ders": "Sepetin içindeki sepette durur; dışındaki sepetin yanında durur."
+    },
+    {
+     "etk": "sag-sol",
+     "ad": "Sağında mı, Solunda mı?",
+     "meb": "MAT.1.3.1",
+     "ders": "Sağ ve sol, resme bakan SANA göredir. Kalem tuttuğun el çoğunlukla sağ elindir."
+    },
+    {
+     "etk": "arasinda",
+     "ad": "Arasında",
+     "meb": "MAT.1.3.1",
+     "ders": "İki nesnenin ortasında duran şey, o iki nesnenin arasındadır."
+    },
+    {
+     "etk": "yol-kisa",
+     "ad": "Kareli Yol",
+     "meb": "MAT.1.3.1",
+     "ders": "Oklar yönü, sayı kaç kare gideceğimizi gösterir: “2 kare sağa”."
+    },
+    {
+     "etk": "yol-uzun",
+     "ad": "Uzun Yol",
+     "meb": "MAT.1.3.1",
+     "ders": "Yönergeleri sırayla takip et. Her adımda nerede olduğunu parmağınla göster."
+    },
+    {
+     "etk": "es-bul",
+     "ad": "Eşini Bul",
+     "meb": "MAT.1.3.2",
+     "ders": "Eş nesnelerin rengi, biçimi ve büyüklüğü aynıdır."
+    },
+    {
+     "etk": "es-yok",
+     "ad": "Eşi Olmayan",
+     "meb": "MAT.1.3.2",
+     "ders": "Gruptaki farklı olanı bul: rengi, biçimi ya da büyüklüğü farklı olabilir."
+    },
+    {
+     "etk": "es-esle",
+     "ad": "Eşleri Eşleştir",
+     "meb": "MAT.1.3.2",
+     "ders": "Her şeklin eşini bul ve eşleştir."
+    }
+   ]
+  },
+  "t2": {
+   "no": 2,
+   "ad": "Sayılar ve Nicelikler",
+   "etkinlikler": [
+    {
+     "etk": "say-1-5",
+     "ad": "1'den 5'e Sayalım",
+     "meb": "MAT.1.1.1",
+     "ders": "Nesneleri tek tek, parmağınla göstererek say. Son söylediğin sayı, kaç tane olduğunu söyler."
+    },
+    {
+     "etk": "say-6-9",
+     "ad": "6'dan 9'a Sayalım",
+     "meb": "MAT.1.1.1",
+     "ders": "Saydıklarını ayırırsan hiçbirini iki kez saymazsın."
+    },
+    {
+     "etk": "sifir",
+     "ad": "Sıfır: Hiç Yok",
+     "meb": "MAT.1.1.1",
+     "ders": "Hiç yoksa 0 (sıfır) deriz. 0 da bir rakamdır."
+    },
+    {
+     "etk": "rakam-yaz",
+     "ad": "Rakamları Yazalım",
+     "meb": "MAT.1.1.1",
+     "ders": "0, 1, 2, 3, 4, 5, 6, 7, 8, 9: bunlar 10 rakamımızdır. Parmağınla yazalım!"
+    },
+    {
+     "etk": "say-10-20",
+     "ad": "10'dan 20'ye",
+     "meb": "MAT.1.1.1",
+     "ders": "10’dan sonra 11, 12, 13 … 20 gelir. 14’ü 1 ve 4 rakamlarıyla yazarız."
+    },
+    {
+     "etk": "onluk",
+     "ad": "Onluk ve Birlik",
+     "meb": "MAT.1.1.2",
+     "ders": "10 birlik bir araya gelince 1 onluk olur. 13 = 1 onluk 3 birlik."
+    },
+    {
+     "etk": "once-sonra",
+     "ad": "Önce ve Sonra",
+     "meb": "MAT.1.1.1",
+     "ders": "Bir sayıdan hemen sonra gelen sayı 1 fazladır, hemen önce gelen sayı 1 eksiktir."
+    },
+    {
+     "etk": "buyuk-kucuk",
+     "ad": "Büyük mü, Küçük mü?",
+     "meb": "MAT.1.1.4",
+     "ders": "Sayarken sonra gelen sayı daha büyüktür."
+    },
+    {
+     "etk": "sira",
+     "ad": "Kaçıncı?",
+     "meb": "MAT.1.1.3",
+     "ders": "Sıra sayıları “1., 2., 3.” diye yazılır: birinci, ikinci, üçüncü."
+    },
+    {
+     "etk": "cok-az",
+     "ad": "Çok mu, Az mı?",
+     "meb": "MAT.1.1.4",
+     "ders": "Grupları bire bir eşleştir: eşi kalmayanlar hangi taraftaysa o grup daha çoktur."
+    },
+    {
+     "etk": "ritmik-1",
+     "ad": "Birer Sayalım",
+     "meb": "MAT.1.1.5",
+     "ders": "Birer sayarken her seferinde 1 ekleriz: 1, 2, 3, 4 …"
+    },
+    {
+     "etk": "ritmik-2",
+     "ad": "İkişer Sayalım",
+     "meb": "MAT.1.1.5",
+     "ders": "İkişer sayarken birini atlarız: 2, 4, 6, 8, 10 …"
+    },
+    {
+     "etk": "ritmik-5",
+     "ad": "Beşer Sayalım",
+     "meb": "MAT.1.1.5",
+     "ders": "Beşer sayma: 5, 10, 15, 20 … Bir elimizde 5 parmak var!"
+    },
+    {
+     "etk": "ritmik-10",
+     "ad": "Onar Sayalım",
+     "meb": "MAT.1.1.5",
+     "ders": "Onar sayma: 10, 20, 30 … 100."
+    },
+    {
+     "etk": "geri",
+     "ad": "Geriye Sayalım",
+     "meb": "MAT.1.1.5",
+     "ders": "Geriye sayarken her seferinde azaltırız: 10, 9, 8 … Roket kalkışı gibi!"
+    },
+    {
+     "etk": "oruntu-sekil",
+     "ad": "Şekil Örüntüsü",
+     "meb": "MAT.1.1.6",
+     "ders": "Her örüntünün bir kuralı vardır. Neyin tekrar ettiğini bul!"
+    },
+    {
+     "etk": "oruntu-sayi",
+     "ad": "Sayı Örüntüsü",
+     "meb": "MAT.1.1.6",
+     "ders": "Sayı örüntüleri de bir kurala göre ilerler: tekrar edebilir ya da her seferinde artabilir."
+    },
+    {
+     "etk": "tahmin",
+     "ad": "Tahmin Et",
+     "meb": "MAT.1.1.7",
+     "ders": "Önce saymadan tahmin et, sonra sayıp tahminini kontrol et."
+    }
+   ]
+  },
+  "t3": {
+   "no": 3,
+   "ad": "Ölçme",
+   "etkinlikler": [
+    {
+     "etk": "uzun-kisa",
+     "ad": "Uzun mu, Kısa mı?",
+     "meb": "MAT.1.1.8",
+     "ders": "Karşılaştırırken nesneleri aynı yerden başlatırız."
+    },
+    {
+     "etk": "en-uzun",
+     "ad": "En Uzun, En Kısa",
+     "meb": "MAT.1.1.8",
+     "ders": "Uzun – daha uzun – en uzun; kısa – daha kısa – en kısa."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Boya Göre Sırala",
+     "meb": "MAT.1.1.8",
+     "ders": "En kısadan en uzuna doğru sıralayalım."
+    },
+    {
+     "etk": "atas",
+     "ad": "Ataşla Ölç",
+     "meb": "MAT.1.1.8",
+     "ders": "Ölçerken baştan başla ve aralarında boşluk bırakma."
+    },
+    {
+     "etk": "birim",
+     "ad": "Hangi Birimle?",
+     "meb": "MAT.1.1.8",
+     "ders": "Küçük şeyleri parmakla, orta büyüklükteki şeyleri karışla, uzun mesafeleri adımla ölçeriz."
+    },
+    {
+     "etk": "agir-hafif",
+     "ad": "Ağır mı, Hafif mi?",
+     "meb": "MAT.1.1.8",
+     "ders": "Eşit kollu terazide aşağıda kalan kefe daha ağırdır."
+    },
+    {
+     "etk": "denge",
+     "ad": "Terazi Dengede",
+     "meb": "MAT.1.1.8",
+     "ders": "Kefeler aynı hizadaysa terazi dengededir: iki taraf eşit ağırlıktadır."
+    },
+    {
+     "etk": "en-agir",
+     "ad": "En Ağır, En Hafif",
+     "meb": "MAT.1.1.8",
+     "ders": "Ağır – daha ağır – en ağır; hafif – daha hafif – en hafif."
+    }
+   ]
+  },
+  "t4": {
+   "no": 4,
+   "ad": "Toplama ve Çıkarma",
+   "etkinlikler": [
+    {
+     "etk": "artma-azalma",
+     "ad": "Artma mı, Azalma mı?",
+     "meb": "MAT.1.2.1",
+     "ders": "Almak, eklemek, gelmek sayıyı ARTIRIR. Vermek, yemek, gitmek sayıyı AZALTIR."
+    },
+    {
+     "etk": "toplama-nesne",
+     "ad": "Nesnelerle Toplama",
+     "meb": "MAT.1.2.1",
+     "ders": "Toplama, grupları bir araya getirmektir. “3 artı 2 eşittir 5.”"
+    },
+    {
+     "etk": "toplama-10",
+     "ad": "10'a Kadar Toplama",
+     "meb": "MAT.1.2.1",
+     "ders": "Büyük sayıdan başla, küçük sayı kadar ileri say."
+    },
+    {
+     "etk": "toplama-20",
+     "ad": "20'ye Kadar Toplama",
+     "meb": "MAT.1.2.1",
+     "ders": "Toplananların yeri değişse de toplam değişmez: 3 + 5 = 5 + 3."
+    },
+    {
+     "etk": "cikarma-nesne",
+     "ad": "Nesnelerle Çıkarma",
+     "meb": "MAT.1.2.1",
+     "ders": "Çıkarma, bir gruptan ayırmak, azaltmaktır. “8’den 5 çıktı, 3 kaldı.”"
+    },
+    {
+     "etk": "cikarma-10",
+     "ad": "10'dan Çıkarma",
+     "meb": "MAT.1.2.1",
+     "ders": "Büyük sayıdan geriye doğru say."
+    },
+    {
+     "etk": "cikarma-20",
+     "ad": "20'ye Kadar Çıkarma",
+     "meb": "MAT.1.2.1",
+     "ders": "Çıkarmanın sonucuna FARK denir."
+    },
+    {
+     "etk": "sifir",
+     "ad": "Sıfırın Etkisi",
+     "meb": "MAT.1.2.1",
+     "ders": "Bir sayıya 0 eklemek ya da çıkarmak sayıyı değiştirmez. Bir sayıdan kendisini çıkarırsak 0 kalır."
+    },
+    {
+     "etk": "ona-tamamla",
+     "ad": "10'a Tamamla",
+     "meb": "MAT.1.2.2",
+     "ders": "10’u oluşturan ikililer: 1 ve 9, 2 ve 8, 3 ve 7, 4 ve 6, 5 ve 5. Önce 10’a tamamla, sonra kalanı ekle."
+    },
+    {
+     "etk": "alt-alta",
+     "ad": "Alt Alta İşlem",
+     "meb": "MAT.1.2.1",
+     "ders": "Alt alta işlemde önce birlikler, sonra onluklar işlenir."
+    },
+    {
+     "etk": "zihinden",
+     "ad": "Zihinden İşlem",
+     "meb": "MAT.1.2.2",
+     "ders": "İkiz toplamaları bilirsen (3 + 3, 4 + 4) yakınlarını da kolayca bulursun."
+    },
+    {
+     "etk": "tahmin",
+     "ad": "Sonucu Tahmin Et",
+     "meb": "MAT.1.2.2",
+     "ders": "Önce sonucu tahmin et, sonra işlemi yap ve karşılaştır."
+    },
+    {
+     "etk": "esitlik",
+     "ad": "Denge Terazisi",
+     "meb": "MAT.1.2.3",
+     "ders": "Farklı işlemler aynı sonucu verebilir: 2 + 6 = 4 + 4."
+    },
+    {
+     "etk": "eksik-sayi",
+     "ad": "Eksik Sayı",
+     "meb": "MAT.1.2.4",
+     "ders": "Eksik sayıyı bulmak için ters işlemi kullanırız."
+    },
+    {
+     "etk": "islem-ailesi",
+     "ad": "İşlem Ailesi",
+     "meb": "MAT.1.2.4",
+     "ders": "Toplama ve çıkarma birbirinin tersidir: 3 + 7 = 10, 10 − 7 = 3."
+    },
+    {
+     "etk": "problem",
+     "ad": "Problem Çözme",
+     "meb": "MAT.1.2.1",
+     "ders": "Önce olayı anla: arttı mı, azaldı mı? Sonra işlemi yap ve kontrol et."
+    }
+   ]
+  },
+  "t5": {
+   "no": 5,
+   "ad": "Paralarımız",
+   "etkinlikler": [
+    {
+     "etk": "tani",
+     "ad": "Paraları Tanı",
+     "meb": "MAT.1.1.9",
+     "ders": "Paralarımız: 1, 5, 10, 20, 50, 100 ve 200 Türk lirası. TL ya da ₺ diye yazılır."
+    },
+    {
+     "etk": "madeni-kagit",
+     "ad": "Madenî mi, Kâğıt mı?",
+     "meb": "MAT.1.1.9",
+     "ders": "Bazı paralar madenî (metal), bazıları kâğıttır."
+    },
+    {
+     "etk": "en-degerli",
+     "ad": "En Değerli Para",
+     "meb": "MAT.1.1.9",
+     "ders": "Paranın üzerindeki sayı büyükse o para daha değerlidir."
+    },
+    {
+     "etk": "toplam",
+     "ad": "Kaç TL Var?",
+     "meb": "MAT.1.1.9",
+     "ders": "Paraları büyükten küçüğe doğru toplayarak sayarız."
+    },
+    {
+     "etk": "odeme",
+     "ad": "Ödeme Yap",
+     "meb": "MAT.1.1.9",
+     "ders": "Fiyatı tam karşılayan paraları seçeriz (para üstü almıyoruz)."
+    },
+    {
+     "etk": "denk",
+     "ad": "Denk Paralar",
+     "meb": "MAT.1.1.9",
+     "ders": "1 tane 10 TL = 2 tane 5 TL. Farklı paralarla aynı değeri oluşturabiliriz."
+    },
+    {
+     "etk": "ihtiyac",
+     "ad": "İhtiyaç mı, İstek mi?",
+     "meb": "MAT.1.1.9",
+     "ders": "Bilinçli tüketici önce ihtiyaçlarını alır, istekleri için tasarruf eder."
+    }
+   ]
+  },
+  "t6": {
+   "no": 6,
+   "ad": "Şekiller",
+   "etkinlikler": [
+    {
+     "etk": "koseli",
+     "ad": "Köşeli mi, Köşesiz mi?",
+     "meb": "MAT.1.3.3",
+     "ders": "Kitabın köşeleri vardır; top ve para yuvarlaktır, köşesi yoktur."
+    },
+    {
+     "etk": "sekil-ad",
+     "ad": "Şeklin Adı",
+     "meb": "MAT.1.3.5",
+     "ders": "Üçgen, kare, dikdörtgen ve çemberi tanıyalım."
+    },
+    {
+     "etk": "kenar-kose",
+     "ad": "Kenar ve Köşe Say",
+     "meb": "MAT.1.3.5",
+     "ders": "Şekli sınırlayan çizgiler KENAR, kenarların birleştiği noktalar KÖŞE’dir."
+    },
+    {
+     "etk": "nesne-sekil",
+     "ad": "Hangi Şekle Benzer?",
+     "meb": "MAT.1.3.4",
+     "ders": "Çevremizdeki nesneler şekillere benzer: saat çembere, kitap dikdörtgene."
+    },
+    {
+     "etk": "ozellik",
+     "ad": "Özelliği Bul",
+     "meb": "MAT.1.3.5",
+     "ders": "Şekilleri kenar ve köşe sayılarına göre tanırız."
+    },
+    {
+     "etk": "siniflandir",
+     "ad": "Sınıflandır",
+     "meb": "MAT.1.3.5",
+     "ders": "Şekilleri köşe sayısına göre gruplara ayıralım."
+    }
+   ]
+  },
+  "t7": {
+   "no": 7,
+   "ad": "Veri",
+   "etkinlikler": [
+    {
+     "etk": "veri-topla",
+     "ad": "Veri Topla",
+     "meb": "MAT.1.4.1",
+     "ders": "Topladığımız bilgiye VERİ denir. Önce aynı türden olanları sayarız."
+    },
+    {
+     "etk": "cetele-yap",
+     "ad": "Çetele Yap",
+     "meb": "MAT.1.4.1",
+     "ders": "Çetelede her nesne için bir çizgi çekeriz; 5. çizgi demeti bağlar."
+    },
+    {
+     "etk": "cetele-oku",
+     "ad": "Çetele Oku",
+     "meb": "MAT.1.4.1",
+     "ders": "Beşli demetleri 5, 10 diye sayar, kalan çizgileri ekleriz."
+    },
+    {
+     "etk": "grafik-oku",
+     "ad": "Grafik Oku",
+     "meb": "MAT.1.4.1",
+     "ders": "Nesne grafiğinde her resim bir kişiyi gösterir."
+    },
+    {
+     "etk": "en-cok-az",
+     "ad": "En Çok, En Az",
+     "meb": "MAT.1.4.1",
+     "ders": "En uzun satır en çok, en kısa satır en azdır."
+    },
+    {
+     "etk": "fark-toplam",
+     "ad": "Kaç Fazla, Toplam Kaç?",
+     "meb": "MAT.1.4.1",
+     "ders": "İki sayının farkını çıkarma ile, toplamını toplama ile buluruz."
+    }
+   ]
+  }
+ }
+}

@@ -64,17 +64,16 @@ describe('Çıkartma albümü ve fiyatlar', () => {
 
 describe('Ekran süresi', () => {
   const at = (h: number, m = 0) => new Date(2026, 10, 19, h, m)
-  it('varsayılan: sınırsız, 20 dakikada bir mola', () => {
-    const s = screenTimeState({ limits: DEFAULT_LIMITS, usedToday: 3600, extraMin: 0, sinceBreak: 20 * 60, now: at(15) })
+  it('varsayılan: sınırsız, hiç kesilmez', () => {
+    const s = screenTimeState({ limits: DEFAULT_LIMITS, usedToday: 3600, extraMin: 0, now: at(15) })
     expect(s.blocked).toBeNull()
     expect(s.secondsLeft).toBeNull()
-    expect(s.needBreak).toBe(true)
   })
   it('günlük sınır dolunca kilit; ebeveyn ek süresi açar', () => {
-    const limits = { dailyMin: 30, breakEvery: 0, bedtime: '' }
-    expect(screenTimeState({ limits, usedToday: 29 * 60, extraMin: 0, sinceBreak: 0, now: at(15) }).secondsLeft).toBe(60)
-    expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 0, sinceBreak: 0, now: at(15) }).blocked).toBe('limit')
-    expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 15, sinceBreak: 0, now: at(15) }).blocked).toBeNull()
+    const limits = { dailyMin: 30, bedtime: '' }
+    expect(screenTimeState({ limits, usedToday: 29 * 60, extraMin: 0, now: at(15) }).secondsLeft).toBe(60)
+    expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 0, now: at(15) }).blocked).toBe('limit')
+    expect(screenTimeState({ limits, usedToday: 30 * 60, extraMin: 15, now: at(15) }).blocked).toBeNull()
   })
   it('uyku saati: akşam ve sabah 06:00 öncesi kilitli, gündüz açık', () => {
     expect(isBedtime(at(20, 30), '20:30')).toBe(true)
@@ -82,11 +81,6 @@ describe('Ekran süresi', () => {
     expect(isBedtime(at(6, 0), '20:30')).toBe(false)
     expect(isBedtime(at(20, 29), '20:30')).toBe(false)
     expect(isBedtime(at(23), '')).toBe(false)
-  })
-  it('kilitliyken mola istenmez', () => {
-    const s = screenTimeState({ limits: { dailyMin: 15, breakEvery: 15, bedtime: '' }, usedToday: 16 * 60, extraMin: 0, sinceBreak: 16 * 60, now: at(15) })
-    expect(s.blocked).toBe('limit')
-    expect(s.needBreak).toBe(false)
   })
   it('kullanım kaydı son 14 günle sınırlı', () => {
     const u = trimUsage({ '2026-11-19': 10, '2026-11-06': 5, '2026-11-05': 7, '2025-01-01': 1 }, '2026-11-19')

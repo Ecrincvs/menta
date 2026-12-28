@@ -23,7 +23,7 @@ export type PlanTuru = 'eksik' | 'pekistir' | 'yeni'
 export interface PlanGunu { ders: SubjectId; konu: string; tur: PlanTuru; etkinlikler: string[]; dk: number }
 export interface HaftaPlani { surum: number; /** haftanın pazartesisi (YYYY-AA-GG) */ hafta: string; sinif: Grade; gunler: PlanGunu[]; /** bu hafta plandan yapılan etkinlikler */ biten: string[]; /** haftanın başarı hedefi (yüzde); hafta içinde değişmez */ hedef: number }
 export interface Konu { ders: SubjectId; ad: string; /** 0–1; hiç etkinlik yapılmadıysa null */ basari: number | null; oyunlar: GameMeta[] }
-export interface PlanGirdisi { sinif: Grade; gameResults: Record<string, { lastAccuracy: number }>; sessions: { gameId: string; seconds: number }[]; letterIdx: number }
+export interface PlanGirdisi { sinif: Grade; gameResults: Record<string, { lastAccuracy: number }>; sessions: { gameId: string; seconds: number }[]; letterIdx: number; /** konu tarama testinde zayıf çıkan konuların etkinlikleri → doğru oranı */ zayif?: Record<string, number> }
 
 /** "4. Tema · Kesirler" → "Kesirler" */
 export const konuAdi = (tema: string) => tema.replace(/^\d+\. (Tema|Ünite|Öğrenme Alanı|Grup) · /, (_, t) => (t === 'Grup' ? 'Harfler: ' : ''))
@@ -40,7 +40,7 @@ const sirasiGeldi = (g: GameMeta, sinif: Grade, letterIdx: number) => {
   return sinif !== 1 || !g.minLetter || LETTER_ORDER.indexOf(g.minLetter) <= letterIdx
 }
 
-export function konular({ sinif, gameResults }: Pick<PlanGirdisi, 'sinif' | 'gameResults'>): Konu[] {
+export function konular({ sinif, gameResults, zayif = {} }: Pick<PlanGirdisi, 'sinif' | 'gameResults' | 'zayif'>): Konu[] {
   const m = new Map<string, Konu>()
   // önce yolların konuları (kitap sırası), sonra serbest oyunlar aynı adlı konuya eklenir
   for (const gizli of [true, false])
@@ -54,6 +54,9 @@ export function konular({ sinif, gameResults }: Pick<PlanGirdisi, 'sinif' | 'gam
   for (const k of m.values()) {
     const s = k.oyunlar.flatMap((g) => gameResults[g.id]?.lastAccuracy ?? [])
     if (s.length) k.basari = s.reduce((a, x) => a + x, 0) / s.length
+    // testte zayıf çıkan konu, etkinlikleri iyi görünse de eksik sayılır
+    const z = k.oyunlar.flatMap((g) => zayif[g.id] ?? [])
+    if (z.length) k.basari = Math.min(k.basari ?? 1, z.reduce((a, x) => a + x, 0) / z.length)
   }
   return [...m.values()]
 }
@@ -91,7 +94,7 @@ export const etkinlikDk = (g: GameMeta, sinif: Grade, hiz: number) => (soruSayis
 /** konudan etkinlik seçer: önce zorlanılanlar, sonra sıradaki yeni etkinlikler */
 function sec(k: Konu, g: PlanGirdisi, kullanilan: Set<string>, hiz: number, enCokDk: number): { idler: string[]; dk: number } {
   const uygun = k.oyunlar.filter((x) => !kullanilan.has(x.id) && sirasiGeldi(x, g.sinif, g.letterIdx))
-  const puan = (x: GameMeta) => g.gameResults[x.id]?.lastAccuracy
+  const puan = (x: GameMeta) => g.zayif?.[x.id] ?? g.gameResults[x.id]?.lastAccuracy
   const zor = uygun.filter((x) => (puan(x) ?? 1) < IYI).sort((a, b) => puan(a)! - puan(b)!)
   const idler: string[] = []
   let dk = 0

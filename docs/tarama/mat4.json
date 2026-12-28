@@ -1,0 +1,540 @@
+{
+ "sinif": 4,
+ "ders": "matematik",
+ "adalar": {
+  "t1": {
+   "no": 1,
+   "ad": "Doğal Sayılar",
+   "etkinlikler": [
+    {
+     "etk": "sayi-oku",
+     "ad": "Büyük Sayıları Oku, Yaz",
+     "meb": "MAT.4.1.1",
+     "ders": "Altı basamağa kadar sayıları bölük bölük okuruz: 47.059 “kırk yedi bin elli dokuz” diye okunur."
+    },
+    {
+     "etk": "basamak-boluk",
+     "ad": "Basamak ve Bölük",
+     "meb": "MAT.4.1.2",
+     "ders": "Sağdaki üç basamak birler bölüğü, solundaki üç basamak binler bölüğüdür. 352.418 sayısında 5’in basamak değeri 50.000’dir."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Karşılaştır ve Sırala",
+     "meb": "MAT.4.1.3",
+     "ders": "Basamak sayısı çok olan sayı büyüktür. Basamak sayıları eşitse en büyük basamaktan başlayarak karşılaştırırız: 36.180 < 36.810."
+    },
+    {
+     "etk": "yuvarla",
+     "ad": "Yuvarlama",
+     "meb": "MAT.4.1.3",
+     "ders": "Yuvarlanacak basamağın sağındaki rakam 5’ten küçükse aşağı, 5 ya da büyükse yukarı yuvarlarız: 7.395 ≈ 7.400 (yüzlüğe)."
+    },
+    {
+     "etk": "oruntu",
+     "ad": "Örüntü ve Sayı Bilgisi",
+     "meb": "MAT.4.1.4",
+     "ders": "Yüzer ve biner ileri-geri sayarak örüntünün kuralını buluruz: 1.530, 2.530, 3.530… her adımda 1.000 artar."
+    },
+    {
+     "etk": "cozumle",
+     "ad": "Sayıyı Çözümle",
+     "meb": "MAT.4.1.2",
+     "ders": "Sayıyı basamak değerlerinin toplamı olarak yazarız: 64.020 = 60.000 + 4.000 + 20."
+    },
+    {
+     "etk": "deger-esle",
+     "ad": "Rakam ve Basamak Değeri",
+     "meb": "MAT.4.1.2",
+     "ders": "Aynı rakam farklı basamaklarda farklı değer alır: 7, binler basamağında 7.000, onlar basamağında 70 eder."
+    },
+    {
+     "etk": "rakamlardan-sayi",
+     "ad": "En Büyük, En Küçük Sayı",
+     "meb": "MAT.4.1.2",
+     "ders": "En büyük sayı için büyük rakamları, en küçük sayı için küçük rakamları sola yazarız. Sayı 0 ile başlamaz: 0, 3, 5, 8 → 3.058."
+    },
+    {
+     "etk": "once-sonra",
+     "ad": "Fazlası, Eksiği",
+     "meb": "MAT.4.1.3",
+     "ders": "Bir sayının 1, 10, 100 ya da 1.000 fazlasını ve eksiğini ilgili basamağı değiştirerek buluruz: 7.999 + 1 = 8.000."
+    },
+    {
+     "etk": "yuvarla-sepet",
+     "ad": "Yuvarlama Sepetleri",
+     "meb": "MAT.4.1.3",
+     "ders": "Bir yüzlüğe yuvarlanan sayılar o yüzlüğün 50 eksiği ile 49 fazlası arasındadır: 2.350 ile 2.449 arası 2.400 olur."
+    },
+    {
+     "etk": "okunus-sirala",
+     "ad": "Okunuşa Göre Sırala",
+     "meb": "MAT.4.1.3",
+     "ders": "Okunuşu verilen sayıları önce rakamla düşünür, basamak sayılarına bakarak sıralarız."
+    },
+    {
+     "etk": "sayi-dy",
+     "ad": "Sayılar Doğru mu?",
+     "meb": "MAT.4.1.1",
+     "ders": "Okuma, yazma, çözümleme ve yuvarlama ile ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t2": {
+   "no": 2,
+   "ad": "Toplama ve Çıkarma",
+   "etkinlikler": [
+    {
+     "etk": "toplama",
+     "ad": "Eldeli Toplama",
+     "meb": "MAT.4.2.2",
+     "ders": "Dört basamaklı sayıları alt alta yazar, birlerden başlayarak toplarız: 3.456 + 2.058 = 5.514."
+    },
+    {
+     "etk": "cikarma",
+     "ad": "Bozarak Çıkarma",
+     "meb": "MAT.4.2.2",
+     "ders": "Çıkmayan basamakta bir soldaki basamaktan onluk bozarız: 5.218 − 2.981 = 2.237."
+    },
+    {
+     "etk": "zihinden",
+     "ad": "Zihinden İşlem",
+     "meb": "MAT.4.2.1",
+     "ders": "Yüzer ya da biner sayarak zihinden işlem yaparız: 2.345 + 400 → 2.445, 2.545, 2.645, 2.745."
+    },
+    {
+     "etk": "kayip-sayi",
+     "ad": "Kayıp Sayı",
+     "meb": "MAT.4.2.2",
+     "ders": "Toplamdan bir toplanan çıkarılınca diğer toplanan bulunur. Eksilen, fark ile çıkanın toplamıdır."
+    },
+    {
+     "etk": "problem",
+     "ad": "Problem Çözelim",
+     "meb": "MAT.4.2.7",
+     "ders": "Problemi anla, plan yap, çöz ve kontrol et. “Toplam” toplama, “kaç fazla, kaç kaldı” çıkarma ister."
+    },
+    {
+     "etk": "uc-toplanan",
+     "ad": "Üç Sayıyı Topla",
+     "meb": "MAT.4.2.2",
+     "ders": "Üç sayıyı toplarken önce ikisini, sonra üçüncüyü ekleriz; sıra değişse de toplam değişmez."
+    },
+    {
+     "etk": "iki-islem",
+     "ad": "İki İşlemli Problemler",
+     "meb": "MAT.4.2.7",
+     "ders": "Bazı problemler iki adımda çözülür: önce ara sonucu, sonra isteneni buluruz."
+    },
+    {
+     "etk": "islem-esle",
+     "ad": "İşlem ve Sonuç",
+     "meb": "MAT.4.2.1",
+     "ders": "Yüzlük eklerken ya da çıkarırken yalnız yüzler (gerekirse binler) basamağı değişir: 3.450 + 300 = 3.750."
+    },
+    {
+     "etk": "sonuc-sepet",
+     "ad": "Sonucu Tahmin Et",
+     "meb": "MAT.4.2.1",
+     "ders": "Sayıları yuvarlayarak sonucun yaklaşık kaç olacağını zihinden buluruz: 2.900 + 1.800 yaklaşık 4.700 eder."
+    },
+    {
+     "etk": "sonuc-sirala",
+     "ad": "Sonuçları Sırala",
+     "meb": "MAT.4.2.1",
+     "ders": "İşlemleri zihinden yapar, sonuçlarını karşılaştırarak sıraya dizeriz."
+    },
+    {
+     "etk": "islem-dy",
+     "ad": "İşlemler Doğru mu?",
+     "meb": "MAT.4.2.2",
+     "ders": "Toplama ve çıkarma işlemlerinin özellikleriyle ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t3": {
+   "no": 3,
+   "ad": "Çarpma ve Bölme",
+   "etkinlikler": [
+    {
+     "etk": "kisa-yol",
+     "ad": "10, 100, 1000 ile Kısa Yol",
+     "meb": "MAT.4.2.4",
+     "ders": "10, 100 ve 1000 ile çarparken sayının sağına bir, iki ve üç sıfır yazarız; bölerken aynı sayıda sıfır sileriz."
+    },
+    {
+     "etk": "carpma",
+     "ad": "Çarpma Yapalım",
+     "meb": "MAT.4.2.5",
+     "ders": "Sayıyı basamaklarına ayırıp çarparız: 236 × 4 = 800 + 120 + 24 = 944."
+    },
+    {
+     "etk": "bolme",
+     "ad": "Bölme Yapalım",
+     "meb": "MAT.4.2.5",
+     "ders": "Bölmede kalan her zaman bölenden küçüktür. Sağlama: bölen × bölüm + kalan = bölünen. 437 ÷ 6 = 72, kalan 5."
+    },
+    {
+     "etk": "tahmin",
+     "ad": "Sonucu Tahmin Et",
+     "meb": "MAT.4.2.3",
+     "ders": "Sayıyı en yakın onluğa ya da yüzlüğe yuvarlayıp sonucu tahmin ederiz: 48 × 6 ≈ 50 × 6 = 300."
+    },
+    {
+     "etk": "problem",
+     "ad": "Çarpma-Bölme Problemleri",
+     "meb": "MAT.4.2.7",
+     "ders": "Eşit gruplar çarpma, eşit paylaştırma bölme ister. Kalanın ne anlama geldiğini problemde düşünürüz."
+    },
+    {
+     "etk": "kalan-yorum",
+     "ad": "Kalan Ne Anlatıyor?",
+     "meb": "MAT.4.2.7",
+     "ders": "Kalanlı bölme problemlerinde kalanı yorumlarız: artanlar için bir tane daha gerekir mi, yoksa artan mı sorulur?"
+    },
+    {
+     "etk": "eksik-carpan",
+     "ad": "Kayıp Çarpan",
+     "meb": "MAT.4.2.5",
+     "ders": "Çarpma ile bölme birbirinin tersidir: □ × 6 = 84 ise □ = 84 ÷ 6 = 14."
+    },
+    {
+     "etk": "esitlik",
+     "ad": "Eşitlik Terazisi",
+     "meb": "MAT.4.2.9",
+     "ders": "“=” işaretinin iki yanı aynı değerde olmalıdır: 6 × 5 = 12 + 18. Eşit değilse “≠” kullanırız."
+    },
+    {
+     "etk": "carpim-esle",
+     "ad": "Onluklarla Çarpma",
+     "meb": "MAT.4.2.4",
+     "ders": "Onlukları çarparken rakamları çarpar, sonuna sıfırı ekleriz: 40 × 6 = 240."
+    },
+    {
+     "etk": "kalan-sepet",
+     "ad": "Kalanlı mı, Kalansız mı?",
+     "meb": "MAT.4.2.5",
+     "ders": "Bölünen, bölenin tam katıysa kalan 0’dır; değilse bölenden küçük bir kalan olur."
+    },
+    {
+     "etk": "carpim-sirala",
+     "ad": "Çarpımları Sırala",
+     "meb": "MAT.4.2.4",
+     "ders": "Kısa yoldan çarpar, sonuçları karşılaştırırız: 7 × 1.000 > 65 × 100 > 99 × 10."
+    },
+    {
+     "etk": "carpma-dy",
+     "ad": "Çarpma-Bölme Doğru mu?",
+     "meb": "MAT.4.2.5",
+     "ders": "Çarpma ve bölmenin özellikleriyle ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t4": {
+   "no": 4,
+   "ad": "Kesirler",
+   "etkinlikler": [
+    {
+     "etk": "kesir-turu",
+     "ad": "Basit, Bileşik, Tam Sayılı",
+     "meb": "MAT.4.1.6",
+     "ders": "Payı paydasından küçük kesir basit (3/4), eşit ya da büyük olan bileşik (5/4), doğal sayı ile basit kesirden oluşan tam sayılı kesirdir (1 tam 1/4)."
+    },
+    {
+     "etk": "denk-kesir",
+     "ad": "Denk Kesirler",
+     "meb": "MAT.4.1.7",
+     "ders": "Aynı büyüklüğü gösteren kesirler denktir. Pay ve payda aynı sayıyla çarpılır: 1/2 = 2/4 = 3/6."
+    },
+    {
+     "etk": "karsilastir",
+     "ad": "Kesirleri Karşılaştır",
+     "meb": "MAT.4.1.9",
+     "ders": "Paydaları eşit kesirlerden payı büyük olan büyüktür: 5/8 > 3/8. Birim kesirlerde paydası küçük olan büyüktür: 1/3 > 1/6."
+    },
+    {
+     "etk": "topla-cikar",
+     "ad": "Kesirlerle Toplama-Çıkarma",
+     "meb": "MAT.4.1.11",
+     "ders": "Paydaları eşit kesirlerde payda aynı kalır, paylar toplanır ya da çıkarılır: 2/7 + 3/7 = 5/7."
+    },
+    {
+     "etk": "cokluk",
+     "ad": "Bir Çokluğun Kesri",
+     "meb": "MAT.4.1.10",
+     "ders": "Çokluğu paydaya böler, payla çarparız: 24’ün 3/4 kadarı → 24 ÷ 4 = 6, 3 × 6 = 18."
+    },
+    {
+     "etk": "kesir-model",
+     "ad": "Modelden Kesre",
+     "meb": "MAT.4.1.6",
+     "ders": "Bütünün eş parça sayısı payda, boyalı parça sayısı paydır. 3/8 “sekizde üç” diye okunur."
+    },
+    {
+     "etk": "kesir-oku",
+     "ad": "Kesir Okuma",
+     "meb": "MAT.4.1.6",
+     "ders": "Kesri okurken önce paydayı, sonra payı söyleriz. Tam sayılı kesirde önce tam kısım okunur: 2 tam 1/3 “iki tam üçte bir”."
+    },
+    {
+     "etk": "denk-sepet",
+     "ad": "Yarıma Denk mi?",
+     "meb": "MAT.4.1.7",
+     "ders": "Payı paydasının yarısı olan kesirler 1/2 kesrine denktir: 2/4, 3/6, 5/10."
+    },
+    {
+     "etk": "kesir-sirala",
+     "ad": "Kesirleri Sırala",
+     "meb": "MAT.4.1.9",
+     "ders": "Paydaları eşit kesirleri paylarına göre sıralarız: 2/9 < 5/9 < 7/9. Birim kesirlerde paydası büyük olan küçüktür."
+    },
+    {
+     "etk": "kesir-problem",
+     "ad": "Kesir Problemleri",
+     "meb": "MAT.4.1.12",
+     "ders": "Eş dilimlerden yenenleri toplar, kalanı bütünden çıkarırız: 8 dilimin 3’ü ve 2’si yenirse 5/8 yenmiş, 3/8 kalmıştır."
+    },
+    {
+     "etk": "kesir-dy",
+     "ad": "Kesirler Doğru mu?",
+     "meb": "MAT.4.1.11",
+     "ders": "Kesirlerle işlem, denklik ve karşılaştırma ile ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t5": {
+   "no": 5,
+   "ad": "Zaman ve Veri",
+   "etkinlikler": [
+    {
+     "etk": "zaman-donusum",
+     "ad": "Zaman Birimleri",
+     "meb": "TODO-dogrula",
+     "ders": "1 saat 60 dakika, 1 dakika 60 saniyedir. 2 saat 15 dakika = 2 × 60 + 15 = 135 dakika."
+    },
+    {
+     "etk": "sure-hesap",
+     "ad": "Ne Kadar Sürdü?",
+     "meb": "TODO-dogrula",
+     "ders": "Başlangıç saatine süreyi ekleyince bitiş saatini buluruz: 14.20’de başlayan 45 dakikalık etkinlik 15.05’te biter."
+    },
+    {
+     "etk": "cetele",
+     "ad": "Çetele Tablosu",
+     "meb": "MAT.4.4.2",
+     "ders": "Çetele tablosunda her veri bir çizgidir; beşinci çizgi demeti kapatır."
+    },
+    {
+     "etk": "sutun-grafigi",
+     "ad": "Sütun Grafiği",
+     "meb": "MAT.4.4.2",
+     "ders": "Sütun grafiğinde sütunun yüksekliği o seçeneğin sayısını gösterir. En uzun sütun en çok olanı gösterir."
+    },
+    {
+     "etk": "veri-bilgi",
+     "ad": "Veri ve Zaman Bilgisi",
+     "meb": "MAT.4.4.2",
+     "ders": "Araştırma sorusu sorar, veri toplar, tablo ve grafikle gösterir, yorumlayıp karar veririz."
+    },
+    {
+     "etk": "zaman-ters",
+     "ad": "Büyük Birime Çevir",
+     "meb": "TODO-dogrula",
+     "ders": "Küçük birimi büyüğe çevirirken gruplarız: 17 gün = 2 hafta 3 gün; 30 ay = 2 yıl 6 ay."
+    },
+    {
+     "etk": "zaman-esle",
+     "ad": "Eşit Süreler",
+     "meb": "TODO-dogrula",
+     "ders": "1 saat 60 dakika, 1 dakika 60 saniye, 1 gün 24 saat, 1 hafta 7 gün, 1 yıl 12 aydır."
+    },
+    {
+     "etk": "zaman-sirala",
+     "ad": "Süreleri Sırala",
+     "meb": "TODO-dogrula",
+     "ders": "Süreleri karşılaştırmak için aynı birime çeviririz: 90 dakika, 2 saatten (120 dakika) kısadır."
+    },
+    {
+     "etk": "zaman-problem",
+     "ad": "Zaman Problemleri",
+     "meb": "TODO-dogrula",
+     "ders": "Zaman problemlerinde süreleri toplar, çıkarır ya da çarparız: günde 20 dakika, 7 günde 140 dakika eder."
+    },
+    {
+     "etk": "tablo-oku",
+     "ad": "Tablo Okuma",
+     "meb": "MAT.4.4.2",
+     "ders": "İki grubun verilerini aynı tabloda gösterir, toplamlarını ve farklarını bularak karşılaştırırız."
+    },
+    {
+     "etk": "veri-turu",
+     "ad": "Veri Çeşitleri",
+     "meb": "MAT.4.4.2",
+     "ders": "Renk, takım gibi adlarla söylenen veriler kategorik; sayarak bulunan veriler sayısal (nicel) veridir."
+    },
+    {
+     "etk": "veri-dy",
+     "ad": "Veri ve Zaman Doğru mu?",
+     "meb": "MAT.4.4.2",
+     "ders": "Tablo, grafik ve zaman ölçme ile ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t6": {
+   "no": 6,
+   "ad": "Geometri ve Uzunluk",
+   "etkinlikler": [
+    {
+     "etk": "aci",
+     "ad": "Dar, Dik, Geniş Açı",
+     "meb": "MAT.4.3.7",
+     "ders": "Dik açı bir köşe gönyesi kadardır (90°). Dik açıdan küçük açılar dar, büyük açılar geniş açıdır."
+    },
+    {
+     "etk": "ucgen",
+     "ad": "Üçgen Çeşitleri",
+     "meb": "MAT.4.3.2",
+     "ders": "Üç kenarı eşit üçgen eşkenar, yalnız iki kenarı eşit üçgen ikizkenar, kenarları farklı üçgen çeşitkenardır."
+    },
+    {
+     "etk": "sekil-bilgi",
+     "ad": "Kare, Dikdörtgen, Küp",
+     "meb": "MAT.4.3.2",
+     "ders": "Karenin dört kenarı eşittir; dikdörtgenin karşılıklı kenarları eşittir. Küpün açınımında 6 eş kare vardır."
+    },
+    {
+     "etk": "simetri",
+     "ad": "Simetri",
+     "meb": "MAT.4.3.8",
+     "ders": "Simetri doğrusu şekli iki eş parçaya ayırır; şekil ile görüntüsü doğruya eşit uzaklıktadır. Karenin 4, dikdörtgenin 2 simetri doğrusu vardır."
+    },
+    {
+     "etk": "uzunluk",
+     "ad": "mm, cm, m, km",
+     "meb": "MAT.4.1.13",
+     "ders": "1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm. Büyük birimi küçüğe çevirirken çarparız: 3 km = 3.000 m."
+    },
+    {
+     "etk": "aci-sepet",
+     "ad": "Açı Sepetleri",
+     "meb": "MAT.4.3.7",
+     "ders": "90°’den küçük açılar dar, tam 90° olan açı dik, 90°’den büyük açılar geniş açıdır."
+    },
+    {
+     "etk": "sekil-esle",
+     "ad": "Şekil ve Özellik",
+     "meb": "MAT.4.3.2",
+     "ders": "Şekilleri kenar ve açı özellikleriyle tanırız: eşkenar üçgenin üç kenarı, karenin dört kenarı eşittir."
+    },
+    {
+     "etk": "simetri-say",
+     "ad": "Simetri Doğrusu",
+     "meb": "MAT.4.3.9",
+     "ders": "Bir nokta ile simetriği, simetri doğrusuna eşit uzaklıktadır. Karenin 4, dikdörtgenin 2, eşkenar üçgenin 3 simetri doğrusu vardır."
+    },
+    {
+     "etk": "kup-acinim",
+     "ad": "Küp ve Açınımı",
+     "meb": "MAT.4.3.1",
+     "ders": "Küpün 6 yüzü, 8 köşesi, 12 ayrıtı vardır; açınımı 6 eş kareden oluşur."
+    },
+    {
+     "etk": "uzunluk-sirala",
+     "ad": "Uzunlukları Sırala",
+     "meb": "MAT.4.1.13",
+     "ders": "Farklı birimlerle verilen uzunlukları aynı birime çevirip sıralarız: 45 mm < 12 cm < 3 m < 2 km."
+    },
+    {
+     "etk": "uzunluk-problem",
+     "ad": "Uzunluk Problemleri",
+     "meb": "MAT.4.1.13",
+     "ders": "Problemde birimler farklıysa önce aynı birime çeviririz: 3 m = 300 cm; 300 − 45 = 255 cm."
+    },
+    {
+     "etk": "geometri-dy",
+     "ad": "Geometri Doğru mu?",
+     "meb": "MAT.4.3.2",
+     "ders": "Üçgen, kare, dikdörtgen, küp ve açılarla ilgili ifadeleri sınarız."
+    }
+   ]
+  },
+  "t7": {
+   "no": 7,
+   "ad": "Çevre, Alan ve Ölçme",
+   "etkinlikler": [
+    {
+     "etk": "cevre",
+     "ad": "Çevre Uzunluğu",
+     "meb": "MAT.4.3.3",
+     "ders": "Çevre, bütün kenar uzunluklarının toplamıdır. Karenin çevresi 4 × kenar; dikdörtgenin çevresi 2 × (uzun + kısa kenar)."
+    },
+    {
+     "etk": "alan",
+     "ad": "Birim Karelerle Alan",
+     "meb": "MAT.4.3.4",
+     "ders": "Alan, bir şeklin kapladığı yüzeydir; birim kareleri sayarak buluruz. 4 sıra, her sırada 5 birim kare: 20 birim kare."
+    },
+    {
+     "etk": "tartma",
+     "ad": "Gram, Kilogram, Ton",
+     "meb": "MAT.4.1.13",
+     "ders": "1 kg = 1000 g, 1 ton = 1000 kg. 3 kg 250 g = 3.250 g."
+    },
+    {
+     "etk": "sivi",
+     "ad": "Litre ve Mililitre",
+     "meb": "TODO-dogrula",
+     "ders": "1 L = 1000 mL. Yarım litre 500 mL, çeyrek litre 250 mL’dir. 2 L 300 mL = 2.300 mL."
+    },
+    {
+     "etk": "olcu-bilgi",
+     "ad": "Hangi Birim?",
+     "meb": "MAT.4.1.13",
+     "ders": "Hafif nesneleri gram, orta ağırlıktakileri kilogram, çok ağır yükleri ton ile tartarız."
+    },
+    {
+     "etk": "cevre-problem",
+     "ad": "Çevre Problemleri",
+     "meb": "MAT.4.3.3",
+     "ders": "Çit, tel ya da koşu yolu gibi problemlerde önce çevreyi buluruz, sonra tur ya da sıra sayısıyla çarparız."
+    },
+    {
+     "etk": "alan-sekil",
+     "ad": "Alanları Karşılaştır",
+     "meb": "MAT.4.3.4",
+     "ders": "Şekilleri birim karelerle kaplayıp sayarak alanlarını karşılaştırırız; parçaların alanları toplanabilir ya da çıkarılabilir."
+    },
+    {
+     "etk": "birim-esle",
+     "ad": "Eşit Ölçüler",
+     "meb": "MAT.4.1.13",
+     "ders": "Yarım kilogram 500 g, çeyrek kilogram 250 g; yarım litre 500 mL, çeyrek litre 250 mL’dir."
+    },
+    {
+     "etk": "kutle-sirala",
+     "ad": "Kütleleri Sırala",
+     "meb": "MAT.4.1.13",
+     "ders": "Kütleleri aynı birime çevirip sıralarız: 800 g < 3 kg < 2 ton."
+    },
+    {
+     "etk": "kutle-problem",
+     "ad": "Tartma Problemleri",
+     "meb": "MAT.4.1.13",
+     "ders": "Birimler farklıysa önce çeviririz: 2 kg = 2.000 g; 2.000 − 750 = 1.250 g."
+    },
+    {
+     "etk": "sivi-birim",
+     "ad": "Litre mi, Mililitre mi?",
+     "meb": "TODO-dogrula",
+     "ders": "Az miktardaki sıvıları mililitre (mL), çok miktardaki sıvıları litre (L) ile ölçeriz."
+    },
+    {
+     "etk": "olcme-dy",
+     "ad": "Ölçme Doğru mu?",
+     "meb": "MAT.4.3.3",
+     "ders": "Çevre, alan, kütle ve sıvı ölçme ile ilgili ifadeleri sınarız."
+    }
+   ]
+  }
+ }
+}

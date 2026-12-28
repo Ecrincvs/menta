@@ -1,4 +1,4 @@
-/** Çalışma Planım: her ekran boyutunda dolu ve boş hâli; etkinlik bitince işaret, ödül, veli kartı.
+/** Çalışma Planım: her ekran boyutunda dolu, boş ve ücretsiz hâli; etkinlik bitince işaret, ödül, veli kartı.
  *  Dev sunucusu açıkken: node scripts/plan-ekranlar.mjs  (BOYUT=1440x860) → screenshots/plan/ */
 import { chromium } from 'playwright-core'
 import { mkdirSync } from 'node:fs'
@@ -29,15 +29,17 @@ const gez = async ([w, h]) => {
     if (w >= 1400 && ad !== 'veli' && kay > 1) t.push(`${kay}px aşağı taşıyor`)
     t.forEach((x) => sorun.push(`${w}×${h} ${ad}: ${x}`))
   }
-  const kur = (sonuc, grade = 4) => p.evaluate(([sonuc, grade]) => {
+  const kur = (plan, sonuc, grade = 4) => p.evaluate(async ([plan, sonuc, grade]) => {
+    const { useErisim } = await import(performance.getEntriesByType('resource').map((r) => r.name).findLast((n) => n.includes('/src/odeme/erisim.ts')) ?? '/src/odeme/erisim.ts')
     const s = window.__mkStore
     s.setState({ grade, nickname: 'Ecrin', oturum: true, misafir: false, rol: 'ogrenci', planlar: [], gorevOdul: [], sessions: [], coins: 0, history: [], gameResults: Object.fromEntries(Object.entries(sonuc).map(([k, v]) => [k, { best: 2, plays: 1, lastAccuracy: v }])), settings: { ...s.getState().settings, voice: false, sfx: false } })
+    useErisim.setState({ plan, hazir: true, tam: false })
     s.getState().go({ name: 'grade' }); s.getState().go({ name: 'panel', sekme: 'gorevler' }) // arşivdeki sekme plana açılır
-  }, [sonuc, grade])
+  }, [plan, sonuc, grade])
   const dolu = { 'my4-t4-kesir-turu': 0.46, 'fen4-u4-madde-balonlari': 0.58, 'tr4-t6-okuma-metin': 0.62, 'my4-t1-sayi-oku': 0.95, 'my4-t2-toplama': 0.9, 'tr4-t1-okuma-sozcuk': 0.85, 'sb4-a1-kimligim': 0.7 }
   try {
     await p.goto(process.env.URL ?? 'http://localhost:5173', { timeout: 30000 }); await p.waitForFunction(() => window.__mkStore); await p.waitForTimeout(400)
-    await kur(dolu); await p.getByRole('heading', { name: 'Kişisel Çalışma Planım' }).waitFor()
+    await kur('plus', dolu); await p.getByRole('heading', { name: 'Kişisel Çalışma Planım' }).waitFor()
     if (await p.getByRole('button', { name: /^Görevler/ }).count()) throw new Error('Görevler hâlâ menüde')
     await p.getByRole('button', { name: 'Çalışma Planım', exact: true }).filter({ visible: true }).first().waitFor()
     await p.getByRole('button', { name: /^Cuma/ }).waitFor(); if ((await p.getByRole('button', { name: /^(Pazartesi|Salı|Çarşamba|Perşembe|Cuma)/ }).count()) !== 5) throw new Error('5 gün yok')
@@ -60,8 +62,10 @@ const gez = async ([w, h]) => {
     // veli panelindeki kart
     await p.evaluate(() => { window.__mkStore.setState({ veliPin: null }); window.__mkStore.getState().go({ name: 'parent' }) })
     await p.getByRole('button', { name: 'Hedefler' }).filter({ visible: true }).first().click(); await p.getByText('1 / 5 gün tamamlandı').waitFor(); await cek('veli')
-    // yeni başlayan çocuk
-    await kur({}, 1); await p.getByText('Bu hafta sınıfının konularıyla').waitFor(); await cek('yeni')
+    // yeni başlayan çocuk ve ücretsiz paket
+    await kur('plus', {}, 1); await p.getByText('Bu hafta sınıfının konularıyla').waitFor(); await cek('yeni')
+    await kur('ucretsiz', dolu); await p.getByText(/Haftalık çalışma planın Menta Plus/).waitFor(); await cek('ucretsiz')
+    await p.getByRole('button', { name: 'Paketleri gör' }).first().click(); await p.getByRole('heading', { name: /Abonelik Paketleri/ }).waitFor()
   } catch (e) { sorun.push(`${w}×${h}: ${String(e.message).split('\n').slice(0, 3).join(' ')}`); await p.screenshot({ path: `screenshots/plan/${w}-HATA.png` }).catch(() => {}) } finally { await c.close(); console.log(`• ${w}×${h}`) }
 }
 await Promise.all([0, 1].map(async () => { while (boyutlar.length) await gez(boyutlar.shift()) }))

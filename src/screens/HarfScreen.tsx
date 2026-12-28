@@ -12,6 +12,7 @@ import { LETTER_ORDER } from '../content/letters'
 import { upperTR } from '../content/words'
 import { LETTER_SOUNDS, speak } from '../audio/speech'
 import { useGame } from '../state/store'
+import { etkinlikAc, useKilit } from '../odeme/erisim'
 import { AdaDiski, EtkinlikKarti, KAYAN, OyunKarti, YolZemin } from './yolTasarim'
 import { sfx } from '../audio/sfx'
 
@@ -25,7 +26,7 @@ const GROUP_COLORS = [
 const groupOf = (i: number) => (i <= 5 ? 0 : i <= 11 ? 1 : i <= 17 ? 2 : i <= 22 ? 3 : 4)
 
 export function HarfScreen({ letter }: { letter: string }) {
-  const { gameResults, go } = useGame()
+  const { gameResults } = useGame()
   const i = LETTER_ORDER.indexOf(letter)
   const [color, dark] = GROUP_COLORS[groupOf(i)]
   const U = upperTR(letter)
@@ -36,14 +37,14 @@ export function HarfScreen({ letter }: { letter: string }) {
   const done = (id: string) => !!gameResults[id]
   // ilk bitmemiş etkinlik = sıradaki
   const nextIdx = acts.findIndex((g) => !done(g.id))
+  const { tam, paketKilidi } = useKilit()
   const open = (id: string, locked: boolean) => {
-    if (locked) {
+    if (locked && !paketKilidi(id)) {
       sfx('wrong')
       speak('Önce sıradaki etkinliği bitirelim!')
       return
     }
-    sfx('whoosh')
-    go({ name: 'game', gameId: id })
+    void etkinlikAc(id) // paket dışındaysa uyarı gösterir
   }
 
   return (
@@ -75,10 +76,11 @@ export function HarfScreen({ letter }: { letter: string }) {
           </motion.button>
           <main className="grid grid-cols-2 gap-x-[clamp(12px,1.5vw,20px)] gap-y-[clamp(16px,1.8vw,24px)] sm:grid-cols-3 lg:grid-cols-4">
             {acts.map((g, k) => {
-              const locked = nextIdx !== -1 && k > nextIdx
-              return <EtkinlikKarti key={g.id} no={k + 1} baslik={g.title} icon={g.icon} renk={color} koyu={dark} yildiz={gameResults[g.id]?.best ?? 0} bitti={done(g.id)} sirada={k === nextIdx} kilit={locked} onClick={() => open(g.id, locked)} />
+              const ucretli = paketKilidi(g.id)
+              const locked = ucretli || (!tam && nextIdx !== -1 && k > nextIdx)
+              return <EtkinlikKarti key={g.id} no={k + 1} baslik={g.title} icon={g.icon} renk={color} koyu={dark} yildiz={gameResults[g.id]?.best ?? 0} bitti={done(g.id)} sirada={k === nextIdx && !ucretli} kilit={locked} ucretli={ucretli} onClick={() => open(g.id, locked)} />
             })}
-            <OyunKarti sira={acts.length} baslik={game.title} etiket="Harf oyunu" icon={game.icon} yildiz={gameResults[game.id]?.best ?? 0} onClick={() => open(game.id, false)} />
+            <OyunKarti sira={acts.length} baslik={game.title} etiket="Harf oyunu" icon={game.icon} yildiz={gameResults[game.id]?.best ?? 0} ucretli={paketKilidi(game.id)} onClick={() => open(game.id, false)} />
           </main>
         </div>
       </div>

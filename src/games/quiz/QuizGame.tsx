@@ -25,6 +25,7 @@ import { SolucanView } from './SolucanView'
 import { Obj } from '../../components/ui/Obj'
 import { SpeechBubble } from '../../components/ui/SpeechBubble'
 import { StarBurst } from '../../components/fx/Confetti'
+import { harfTamam } from '../../odeme/erisim'
 import { useGame } from '../../state/store'
 import { sfx } from '../../audio/sfx'
 import { speak, useSesli } from '../../audio/speech'
@@ -53,10 +54,12 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
   const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: turSayisi(gameId, gen, grade, meta.total ?? 6), make, onSoru, devamli: UZUN_TUR.includes(grade) })
   const q = eng.question
 
-  // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun)
+  // Okuma Yazma Yolu: harf adasının sonundaki oyun bitince öğrenilen son harf ilerler (oy-<harf>-oyun);
+  // ücretsiz pakette oyun kilitliyse ücretsiz etkinliklerin bitmesi yeter
   useEffect(() => {
-    if (!eng.result || !/^oy-.+-oyun$/.test(gameId)) return
-    const i = LETTER_ORDER.indexOf(gameId.split('-')[1])
+    const harf = eng.result ? harfTamam(gameId) : null
+    if (!harf) return
+    const i = LETTER_ORDER.indexOf(harf)
     const st = useGame.getState()
     if (i > st.letterIdx) st.setLetterIdx(i)
   }, [eng.result, gameId])
@@ -389,7 +392,7 @@ function StoryView({ q, state, pick, shake }: { q: ChoiceQ; state: (i: number) =
   }, [p, q.prompt, q.spoken, grade])
   if (p.dinle && sesli) return <ListenView q={q} state={state} pick={pick} shake={shake} />
   return (
-    <div className="flex h-full items-center justify-center px-3">
+    <div className="flex min-h-full items-center justify-center px-3">
       <motion.div
         initial={{ rotateX: 30, scale: 0.85, opacity: 0 }}
         animate={{ rotateX: 0, scale: 1, opacity: 1 }}

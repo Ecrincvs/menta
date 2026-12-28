@@ -1,0 +1,2363 @@
+{
+ "sinif": 1,
+ "ders": "turkce",
+ "adalar": {
+  "g1": {
+   "no": 1,
+   "ad": "1. Harf Grubu: a n e t i l",
+   "harfler": "a n e t i l",
+   "yeniHarfler": "a n e t i l",
+   "etkinlikler": [
+    {
+     "etk": "a-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "a-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "a-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "n-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "n-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "n-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "n-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "n-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "n-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "n-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "n-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "n-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "e-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "e-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "e-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "e-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "e-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "e-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "e-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "e-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "e-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "t-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "t-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "t-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "t-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "t-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "t-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "t-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "t-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "t-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "i-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "i-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "i-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "i-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "i-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "i-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "i-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "i-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "i-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "l-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "l-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "l-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "l-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "l-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "l-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "l-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "l-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "l-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "l-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    }
+   ]
+  },
+  "g2": {
+   "no": 2,
+   "ad": "2. Harf Grubu: o k u r ı m",
+   "harfler": "a n e t i l o k u r ı m",
+   "yeniHarfler": "o k u r ı m",
+   "etkinlikler": [
+    {
+     "etk": "o-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "o-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "o-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "o-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "o-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "o-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "o-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "o-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "o-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "o-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "o-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "o-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "k-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "k-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "k-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "k-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "k-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "k-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "k-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "k-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "k-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "k-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "k-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "k-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "u-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "u-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "u-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "u-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "u-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "u-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "u-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "u-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "u-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "u-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "u-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "u-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "r-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "r-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "r-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "r-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "r-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "r-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "r-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "r-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "r-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "r-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "r-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "r-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ı-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ı-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ı-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ı-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ı-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ı-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ı-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ı-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ı-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ı-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ı-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ı-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "m-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "m-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "m-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "m-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "m-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "m-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "m-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "m-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "m-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "m-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "m-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "m-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    }
+   ]
+  },
+  "g3": {
+   "no": 3,
+   "ad": "3. Harf Grubu: ü s ö y d z",
+   "harfler": "a n e t i l o k u r ı m ü s ö y d z",
+   "yeniHarfler": "ü s ö y d z",
+   "etkinlikler": [
+    {
+     "etk": "ü-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ü-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ü-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ü-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ü-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ü-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ü-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ü-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ü-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ü-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ü-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ü-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "s-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "s-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "s-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "s-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "s-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "s-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "s-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "s-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "s-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "s-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "s-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "s-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ö-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ö-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ö-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ö-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ö-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ö-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ö-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ö-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ö-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ö-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ö-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ö-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "y-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "y-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "y-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "y-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "y-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "y-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "y-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "y-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "y-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "y-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "y-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "y-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "d-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "d-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "d-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "d-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "d-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "d-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "d-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "d-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "d-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "d-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "d-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "d-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "z-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "z-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "z-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "z-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "z-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "z-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "z-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "z-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "z-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "z-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "z-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "z-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    }
+   ]
+  },
+  "g4": {
+   "no": 4,
+   "ad": "4. Harf Grubu: ç b g c ş",
+   "harfler": "a n e t i l o k u r ı m ü s ö y d z ç b g c ş",
+   "yeniHarfler": "ç b g c ş",
+   "etkinlikler": [
+    {
+     "etk": "ç-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ç-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ç-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ç-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ç-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ç-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ç-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ç-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ç-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ç-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ç-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ç-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "b-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "b-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "b-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "b-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "b-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "b-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "b-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "b-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "b-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "b-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "b-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "b-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "g-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "g-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "g-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "g-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "g-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "g-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "g-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "g-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "g-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "g-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "g-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "g-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "c-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "c-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "c-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "c-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "c-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "c-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "c-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "c-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "c-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "c-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "c-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ş-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ş-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ş-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ş-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ş-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ş-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ş-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ş-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ş-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ş-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ş-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ş-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    }
+   ]
+  },
+  "g5": {
+   "no": 5,
+   "ad": "5. Harf Grubu: p h v ğ f j",
+   "harfler": "a n e t i l o k u r ı m ü s ö y d z ç b g c ş p h v ğ f j",
+   "yeniHarfler": "p h v ğ f j",
+   "etkinlikler": [
+    {
+     "etk": "p-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "p-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "p-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "p-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "p-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "p-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "p-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "p-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "p-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "p-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "p-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "p-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "h-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "h-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "h-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "h-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "h-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "h-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "h-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "h-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "h-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "h-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "h-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "h-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "v-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "v-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "v-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "v-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "v-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "v-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "v-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "v-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "v-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "v-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "v-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "v-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ğ-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ğ-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "ğ-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ğ-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ğ-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ğ-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ğ-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ğ-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "ğ-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ğ-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ğ-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "ğ-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "f-dinle",
+     "ad": "Sesi Dinle",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "f-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "f-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "f-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "f-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "f-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "f-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "f-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "f-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "f-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "f-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "f-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "j-nerede",
+     "ad": "Ses Nerede?",
+     "meb": [
+      "T.D.1.2.a"
+     ]
+    },
+    {
+     "etk": "j-avi",
+     "ad": "Harf Avı",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "j-yaz",
+     "ad": "Yazalım",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "j-tablo",
+     "ad": "Hece Tablosu",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "j-hece",
+     "ad": "Hece Oku",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "j-tren",
+     "ad": "Kelime Treni",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "j-resim",
+     "ad": "Resim ve Kelime",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    },
+    {
+     "etk": "j-kayip",
+     "ad": "Kayıp Harf",
+     "meb": [
+      "T.O.1.1.a",
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "j-dikte",
+     "ad": "Dikte",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "j-cumle",
+     "ad": "Cümle Kur",
+     "meb": [
+      "T.Y.1.3.b"
+     ]
+    },
+    {
+     "etk": "j-okuma",
+     "ad": "Okuyorum",
+     "meb": [
+      "T.O.1.1.a"
+     ]
+    }
+   ]
+  }
+ }
+}

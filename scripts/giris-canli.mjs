@@ -26,7 +26,7 @@ for (const [w, h] of (process.env.BOYUT ?? '1440x860,1920x1080,1024x768,820x1180
   }
   await p.screenshot({ path: `${OUT}/canli-${w}.png` })
   // panel kullanılabilir: alanlar yazılır, sekme değişir, sahne tıklamayı yutmaz
-  await p.getByLabel('E-posta adresi').fill('deneme@ornek.com'); await p.getByRole('button', { name: /^(Hemen )?Üye Ol$/ }).first().click(); await p.getByRole('button', { name: 'Öğrenci: Üye Ol' }).click(); await p.getByLabel('Çocuğun takma adı').click(); await p.waitForTimeout(250)
+  await p.getByRole('button', { name: 'Giriş Yap' }).click(); await p.getByLabel('E-posta adresi').fill('deneme@ornek.com'); await p.getByRole('button', { name: 'Kapat', exact: true }).click(); await p.getByRole('button', { name: 'Ücretsiz Başla' }).first().click(); await p.getByRole('button', { name: 'Öğrenci: Üye Ol' }).click(); await p.getByLabel('Çocuğun takma adı').click(); await p.waitForTimeout(250)
   await p.screenshot({ path: `${OUT}/canli-odak${w === 1440 ? "" : "-" + w}.png` })
   const t = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (t > 0) sorun.push(`${w} taşma ${t}`)
   await p.context().close()

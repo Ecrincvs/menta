@@ -7,7 +7,7 @@ const L = 'fasulye,yuzme,renkler,besinler,trafik,gizemli-kutu,mevsimler,geri-don
 const b = await webkit.launch(), p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, serviceWorkers: 'block' })).newPage()
 p.setDefaultTimeout(15000); p.on('pageerror', (e) => console.log('HATA', e.message))
 await p.goto(process.env.URL ?? 'http://localhost:5183/', { waitUntil: 'commit' })
-await p.getByRole('button', { name: /Misafir olarak dene/ }).click(); await p.getByRole('button', { name: /^4\. Sınıf/ }).click()
+await p.getByRole('button', { name: 'Giriş Yap' }).click(); await p.getByRole('button', { name: /Misafir olarak dene/ }).click(); await p.getByRole('button', { name: /^4\. Sınıf/ }).click()
 await p.getByRole('button', { name: 'Menta Lab' }).filter({ visible: true }).first().click()
 for (const i of process.env.NO ? process.env.NO.split(",").map(Number) : Array.from({ length: son - bas }, (_, k) => +bas + k)) {
   const kart = p.getByRole('button', { name: /, \d\. sınıf/ }).nth(i)

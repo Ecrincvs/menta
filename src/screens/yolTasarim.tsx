@@ -3,6 +3,7 @@
  * Dil ana sayfayla aynıdır: sade gün batımı resmi, ders renginde çerçeveli kartlar, mor ana düğme.
  * Derinlik: kartın altında kalınlık, yumuşak gölge, üstte ışık; simgeler kaide üstünde durur.
  */
+import { PaketEtiketi } from '../odeme/erisim'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
 import { Obj } from '../components/ui/Obj'
@@ -89,7 +90,7 @@ const Onay = ({ className = '' }: { className?: string }) => (
 )
 
 /** Bir etkinliğin kartı */
-export function EtkinlikKarti({ no, baslik, icon, renk, koyu, yildiz, bitti, sirada, kilit, onClick }: { no: number; baslik: string; icon: string; renk: string; koyu: string; yildiz: number; bitti: boolean; sirada: boolean; kilit: boolean; onClick: () => void }) {
+export function EtkinlikKarti({ no, baslik, icon, renk, koyu, yildiz, bitti, sirada, kilit, ucretli, onClick }: { no: number; baslik: string; icon: string; renk: string; koyu: string; yildiz: number; bitti: boolean; sirada: boolean; kilit: boolean; ucretli: boolean; onClick: () => void }) {
   return (
     <motion.button
       initial={{ y: 30, opacity: 0 }}
@@ -98,14 +99,14 @@ export function EtkinlikKarti({ no, baslik, icon, renk, koyu, yildiz, bitti, sir
       whileHover={!kilit ? { y: -5 } : {}}
       whileTap={!kilit ? { scale: 0.97, y: 3 } : {}}
       onClick={onClick}
-      aria-label={`${no}. ${baslik}${kilit ? ', kilitli' : bitti ? `, ${yildiz} yıldız` : ''}`}
+      aria-label={`${no}. ${baslik}${ucretli ? ', kilitli' : kilit ? ', kilitli' : bitti ? `, ${yildiz} yıldız` : ''}`}
       className="relative flex min-h-[clamp(164px,17vw,196px)] flex-col items-center gap-1.5 rounded-[26px] px-3 pb-3.5 pt-4 text-center"
       style={kilit ? KILIT_YUZEYI : kartYuzeyi(renk, sirada)}
     >
       {sirada && <motion.span className="pointer-events-none absolute -inset-[2.5px] rounded-[26px]" animate={{ boxShadow: [`0 0 0 0 color-mix(in oklab, ${renk} 45%, transparent)`, '0 0 0 14px transparent'] }} transition={{ duration: 1.6, repeat: Infinity }} />}
       <span className="mk-display absolute left-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full border-[2.5px] border-white text-[16px] leading-none text-white shadow-[0_3px_6px_rgba(50,30,110,0.22)]" style={{ background: kilit ? 'linear-gradient(180deg,#b9abe0,#9c8bcd)' : `linear-gradient(180deg,${renk},${koyu})` }}>{no}</span>
       {bitti && <Onay className="absolute right-2.5 top-2.5" />}
-      {kilit && <span className="absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-white shadow-[0_3px_8px_rgba(70,50,140,0.2)]"><Obj name="lock" size={20} shadow={false} /></span>}
+      {kilit && !ucretli && <span className="absolute right-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-white shadow-[0_3px_8px_rgba(70,50,140,0.2)]"><Obj name="lock" size={20} shadow={false} /></span>}
       {/* simge: ışıklı yuva + yerdeki gölge. Kilitlide tek filtre (telefonda iç içe filtre görseli kaybediyordu) */}
       <span className="relative mt-1 grid h-[clamp(70px,7vw,88px)] w-[clamp(84px,8.4vw,106px)] place-items-center">
         <span className="absolute inset-0 rounded-full" style={{ background: `radial-gradient(closest-side, #fff 30%, ${kilit ? '#e9e0fd' : ton(renk, 26)} 75%, transparent)` }} />
@@ -113,7 +114,7 @@ export function EtkinlikKarti({ no, baslik, icon, renk, koyu, yildiz, bitti, sir
         <Obj name={icon} size={'clamp(50px,5.2vw,64px)'} shadow={false} gri={kilit} className="relative" style={kilit ? { filter: 'saturate(0.45)', opacity: 0.72 } : undefined} />
       </span>
       <span className={`mk-display flex flex-1 max-w-full items-center text-[clamp(16px,1.45vw,19px)] leading-tight [overflow-wrap:anywhere] ${kilit ? 'text-[#5d5688]' : ''}`}>{baslik}</span>
-      {kilit ? null : sirada ? (
+      {ucretli ? <PaketEtiketi /> : kilit ? null : sirada ? (
         <span className="mk-display flex min-h-[34px] items-center gap-1.5 rounded-full px-4 text-[15px] leading-none text-white" style={{ background: MOR, boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.35), 0 3px 0 #4f22a8' }}>{yildiz ? 'Oyna' : 'Başla'} <Ok /></span>
       ) : (
         <span className="rounded-full bg-white/90 px-2.5 py-1 shadow-[0_2px_5px_rgba(70,50,140,0.12)]"><Yildizlar n={yildiz} size={20} /></span>
@@ -133,7 +134,7 @@ const SAHNE: Partial<Record<OyunTuru, [string, string?]>> = {
 }
 
 /** Ada sonu oyununun kartı: solda oyunun gerçek sahnesi */
-export function OyunKarti({ baslik, etiket, aciklama, icon, tur, yildiz, onClick, sira = 0 }: { baslik: string; etiket: string; aciklama?: string; icon: string; tur?: OyunTuru | null; yildiz: number; onClick: () => void; sira?: number }) {
+export function OyunKarti({ baslik, etiket, aciklama, icon, tur, yildiz, ucretli, onClick, sira = 0 }: { baslik: string; etiket: string; aciklama?: string; icon: string; tur?: OyunTuru | null; yildiz: number; ucretli: boolean; onClick: () => void; sira?: number }) {
   const [sahne, kisi] = (tur && SAHNE[tur]) || []
   return (
     <motion.button
@@ -143,7 +144,7 @@ export function OyunKarti({ baslik, etiket, aciklama, icon, tur, yildiz, onClick
       whileHover={{ y: -5 }}
       whileTap={{ scale: 0.98, y: 3 }}
       onClick={onClick}
-      aria-label={`${etiket}: ${baslik}${aciklama ? ', ' + aciklama : ''}`}
+      aria-label={`${etiket}: ${baslik}${aciklama ? ', ' + aciklama : ''}${ucretli ? ', kilitli' : ''}`}
       className="relative col-span-2 flex min-h-[clamp(150px,17vw,196px)] overflow-hidden rounded-[26px] text-left"
       style={{ background: 'linear-gradient(160deg,#fffaf0,#fff0c9 55%,#ffdf8f)', border: '2.5px solid #f0c25a', boxShadow: 'inset 0 2px 0 #fff, 0 5px 0 #e3ad3c, 0 16px 26px rgba(200,140,30,0.24)' }}
     >
@@ -160,7 +161,7 @@ export function OyunKarti({ baslik, etiket, aciklama, icon, tur, yildiz, onClick
         <span className="mk-display text-[clamp(19px,2.1vw,27px)] leading-tight [overflow-wrap:anywhere]">{baslik}</span>
         {aciklama && <span className="text-[clamp(13px,1.15vw,15px)] font-extrabold leading-snug text-[#75552a]">{aciklama}</span>}
         <span className="mt-1 flex flex-wrap items-center gap-2">
-          <span className="mk-display flex min-h-[34px] items-center gap-1.5 rounded-full px-4 text-[15px] leading-none text-white" style={{ background: MOR, boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.35), 0 3px 0 #4f22a8' }}>Oyna <Ok /></span><Yildizlar n={yildiz} size={20} />
+          {ucretli ? <PaketEtiketi /> : <><span className="mk-display flex min-h-[34px] items-center gap-1.5 rounded-full px-4 text-[15px] leading-none text-white" style={{ background: MOR, boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,0.35), 0 3px 0 #4f22a8' }}>Oyna <Ok /></span><Yildizlar n={yildiz} size={20} /></>}
         </span>
       </span>
     </motion.button>

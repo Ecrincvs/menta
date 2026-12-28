@@ -69,14 +69,17 @@ async function kos(ad, [width, height]) {
           if (!k || k.y + k.height > height - (height < 480 ? 0 : 54) || k.x < 0 || k.x + k.width > width) sorun.push(`${ad}: “${y}” düğmesi ekrana sığmıyor ${JSON.stringify(k)}`)
         }
         // labirenti bileşenin belleğinden oku, doğru kapıya en kısa yolu yürü
+        for (let deneme = 0; deneme < 5 && !(deneme && (await p.waitForFunction(() => !!document.querySelector('.mk-mesaj'), null, { timeout: 2000 }).then(() => true, () => false))); deneme++) { // arı yakalarsa bulunduğu yerden yeniden yürür
         const yol = await p.locator('.mk-solucan').evaluate((e, dogru) => {
           let f = e[Object.keys(e).find((k) => k.startsWith('__reactFiber'))], L
           for (let i = 0; f && i < 12 && !L; i++, f = f.return) for (let h = f.memoizedState; h && typeof h === 'object' && 'next' in h; h = h.next) if (h.memoizedState?.[0]?.gecit) L = h.memoizedState[0]
-          const N = L.gecit.length, S = N === 42 ? 6 : 8, hedef = L.kapilar[L.secenekler.indexOf(dogru)], once = Array(N).fill(null), kuyruk = [L.bas]; once[L.bas] = [-1, -1]
+          const o = document.querySelector('.mk-solucan-tahta img[src*="lab-kasif"]').closest('[style*="left"]').style, SA = Math.round(100 / parseFloat(o.width)), nerede = Math.round(parseFloat(o.top) / parseFloat(o.height)) * SA + Math.round(parseFloat(o.left) / parseFloat(o.width))
+          const N = L.gecit.length, S = N === 42 ? 6 : 8, hedef = L.kapilar[L.secenekler.indexOf(dogru)], once = Array(N).fill(null), kuyruk = [nerede]; once[nerede] = [-1, -1]
           for (const k of kuyruk) [-S, 1, S, -1].forEach((d, y) => { if (L.gecit[k][y] && !once[k + d]) { once[k + d] = [k, y]; if (!L.kapilar.includes(k + d) || k + d === hedef) kuyruk.push(k + d) } })
           const r = []; for (let k = hedef; once[k][0] >= 0; k = once[k][0]) r.unshift(once[k][1]); return r
         }, q.a)
         for (const [i, y] of yol.entries()) { await p.keyboard.press(['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'][y]); await sleep(130); if (i === 2) await s('labirent-oyun') }
+        }
       } else if (oyun === 'firlat') {
         // aynı atış hesabıyla doğru hedefe yeten açıyı bul (güç 0,7)
         const { w, h, sira, n } = await p.locator('[role="application"]').evaluate((e, d) => { const c = [...e.querySelectorAll('[aria-label="Cevaplar"] > div')].map((x) => x.getAttribute('aria-label')); return { w: e.clientWidth, h: e.clientHeight, sira: c.indexOf(d ?? 'seçenek'), n: c.length } }, q.d)

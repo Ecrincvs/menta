@@ -7,6 +7,7 @@ import { sfx } from '../audio/sfx'
 import { Avatar } from '../characters/Avatar'
 import { Modal, PanelDugme } from '../components/SettingsDialog'
 import { Obj } from '../components/ui/Obj'
+import { etkinlikAc } from '../odeme/erisim'
 import { sonYazi } from '../odev/odev'
 import { DersSimge, HedefSimge, SaatSimge, TakvimResmi, TakvimSimge, UyariSimge, ZilSimge, Dalgalar } from '../plan/PlanCizim'
 import { DERS_ADI, gunBitti, haftaBasi, haftaYazi, konuDurumu, konular, PLAN_ODUL, PLAN_SURUM, planBul, planEkle, planKur, siradakiEtkinlik, type HaftaPlani, type PlanTuru } from '../plan/plan'
@@ -32,7 +33,7 @@ export function CalismaPlani() {
   useEffect(() => {
     if (!grade || simdiki) return
     const s = useGame.getState()
-    s.planlarYaz(planEkle(s.planlar, planKur(buHafta, { sinif: grade, gameResults: s.gameResults, sessions: s.sessions, letterIdx: s.letterIdx })))
+    s.planlarYaz(planEkle(s.planlar, planKur(buHafta, { sinif: grade, gameResults: s.gameResults, sessions: s.sessions, letterIdx: s.letterIdx, zayif: s.zayif })))
   }, [grade, simdiki, buHafta])
 
   const haftalar = planlar.filter((p) => p.surum === PLAN_SURUM && p.sinif === grade && p.hafta <= buHafta).map((p) => p.hafta).sort()
@@ -181,13 +182,12 @@ function Gun({ plan, i, bugun, buHafta }: { plan: HaftaPlani; i: number; bugun: 
   const anahtar = `plan:${plan.hafta}:${i}`
   const alindi = useGame((s) => s.gorevOdul.includes(anahtar))
   const odulAl = useGame((s) => s.gorevOdulAl)
-  const go = useGame((s) => s.go)
   const bitti = gunBitti(plan, i)
   const yapilan = g.etkinlikler.filter((e) => plan.biten.includes(e)).length
   const ders = DERS_ADI[g.ders]
   return (
     <li className={`flex flex-1 items-center gap-2 rounded-[clamp(14px,1.200vw,20px)] pr-[clamp(6px,0.800vw,14px)] ${bitti ? 'bg-[#eefaf0]' : 'bg-[#f6f8ff]'}`}>
-      <button onClick={() => go({ name: 'game', gameId: siradakiEtkinlik(plan, i) })} aria-current={bugun ? 'date' : undefined}
+      <button onClick={() => void etkinlikAc(siradakiEtkinlik(plan, i))} aria-current={bugun ? 'date' : undefined}
         aria-label={`${GUNLER[i][1]}${bugun ? ' (bugün)' : ''}: ${ders}, ${g.konu}. ${bitti ? 'Tamamlandı' : `${yapilan}/${g.etkinlikler.length} etkinlik yapıldı, yaklaşık ${g.dk} dakika`}`}
         className="flex min-h-[clamp(56px,min(4.100vw,7.200vh),78px)] min-w-0 flex-1 items-center gap-[clamp(8px,1.300vw,26px)] rounded-[inherit] px-[clamp(5px,0.500vw,9px)] py-[clamp(4px,0.300vw,7px)] text-left transition active:scale-[0.99]">
         <span className={`mk-display grid h-[clamp(42px,3.300vw,58px)] w-[clamp(46px,4.400vw,76px)] shrink-0 place-items-center rounded-[clamp(12px,1vw,18px)] text-[clamp(16px,1.500vw,26px)] tab:text-[19px] dik:text-[21px] font-extrabold ${bugun ? 'bg-[#ffe3c7] text-[#f26a0f]' : 'bg-[#e2edff] text-[#1f5fc0]'}`}>{GUNLER[i][0]}</span>
@@ -236,3 +236,4 @@ function Halka({ durum }: { durum: ReturnType<typeof konuDurumu> }) {
     </div>
   )
 }
+

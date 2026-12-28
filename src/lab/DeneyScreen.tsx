@@ -10,7 +10,7 @@ import { BackButton, CandyButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { sfx } from '../audio/sfx'
 import { rewardsFor } from '../learning/mastery'
-import { deneyAc } from './ac'
+import { deneyAc } from '../odeme/erisim'
 import { badgeById, type Badge } from '../rewards/badges'
 import { useGame } from '../state/store'
 import { deneyBul, deneyKaydi, sonrakiDeney, type Deney } from './experimentsData'
@@ -247,7 +247,7 @@ function SonucKarti({ d, sonuc, yeniden }: { d: Deney; sonuc: Sonuc; yeniden: ()
       <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
         <CandyButton color="sky" onClick={yeniden} className="!min-h-[58px] !text-[18px]">Yeniden dene</CandyButton>
         <CandyButton color="purple" onClick={() => go({ name: 'panel', sekme: 'lab' })} className="!min-h-[58px] !text-[18px]">Menta Lab</CandyButton>
-        {siradaki && <CandyButton color="green" onClick={() => deneyAc(siradaki.id)} className="!min-h-[58px] !text-[18px]">Sıradaki deney</CandyButton>}
+        {siradaki && <CandyButton color="green" onClick={() => void deneyAc(siradaki.id)} className="!min-h-[58px] !text-[18px]">Sıradaki deney</CandyButton>}
       </div>
     </motion.section>
   )

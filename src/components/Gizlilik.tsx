@@ -1,4 +1,5 @@
 import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
+import { ODEME_ACIK } from '../odeme/ayar'
 /**
  * GİZLİLİK VE KVKK AYDINLATMA METNİ — uygulamanın gerçekte topladığı verileri anlatır.
  * Kod değişip yeni bir veri toplanırsa bu metin de güncellenmelidir.
@@ -6,7 +7,7 @@ import { MENTABOOKS_ACIK } from '../kitaplar/ayar'
  */
 export const VERI_SORUMLUSU = 'Ecrin Çavuş'
 export const ILETISIM = 'dersmenta@gmail.com'
-export const GIZLILIK_TARIHI = '23 Aralık 2026'
+export const GIZLILIK_TARIHI = '28 Aralık 2026'
 
 const B = ({ children }: { children: React.ReactNode }) => <h3 className="mk-display mt-3 text-[17px] text-[#1b2559]">{children}</h3>
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-[14px] font-semibold leading-relaxed text-[#3b4468]">{children}</p>
@@ -37,7 +38,22 @@ export function GizlilikMetni() {
         <li><b>Öğrenme kaydı:</b> oynanan etkinlikler, yıldızlar, çiçekler, rozetler, hangi konularda zorlandığı ve yanlış yaptığı sorular (Soru Kutusu).</li>
         {MENTABOOKS_ACIK && <li><b>Mağaza açan öğretmen için:</b> mağaza adı, biyografi, uzmanlık alanı, profil fotoğrafı, sosyal medya bağlantıları, yüklediği kitap bilgileri ve abonelik durumu. Bu bilgiler mağaza sayfasında herkese görünür (abonelik durumu hariç).</li>}
       </L>
-      <P>Ad-soyad, doğum tarihi, adres, telefon, fotoğraf, konum ve rehber gibi bilgileri <b>almıyoruz</b>. Mikrofon ve kamera kullanılmaz.</P>
+      {ODEME_ACIK
+        ? <P>Çocuğun adı-soyadı, doğum tarihi, adresi, telefonu, fotoğrafı, konumu ve rehberi gibi bilgileri <b>almıyoruz</b>. Mikrofon ve kamera kullanılmaz. Velinin adı, soyadı ve adresi yalnızca paket satın alırken istenir (aşağıda “Ücretli paketler”).</P>
+        : <P>Ad-soyad, doğum tarihi, adres, telefon, fotoğraf, konum ve rehber gibi bilgileri <b>almıyoruz</b>. Mikrofon ve kamera kullanılmaz.</P>}
+
+      {ODEME_ACIK && (
+        <>
+          <B>Ücretli paketler (yalnızca satın alan veli için)</B>
+          <L>
+            <li><b>Fatura bilgisi:</b> velinin adı, soyadı, adresi ve hesabın e-postası, sözleşmenin kurulması ve fatura için ödeme altyapımız AICirkit’e iletilir. Ad, soyad ve adres MentaDers hesabına kaydedilmez.</li>
+            <li><b>Kart bilgisi:</b> Stripe’ın kendi sayfasında yazılır; MentaDers görmez ve saklamaz. Stripe yurt dışında da veri işleyebilir.</li>
+            <li><b>Bizde duran kayıt:</b> paketin adı, durumu, bitiş tarihi ve ödeme altyapısındaki müşteri numarası; satış sözleşmesine verilen onayın zamanı, paketi ve tutarı.</li>
+            <li>Çocuğun takma adı, sınıfı ve öğrenme kaydı ödeme altyapısına <b>gönderilmez</b>.</li>
+            <li>Hesap silinince abonelik yenilenmez. Satış onayı kaydı en az 3 yıl, fatura kayıtları da kanunların gerektirdiği süre boyunca saklanır.</li>
+          </L>
+        </>
+      )}
 
       <B>Bu bilgileri ne için kullanıyoruz?</B>
       <P>Yalnızca çocuğun kaldığı yerden devam edebilmesi, etkinliklerin seviyesine göre ayarlanması ve velinin/öğretmenin ilerlemeyi görebilmesi için. Reklam, profil çıkarma ya da pazarlama için kullanılmaz.</P>
@@ -50,9 +66,9 @@ export function GizlilikMetni() {
       </L>
 
       <B>Kimlerle paylaşılır?</B>
-      <P>Kimseyle satılmaz ve paylaşılmaz. Uygulamada izleme aracı, uygulama içi satın alma ve açık sohbet yoktur. Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
+      <P>{ODEME_ACIK ? 'Kimseye satılmaz; satın alan velinin yukarıda yazan ödeme bilgisi dışında kimseyle paylaşılmaz. Uygulamada izleme aracı ve açık sohbet yoktur. ' : 'Kimseyle satılmaz ve paylaşılmaz. Uygulamada izleme aracı, uygulama içi satın alma ve açık sohbet yoktur. '}Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
       <P>Sınıfta Yarışma Modu kullanılırsa, çocuğun takma adı ve puanı yalnızca aynı okul ağındaki yarışma odasında görünür; okul dışına çıkmaz.</P>
-      <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’ni 4 haneli veli şifresiyle açar, gelişimi görür ve süre sınırı koyar. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Bu bağ Ebeveyn Paneli → Ayarlar’dan kaldırılabilir.</P>
+      <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’nde gelişimi görür; süre sınırı gibi ayarları 4 haneli veli şifresiyle değiştirir. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Bu bağ Ebeveyn Paneli → Ayarlar’dan kaldırılabilir.</P>
       <P>Sınıf koduyla katılan öğrencinin sınıf ödevindeki cevapları ve sonucu, ödev bitince öğretmene kendiliğinden gider. Ortak çalışmada gruptaki öğrenciler birbirinin yalnızca takma adını ve bölümünü bitirip bitirmediğini görür. Dosya ya da bağlantıyla gelen ödevin sonucu, veli ya da öğrenci “gönder” dediğinde iletilir.</P>
 
       {MENTABOOKS_ACIK && (
@@ -64,7 +80,7 @@ export function GizlilikMetni() {
       )}
 
       <B>Ne kadar saklanır, nasıl silinir?</B>
-      <P>Bilgiler hesap açık kaldığı sürece saklanır. <b>Ayarlar → Hesabımı sil</b> ile hesap ve sunucudaki bütün kayıt hemen ve kalıcı olarak silinir; bu cihazdaki ilerleme de temizlenir. Yalnızca ilerlemeyi silmek için Ebeveyn Paneli’ndeki “İlerlemeyi sıfırla” kullanılabilir.</P>
+      <P>Bilgiler hesap açık kaldığı sürece saklanır. <b>Ayarlar → Hesabımı sil</b> ile hesap ve sunucudaki bütün kayıt{ODEME_ACIK && ' (yukarıda yazan satış ve fatura kayıtları dışında)'} hemen ve kalıcı olarak silinir; bu cihazdaki ilerleme de temizlenir. Yalnızca ilerlemeyi silmek için Ebeveyn Paneli’ndeki “İlerlemeyi sıfırla” kullanılabilir.</P>
 
       <B>Haklarınız</B>
       <P>6698 sayılı KVKK’nın 11. maddesi uyarınca; verinin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme ve itiraz etme hakkına sahipsiniz. 18 yaşından küçükler için bu haklar veli tarafından kullanılır.</P>

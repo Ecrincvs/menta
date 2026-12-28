@@ -463,6 +463,7 @@ export async function hesabiSil(): Promise<Sonuc> {
       const { data } = await b.auth.getSession()
       if (data.session) {
         clearTimeout(zaman)
+        // önce abonelik biter: silinmiş hesaptan ödeme alınmaya devam edilmesin (olmazsa hesap da silinmez)
         const { error } = await b.rpc('hesabimi_sil')
         if (error) return { ok: false, hata: /function|schema cache|not find/i.test(error.message) ? 'Hesap silme sunucuda henüz kurulmamış. Lütfen daha sonra yeniden dene.' : hataYazi(error) }
         aktif = null

@@ -1,10 +1,9 @@
 /**
- * GİRİŞ — MentaDers karşılama sayfası. Üstte menü (Üye Girişi / Hemen Üye Ol); “Üye Girişi”nin altından küçük giriş paneli açılır
- * (referans docs/reference/uye-girisi-referans.png). “Hemen Üye Ol” dört üyelik türünün sayfasını açar (UyelikSayfasi.tsx).
+ * GİRİŞ — giriş yapılmamışken açılan ekran. Önde tanıtım sayfası durur (tanitim/TanitimSayfasi.tsx, 2026-12-24); “Giriş Yap” küçük giriş
+ * penceresini (Kart) açar, “Ücretsiz Başla” dört üyelik türünün sayfasını (UyelikSayfasi.tsx). Eski tek ekranlık giriş: menta-yedek/giris-2026-12-24.
  * Veli ve çocuk aynı e-postayı kullanır (aile hesabı): girişten sonra “Kim giriyor?” (KimScreen.tsx). Öğretmen ana sayfasına girer.
- * Dik ekranda (telefon, dik tablet) giriş paneli altta durur, tilkili sahne üstte görünür.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode, useRef, useLayoutEffect } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode, useRef } from 'react'
 import { girisEkrani, misafirBasla, misafirBitir, useGame, type Screen } from '../state/store'
 import { GIZLILIK_TARIHI, GizlilikMetni } from '../components/Gizlilik'
 import { Modal } from '../components/SettingsDialog'
@@ -12,19 +11,17 @@ import { rolDenetle, yerelRol, yerelRolYaz, type Rol } from '../bulut/rolKilidi'
 import { bagKodu, ekiUygula, sinifaKatil, turRolu, type Ek, type Tur } from '../bulut/uyelik'
 import { pinOzeti, pinTam, pinTemizle } from '../bulut/veliPin'
 import type { Grade } from '../content/types'
-import { UstMenu, UyelikSayfasi, type MenuHedef } from './UyelikSayfasi'
+import { UyelikSayfasi, type MenuHedef } from './UyelikSayfasi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
-import { BEKLEYEN_ANAHTAR, bulutVar, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
-import { CanliSahne } from '../components/CanliSahne'
+import { BEKLEYEN_ANAHTAR, bulutVar, cikisYap, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
+import { TanitimSayfasi } from './tanitim/TanitimSayfasi'
 import { sfx } from '../audio/sfx'
 
 const INK = 'var(--g-1f1a4d,#1f1a4d)'
 const MOR = 'var(--g-6a4fd8,#6a4fd8)'
 const SOFT = 'var(--g-3f416e,#3f416e)'
-const ART = '/assets/art/giris'
 /** giriş ekranının mavi tonları (proje sahibi 2026-12-23, deneme); üyelik sayfası bu değişkenleri almaz, mor kalır. Eski hâl için `...MAVI` kaldırılır, `mavi/arka` → `arka` */
 const MAVI = { '--g-1f1a4d': '#0f2a52', '--g-3f416e': '#34507a', '--g-4a4d78': '#3c5f8f', '--g-5b3fd6': '#1f6fe0', '--g-5d6088': '#50698f', '--g-6a3fd0': '#175cc4', '--g-6a45d0': '#1b64d3', '--g-6a4fd8': '#1f6fe0', '--g-7a4fd0': '#1c64cf', '--g-7b5fe0': '#3f8af0', '--g-8a63e6': '#3f8ff5', '--g-9d88ec': '#7db2f5', '--g-cdbbf6': '#a9cdf9', '--g-d3c9f1': '#bcd6f6', '--g-d5d0ea': '#c3d8f1', '--g-dcd9fd': '#cfe5fd', '--g-ddd0f8': '#bcd8fb', '--g-ddd4f3': '#cfe1f7', '--g-e4d9fc': '#d3e6ff', '--g-ebe6fb': '#e3efff', '--g-ece4fd': '#e1eeff', '--g-eee5fd': '#d9eaff', '--g-efe8fd': '#dfedff', '--g-f1edfb': '#e8f2ff', '--g-golge': 'rgba(31,111,224,0.32)' } as CSSProperties
-const solmaz = (m: string): CSSProperties => ({ maskImage: m, WebkitMaskImage: m })
 
 /* ---------------------------------------------------------------- küçük çizimler */
 const Ikon = ({ d, boy = 22, renk = MOR, kalin = 2 }: { d: string; boy?: number; renk?: string; kalin?: number }) => (
@@ -45,7 +42,7 @@ const D = {
 }
 function Girdi({ ikon, olcek, children }: { ikon: string; olcek: number; children: ReactNode }) {
   return (
-    <label className="flex items-center border-[1.5px] border-[color:var(--g-d5d0ea,#d5d0ea)] bg-white focus-within:border-[color:var(--g-7b5fe0,#7b5fe0)]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: 15 * olcek, paddingInline: 16 * olcek, gap: 12 * olcek }}>
+    <label className="flex items-center border-[1.5px] border-[color:var(--g-d5d0ea,#d5d0ea)] bg-white focus-within:border-[color:var(--g-7b5fe0,#7b5fe0)]" style={{ height: 44 * olcek, borderRadius: 14 * olcek, fontSize: Math.max(16, 15 * olcek) /* 16’dan küçükse iPhone sayfayı yakınlaştırır */, paddingInline: 16 * olcek, gap: 12 * olcek }}>
       <Ikon d={ikon} boy={20 * olcek} renk="var(--g-4a4d78,#4a4d78)" kalin={1.8} />
       {children}
     </label>
@@ -113,7 +110,7 @@ const BEKLEME_SN = 61
 
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 /** tur verilirse üyelik formu, yoksa giriş paneli; dar: dik ekrandaki kısa ve geniş hâli */
-function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur }) {
+function Kart({ olcek = 1, dar = false, tur, sinifla, uyeOl }: { /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur }) {
   const setNickname = useGame((s) => s.setNickname)
   const sekme = tur ? 'yeni' : 'giris'
   const [gizlilik, setGizlilik] = useState(false)
@@ -130,7 +127,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
   /* üyelik formunun ek alanları */
   const [sinif, setSinif] = useState<Grade | null>(ilk?.ek?.sinif ?? null)
   const [pin, setPin] = useState('')
-  const kodlu = tur === 'sinif' || !!sinifla
+  const kodlu = tur === 'sinif' || !!sinifla || (!tur && !!ilk?.ek?.kod) // sayfa yenilense de yazılan sınıf kodu unutulmaz
   const [sinifKodu, setSinifKodu] = useState(ilk?.ek?.kod ?? '')
   /** veli şifresi yalnızca özet olarak bekletilir */
   const ekRef = useRef<Ek | undefined>(ilk?.ek)
@@ -172,11 +169,17 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
   const devam = async (yeniAd?: string) => {
     sfx('whoosh')
     hatirlaYaz(!!tur || hatirla)
+    if (kodlu && useGame.getState().rol === 'ogretmen') {
+      // sınıfa öğrenci hesabı katılır: öğretmen sessizce panele düşmesin
+      void cikisYap()
+      return setAdim('form', 'Bu bir öğretmen hesabı. Sınıfa katılmak için çocuğun aile hesabıyla giriş yapın.')
+    }
     if (yeniAd) setNickname(yeniAd)
     if (tur) ekiUygula(ekRef.current) // üyelik formunda yazılan sınıf ve veli şifresi
     if (yeniAd) void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
     const kodu = ekRef.current?.kod
-    if (kodlu && kodu && useGame.getState().rol !== 'ogretmen') {
+    if (kodlu && !kodu) return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi: 'Giriş yapıldı ama sınıf kodu yazılmadı. Kodu Veli → Ayarlar bölümünde yazabilirsiniz.' }, history: [] })
+    if (kodlu && kodu) {
       setMesgul(true)
       const k = await sinifaKatil(kodu)
       setMesgul(false)
@@ -293,6 +296,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
   const unuttum = async () => {
     sfx('tap')
     if (!bulutVar) return setNot('Şifre yenileme henüz bağlı değil.')
+    if (kodlu && sinifKodu.length === 6) ekRef.current = { ...ekRef.current, kod: sinifKodu } // şifre yenilenince sınıfa yine katılınsın
     if (adim === 'form') return setAdim('unuttum')
     const e = epostaDenetle(eposta)
     if (!e.ok) return setNot(e.hata)
@@ -369,7 +373,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
   const sifreAlani = (yer: string, eski = false) => (
     <Girdi ikon={D.kilit} olcek={olcek}>
       <input type={goster ? 'text' : 'password'} value={sifre} onChange={(e) => setSifre(e.target.value)} placeholder={yer} aria-label={yer} autoComplete={eski ? 'current-password' : 'new-password'} className={giris} />
-      <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster}>
+      <button type="button" onClick={() => setGoster((g) => !g)} aria-label={goster ? 'Şifreyi gizle' : 'Şifreyi göster'} aria-pressed={goster} className="-mr-3 grid h-11 w-11 shrink-0 place-items-center">
         <Ikon d={D.goz} boy={f(21)} renk="var(--g-4a4d78,#4a4d78)" kalin={1.8} />
       </button>
     </Girdi>
@@ -478,7 +482,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
             <Girdi ikon={D.kalkan} olcek={olcek}>
               <input type={goster ? 'text' : 'password'} inputMode="numeric" value={pin} onChange={(e) => setPin(pinTemizle(e.target.value))} placeholder="Veli şifresi (4 rakam)" aria-label="Veli şifresi (4 rakam)" autoComplete="off" className={giris} />
             </Girdi>
-            <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>Ebeveyn Paneli bu 4 rakamla açılır. Çocuğunuzla paylaşmayın.</p>
+            <p className="font-medium" style={{ fontSize: f(13), color: SOFT, marginTop: f(-4) }}>Süre sınırı gibi ayarlar bu 4 rakamla açılır. Çocuğunuzla paylaşmayın.</p>
           </>
         )}
         {!sifreYenile && <Girdi ikon={D.posta} olcek={olcek}>
@@ -501,11 +505,11 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
           </label>
         )}
         {!tur && !sifreYenile && <div className="flex items-center justify-between" style={{ fontSize: f(14.5) }}>
-          <label className="flex cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
+          <label className="flex min-h-[44px] cursor-pointer items-center font-medium" style={{ gap: f(10) }}>
             <input type="checkbox" checked={hatirla} onChange={(e) => setHatirla(e.target.checked)} className="accent-[color:var(--g-6a4fd8,#6a4fd8)]" style={{ width: f(19), height: f(19) }} />
             Beni hatırla
           </label>
-          <button type="button" onClick={() => void unuttum()} className="font-medium" style={{ color: MOR }}>
+          <button type="button" onClick={() => void unuttum()} className="min-h-[44px] font-medium" style={{ color: MOR }}>
             Şifremi unuttum?
           </button>
         </div>}
@@ -517,8 +521,9 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
           </>
         )}
         {notKutusu}
+        {uyeOl && !sifreYenile && <p className="text-center font-medium" style={{ fontSize: f(14.5), color: SOFT }}>Hesabın yok mu? <button type="button" onClick={() => { sfx('tap'); uyeOl() }} className="min-h-[44px] px-1 font-bold underline" style={{ color: MOR }}>Üye ol</button></p>}
         {/* hesap açmadan önce okunabilsin (üyelik formunda onay kutusunun içindedir) */}
-        {!tur && <button type="button" onClick={() => setGizlilik(true)} className="mx-auto font-semibold underline" style={{ fontSize: f(12.5), color: MOR }}>
+        {!tur && <button type="button" onClick={() => setGizlilik(true)} className="mx-auto min-h-[44px] px-3 font-semibold underline" style={{ fontSize: f(13.5), color: MOR }}>
           Gizlilik ve KVKK
         </button>}
       </form>
@@ -538,41 +543,26 @@ function Kart({ olcek = 1, dar = false, tur, sinifla }: { /** girişten sonra s�
   )
 }
 
-const ALT: [string, string, string][] = [[D.cihaz, 'Telefon, Tablet,', 'Bilgisayar'], [D.sonsuz, 'Oyunla', 'Öğrenme'], [D.kisiler, 'Veli', 'Paneli'], [D.kalkan, 'Güvenli', 'Ortam']]
-function useEkran() {
-  const [e, setE] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }))
+
+export function GirisScreen() {
+  const ekran = useGame((s) => s.screen)
+  useEffect(() => misafirBitir(), []) // giriş sayfasına dönen misafirin yaptıkları silinir
+  const [w, setW] = useState(window.innerWidth)
   useEffect(() => {
-    const f = () => setE({ w: window.innerWidth, h: window.innerHeight })
+    const f = () => setW(window.innerWidth)
     window.addEventListener('resize', f)
     return () => window.removeEventListener('resize', f)
   }, [])
-  return e
-}
-
-/** Kart ayrılan yüksekliğe sığmazsa (uyarı yazısı, kısa ekran) sığacak kadar küçültülür: sayfada kaydırma yok */
-function Sigdir({ yer, children }: { yer: number; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [oran, setOran] = useState(1)
-  useLayoutEffect(() => {
-    const e = ref.current
-    if (!e) return
-    const olc = () => setOran(Math.min(1, yer / Math.max(1, e.offsetHeight)))
-    olc()
-    const g = new ResizeObserver(olc)
-    g.observe(e)
-    return () => g.disconnect()
-  }, [yer])
-  return <div ref={ref} style={{ transform: oran < 1 ? `scale(${oran})` : undefined, transformOrigin: '50% 0' }}>{children}</div>
-}
-
-export function GirisScreen() {
-  const { w, h } = useEkran()
-  const ekran = useGame((s) => s.screen)
   // yarım kalan üyelik (kod/şifre adımı) kendi formunda açılır
   const [ilk] = useState(() => (bulutVar ? bekleyenOku() : null))
   const [uyelik, setUyelik] = useState(() => (ekran.name === 'giris' && !!ekran.yeni) || !!ilk?.tur)
   const [tur, setTur] = useState<Tur | null>(ilk?.tur ?? null)
-  const [acik, setAcik] = useState(true)
+  /** giriş penceresi; şifre yenileme, yarım kalan kod adımı ve gösterilecek not varsa kendiliğinden açılır */
+  const [acik, setAcik] = useState(!!ilk && !ilk.tur)
+  const zorunlu = ekran.name === 'giris' && !ekran.yeni && (!!ekran.sifre || !!ekran.bilgi)
+  useEffect(() => { if (zorunlu) { setUyelik(false); setAcik(true) } }, [zorunlu])
+  /** girişten ya da üyelikten sonra abonelik sayfası açılır */
+  const [yenile, setYenile] = useState(false)
   const [sinifla, setSinifla] = useState(false)
   const [bilgi, setBilgi] = useState('')
   const vazgec = () => {
@@ -580,118 +570,49 @@ export function GirisScreen() {
     if (bulutVar && bekleyenOku()?.adim === 'sifreOlustur') void sifresizOturumuKapat()
     bekleyenYaz(null)
   }
-  const uyeOl = () => { setTur(null); setUyelik(true) }
-  const giriseDon = (not = '') => { vazgec(); setUyelik(false); setTur(null); setAcik(true); setSinifla(false); setBilgi(not) }
+  const uyeOl = (abone = false) => { setAcik(false); setYenile(abone); setTur(null); setUyelik(true) }
+  const giriseDon = (y = false, not = '') => { vazgec(); setUyelik(false); setTur(null); setAcik(true); setYenile(y); setSinifla(false); setBilgi(not) }
+  const kapat = () => { sfx('tap'); vazgec(); setAcik(false); setYenile(false); setSinifla(false); setBilgi('') }
   const git = (hedef: MenuHedef) => {
-    if (hedef === 'ana') return giriseDon()
-    if (hedef === 'gelisim') return giriseDon('Gelişim raporu Ebeveyn Paneli’nde. Hesabınızla giriş yapıp “Veli”yi seçin.')
+    if (hedef === 'ana') { vazgec(); setUyelik(false); setTur(null); setYenile(false); return }
+    if (hedef === 'gelisim') return giriseDon(false, 'Gelişim raporu Ebeveyn Paneli’nde. Hesabınızla giriş yapıp “Veli”yi seçin.')
     // hesapsız gezinti: sınıf seçilir, istenen bölüm açılır
-    misafirBasla(hedef === 'oyunlar' ? { name: 'panel', sekme: 'oyunlar' } : hedef === 'dersler' ? { name: 'panel', sekme: 'dersler' } : { name: 'hazine', tab: 'rozet' })
+    misafirBasla(hedef === 'oyunlar' || hedef === 'dersler' || hedef === 'lab' || hedef === 'testler' ? { name: 'panel', sekme: hedef } : { name: 'hazine', tab: 'rozet' })
   }
-  const yatay = w / h >= 1.25
   if (uyelik)
     return (
-      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={() => { giriseDon('Hesabınla giriş yap, sınıf kodunu da yaz.'); setSinifla(true) }} form={tur && <Kart key={tur} tur={tur} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon()} />
+      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={() => { giriseDon(false, 'Hesabınla giriş yap, sınıf kodunu da yaz.'); setSinifla(true) }} form={tur && <Kart key={tur} tur={tur} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
     )
-  const kart = (o: number, dar: boolean) => (
+  return (
     <>
-      {bilgi && <p role="status" className="mb-2 rounded-[16px] bg-white/95 px-4 py-2 text-center font-bold" style={{ fontSize: 14.5 * o, color: INK }}>{bilgi}</p>}
-      <Kart key={`${sinifla}`} olcek={o} dar={dar} sinifla={sinifla} />
+      <TanitimSayfasi kapali={acik} girisYap={() => setAcik(true)} uyeOl={() => uyeOl()} git={git} dersAc={(d) => misafirBasla(undefined, d)} />
+      {acik && <GirisPenceresi kapat={kapat}>
+        {bilgi && <p role="status" className="mb-2 rounded-[16px] bg-white px-4 py-2 text-center text-[16px] font-bold" style={{ color: INK }}>{bilgi}</p>}
+        <div className="rounded-[37px] bg-white"><Kart key={`${yenile}${sinifla}${zorunlu}`} olcek={w >= 700 ? 1.15 : 1} dar={w < 480} sinifla={sinifla} uyeOl={() => { vazgec(); setSinifla(false); setBilgi(''); uyeOl(yenile) }} /></div>
+      </GirisPenceresi>}
     </>
   )
-  // yatay ekran (bilgisayar, yatay tablet/telefon) → geniş sahne; dik ekran → dik sahne. İkisi de ekrana oranlanır: kaydırma yok.
-  return yatay ? <Genis w={w} h={h} kart={kart} acik={acik} giris={() => setAcik((a) => !a)} uyeOl={uyeOl} git={git} /> : <Dar w={w} h={h} kart={kart} uyeOl={uyeOl} git={git} />
-}
-type KartCiz = (olcek: number, dar: boolean) => ReactNode
-
-/* ---------------------------------------------------------------- geniş ekran: referansın 1220×941 sahnesi, ekrana oranlı */
-const SW = 1672
-const SH = 941
-function Genis({ w, h, kart, acik, giris, uyeOl, git }: { w: number; h: number; kart: KartCiz; acik: boolean; giris: () => void; uyeOl: () => void; git: (h: MenuHedef) => void }) {
-  // resim ekranı tam kaplar (cover), sola ve alta yaslı: tilki ve ağaç hep görünür
-  const o = Math.max(w / SW, h / SH)
-  const ust = h - SH * o // resim alttan hizalı (≤ 0)
-  // içerik ölçeği: ekrana sığacak kadar (çok geniş/alçak ekranda taşmasın)
-  const io = Math.min(o, h / SH) // resimle aynı ölçek; yalnızca çok geniş ekranda yüksekliğe sığdırılır
-  const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
-  const gw = w / io // içerik sahnesinin genişliği (sahne biriminde)
-  const alcak = h < 520 // yatay telefon: her şey daha büyük çizilir
-  const MB = gw < 1420 ? 16.5 : Math.min(alcak ? 27 : 20, (gw - 112) / 82) // menünün yazı boyutu
-  const kenar = gw < 1420 ? 24 : 56
-  const menuAlt = 24 + MB * 4.5
-  const KO = alcak ? 1.72 : gw < 1420 ? 1.12 : 1.55 // bilgisayarda büyük (proje sahibi: ekran boş kalmasın)
-  const kartX = gw - kenar - 380 * KO
-  // alt şerit köşe bitkilerinin arasına, sayfanın enine yayılır; yatay telefonda panel aşağı indiği için onun soluna
-  const altSol = 262
-  const altGen = (alcak ? kartX - 44 : gw - 262) - altSol
-  const altSutun = altGen >= 900 ? 4 : 2
-  const AB = altSutun === 4 ? 1.45 : 1.2 // alt simgelerin büyüklüğü
-  return (
-    <div className="absolute inset-0 overflow-hidden bg-[color:var(--g-dcd9fd,#dcd9fd)]" style={{ ...MAVI, color: INK }}>
-      <CanliSahne yedek={`${ART}/mavi/arka.webp`} style={{ left: 0, top: ust, width: SW * o, height: SH * o }} />
-      <div style={{ position: 'absolute', left: 0, top: (h - SH * io) / 2, width: gw, height: SH, transform: `scale(${io})`, transformOrigin: '0 0' }}>
-        <UstMenu boy={MB} menu ikonlu={gw >= 1420} secili="ana" git={git} girisAcik={acik} giris={giris} uyeOl={uyeOl} stil={p(kenar, 24, gw - kenar * 2)} />
-
-        <h1 className="sr-only">MentaDers’e hoş geldin</h1>
-
-        {acik && (
-          <div className="mk-giris-kart" style={p(kartX, menuAlt + 24, 380 * KO)}>
-            {/* panelin “Üye Girişi” düğmesini gösteren ucu */}
-            <svg aria-hidden width="60" height="25" viewBox="0 0 60 25" style={{ position: 'absolute', top: -24, right: Math.min(380 * KO - 100, MB * 15.3) }}><path d="M0 25C16 25 22 0 30 0s14 25 30 25z" fill="#fff" fillOpacity="0.9" /></svg>
-            <Sigdir yer={SH - menuAlt - 24 - 16}>{kart(KO, false)}</Sigdir>
-          </div>
-        )}
-
-        {/* alt şerit: alttaki beyaz dalganın üstünde, köşe bitkilerinin arasında dört eşit sütun */}
-        <ul className="grid items-center" style={{ ...p(altSol, altSutun === 4 ? 826 : 800, altGen, altSutun === 4 ? 84 : 128), gridTemplateColumns: `repeat(${altSutun}, 1fr)`, rowGap: 10, display: altGen < 380 ? 'none' : 'grid' }}>
-          {ALT.map(([d, a, b], i) => (
-            <li key={a} className="flex items-center justify-center" style={{ gap: 11 * AB, whiteSpace: 'nowrap', borderLeft: i % altSutun ? '1.5px solid rgba(106,79,216,0.18)' : undefined }}>
-              <span className="grid shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(80,60,150,0.12)]" style={{ width: 46 * AB, height: 46 * AB }}>
-                <Ikon d={d} boy={26 * AB} kalin={1.8} />
-              </span>
-              <span style={{ fontSize: 15 * AB, lineHeight: 1.25 }}>
-                <span className="block font-medium" style={{ color: SOFT }}>{a}</span>
-                <span className="block font-bold">{b}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  )
 }
 
-/* ---------------------------------------------------------------- dik ekran (telefon, dik tablet): sahne tepeden başlar, kısa ve geniş giriş paneli altta durur — kaydırma yok */
-const DH = 932
-function Dar({ w, h, kart, uyeOl, git }: { w: number; h: number; kart: KartCiz; uyeOl: () => void; git: (h: MenuHedef) => void }) {
-  const o = Math.min(w / 430, h / DH)
-  const gw = w / o // sahne genişliği (telefonda 430, tablette daha geniş)
-  const gh = h / o // sahne yüksekliği (uzun telefonda 932'den fazla: fazlası resme kalır)
-  const tablet = gw > 560
-  const p = (x: number, y: number, gen?: number, yuk?: number): CSSProperties => ({ position: 'absolute', left: x, top: y, width: gen, height: yuk })
-  const yan = tablet ? 40 : 18
-  const KO = tablet ? 0.9 : 1
-  const kartW = Math.min(gw - 16, 660)
-  const alt = tablet ? 104 : 10
-  // resim: kitabın altı (sahnede y ≈ 785) panelin üst kenarına denk gelir, tilki ortada ve bütün görünür
-  const so = Math.max((gh - alt - 350 * KO) / 785, gw / SW)
+function GirisPenceresi({ kapat, children }: { kapat: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const kapatRef = useRef(kapat)
+  kapatRef.current = kapat
+  useEffect(() => {
+    const once = document.activeElement as HTMLElement | null
+    ref.current?.focus()
+    // Gizlilik penceresi öndeyse Esc giriş penceresini kapatmaz
+    const tus = (e: KeyboardEvent) => { if (e.key === 'Escape' && !ref.current?.querySelector('[role=dialog]')) kapatRef.current() }
+    window.addEventListener('keydown', tus)
+    return () => { window.removeEventListener('keydown', tus); setTimeout(() => once?.isConnected && once.focus()) }
+  }, [])
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[color:var(--g-eee5fd,#eee5fd)]" style={{ ...MAVI, color: INK }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: gw, height: gh, transform: `scale(${o})`, transformOrigin: '0 0' }}>
-        <CanliSahne yedek={`${ART}/mavi/arka.webp`} style={{ left: Math.min(0, gw / 2 - 540 * so), top: 0, width: SW * so, height: SH * so, ...solmaz('linear-gradient(180deg,#000 88%,transparent)') }} />
-        <UstMenu boy={tablet ? 16 : 15} menu={false} git={git} uyeOl={uyeOl} stil={p(tablet ? 24 : 8, 10, gw - (tablet ? 48 : 16))} />
-        <h1 className="sr-only">MentaDers’e hoş geldin</h1>
-        <div className="mk-giris-kart" style={{ position: 'absolute', left: (gw - kartW) / 2, bottom: alt, width: kartW }}>{kart(KO, true)}</div>
-        {tablet && (
-        <ul className="grid grid-cols-4" style={p(yan - 16, gh - 94, gw - 2 * yan + 32, 88)}>
-          {ALT.map(([d, a, b]) => (
-            <li key={a} className="flex flex-col items-center text-center" style={{ fontSize: 14.5, lineHeight: '17px', gap: 4 }}>
-              <span className="grid place-items-center rounded-full bg-white shadow-[0_4px_12px_rgba(80,60,150,0.12)]" style={{ width: 48, height: 48 }}><Ikon d={d} boy={27} kalin={1.8} /></span>
-              <span style={{ whiteSpace: 'nowrap' }}><span className="block font-medium" style={{ color: SOFT }}>{a}</span><span className="block font-bold">{b}</span></span>
-            </li>
-          ))}
-        </ul>
-        )}
+    <div className="absolute inset-0 z-40 overflow-y-auto bg-[#10204a]/55">
+      <div className="flex min-h-full items-center justify-center p-3">
+        <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Giriş yap" className="mk-giris-kart w-full max-w-[460px] outline-none" style={{ ...MAVI, color: INK }}>
+          <div className="mb-2 flex justify-end"><button onClick={kapat} className="min-h-[44px] rounded-full bg-white px-5 text-[16px] font-bold">Kapat</button></div>
+          {children}
+        </div>
       </div>
     </div>
   )

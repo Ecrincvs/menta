@@ -20,10 +20,10 @@ const PAIR_COLORS = ['#5bc236', '#2ec4c9', '#9b6ef3', '#ff9a2e', '#ff7aa8', '#2a
 
 function OptionFace({ o, size = 'md' }: { o: Option; size?: 'md' | 'sm' }) {
   return (
-    <span className="flex flex-col items-center justify-center gap-1 [@media(max-height:560px)]:flex-row [@media(max-height:560px)]:gap-2">
+    <span className={`flex flex-col items-center justify-center gap-1 [@media(max-height:560px)]:flex-row [@media(max-height:560px)]:gap-2 ${size === 'sm' ? 'sm:[@media(max-height:760px)]:flex-row sm:[@media(max-height:760px)]:gap-2.5' : ''}`}>
       {o.img && <Obj name={o.img} size={size === 'sm' ? 'clamp(28px, 7vh, 44px)' : 'clamp(36px, 9vh, 60px)'} shadow={false} />}
       {o.visual && <VisualView v={o.visual} size="sm" />}
-      {o.label && <span className={`mk-display leading-tight ${(o.label.length ?? 0) <= 3 ? 'text-[clamp(30px,3.6vw,44px)]' : 'text-[clamp(17px,2vw,24px)]'}`}>{o.label}</span>}
+      {o.label && <span className={`mk-display leading-tight ${o.label.length <= 2 || (o.label.length === 3 && !/\p{L}{3}/u.test(o.label)) ? 'text-[clamp(30px,3.6vw,44px)]' : 'text-[clamp(17px,2vw,24px)]'}`}>{o.label}</span>}
     </span>
   )
 }
@@ -80,7 +80,7 @@ export function MatchView({ q, feedback, answer }: { q: MatchQ; feedback: Feedba
         animate={shake === i && side === 'r' ? { x: [0, -10, 10, -6, 6, 0], opacity: 1 } : { x: 0, opacity: 1, scale: selected ? 1.06 : 1 }}
         transition={{ type: 'spring', stiffness: 300, damping: 20, delay: shake === i ? 0 : i * 0.05 }}
         whileHover={!m ? { y: -4 } : {}}
-        className="relative flex min-h-[clamp(48px,9vh,96px)] w-full items-center justify-center rounded-[20px] px-3 py-2 [@media(max-height:560px)]:py-1"
+        className="relative flex min-h-[clamp(48px,9vh,96px)] w-full flex-1 items-center justify-center rounded-[20px] px-3 py-2 [@media(max-height:560px)]:py-1"
         style={{
           background: m ? `linear-gradient(180deg, ${color}33, ${color}66)` : 'linear-gradient(180deg,#fff3d1 0%,#f6cf86 62%,#e9b866 100%)',
           border: `4px solid ${m ? color : selected ? '#2a7fd4' : '#ddd3f0'}`,
@@ -88,7 +88,8 @@ export function MatchView({ q, feedback, answer }: { q: MatchQ; feedback: Feedba
           color: '#1b2559',
         }}
       >
-        <OptionFace o={o} size="sm" />
+        {/* resimli eşler kısa ekranda küçülür ki dördü de görünsün */}
+        <span className={o.visual ? '[@media(max-height:760px)]:[zoom:0.72] [@media(max-height:560px)]:[zoom:0.5]' : undefined}><OptionFace o={o} size="sm" /></span>
         {m && (
           <span className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full text-[14px] font-black text-white shadow" style={{ background: color }}>
             {i + 1}

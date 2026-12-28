@@ -1,14 +1,14 @@
 /**
  * EBEVEYN PANELİ (referans: docs/reference/ebeveyn-paneli-referans.png).
  * Geniş ekranda solda menü, telefonda altta sekmeler. Bütün sayılar çocuğun gerçek kayıtlarındandır.
- * Veli ile çocuk aynı hesabı kullanır; panel veli şifresiyle açılır (VeliKapisi.tsx).
+ * Veli ile çocuk aynı hesabı kullanır; panel şifresiz açılır (proje sahibi 2026-12-28), yalnız Ayarlar (süre sınırı, sınıf, sıfırlama) veli şifresi ister.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '../characters/Avatar'
 import { bulutVar } from '../bulut/ayar'
 import { Modal } from '../components/SettingsDialog'
 import { SinifKarti } from '../components/UyelikKartlari'
-import { PinBelirle } from '../components/VeliKapisi'
+import { ParentGate, PinBelirle } from '../components/VeliKapisi'
 import { BackButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { GAMES, gameById } from '../content/games'
@@ -16,12 +16,14 @@ import { GRADES } from '../content/grades'
 import { SUBJECTS } from '../content/subjects'
 import { sfx } from '../audio/sfx'
 import { Isilti, KutuResmi } from '../kutu/KutuZemin'
+import { taramaAdi } from '../tarama/ad'
+import { useZayifKonular } from '../tarama/konuAdlari'
 import { mastery } from '../learning/mastery'
 import { BADGES, badgesFor } from '../rewards/badges'
-import { BEDTIME_OPTIONS, BREAK_OPTIONS, DAILY_OPTIONS, dayKey } from '../state/screenTime'
+import { BEDTIME_OPTIONS, DAILY_OPTIONS, dayKey } from '../state/screenTime'
 import { useGame, type SessionLog } from '../state/store'
-import { haftaBasi, haftaHedefleri } from './GorevlerSekmesi'
 import { DERS_ADI, gunBitti, planBul } from '../plan/plan'
+import { haftaBasi, haftaHedefleri } from './GorevlerSekmesi'
 
 const INK = '#24095e'
 const SOFT = '#5f5386'
@@ -55,7 +57,10 @@ export function ParentScreen() {
   const misafir = useGame((s) => s.misafir)
   const [sekme, setSekme] = useState<Sekme>('ana')
   const kaydir = useRef<HTMLElement>(null)
-  const ac = (s: Sekme) => { sfx('tap'); setSekme(s); kaydir.current?.scrollTo({ top: 0 }) }
+  /** Ayarlar bir kez açılınca panelden çıkana dek yeniden şifre sorulmaz */
+  const [acildi, setAcildi] = useState(false)
+  const [kapi, setKapi] = useState(false)
+  const ac = (s: Sekme) => { sfx('tap'); if (s === 'ayar' && !acildi) return setKapi(true); setSekme(s); kaydir.current?.scrollTo({ top: 0 }) }
   const menu: { ad: string; ikon: IkonAdi; aktif?: boolean; ac: () => void }[] = [
     { ad: 'Ana Sayfa', ikon: 'ev', aktif: sekme === 'ana' || sekme === 'etkinlik', ac: () => ac('ana') },
     { ad: 'Hedefler', ikon: 'hedef', aktif: sekme === 'hedef', ac: () => ac('hedef') },
@@ -107,6 +112,7 @@ export function ParentScreen() {
           </button>
         ))}
       </nav>
+      {kapi && <Modal onClose={() => setKapi(false)} label="Veli onayı"><ParentGate belirle onPass={() => { setKapi(false); setAcildi(true); setSekme('ayar'); kaydir.current?.scrollTo({ top: 0 }) }} onCancel={() => setKapi(false)} /></Modal>}
     </div>
   )
 }
@@ -117,7 +123,7 @@ function VeliSifresi() {
   const [not, setNot] = useState('')
   return (
     <Kart baslik="Veli Şifresi" ikon="aile">
-      <p className="mb-3 font-semibold" style={{ color: SOFT }}>Bu panel 4 haneli veli şifresiyle açılır. Çocuğunuz aynı hesapla oynar, şifreyi bilmeden süre sınırını değiştiremez.</p>
+      <p className="mb-3 font-semibold" style={{ color: SOFT }}>Ayarlar bölümü bu 4 haneli şifreyle açılır. Çocuğunuz şifreyi bilmeden süre sınırını değiştiremez.</p>
       <button onClick={() => { sfx('tap'); setNot(''); setAcik(true) }} className={DUGME}>Veli şifresini değiştir</button>
       {not && <p role="status" className="mt-2 font-bold text-[#17632b]">{not}</p>}
       {acik && <Modal onClose={() => setAcik(false)} label="Veli şifresi"><PinBelirle onTamam={() => { setAcik(false); setNot('Yeni veli şifresi kaydedildi.') }} onCancel={() => setAcik(false)} /></Modal>}
@@ -214,7 +220,7 @@ function AnaSayfa({ tumu }: { tumu: () => void }) {
               {son.map((s, i) => (
                 <li key={s.date + i} className="flex min-h-[46px] items-center gap-[clamp(10px,1.4vw,24px)] rounded-[14px] bg-[#f6eefe] px-[clamp(10px,1.2vw,20px)] py-1.5">
                   <Ikon ad="tik" renk="#4fb50c" className="w-[28px] shrink-0" />
-                  <span className="min-w-0 flex-1 text-[clamp(14px,1.1vw,18px)] font-bold leading-tight">{s.gameId === 'soru-kutusu' ? 'Soru Kutusu' : (gameById(s.gameId)?.title ?? 'Etkinlik')}</span>
+                  <span className="min-w-0 flex-1 text-[clamp(14px,1.1vw,18px)] font-bold leading-tight">{s.gameId === 'soru-kutusu' ? 'Soru Kutusu' : s.gameId.startsWith('tarama:') ? taramaAdi(s.gameId.slice(7)) : (gameById(s.gameId)?.title ?? 'Etkinlik')}</span>
                   <span className="shrink-0 text-[clamp(13px,1.05vw,17px)] font-semibold" style={{ color: SOFT }}>{zamanYaz(s.date)}</span>
                 </li>
               ))}
@@ -242,7 +248,6 @@ function AnaSayfa({ tumu }: { tumu: () => void }) {
   )
 }
 
-/* ================================ HEDEFLER ================================ */
 /** çocuğun bu haftaki çalışma planı (çocuk planını ilk açtığında kurulur) */
 function PlanKarti() {
   const plan = useGame((s) => planBul(s.planlar, haftaBasi(), s.grade))
@@ -267,6 +272,32 @@ function PlanKarti() {
   )
 }
 
+/** son çözülen konu tarama testleri: doğru/yanlış/boş ve tekrar isteyen konular */
+function TaramaKarti() {
+  const taramalar = useGame((s) => s.taramalar)
+  const son = Object.entries(taramalar).sort(([, a], [, b]) => b.tarih.localeCompare(a.tarih)).slice(0, 5)
+  const zayiflar = useZayifKonular(son.map(([id]) => id))
+  return (
+    <Kart baslik="Konu Tarama Testleri" ikon="tik" not={son.length ? 'Son çözülen testler' : undefined}>
+      {!son.length ? <Bos>Çocuğunuz ünite sonundaki testleri çözünce sonuçlar ve tekrar edilmesi gereken konular burada görünür.</Bos> : (
+        <ul className="flex flex-col gap-2">
+          {son.map(([id, k]) => {
+            const zayif = zayiflar(id, k)
+            return (
+              <li key={id} className="rounded-[14px] bg-[#f6eefe] px-4 py-2.5 font-semibold">
+                <p className="flex items-baseline justify-between gap-3"><b className="min-w-0">{taramaAdi(id)}</b><span className="shrink-0 text-[14px]" style={{ color: SOFT }}>{zamanYaz(k.tarih)}</span></p>
+                <p className="tabular-nums">{k.dogru} doğru · {k.yanlis} yanlış · {k.bos} boş</p>
+                {zayif.length > 0 && <p className="text-[15px]" style={{ color: SOFT }}>Tekrar edilecek konular: {zayif.join(', ')}</p>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Kart>
+  )
+}
+
+/* ================================ HEDEFLER ================================ */
 function Hedefler() {
   const st = useGame()
   const dersler = SUBJECTS.filter((s) => st.grade && s.grades.includes(st.grade))
@@ -287,6 +318,7 @@ function Hedefler() {
         </ul>
       </Kart>
       <PlanKarti />
+      <TaramaKarti />
       <Kart baslik="Soru Kutusu" ikon="kutu" not={`${st.soruKutusu.length} soru bekliyor · ${st.kutuOgrenilen} soru öğrenildi`}>
         <p className="mb-3 font-semibold" style={{ color: SOFT }}>Yanlış yapılan sorular burada birikir. Benzerleri iki kez doğru çözülünce soru kutudan çıkar.</p>
         <ul className="flex flex-col gap-2">
@@ -392,7 +424,7 @@ function ScreenTimeSection() {
   return (
     <Kart baslik="Ekran Süresi" ikon="saat">
       <div className="mb-3">
-        <p className="text-[14px] font-bold text-[#5f5386]">Oyun ortasında kesilmez: mola ve süre sonu, açık oyun bitince gösterilir.</p>
+        <p className="text-[14px] font-bold text-[#5f5386]">Oyun ortasında kesilmez: süre sonu uyarısı, açık oyun bitince gösterilir.</p>
       </div>
       <div className="grid gap-5 md:grid-cols-2">
         <div>
@@ -418,7 +450,6 @@ function ScreenTimeSection() {
         </div>
         <div className="flex flex-col gap-3">
           <OptionRow label="Günlük süre sınırı" value={limits.dailyMin} options={DAILY_OPTIONS} fmt={(v) => (v ? `${v} dk` : 'Sınırsız')} onPick={(v) => setLimits({ dailyMin: v })} />
-          <OptionRow label="Mola hatırlatıcısı" value={limits.breakEvery} options={BREAK_OPTIONS} fmt={(v) => (v ? `${v} dk'da bir` : 'Kapalı')} onPick={(v) => setLimits({ breakEvery: v })} />
           <OptionRow label="Uyku saati (sabah 06:00'ya kadar)" value={limits.bedtime} options={BEDTIME_OPTIONS} fmt={(v) => v || 'Kapalı'} onPick={(v) => setLimits({ bedtime: v })} />
           {(limits.dailyMin > 0 || limits.bedtime) && (
             <div className="flex flex-wrap items-center gap-2">

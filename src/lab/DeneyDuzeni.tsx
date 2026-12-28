@@ -9,7 +9,7 @@ import { sfx } from '../audio/sfx'
 import { Logo } from '../components/Logo'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { Obj } from '../components/ui/Obj'
-import { deneyAc } from './ac'
+import { deneyAc } from '../odeme/erisim'
 import type { Badge } from '../rewards/badges'
 import { useGame } from '../state/store'
 import { sonrakiDeney, type Deney } from './experimentsData'
@@ -133,7 +133,7 @@ export function SonucYeni({ d, zemin, tilki, sonuc, yeniden }: { d: Deney; zemin
       </Cerceve>
       <div className="mt-[clamp(8px,1vw,18px)] flex flex-wrap items-center justify-center gap-3">
         <button className={yan} onClick={yeniden}>Yeniden dene</button>
-        {siradaki && <AnaDugme onClick={() => deneyAc(siradaki.id)}>Sıradaki deney</AnaDugme>}
+        {siradaki && <AnaDugme onClick={() => void deneyAc(siradaki.id)}>Sıradaki deney</AnaDugme>}
         <button className={yan} onClick={menta}>Bütün deneyler</button>
       </div>
     </>

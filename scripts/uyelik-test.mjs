@@ -26,6 +26,7 @@ async function sunucu(yol, istek) {
   if (yol.pathname.endsWith('/verify')) { if (g.token !== '123456') return [403, { error_code: 'otp_expired', message: 'x' }]; await db.query('update auth.users set onayli=true where email=$1', [g.email]); return [200, oturum(await kisi('email', g.email))] }
   if (yol.pathname.endsWith('/token')) { const u = await kisi('email', g.email); return u && u.sifre === g.password ? [200, oturum(u)] : [400, { error_code: 'invalid_credentials', message: 'Invalid login credentials' }] }
   if (yol.pathname.endsWith('/user')) { if (istek.method() === 'PUT') await db.query('update auth.users set sifre=coalesce($2,sifre), meta=meta||$3 where id=$1', [kim, g.password ?? null, g.data ?? {}]); return [200, kullanici(await kisi('id', kim))] }
+  if (yol.pathname.endsWith('/recover')) return [200, {}]
   if (yol.pathname.endsWith('/logout')) return [204, null]
   const rpc = yol.pathname.match(/\/rpc\/(\w+)$/)?.[1]
   if (rpc) { const k = Object.keys(g); const r = await olarak(kim, `select * from public.${rpc}(${k.map((x, i) => `${x} => $${i + 1}`).join(',')})`, k.map((x) => g[x])); return [200, TABLO.includes(rpc) ? r : (r[0]?.[rpc] ?? null)] }
@@ -48,7 +49,7 @@ const cihaz = async (ad, w = 1440, h = 860) => {
     if (c[0] === 404) sorun.push(c[1].message)
     await r.fulfill({ status: c[0], headers: { ...ust, 'content-type': 'application/json' }, body: c[1] === null && c[0] !== 200 ? '' : JSON.stringify(c[1]) })
   })
-  await p.goto(process.env.URL ?? 'http://localhost:5173'); await p.locator('.mk-cs').waitFor({ timeout: 30000 })
+  await p.goto(process.env.URL ?? 'http://localhost:5173'); await p.getByRole('button', { name: 'Giriş Yap' }).first().waitFor({ timeout: 30000 })
   if (await p.evaluate(() => localStorage.getItem('mk-yerel-mod') === '1')) throw new Error('yerel mod açık')
   return p
 }
@@ -58,7 +59,7 @@ const bas = async (p, ad) => { if (ad === 'Kod Gönder' && (await p.getByLabel(O
 const yaz = (p, ad, d) => p.getByLabel(ad, { exact: true }).fill(d)
 const SIFRE = 'Kelebek42mavi'
 const uyeOl = async (p, tur, doldur, eposta) => {
-  await bas(p, /^(Hemen )?Üye Ol$/); await bas(p, `${tur}: Üye Ol`); await doldur(); await yaz(p, 'E-posta adresi', eposta); await bas(p, 'Kod Gönder')
+  await bas(p, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(p, `${tur}: Üye Ol`); await doldur(); await yaz(p, 'E-posta adresi', eposta); await bas(p, 'Kod Gönder')
   await yaz(p, 'E-postana gelen 6 haneli kod', '123456'); await yaz(p, 'Yeni şifren', SIFRE); await bas(p, 'Şifreyi Oluştur')
 }
 const st = (p, f) => p.evaluate(f)
@@ -71,11 +72,11 @@ let sinifKodu
 const PIN = '4826'
 const aile = (p, ad, sinif) => async () => { await yaz(p, 'Çocuğun takma adı', ad); await p.getByRole('radio', { name: `${sinif}. sınıf` }).click(); await yaz(p, 'Veli şifresi (4 rakam)', PIN) }
 const ekran = (p, ad) => p.waitForFunction((a) => window.__mkStore.getState().oturum && window.__mkStore.getState().screen.name === a, ad)
-const giris = async (p, eposta, sifre = SIFRE) => { await p.locator('.mk-cs').waitFor(); await yaz(p, 'E-posta adresi', eposta); await yaz(p, 'Şifre', sifre); await bas(p, /^Giriş Yap/) }
+const giris = async (p, eposta, sifre = SIFRE) => { await p.getByRole('button', { name: 'Giriş Yap' }).first().waitFor(); if (!(await p.getByLabel('E-posta adresi').count())) await p.getByRole('button', { name: 'Giriş Yap' }).click(); await yaz(p, 'E-posta adresi', eposta); await yaz(p, 'Şifre', sifre); await bas(p, /^Giriş Yap/) }
 const cik = async (p) => { await st(p, () => window.__mkStore.setState({ screen: { name: 'kim' }, history: [] })); await bas(p, 'Hesaptan çık'); await p.waitForTimeout(600) }
 const bulutta = async (kosul) => { for (let i = 0; i < 60; i++) { if ((await db.query(`select 1 from public.ilerleme where ${kosul}`)).rows.length) return; await new Promise((r) => setTimeout(r, 400)) } throw new Error('buluta yazılmadı: ' + kosul) }
 await adim('öğretmen üye olur, panelinde sınıf açar ve kodu görür; dört üyelik kartı var', async () => {
-  await bas(o, /^(Hemen )?Üye Ol$/); await o.getByRole('button', { name: 'Veli: Üye Ol' }).waitFor(); await o.getByRole('button', { name: 'Sınıf Üyeliği: Üye Ol' }).waitFor(); await goster(o, 'uyelik-turleri')
+  await bas(o, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await o.getByRole('button', { name: 'Veli: Üye Ol' }).waitFor(); await o.getByRole('button', { name: 'Sınıf Üyeliği: Üye Ol' }).waitFor(); await goster(o, 'uyelik-turleri')
   await uyeOl(o, 'Öğretmen', async () => { await yaz(o, 'Görünecek ad', 'Zeynep') }, 'ogretmen@ornek.com')
   await o.waitForFunction(() => window.__mkStore.getState().oturum); await o.waitForTimeout(900); await goster(o, 'ogretmen-ilk'); console.log('  öğretmenin ilk ekranı:', await st(o, () => window.__mkStore.getState().screen.name))
   if (await st(o, () => window.__mkStore.getState().screen.name === 'grade')) await bas(o, /^2\. Sınıf/)
@@ -84,7 +85,7 @@ await adim('öğretmen üye olur, panelinde sınıf açar ve kodu görür; dört
   esit(await st(o, () => window.__mkStore.getState().rol), 'ogretmen')
 })
 await adim('aile üyeliği (Öğrenci kartı): eksik bilgi kabul edilmez, tek e-posta, “Kim giriyor?” açılır', async () => {
-  await bas(c, /^(Hemen )?Üye Ol$/); await bas(c, 'Öğrenci: Üye Ol'); await yaz(c, 'E-posta adresi', 'aile@ornek.com'); await c.getByLabel(ONAY).waitFor(); esit(await c.getByLabel(ONAY).isChecked(), false); await bas(c, 'Kod Gönder'); await c.getByText('Çocuğun takma adını yazın.').waitFor()
+  await bas(c, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(c, 'Öğrenci: Üye Ol'); await yaz(c, 'E-posta adresi', 'aile@ornek.com'); await c.getByLabel(ONAY).waitFor(); esit(await c.getByLabel(ONAY).isChecked(), false); await bas(c, 'Kod Gönder'); await c.getByText('Çocuğun takma adını yazın.').waitFor()
   await yaz(c, 'Çocuğun takma adı', 'Ada'); await bas(c, 'Kod Gönder'); await c.getByText('Çocuğun sınıfını seçin.').waitFor()
   await c.getByRole('radio', { name: '3. sınıf' }).click(); await yaz(c, 'Veli şifresi (4 rakam)', '12'); await bas(c, 'Kod Gönder'); await c.getByText('4 rakamlı bir veli şifresi').waitFor()
   await yaz(c, 'Veli şifresi (4 rakam)', PIN); await c.getByLabel(ONAY).uncheck(); await c.getByRole('button', { name: 'Kod Gönder' }).click(); await c.getByText('kutuyu işaretleyin').waitFor(); esit(!!(await kisi('email', 'aile@ornek.com')), false); await goster(c, 'aile-form'); await bas(c, 'Kod Gönder')
@@ -95,36 +96,36 @@ await adim('aile üyeliği (Öğrenci kartı): eksik bilgi kabul edilmez, tek e-
   await bas(c, 'Çocuk: Ada'); await ekran(c, 'panel'); esit(await st(c, () => { const s = window.__mkStore.getState(); return [s.rol, s.grade, s.nickname] }), ['ogrenci', 3, 'Ada'])
   await st(c, () => window.__mkStore.setState({ stars: 42, sessions: [{ gameId: 'x', date: new Date().toISOString(), stars: 3, accuracy: 0.9, seconds: 600 }] })); await bulutta("veri->>'stars'='42'")
 })
-await adim('veli başka cihazda aynı e-postayla girer: yanlış veli şifresi açmaz, doğrusu paneli açar', async () => {
+await adim('veli başka cihazda aynı e-postayla girer: panel şifresiz açılır, Ayarlar yanlış veli şifresiyle açılmaz', async () => {
   await giris(v, 'aile@ornek.com', 'Yanlis42xx'); await v.getByText('E-posta ya da şifre yanlış.').waitFor(); await giris(v, 'aile@ornek.com'); await ekran(v, 'kim'); await goster(v, 'kim')
-  await bas(v, /^Veli/); await yaz(v, 'Veli şifresi', '1111'); await goster(v, 'veli-sifre'); await bas(v, 'Gir'); await v.getByText('Veli şifresi yanlış.').waitFor(); esit(await st(v, () => window.__mkStore.getState().screen.name), 'kim')
-  await yaz(v, 'Veli şifresi', PIN); await bas(v, 'Gir'); await ekran(v, 'parent'); await v.waitForTimeout(400); if (!/Toplam Çalışma Süresi\s*10 dk/.test(await v.locator('main').innerText())) throw new Error('çocuğun süresi görünmüyor'); await goster(v, 'veli-ana')
+  await bas(v, /^Veli/); await ekran(v, 'parent'); await v.waitForTimeout(400); if (!/Toplam Çalışma Süresi\s*10 dk/.test(await v.locator('main').innerText())) throw new Error('çocuğun süresi görünmüyor'); await goster(v, 'veli-ana'); await bas(v, 'Ayarlar'); await yaz(v, 'Veli şifresi', '1111'); await goster(v, 'veli-sifre'); await bas(v, 'Gir'); await v.getByText('Veli şifresi yanlış.').waitFor(); esit(await v.getByRole('radio', { name: '30 dk' }).count(), 0)
+  await yaz(v, 'Veli şifresi', PIN); await bas(v, 'Gir'); await v.getByRole('radio', { name: '30 dk' }).first().waitFor()
 })
 await adim('velinin süre sınırı çocuğun cihazına ulaşır, ilerleme kaybolmaz', async () => {
   await bas(v, 'Ayarlar'); await v.getByRole('radio', { name: '30 dk' }).first().click(); await goster(v, 'veli-ayar'); await bulutta("veri#>>'{limits,dailyMin}'='30'")
   await c.evaluate(() => window.dispatchEvent(new Event('focus'))); await c.waitForFunction(() => window.__mkStore.getState().limits.dailyMin === 30); esit(await st(c, () => window.__mkStore.getState().stars), 42)
 })
 await adim('veli şifresi unutulunca hesap şifresiyle yenilenir, yeni şifre öteki cihazda da geçer', async () => {
-  await v.reload(); await ekran(v, 'panel'); await st(v, () => window.__mkStore.setState({ screen: { name: 'kim' }, history: [] })); await bas(v, /^Veli/); await bas(v, 'Veli şifremi unuttum')
+  await v.reload(); await ekran(v, 'panel'); await st(v, () => window.__mkStore.setState({ screen: { name: 'kim' }, history: [] })); await bas(v, /^Veli/); await ekran(v, 'parent'); await bas(v, 'Ayarlar'); await bas(v, 'Veli şifremi unuttum')
   await yaz(v, 'Hesap şifresi', 'Yanlis42xx'); await bas(v, 'Devam'); await v.getByText('Hesap şifresi yanlış.').waitFor(); await yaz(v, 'Hesap şifresi', SIFRE); await bas(v, 'Devam')
-  await yaz(v, 'Yeni veli şifresi', '7391'); await yaz(v, 'Veli şifresi tekrar', '7390'); await bas(v, 'Kaydet'); await v.getByText('İki şifre aynı değil.').waitFor(); await yaz(v, 'Veli şifresi tekrar', '7391'); await goster(v, 'veli-yeni-sifre'); await bas(v, 'Kaydet'); await ekran(v, 'parent')
+  await yaz(v, 'Yeni veli şifresi', '7391'); await yaz(v, 'Veli şifresi tekrar', '7390'); await bas(v, 'Kaydet'); await v.getByText('İki şifre aynı değil.').waitFor(); await yaz(v, 'Veli şifresi tekrar', '7391'); await goster(v, 'veli-yeni-sifre'); await bas(v, 'Kaydet'); await v.getByRole('radio', { name: '30 dk' }).first().waitFor()
   const yeni = await st(v, () => window.__mkStore.getState().veliPin); if (yeni.includes('7391$') || !yeni) throw new Error('özet yok'); await bulutta(`veri->>'veliPin'='${yeni}'`)
   await c.evaluate(() => window.dispatchEvent(new Event('focus'))); await c.waitForFunction((y) => window.__mkStore.getState().veliPin === y, yeni)
 })
 await adim('sınıf koduyla katılma Ebeveyn Paneli → Ayarlar’dadır', async () => {
-  await st(c, () => window.__mkStore.getState().go({ name: 'parent' })); await bas(c, 'Ayarlar'); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, 'Katıl'); await c.getByText('2-A · 2. sınıf').waitFor(); await goster(c, 'aile-ayar')
+  await st(c, () => window.__mkStore.getState().go({ name: 'parent' })); await bas(c, 'Ayarlar'); await yaz(c, 'Veli şifresi', '7391'); await bas(c, 'Gir'); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, 'Katıl'); await c.getByText('2-A · 2. sınıf').waitFor(); await goster(c, 'aile-ayar')
 })
 await adim('Veli kartı da aynı aile hesabını açar; aynı e-postayla ikinci üyelik açılmaz', async () => {
   await cik(v); await uyeOl(v, 'Veli', async () => { await aile(v, 'Can', 1)(); await goster(v, 'veli-form') }, 'aile2@ornek.com'); await ekran(v, 'kim')
   esit(await st(v, () => { const s = window.__mkStore.getState(); return [s.nickname, s.grade, s.stars] }), ['Can', 1, 0]) // önceki ailenin kaydı karışmaz
-  await cik(v); await bas(v, /^(Hemen )?Üye Ol$/); await bas(v, 'Veli: Üye Ol'); await aile(v, 'Ece', 2)(); await yaz(v, 'E-posta adresi', 'aile@ornek.com'); await bas(v, 'Kod Gönder'); await v.getByText('zaten bir hesap var').waitFor(); await bas(v, 'Ana Sayfa')
+  await cik(v); await bas(v, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(v, 'Veli: Üye Ol'); await aile(v, 'Ece', 2)(); await yaz(v, 'E-posta adresi', 'aile@ornek.com'); await bas(v, 'Kod Gönder'); await v.getByText('zaten bir hesap var').waitFor(); await bas(v, 'Ana Sayfa')
 })
 await adim('veli şifresi olmayan eski öğrenci hesabı: ilerleme durur, önceki ailenin şifresi taşınmaz, ilk girişte belirlenir', async () => {
   await db.query(`insert into auth.users(email,sifre,onayli,meta) values('ogrenci@ornek.com',$1,true,'{"rol":"ogrenci"}')`, [SIFRE]); const u = await kisi('email', 'ogrenci@ornek.com')
   await db.query(`insert into public.ilerleme values($1,$2,now())`, [u.id, { nickname: 'Efe', grade: 4, stars: 77 }])
   await giris(v, 'ogrenci@ornek.com'); await ekran(v, 'kim'); esit(await st(v, () => { const s = window.__mkStore.getState(); return [s.nickname, s.grade, s.stars, s.veliPin] }), ['Efe', 4, 77, ''])
-  await bas(v, /^Veli/); const [, a, x] = (await v.getByRole('dialog').innerText()).match(/(\S+) çarpı (\S+) kaç/); const S = { altı: 6, yedi: 7, sekiz: 8, dokuz: 9 }
-  await yaz(v, 'Cevap', String(S[a] * S[x])); await bas(v, 'Gir'); await yaz(v, 'Yeni veli şifresi', '5555'); await yaz(v, 'Veli şifresi tekrar', '5555'); await bas(v, 'Kaydet'); await ekran(v, 'parent')
+  await bas(v, /^Veli/); await ekran(v, 'parent'); await bas(v, 'Ayarlar'); const [, a, x] = (await v.getByRole('dialog').innerText()).match(/(\S+) çarpı (\S+) kaç/); const S = { altı: 6, yedi: 7, sekiz: 8, dokuz: 9 }
+  await yaz(v, 'Cevap', String(S[a] * S[x])); await bas(v, 'Gir'); await yaz(v, 'Yeni veli şifresi', '5555'); await yaz(v, 'Veli şifresi tekrar', '5555'); await bas(v, 'Kaydet'); await v.getByRole('radio', { name: '30 dk' }).first().waitFor()
 })
 await adim('öğretmen öğrencinin durumunu görür', async () => {
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByRole('tab', { name: 'Katılım' }).click(); await o.getByText('42 yıldız').first().waitFor(); await goster(o, 'ogretmen')
@@ -143,14 +144,14 @@ const coz = async (p, ad, cevaplar) => {
 }
 const k2 = await cihaz('sınıf üyesi', 820, 1180)
 await adim('Sınıf Üyeliği kartı: kodla yeni aile hesabı açılır ve sınıfa katılınır', async () => {
-  await bas(k2, /^(Hemen )?Üye Ol$/); await goster(k2, 'uyelik-turleri-tablet'); await bas(k2, 'Sınıf Üyeliği: Üye Ol'); await yaz(k2, 'Çocuğun takma adı', 'Cem'); await yaz(k2, 'Veli şifresi (4 rakam)', PIN); await yaz(k2, 'E-posta adresi', 'cem@ornek.com')
+  await bas(k2, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await goster(k2, 'uyelik-turleri-tablet'); await bas(k2, 'Sınıf Üyeliği: Üye Ol'); await yaz(k2, 'Çocuğun takma adı', 'Cem'); await yaz(k2, 'Veli şifresi (4 rakam)', PIN); await yaz(k2, 'E-posta adresi', 'cem@ornek.com')
   await bas(k2, 'Kod Gönder'); await k2.getByRole('status').getByText('6 haneli sınıf kodunu').waitFor(); await yaz(k2, 'Sınıf kodu', sinifKodu.toLowerCase()); await goster(k2, 'sinif-form'); await bas(k2, 'Kod Gönder')
   await yaz(k2, 'E-postana gelen 6 haneli kod', '123456'); await yaz(k2, 'Yeni şifren', SIFRE); await bas(k2, 'Şifreyi Oluştur'); await k2.getByText('“2-A” sınıfına katıldın.').waitFor(); await goster(k2, 'sinif-katildi')
   esit(await st(k2, () => window.__mkStore.getState().grade), 2); await bas(k2, 'Çocuk: Cem'); await ekran(k2, 'panel'); await bulutta("veri->>'nickname'='Cem'")
 })
 await adim('hesabı olan aile Sınıf Üyeliği’nden kodla girer; yanlış kodda hesap yine açılır', async () => {
-  const e = await cihaz('hesaplı'); await bas(e, 'Hemen Üye Ol'); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', 'ZZZZZZ'); await goster(e, 'sinif-giris'); await giris(e, 'aile2@ornek.com'); await e.getByText('sınıfa katılamadın').waitFor()
-  await cik(e); await bas(e, 'Hemen Üye Ol'); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await giris(e, 'aile2@ornek.com'); await e.getByText('“2-A” sınıfına katıldın.').waitFor(); await e.close()
+  const e = await cihaz('hesaplı'); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', 'ZZZZZZ'); await goster(e, 'sinif-giris'); await giris(e, 'aile2@ornek.com'); await e.getByText('sınıfa katılamadın').waitFor()
+  await cik(e); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await giris(e, 'aile2@ornek.com'); await e.getByText('“2-A” sınıfına katıldın.').waitFor(); await e.close()
 })
 await adim('öğretmen sınıfa ödev yükler: herkese kendiliğinden düşer, sonuç ve cevaplar öğretmende görünür', async () => {
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByText('3 öğrenci').waitFor()
@@ -182,11 +183,22 @@ await adim('öğretmen aynı panelden girer, “Kim giriyor?” sorulmaz', async
 })
 await adim('türü yazılmamış eski hesapta bir kez sorulur', async () => {
   await db.query(`insert into auth.users(email,sifre,onayli) values('eski@ornek.com',$1,true)`, [SIFRE]); const e = await cihaz('eski')
-  await yaz(e, 'E-posta adresi', 'eski@ornek.com'); await yaz(e, 'Şifre', SIFRE); await bas(e, /^Giriş Yap/); await e.getByRole('heading', { name: 'Nasıl devam edeceksin?' }).waitFor(); await bas(e, 'Öğretmen')
+  await e.getByRole('button', { name: 'Giriş Yap' }).click(); await yaz(e, 'E-posta adresi', 'eski@ornek.com'); await yaz(e, 'Şifre', SIFRE); await bas(e, /^Giriş Yap/); await e.getByRole('heading', { name: 'Nasıl devam edeceksin?' }).waitFor(); await bas(e, 'Öğretmen')
   await e.waitForFunction(() => window.__mkStore.getState().oturum); esit((await kisi('email', 'eski@ornek.com')).meta.rol, 'ogretmen')
 })
 await adim('şifre belirlemeden menüye dokunan içeri giremez', async () => {
-  const e = await cihaz('yarım'); await bas(e, 'Hemen Üye Ol'); await bas(e, 'Öğrenci: Üye Ol'); await aile(e, 'Can', 2)(); await yaz(e, 'E-posta adresi', 'can@ornek.com'); await bas(e, 'Kod Gönder'); await yaz(e, 'E-postana gelen 6 haneli kod', '123456')
-  await e.getByLabel('Yeni şifren').waitFor(); await bas(e, 'Ana Sayfa'); await e.waitForTimeout(500); await e.reload(); await e.locator('.mk-cs').waitFor(); await e.waitForTimeout(800); esit(await st(e, () => window.__mkStore.getState().oturum), false)
+  const e = await cihaz('yarım'); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Öğrenci: Üye Ol'); await aile(e, 'Can', 2)(); await yaz(e, 'E-posta adresi', 'can@ornek.com'); await bas(e, 'Kod Gönder'); await yaz(e, 'E-postana gelen 6 haneli kod', '123456')
+  await e.getByLabel('Yeni şifren').waitFor(); await bas(e, 'Ana Sayfa'); await e.waitForTimeout(500); await e.reload(); await e.getByRole('button', { name: 'Giriş Yap' }).first().waitFor(); await e.waitForTimeout(800); esit(await st(e, () => window.__mkStore.getState().oturum), false)
+})
+await adim('“Hesabım var, katıl”: şifresini unutan yeni şifreyle girince sınıfa yine katılır (sayfa yenilense de)', async () => {
+  await db.query(`insert into auth.users(email,sifre,onayli,meta) values('unutan@ornek.com',$1,true,'{"rol":"ogrenci","takma_ad":"Su"}')`, [SIFRE]); const e = await cihaz('unutan', 390, 844)
+  await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await goster(e, 'sinif-giris-telefon'); await bas(e, 'Şifremi unuttum?')
+  await yaz(e, 'E-posta adresi', 'unutan@ornek.com'); await bas(e, 'Kod Gönder'); await e.getByLabel('E-postana gelen 6 haneli kod').waitFor(); await e.reload()
+  await yaz(e, 'E-postana gelen 6 haneli kod', '123456'); await yaz(e, 'Yeni şifren', 'Papatya77sari'); await bas(e, 'Şifreyi Kaydet'); await e.getByText('“2-A” sınıfına katıldın.').waitFor()
+})
+await adim('öğretmen hesabı “Hesabım var, katıl”dan girerse nedeni söylenir, içeri alınmaz; giriş penceresinden üyeliğe geçilir', async () => {
+  const e = await cihaz('öğretmen-kod'); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await giris(e, 'ogretmen@ornek.com')
+  await e.getByText('Bu bir öğretmen hesabı.').waitFor(); esit(await st(e, () => window.__mkStore.getState().oturum), false); await e.reload(); await e.waitForTimeout(1500); esit(await st(e, () => window.__mkStore.getState().oturum), false)
+  await e.getByRole('button', { name: 'Giriş Yap' }).first().click(); await e.getByRole('button', { name: 'Üye ol', exact: true }).click(); await e.getByRole('button', { name: 'Veli: Üye Ol' }).waitFor()
 })
 await b.close(); console.log(sorun.length ? sorun.join('\n') : '✓ sorun yok'); process.exit(sorun.length ? 1 : 0)

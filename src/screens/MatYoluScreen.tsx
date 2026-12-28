@@ -3,6 +3,7 @@
  */
 import { TEMALAR } from '../content/generators/matYolu'
 import { temaOyunlari } from '../content/matYoluGames'
+import { TaramaKartlari } from '../tarama/TaramaKartlari'
 import { YolAda, YolHarita, type YolConfig } from './YolScreen'
 
 const MAT_YOLU: YolConfig = {
@@ -14,6 +15,7 @@ const MAT_YOLU: YolConfig = {
   oyunlari: temaOyunlari,
   adaScreen: (id) => ({ name: 'tema', tema: id }),
   subject: 'matematik',
+  ek: (id) => <TaramaKartlari yolId="mat1" adaId={id} />,
 }
 
 export const MatYoluScreen = () => <YolHarita cfg={MAT_YOLU} />

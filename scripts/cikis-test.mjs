@@ -56,7 +56,7 @@ await Promise.all([true, false].map(async (hatirla) => {
   const p = await c.newPage()
   const acik = async () => { await p.waitForFunction(() => window.__mkStore); await p.waitForTimeout(3000); return p.evaluate(() => window.__mkStore.getState().oturum) }
   await p.goto(ADRES)
-  await p.getByPlaceholder('E-posta adresi').fill(user.email); await p.getByPlaceholder('Şifre', { exact: true }).fill('deneme1234')
+  await p.getByRole('button', { name: 'Giriş Yap' }).click(); await p.getByPlaceholder('E-posta adresi').fill(user.email); await p.getByPlaceholder('Şifre', { exact: true }).fill('deneme1234')
   await p.getByRole('checkbox', { name: 'Beni hatırla' }).setChecked(hatirla)
   await p.getByRole('button', { name: /^Giriş Yap/ }).click()
   await p.waitForFunction(() => window.__mkStore.getState().oturum)

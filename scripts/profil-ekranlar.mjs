@@ -40,6 +40,7 @@ const gez = async ([w, h]) => {
     if (await p.getByRole('button', { name: 'Kaşifim' }).count()) throw new Error('Kaşifim hâlâ menüde')
     await menu('Hesap Bilgileri'); await p.getByLabel('Takma adın').fill('Kaşif Ada'); await cek('hesap')
     await menu('İlerleme Durumum'); await cek('ilerleme')
+    await menu('Abonelik'); await p.getByRole('heading', { name: /Abonelik Paketleri/ }).waitFor(); await cek('abonelik', 800)
     await menu('Ayarlar'); await cek('ayarlar'); await p.getByRole('button', { name: 'Kapat' }).click(); await p.waitForTimeout(400)
     if (await p.getByRole('button', { name: /Rozet/ }).count()) throw new Error('Rozetler hâlâ menüde')
     await ac(); await menu('Profil Resmi'); await p.getByRole('radio', { name: 'Ressam' }).click(); await menu('Hesap Bilgileri'); await p.getByLabel('Takma adın').fill('Kaşif Ada')
@@ -51,6 +52,7 @@ const gez = async ([w, h]) => {
     await p.getByRole('group', { name: 'Çağrılacak arkadaşlar' }).getByRole('button').first().click(); await p.getByRole('button', { name: 'Bilgi yarışını başlat' }).click()
     await p.getByText('1/8').or(p.getByText('1 / 8')).first().waitFor(); await p.waitForTimeout(900); await p.locator('button:has-text("A")').filter({ visible: true }).first().click().catch(() => {})
     await p.locator('img[src*="profil/ressam"]').first().waitFor({ state: 'attached' }); await p.evaluate(() => window.__mkStore.getState().back()); await p.waitForTimeout(400)
+    if (await p.getByRole('button', { name: 'Abonelik', exact: true }).filter({ visible: true }).count()) throw new Error('Abonelik ana sayfa menüsünde')
   } catch (e) { sorun.push(`${w}×${h}: ${String(e.message).split('\n').slice(0, 3).join(' ')}`); await p.screenshot({ path: `screenshots/profil/${w}-HATA.png` }).catch(() => {}) } finally { await c.close(); console.log(`• ${w}×${h}`) }
 }
 await Promise.all([0, 1, 2].map(async () => { while (boyutlar.length) await gez(boyutlar.shift()) }))

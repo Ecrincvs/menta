@@ -2,6 +2,7 @@
  * MENTA LAB — 20 deneyin verisi (her sınıftan 5). Simülasyonlar: src/lab/deneyler/, akış: DeneyScreen.tsx.
  * `meb`: docs/meb/ içindeki program metninden doğrulanan kodlar. Konu o sınıfın programında geçmiyorsa boş bırakılır
  * ve `mebNot` ile açıklanır (kod uydurulmaz).
+ * Sıra önemlidir: ücretsiz pakette her sınıfın ilk 4 deneyi açıktır (src/odeme/kural.ts).
  */
 import type { Grade } from '../content/types'
 
@@ -23,7 +24,7 @@ export interface Deney {
   mebNot?: string
 }
 
-/** Kayıtlarda kullanılan kimlik (yıldız, ilerleme) */
+/** Kayıtlarda kullanılan kimlik (yıldız, ilerleme, paket kuralı) */
 export const deneyKaydi = (id: string) => `lab-${id}`
 
 export const DENEYLER: Deney[] = [

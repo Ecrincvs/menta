@@ -3,7 +3,7 @@
  * Sol: açık turuncu menü · Sağ: seçilen bölüm. Üst menü yok, yalnız geri düğmesi (proje sahibi 2026-12-23).
  *  Telefon ve dik tablet: docs/reference/profil-telefon-referans.png (üstte tek sıra beyaz menü, seçili öğe turuncu)
  *  - Profil Resmi: 10 resim; yuvarlak profil rozetlerinde görünür (avatar.resim); oyunlardaki kaşif de ona göre seçilir
- *  - Hesap Bilgileri, İlerleme Durumum, Ayarlar
+ *  - Hesap Bilgileri, İlerleme Durumum, Abonelik (yalnız ödeme açıkken), Ayarlar
  */
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState, type CSSProperties, type ReactNode } from 'react'
@@ -16,6 +16,7 @@ import { streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
 
+
 type Bolum = 'resim' | 'hesap' | 'ilerleme'
 
 const INK = '#1b1b55'
@@ -27,6 +28,7 @@ const Y = {
   resim: 'M4 4h16a1.500 1.500 0 0 1 1.500 1.500v13A1.500 1.500 0 0 1 20 20H4a1.500 1.500 0 0 1-1.500-1.500v-13A1.500 1.500 0 0 1 4 4zM3 17l5-5.500 4 4 3-3 6 5.500M16.500 8.500h.01',
   kisi: 'M12 11.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.4-4 3.300-6 7.500-6s7.100 2 7.500 6z',
   grafik: 'M3.500 13.500h4V20h-4zM10 8.500h4V20h-4zM16.500 4h4v16h-4z',
+  tac: 'M3.500 8l4.200 3.500L12 5l4.300 6.500L20.500 8 19 18H5zM5 21h14',
   ayar: 'M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400zM19.400 13.500l1.800 1.300-1.900 3.300-2.100-.8a7.500 7.500 0 0 1-2 1.200l-.4 2.200h-3.700l-.4-2.200a7.500 7.500 0 0 1-2-1.200l-2.100.8-1.900-3.300 1.800-1.300a7.600 7.600 0 0 1 0-3l-1.800-1.300 1.900-3.300 2.100.8a7.500 7.500 0 0 1 2-1.200l.4-2.200h3.700l.4 2.200a7.500 7.500 0 0 1 2 1.200l2.100-.8 1.900 3.300-1.800 1.300a7.600 7.600 0 0 1 0 3z',
   geri: 'M19 12H5M11 6l-6 6 6 6',
   tik: 'M4.500 12.500 10 18 20 6.500',
@@ -78,7 +80,7 @@ export function AvatarScreen() {
   const MENU: Oge[] = [
     { ad: 'Profil Resmi', renk: ['#ea6a0a', '#ffe0bf'], d: Y.resim, b: 'resim', ac: sec('resim') },
     { ad: 'Hesap Bilgileri', renk: ['#1f6fd0', '#d8eafe'], kisa: 'Hesap', d: Y.kisi, b: 'hesap', ac: sec('hesap') },
-    // öğretmenin oyun ilerlemesi yok
+    // öğretmenin oyun ilerlemesi ve paketi yok
     ...(rol === 'ogretmen' ? [] : ([
       { ad: 'İlerleme Durumum', renk: ['#2f8f3a', '#d9f3d6'], kisa: 'İlerleme', d: Y.grafik, b: 'ilerleme' as const, ac: sec('ilerleme') },
     ] as Oge[])),
@@ -146,7 +148,7 @@ export function AvatarScreen() {
             </div>
           </header>
 
-          <div className="min-h-0 flex-1 px-[clamp(14px,2.300vw,40px)] pb-4 pc:overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
+          <div className={`min-h-0 flex-1 pc:overflow-y-auto px-[clamp(14px,2.300vw,40px)] pb-4`} style={{ scrollbarWidth: 'thin' }}>
             {bolum === 'resim' && <ResimSec secili={draft.resim} sec={resimSec} />}
             {bolum === 'hesap' && <Hesap name={name} setName={setName} />}
             {bolum === 'ilerleme' && <Ilerleme />}

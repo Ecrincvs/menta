@@ -9,8 +9,64 @@ import { Obj } from '../../components/ui/Obj'
 
 const INK = '#1b2559'
 
+function Tablo({ satirlar, s }: { satirlar: string[][]; s: number }) {
+  return (
+    <table className="mk-display border-separate border-spacing-0 overflow-hidden rounded-2xl border-2 border-[#d8cdee] bg-white text-center" style={{ fontSize: Math.max(17, 21 * s), color: INK }}>
+      <tbody>
+        {satirlar.map((r, i) => (
+          <tr key={i}>
+            {r.map((h, j) => {
+              const T = i === 0 || j === 0 ? 'th' : 'td'
+              return <T key={j} scope={i === 0 ? 'col' : j === 0 ? 'row' : undefined} className={`px-[1.1em] py-[0.32em] font-bold ${i ? 'border-t-2 border-[#e9e2f7]' : 'bg-[#eee6fd]'} ${j ? 'border-l-2 border-l-[#e9e2f7]' : ''}`}>{h}</T>
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function SayiDogrusu({ v, s }: { v: Extract<Visual, { kind: 'sayi-dogrusu' }>; s: number }) {
+  const n = Math.round((v.son - v.bas) / v.adim), x = (k: number) => 40 + ((k - v.bas) / (v.son - v.bas)) * 480
+  return (
+    <svg viewBox="0 0 560 118" style={{ width: `min(${560 * Math.max(s, 0.6)}px, 76vw)` }} role="img" aria-label={`${v.bas} ile ${v.son} arasında ${n} eş aralıklı sayı doğrusu; ${v.isaretler.map((i) => (i.harf ? `${i.harf}: ${(i.yer - v.bas) / v.adim}. çizgi` : `ok ${(i.yer - v.bas) / v.adim}. çizgide`)).join(', ')}`}>
+      <path d="M10 66H546M538 58l10 8-10 8M20 58l-10 8 10 8" stroke={INK} strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {Array.from({ length: n + 1 }, (_, i) => <path key={i} d={`M${40 + (i * 480) / n} ${i % n ? 56 : 50}v${i % n ? 20 : 32}`} stroke={INK} strokeWidth="3" strokeLinecap="round" />)}
+      {[v.bas, v.son].map((k) => <text key={k} x={x(k)} y="112" textAnchor="middle" fontSize="30" fontWeight="800" fill={INK}>{k}</text>)}
+      {v.isaretler.map((i) => (
+        <g key={i.yer}>
+          {i.harf ? <text x={x(i.yer)} y="29" textAnchor="middle" fontSize="32" fontWeight="800" fill="#c2410c">{i.harf}</text> : <path d={`M${x(i.yer)} 8V40`} stroke="#e8590c" strokeWidth="6" strokeLinecap="round" />}
+          <path d={`M${x(i.yer) - 9} 36L${x(i.yer)} 50L${x(i.yer) + 9} 36Z`} fill="#e8590c" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+function Adimlar({ v, s }: { v: Extract<Visual, { kind: 'adimlar' }>; s: number }) {
+  const b = 24 * Math.max(s, 0.75)
+  return (
+    <div className="flex items-stretch justify-center gap-2">
+      {v.sayilar.map((n, i) => (
+        <div key={i} className={`flex flex-col items-center justify-between gap-1.5 rounded-2xl border-2 px-2 py-2 ${n === null ? 'border-dashed border-[#ff9a2e] bg-white' : 'border-[#d8cdee] bg-white'}`} style={{ minWidth: b * 3.4 }}>
+          <div className="flex flex-1 flex-wrap content-center items-center justify-center gap-1" style={{ width: (b + 4) * (n !== null && n < 3 ? n : 3) }}>
+            {n === null ? <span className="mk-display text-[34px] text-[#c2560a]">?</span> : Array.from({ length: n }, (_, k) => (v.img ? <Obj key={k} name={v.img} size={b} shadow={false} /> : <span key={k} className={`block border-2 ${v.sekil === 'kare' ? 'rounded-[5px] border-[#2b6cb0] bg-[#63b3ed]' : 'rounded-full border-[#b83280] bg-[#f687b3]'}`} style={{ width: b, height: b }} />))}
+          </div>
+          <span className="whitespace-nowrap text-[14px] font-extrabold" style={{ color: INK }}>{i + 1}. adım</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export function ExtraVisual({ v, s }: { v: Visual; s: number }) {
   switch (v.kind) {
+    case 'tablo':
+      return <Tablo satirlar={v.satirlar} s={s} />
+    case 'sayi-dogrusu':
+      return <SayiDogrusu v={v} s={s} />
+    case 'adimlar':
+      return <Adimlar v={v} s={s} />
     case 'position':
       return <Position subject={v.subject} refImg={v.ref} rel={v.rel} third={v.third} s={s} />
     case 'grid':

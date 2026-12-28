@@ -28,8 +28,10 @@ import { setLearnedIdx } from './content/letters'
 
 // ikincil ekranlar ayrı parçalarda: ilk açılışta indirilmez, ekran ilk açıldığında yüklenir
 const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
+// ödeme yayına alınana kadar uyarının kodu yayın paketine girmez (docs/ODEME.md)
 const DeneyScreen = lazy(() => import('./lab/DeneyScreen').then((m) => ({ default: m.DeneyScreen })))
 const SoruKutusuScreen = lazy(() => import('./kutu/SoruKutusuScreen').then((m) => ({ default: m.SoruKutusuScreen })))
+const TaramaScreen = lazy(() => import('./tarama/TaramaScreen').then((m) => ({ default: m.TaramaScreen })))
 const ParentScreen = lazy(() => import('./screens/ParentScreen').then((m) => ({ default: m.ParentScreen })))
 const YarismaScreen = lazy(() => import('./screens/yarisma/YarismaScreen').then((m) => ({ default: m.YarismaScreen })))
 const TreasureScreen = lazy(() => import('./screens/TreasureScreen').then((m) => ({ default: m.TreasureScreen })))
@@ -45,6 +47,7 @@ function screenKey(s: Screen) {
   if (s.name === 'subject') return `subject-${s.subject}${s.serbest ? '-serbest' : ''}`
   if (s.name === 'game') return `game-${s.gameId}`
   if (s.name === 'soru-kutusu') return `kutu-${s.test ? 'test' : 'liste'}`
+  if (s.name === 'tarama') return `tarama-${s.yol}-${s.ada}-${s.no}`
   if (s.name === 'deney') return `deney-${s.id}`
   if (s.name === 'harf') return `harf-${s.letter}`
   if (s.name === 'tema') return `tema-${s.tema}`
@@ -65,6 +68,7 @@ export default function App() {
   const world3d = useGame((s) => s.settings.world3d)
   const letterIdx = useGame((s) => s.letterIdx)
   // soru üreticileri öğrenilen harfi buradan okur
+  // (tam erişim hesabında bütün harfler öğrenilmiş sayılır)
   setLearnedIdx(letterIdx ?? 11)
   const select = (s: SubjectId) => window.dispatchEvent(new CustomEvent('mk-select', { detail: s }))
   const worldVisible = screen.name === 'welcome' || screen.name === 'world'
@@ -176,6 +180,7 @@ export default function App() {
               {screen.name === 'game' && <GameHost gameId={screen.gameId} />}
               {screen.name === 'deney' && <DeneyScreen id={screen.id} />}
               {screen.name === 'soru-kutusu' && <SoruKutusuScreen test={screen.test} ders={screen.ders} />}
+              {screen.name === 'tarama' && <TaramaScreen yolId={screen.yol} adaId={screen.ada} no={screen.no} />}
               {screen.name === 'avatar' && <AvatarScreen />}
               {screen.name === 'parent' && <ParentScreen />}
               {screen.name === 'kim' && <KimScreen />}

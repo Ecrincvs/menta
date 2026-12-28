@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MentaDers tanıtım videosu (kare kare çekilir: tanitim/cek.mjs)</title>
+<style>
+@font-face { font-family: 'Baloo 2'; font-weight: 800; src: url('../node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Baloo 2'; font-weight: 800; src: url('../node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('../node_modules/@fontsource/nunito/files/nunito-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2'); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #1b2559; }
+#sahne { position: absolute; inset: 0; overflow: hidden; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #1b2559; }
+.s { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+.bg { position: absolute; inset: -6%; background-size: cover; background-position: center; }
+.abs { position: absolute; }
+.kart { background: #fffaf3; border-radius: 44px; box-shadow: 0 24px 60px rgba(40, 30, 90, .28); }
+.baslik { font-size: 92px; line-height: 1.05; text-shadow: 0 4px 0 rgba(255,255,255,.6); }
+.mor { color: #5b3fd6; }
+.cihaz { border: 16px solid #23204a; border-radius: 46px; overflow: hidden; background: #23204a; box-shadow: 0 30px 80px rgba(20, 15, 60, .45); }
+.cihaz img { display: block; width: 100%; }
+.tel { border-width: 14px; border-radius: 56px; }
+.cip { display: inline-flex; align-items: center; gap: 14px; padding: 14px 34px; border-radius: 999px; background: #fff; font-size: 44px; box-shadow: 0 12px 30px rgba(40, 30, 90, .22); }
+#alt { position: absolute; left: 0; right: 0; bottom: 46px; display: flex; justify-content: center; }
+#alt span { opacity: 0; position: absolute; bottom: 0; max-width: 1500px; padding: 14px 40px; border-radius: 28px; background: rgba(27, 37, 89, .88); color: #fff; font-family: Nunito, sans-serif; font-weight: 800; font-size: 40px; line-height: 1.25; text-align: center; }
+.yildiz { position: absolute; font-size: 90px; filter: drop-shadow(0 8px 10px rgba(120, 80, 0, .35)); }
+</style>
+</head>
+<body>
+<div id="sahne">
+
+<!-- 1 · sıkılan çocuk -->
+<div class="s" id="s1">
+  <div class="bg" id="s1bg" style="background-image:url(../public/assets/art/backgrounds/bg-town.webp)"></div>
+  <div class="abs" id="s1gri" style="inset:0;background:#3c4466;mix-blend-mode:saturation"></div>
+  <div class="abs" id="s1kar" style="inset:0;background:rgba(40,46,80,.45)"></div>
+  <img class="abs" id="cocuk1" src="../public/assets/art/characters/kasif-think.webp" style="left:300px;bottom:40px;height:860px;filter:saturate(.35) brightness(.9)">
+  <div class="abs kart" id="balon1" style="left:760px;top:150px;padding:38px 56px;font-size:64px;border-radius:60px;color:#5b6486;background:#eef0f6">Ders çalışmak<br>çok sıkıcı… 😴</div>
+  <div class="abs" id="z1" style="left:560px;top:120px;font-size:90px;color:#aab0c8">z</div>
+  <div class="abs" id="z2" style="left:630px;top:60px;font-size:120px;color:#aab0c8">Z</div>
+  <div class="abs cip" id="g1" style="left:1150px;top:560px;color:#8a90aa;background:#e3e6ef">2 + 2 = ?</div>
+  <div class="abs cip" id="g2" style="left:1380px;top:720px;color:#8a90aa;background:#e3e6ef">A B C…</div>
+  <div class="abs cip" id="g3" style="left:1020px;top:800px;color:#8a90aa;background:#e3e6ef">ödev… ödev…</div>
+</div>
+
+<!-- 2 · Fındık ortaya çıkar -->
+<div class="s" id="s2">
+  <div class="bg" id="s2bg" style="background-image:url(../public/assets/art/backgrounds/bg-town.webp)"></div>
+  <div class="abs" id="s2isik" style="left:50%;top:50%;width:2600px;height:2600px;margin:-1300px;border-radius:50%;background:radial-gradient(circle,rgba(255,244,190,.95) 0%,rgba(255,244,190,0) 60%)"></div>
+  <img class="abs" id="cocuk2a" src="../public/assets/art/characters/kasif-think.webp" style="left:300px;bottom:40px;height:860px">
+  <img class="abs" id="cocuk2b" src="../public/assets/art/characters/kasif-cheer.webp" style="left:240px;bottom:40px;height:880px;opacity:0">
+  <img class="abs" id="tilki2" src="../public/assets/art/characters/findik-wave.webp" style="right:330px;bottom:30px;height:820px">
+  <div class="abs kart" id="balon2" style="right:260px;top:70px;padding:34px 56px;font-size:66px;border-radius:60px">Merhaba! Ben <span class="mor">Fındık</span> 👋</div>
+  <div class="abs" id="pir" style="left:0;top:0;width:100%;height:100%"></div>
+</div>
+
+<!-- 3 · dersler -->
+<div class="s" id="s3">
+  <div class="bg" id="s3bg" style="background-image:url(../public/assets/art/backgrounds/bg-meadow.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.35)"></div>
+  <div class="abs baslik" id="s3t" style="left:110px;top:70px">Oyun oynayarak <span class="mor">öğren!</span></div>
+  <div class="abs cihaz" id="s3c" style="left:110px;top:215px;width:1030px"><img src="../docs/magaza/gorseller/tablet-2-ana-sayfa.png"></div>
+  <img class="abs kart" id="d1" src="../public/assets/art/panel/kart-turkce.webp" style="left:1310px;top:210px;width:250px;padding:10px">
+  <img class="abs kart" id="d2" src="../public/assets/art/panel/kart-matematik.webp" style="left:1590px;top:210px;width:250px;padding:10px">
+  <img class="abs kart" id="d3" src="../public/assets/art/panel/kart-hayat.webp" style="left:1310px;top:400px;width:250px;padding:10px">
+  <img class="abs kart" id="d4" src="../public/assets/art/panel/kart-fen.webp" style="left:1590px;top:400px;width:250px;padding:10px">
+  <div class="abs cip" id="e1" style="left:1310px;top:228px;font-size:32px;padding:6px 22px">Türkçe</div>
+  <div class="abs cip" id="e2" style="left:1590px;top:228px;font-size:32px;padding:6px 22px">Matematik</div>
+  <div class="abs cip" id="e3" style="left:1310px;top:418px;font-size:32px;padding:6px 22px">Hayat Bilgisi</div>
+  <div class="abs cip" id="e4" style="left:1590px;top:418px;font-size:32px;padding:6px 22px">Fen</div>
+</div>
+
+<!-- 4 · etkinlikler -->
+<div class="s" id="s4">
+  <div class="bg" id="s4bg" style="background-image:url(../public/assets/art/backgrounds/bg-park.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.3)"></div>
+  <div class="abs baslik" id="s4t" style="left:110px;top:70px">Her sınıfa özel <span class="mor">yüzlerce etkinlik</span></div>
+  <div class="abs cihaz" id="s4c" style="left:110px;top:215px;width:1030px"><img src="../docs/magaza/gorseller/tablet-3-matematik.png"></div>
+  <div class="abs cihaz tel" id="s4p" style="left:1215px;top:200px;width:360px"><img src="../docs/magaza/gorseller/telefon-4-oyun.png"></div>
+  <div class="abs cip" id="s4a" style="left:1610px;top:240px;font-size:36px">🔊 Soruyu dinle</div>
+  <div class="abs cip" id="s4b" style="left:1640px;top:350px;font-size:36px">1. – 4. sınıf</div>
+</div>
+
+<!-- 5 · görevler ve ödüller -->
+<div class="s" id="s5">
+  <div class="bg" id="s5bg" style="background-image:url(../public/assets/art/backgrounds/bg-orchard.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.3)"></div>
+  <div class="abs baslik" id="s5t" style="left:110px;top:70px">Görevleri tamamla, <span class="mor">ödülleri topla!</span></div>
+  <div class="abs cihaz" id="s5c" style="left:110px;top:215px;width:1030px"><img src="../docs/magaza/gorseller/tablet-5-gorevler.png"></div>
+  <div class="yildiz" id="y1" style="left:1340px;top:330px">⭐</div>
+  <div class="yildiz" id="y2" style="left:1520px;top:250px;font-size:130px">⭐</div>
+  <div class="yildiz" id="y3" style="left:1720px;top:350px">⭐</div>
+  <div class="yildiz" id="y4" style="left:1400px;top:520px;font-size:110px">🏅</div>
+  <div class="yildiz" id="y5" style="left:1640px;top:540px;font-size:110px">🔥</div>
+</div>
+
+<!-- 6 · oyunlar ve yarışma -->
+<div class="s" id="s6">
+  <div class="bg" id="s6bg" style="background-image:url(../public/assets/art/backgrounds/bg-glade.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.3)"></div>
+  <div class="abs baslik" id="s6t" style="left:110px;top:70px">Yarış, oyna, <span class="mor">eğlen!</span></div>
+  <div class="abs cihaz" id="s6c" style="left:110px;top:215px;width:1030px"><img src="../docs/magaza/gorseller/tablet-6-oyunlar.png"></div>
+  <div class="abs cip" id="o1" style="left:1330px;top:260px">🏆 Bilgi Yarışması</div>
+  <div class="abs cip" id="o2" style="left:1400px;top:380px">♟️ Satranç</div>
+  <div class="abs cip" id="o3" style="left:1330px;top:500px">❌⭕ XOX</div>
+  <div class="abs cip" id="o4" style="left:1420px;top:620px">🎲 Kızma Birader</div>
+</div>
+
+<!-- 7 · avatar -->
+<div class="s" id="s7">
+  <div class="bg" id="s7bg" style="background-image:url(../public/assets/art/backgrounds/bg-world.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.25)"></div>
+  <div class="abs" id="s7t" style="left:0;right:0;top:60px;text-align:center"><span class="cip" style="font-size:84px;padding:18px 64px">Kendi&nbsp;<span class="mor">kaşifini</span>&nbsp;tasarla!</span></div>
+  <img class="abs" id="k1" src="../public/assets/art/characters/kasif-uzay.webp" style="left:230px;bottom:60px;height:640px">
+  <img class="abs" id="k2" src="../public/assets/art/characters/kasif-sanatci.webp" style="left:560px;bottom:60px;height:640px">
+  <img class="abs" id="k3" src="../public/assets/art/characters/kasif-bilim.webp" style="left:890px;bottom:60px;height:640px">
+  <img class="abs" id="k4" src="../public/assets/art/characters/kasif-doga.webp" style="left:1220px;bottom:60px;height:640px">
+  <img class="abs" id="k5" src="../public/assets/art/characters/kasif-muzik.webp" style="left:1530px;bottom:60px;height:640px">
+</div>
+
+<!-- 8 · veliler ve öğretmenler -->
+<div class="s" id="s8">
+  <div class="bg" id="s8bg" style="background-image:url(../public/assets/art/backgrounds/bg-lab.webp)"></div>
+  <div class="abs" style="inset:0;background:rgba(255,250,240,.45)"></div>
+  <div class="abs baslik" id="s8t" style="left:0;right:0;top:90px;text-align:center">Veliler ve öğretmenler <span class="mor">yanında</span></div>
+  <div class="abs kart" id="v1" style="left:210px;top:330px;width:700px;padding:50px 56px;font-size:58px;line-height:1.2">👨‍👩‍👧 Ebeveyn Paneli<div style="font-family:Nunito;font-size:38px;color:#5b6486;margin-top:14px">İlerlemeyi ve zorlanılan konuları görün</div></div>
+  <div class="abs kart" id="v2" style="left:1010px;top:330px;width:700px;padding:50px 56px;font-size:58px;line-height:1.2">👩‍🏫 Öğretmen Paneli<div style="font-family:Nunito;font-size:38px;color:#5b6486;margin-top:14px">Ödev verin, sonuçları izleyin</div></div>
+  <div class="abs cip" id="v3" style="left:50%;top:700px;transform:translateX(-50%);font-size:44px">🛡️ Açık sohbet yok · güvenli ortam</div>
+</div>
+
+<!-- 9 · kapanış -->
+<div class="s" id="s9">
+  <div class="bg" id="s9bg" style="background-image:url(../public/assets/art/backgrounds/bg-world.webp)"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(243,237,255,.2),rgba(243,237,255,.75))"></div>
+  <div class="abs kart" id="pano9" style="left:440px;top:120px;width:1040px;height:590px;background:rgba(255,250,243,.9)"></div>
+  <img class="abs" id="c9" src="../public/assets/art/characters/kasif-cheer.webp" style="left:40px;bottom:50px;height:760px">
+  <img class="abs" id="t9" src="../public/assets/art/characters/findik-cheer.webp" style="right:40px;bottom:50px;height:720px">
+  <div class="abs" id="logo9" style="left:0;right:0;top:170px;text-align:center;font-size:190px;line-height:1">Menta<span class="mor">Ders</span></div>
+  <div class="abs" id="slogan9" style="left:0;right:0;top:390px;text-align:center;font-size:76px">Öğrenmek bir macera!</div>
+  <div class="abs" id="adres9" style="left:0;right:0;top:540px;text-align:center"><span class="cip" style="font-size:66px;padding:20px 60px;background:#5b3fd6;color:#fff">mentaders.com</span></div>
+</div>
+
+<!-- anlatıcı tilki (3–8. sahnelerde köşede) -->
+<img class="abs" id="anlatici" src="../public/assets/art/characters/findik-idle.webp" style="right:50px;bottom:185px;height:380px;opacity:0;filter:drop-shadow(0 16px 20px rgba(30,20,80,.35))">
+<div id="alt"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id)
+const YAY = 'cubic-bezier(.34,1.56,.64,1)', YUMUSAK = 'cubic-bezier(.22,.9,.3,1)'
+/** öğeyi t. saniyede başlat; kareler dışarıdan zaman verilerek çekilir (bütün animasyonlar duraklatılır) */
+const A = (el, kareler, bas, sure, easing = YUMUSAK, ek = {}) => (typeof el === 'string' ? $(el) : el).animate(kareler, { delay: bas * 1000, duration: sure * 1000, easing, fill: 'both', ...ek })
+const sahne = (id, bas, bit) => { A(id, [{ opacity: 0 }, { opacity: 1 }], bas, 0.5, 'linear'); A(id, [{ opacity: 1 }, { opacity: 0 }], bit - 0.01, 0.5, 'linear', { fill: 'forwards' }); A(id + 'bg', [{ transform: 'scale(1) translateX(0)' }, { transform: 'scale(1.08) translateX(-1.5%)' }], bas, bit - bas + 0.6, 'linear') }
+const gir = (id, bas, dan = 'translateY(80px) scale(.8)') => A(id, [{ opacity: 0, transform: dan }, { opacity: 1, transform: 'none' }], bas, 0.7, YAY)
+const salla = (id, bas, sure, px = 14, hiz = 1.6) => A(id, [{ translate: '0 0' }, { translate: `0 ${-px}px` }, { translate: '0 0' }], bas, hiz, 'ease-in-out', { iterations: Math.ceil(sure / hiz), fill: 'none' })
+
+// anlatım zamanları (saniye) — tanitim/ses/sureler.json ile uyumlu
+const SES = [[1.0, 'Ders çalışmak bazen çok sıkıcı, değil mi?', 2.9], [6.4, 'Merhaba! Ben Fındık. Gel, sana MentaDers’i göstereyim!', 4.1], [12.1, 'MentaDers’te Türkçe, Matematik, Hayat Bilgisi ve Fen derslerini oyun oynayarak öğrenirsin.', 6.5], [20.0, 'Her sınıfa özel yüzlerce etkinlik var. Soruları dinleyebilir, kendi hızında ilerleyebilirsin.', 6.3], [27.6, 'Günlük görevleri tamamla, yıldızları topla, rozetleri kazan!', 4.6], [33.5, 'Bilgi yarışmasında kaşif arkadaşlarınla yarış, mola oyunlarıyla eğlen.', 5.0], [39.9, 'Kendi kaşifini de sen tasarla!', 2.1], [43.4, 'Anne babalar ve öğretmenler de ilerlemeni takip edebilir.', 3.8], [48.9, 'Hadi, sen de gel! MentaDers’te öğrenmek bir macera.', 4.0]]
+window.SES = SES
+window.SURE = 55
+for (const [t, metin, s] of SES) { const e = document.createElement('span'); e.textContent = metin; $('alt').append(e); A(e, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], t - 0.1, 0.3); A(e, [{ opacity: 1 }, { opacity: 0 }], t + s + 0.25, 0.3, 'linear', { fill: 'forwards' }) }
+
+// 1 · sıkılan çocuk (0–5.6)
+sahne('s1', 0, 5.6)
+A('cocuk1', [{ transform: 'rotate(0) translateY(0)' }, { transform: 'rotate(-2deg) translateY(10px)' }, { transform: 'rotate(0) translateY(0)' }], 0, 2.8, 'ease-in-out', { iterations: 2 })
+gir('balon1', 0.5); salla('balon1', 1.3, 4)
+for (const [id, t] of [['z1', 0.8], ['z2', 1.6]]) A(id, [{ opacity: 0, transform: 'translate(0,40px) scale(.6)' }, { opacity: 1, transform: 'translate(20px,0) scale(1)', offset: 0.4 }, { opacity: 0, transform: 'translate(60px,-80px) scale(1.2)' }], t, 2.2, 'ease-out', { iterations: 2 })
+for (const [id, t] of [['g1', 1.6], ['g2', 2.3], ['g3', 3.0]]) { gir(id, t, 'translateY(40px) scale(.7)'); salla(id, t + 0.7, 3, 10, 2.2) }
+
+// 2 · Fındık (5.6–11.6)
+sahne('s2', 5.6, 11.6)
+A('s2isik', [{ opacity: 0, transform: 'scale(.1)' }, { opacity: 1, transform: 'scale(1)', offset: 0.35 }, { opacity: 0, transform: 'scale(1.3)' }], 5.7, 1.6, 'ease-out')
+A('tilki2', [{ opacity: 0, transform: 'translate(500px,300px) rotate(25deg) scale(.4)' }, { opacity: 1, transform: 'translate(0,-70px) rotate(-6deg) scale(1.08)', offset: 0.6 }, { opacity: 1, transform: 'none' }], 5.8, 0.9, YUMUSAK)
+salla('tilki2', 6.8, 4.6, 22, 0.9)
+A('cocuk2a', [{ opacity: 1 }, { opacity: 0 }], 6.5, 0.25, 'linear')
+A('cocuk2b', [{ opacity: 0, transform: 'translateY(30px) scale(.9)' }, { opacity: 1, transform: 'translateY(-40px) scale(1.04)', offset: 0.6 }, { opacity: 1, transform: 'none' }], 6.5, 0.6, YUMUSAK)
+salla('cocuk2b', 7.2, 4.2, 18, 1.1)
+gir('balon2', 6.6); salla('balon2', 7.4, 4)
+for (let i = 0; i < 26; i++) { const p = document.createElement('div'); const a = (i / 26) * Math.PI * 2, r = 380 + (i % 5) * 110; p.textContent = ['✨', '⭐', '💜', '🌟'][i % 4]; p.style.cssText = `position:absolute;left:1180px;top:560px;font-size:${50 + (i % 3) * 22}px`; $('pir').append(p); A(p, [{ opacity: 0, transform: 'translate(0,0) scale(.2)' }, { opacity: 1, transform: `translate(${Math.cos(a) * r * 0.6}px,${Math.sin(a) * r * 0.6}px) scale(1)`, offset: 0.5 }, { opacity: 0, transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r + 120}px) scale(.7)` }], 5.9 + (i % 4) * 0.05, 1.5, 'ease-out') }
+
+// anlatıcı tilki: 3–8. sahnelerde köşede
+A('anlatici', [{ opacity: 0, transform: 'translateY(200px)' }, { opacity: 1, transform: 'none' }], 11.9, 0.6, YAY)
+A('anlatici', [{ opacity: 1 }, { opacity: 0 }], 47.8, 0.4, 'linear', { fill: 'forwards' })
+for (const [t, , s] of SES.slice(2, 8)) A('anlatici', [{ translate: '0 0', rotate: '0deg' }, { translate: '0 -16px', rotate: '-3deg' }, { translate: '0 0', rotate: '0deg' }, { translate: '0 -10px', rotate: '3deg' }, { translate: '0 0', rotate: '0deg' }], t, 0.9, 'ease-in-out', { iterations: Math.round(s / 0.9), fill: 'none' })
+
+A('anlatici', [{ opacity: 1 }, { opacity: 0, offset: 0.07 }, { opacity: 0, offset: 0.93 }, { opacity: 1 }], 39.3, 4.2, 'linear', { fill: 'none' }) // 7. sahnede kaşifler öndedir
+
+// 3 · dersler (11.6–19.6)
+sahne('s3', 11.6, 19.6)
+gir('s3t', 11.9, 'translateY(-60px)')
+A('s3c', [{ opacity: 0, transform: 'translateX(-200px) rotate(-4deg)' }, { opacity: 1, transform: 'none' }], 12.0, 0.9)
+A('s3c', [{ translate: '0 0' }, { translate: '0 -14px' }], 13, 6.5, 'ease-in-out')
+;[['d1', 'e1', 13.3], ['d2', 'e2', 14.2], ['d3', 'e3', 15.1], ['d4', 'e4', 16.3]].forEach(([d, e, t]) => { gir(d, t, 'translateY(120px) scale(.5) rotate(10deg)'); gir(e, t + 0.25, 'scale(.3)'); A(d, [{ scale: '1' }, { scale: '1.08' }, { scale: '1' }], t + 0.7, 0.5, 'ease-in-out') })
+
+// 4 · etkinlikler (19.6–27.2)
+sahne('s4', 19.6, 27.2)
+gir('s4t', 19.9, 'translateY(-60px)')
+A('s4c', [{ opacity: 0, transform: 'translateY(160px)' }, { opacity: 1, transform: 'none' }], 20.0, 0.8)
+A('s4p', [{ opacity: 0, transform: 'translateX(300px) rotate(12deg)' }, { opacity: 1, transform: 'rotate(4deg)' }], 21.2, 0.9, YAY)
+A('s4p', [{ translate: '0 0' }, { translate: '0 -18px' }, { translate: '0 0' }], 22.2, 2.4, 'ease-in-out', { iterations: 2, fill: 'none' })
+gir('s4a', 23.3, 'scale(.3)'); gir('s4b', 24.6, 'scale(.3)')
+
+// 5 · görevler (27.2–33.1)
+sahne('s5', 27.2, 33.1)
+gir('s5t', 27.5, 'translateY(-60px)')
+A('s5c', [{ opacity: 0, transform: 'translateX(-200px) rotate(-4deg)' }, { opacity: 1, transform: 'none' }], 27.6, 0.9)
+;['y1', 'y2', 'y3', 'y4', 'y5'].forEach((id, i) => { A(id, [{ opacity: 0, transform: 'translateY(-300px) scale(.2) rotate(-180deg)' }, { opacity: 1, transform: 'none' }], 28.6 + i * 0.45, 0.7, YAY); salla(id, 29.4 + i * 0.45, 3.4, 16, 1.2 + i * 0.1) })
+
+// 6 · oyunlar (33.1–39.5)
+sahne('s6', 33.1, 39.5)
+gir('s6t', 33.4, 'translateY(-60px)')
+A('s6c', [{ opacity: 0, transform: 'translateY(160px)' }, { opacity: 1, transform: 'none' }], 33.5, 0.8)
+;['o1', 'o2', 'o3', 'o4'].forEach((id, i) => { gir(id, 34.5 + i * 0.6, 'translateX(200px) scale(.6)'); salla(id, 35.3 + i * 0.6, 3.6, 10, 1.8) })
+
+// 7 · avatar (39.5–43.1)
+sahne('s7', 39.5, 43.1)
+gir('s7t', 39.7, 'translateY(-60px)')
+;['k1', 'k2', 'k3', 'k4', 'k5'].forEach((id, i) => { A(id, [{ opacity: 0, transform: 'translateY(300px) scale(.7)' }, { opacity: 1, transform: 'none' }], 39.8 + i * 0.22, 0.6, YAY); salla(id, 40.6 + i * 0.22, 2.4, 20, 0.8) })
+
+// 8 · veliler (43.1–48.2)
+sahne('s8', 43.1, 48.2)
+gir('s8t', 43.3, 'translateY(-60px)')
+gir('v1', 43.8, 'translateX(-200px) rotate(-5deg)'); gir('v2', 44.7, 'translateX(200px) rotate(5deg)')
+A('v3', [{ opacity: 0, transform: 'translateX(-50%) scale(.4)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)' }], 45.8, 0.6, YAY)
+
+// 9 · kapanış (48.2–55)
+A('s9', [{ opacity: 0 }, { opacity: 1 }], 48.2, 0.5, 'linear')
+A('s9bg', [{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }], 48.2, 7, 'linear')
+A('pano9', [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], 48.4, 0.7, YAY)
+A('logo9', [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'none' }], 48.5, 0.8, YAY)
+gir('slogan9', 49.4); A('adres9', [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], 51.0, 0.7, YAY)
+A('adres9', [{ scale: '1' }, { scale: '1.06' }, { scale: '1' }], 51.8, 1.1, 'ease-in-out', { iterations: 3, fill: 'none' })
+A('c9', [{ opacity: 0, transform: 'translateX(-400px)' }, { opacity: 1, transform: 'none' }], 48.6, 0.8, YAY); salla('c9', 49.5, 5.5, 26, 0.8)
+A('t9', [{ opacity: 0, transform: 'translateX(400px)' }, { opacity: 1, transform: 'none' }], 48.8, 0.8, YAY); salla('t9', 49.7, 5.3, 30, 0.7)
+
+// kare kare çekim: bütün animasyonlar durur, zaman dışarıdan verilir
+window.git = (sn) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = sn * 1000 } }
+</script>
+</body>
+</html>

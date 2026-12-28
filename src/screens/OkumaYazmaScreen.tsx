@@ -11,6 +11,7 @@ import { Obj } from '../components/ui/Obj'
 import { LETTER_ORDER } from '../content/letters'
 import { upperTR } from '../content/words'
 import { useGame } from '../state/store'
+import { useKilit } from '../odeme/erisim'
 import { harfOyunlari } from '../content/okumaYazmaGames'
 import { sfx } from '../audio/sfx'
 import { speak } from '../audio/speech'
@@ -25,13 +26,14 @@ const GROUPS = [
 
 export function OkumaYazmaScreen() {
   const { letterIdx, gameResults, go, back } = useGame()
+  const { tam } = useKilit()
   const next = Math.min(letterIdx + 1, LETTER_ORDER.length - 1)
   const allDone = letterIdx >= LETTER_ORDER.length - 1 && !!gameResults[`oy-${LETTER_ORDER[LETTER_ORDER.length - 1]}-oyun`]
   const msg = allDone ? 'Tebrikler! Bütün harfleri öğrendin. İstediğin durağı tekrar edebilirsin!' : `Sıradaki durağımız “${LETTER_ORDER[next]}” sesi! Öğrendiğin harfleri de istediğin zaman tekrar edebilirsin.`
 
   const open = (i: number) => {
     const l = LETTER_ORDER[i]
-    if (i > next) {
+    if (!tam && i > next) {
       sfx('wrong')
       speak(`Önce ${LETTER_ORDER[next]} durağını bitirelim!`)
       return
@@ -79,7 +81,7 @@ export function OkumaYazmaScreen() {
                     const acts = harfOyunlari(l)
                     const doneN = acts.filter((a) => gameResults[a.id]).length
                     const best = gameResults[`oy-${l}-oyun`]?.best ?? 0
-                    const locked = i > next
+                    const locked = !tam && i > next
                     const isNext = i === next && !allDone
                     const learned = i <= letterIdx
                     return (

@@ -58,6 +58,31 @@ function labirentKur(rng: Rng, SUTUN: number, SATIR: number) {
   return { gecit, bas, uzak }
 }
 
+/** Üç kapılı labirent: her kapıya, öteki kapılardan geçmeden ulaşılır (yoksa doğru kapı yanlış kapının arkasında kalabilir) */
+export function kapiliLabirent(rng: Rng, SUTUN: number, SATIR: number, sayi: number) {
+  for (;;) {
+    const L = labirentKur(rng, SUTUN, SATIR)
+    // kapılar: girişten uzak çıkmaz uçlar (birbirine bitişik olmayan); yetmezse en uzak kareler
+    const yaprak = (k: number) => L.gecit[k].filter(Boolean).length === 1
+    const adaylar = [...L.uzak.keys()].filter((k) => k !== L.bas && L.uzak[k] >= 5).sort((a, b) => Number(yaprak(b)) - Number(yaprak(a)) || L.uzak[b] - L.uzak[a])
+    const kapilar: number[] = []
+    for (const k of adaylar) {
+      const x = k % SUTUN, y = Math.floor(k / SUTUN)
+      if (kapilar.every((o) => Math.abs((o % SUTUN) - x) + Math.abs(Math.floor(o / SUTUN) - y) >= 3)) kapilar.push(k)
+      if (kapilar.length === sayi) break
+    }
+    if (kapilar.length < sayi) continue
+    const gorulen = new Set([L.bas]), kuyruk = [L.bas]
+    for (const k of kuyruk) for (const d of [0, 1, 2, 3] as Yon[]) {
+      const s = k + DY[d] * SUTUN + DX[d]
+      if (!L.gecit[k][d] || gorulen.has(s)) continue
+      gorulen.add(s)
+      if (!kapilar.includes(s)) kuyruk.push(s)
+    }
+    if (kapilar.every((k) => gorulen.has(k))) return { gecit: L.gecit, bas: L.bas, kapilar: shuffle(rng, kapilar) }
+  }
+}
+
 type Ozellik = { q: ChoiceQ; state: (i: number) => Durum; pick: (i: number) => void; feedback: 'correct' | 'wrong' | 'reveal' | null }
 
 /** Geniş ekranda 8×5, dik ekranda 6×7 kare: kapılar ve kaşif telefonda da büyük kalır. */
@@ -80,19 +105,7 @@ function Tahta({ q, state, pick, feedback, SUTUN, SATIR }: Ozellik & { SUTUN: nu
     const r = makeRng()
     const yanlis = shuffle(r, q.options.map((_, i) => i).filter((i) => i !== q.answer)).slice(0, 2)
     const secenekler = shuffle(r, [q.answer, ...yanlis]) // kapı sırası → seçenek indeksi
-    // kapılar: girişten uzak çıkmaz uçlar (birbirine bitişik olmayan); yetmezse en uzak kareler
-    for (let deneme = 0; ; deneme++) {
-      const L = labirentKur(r, SUTUN, SATIR)
-      const yaprak = (k: number) => L.gecit[k].filter(Boolean).length === 1
-      const adaylar = [...L.uzak.keys()].filter((k) => k !== L.bas && L.uzak[k] >= 5).sort((a, b) => Number(yaprak(b)) - Number(yaprak(a)) || L.uzak[b] - L.uzak[a])
-      const kapilar: number[] = []
-      for (const k of adaylar) {
-        const x = k % SUTUN, y = Math.floor(k / SUTUN)
-        if (kapilar.every((o) => Math.abs((o % SUTUN) - x) + Math.abs(Math.floor(o / SUTUN) - y) >= 3)) kapilar.push(k)
-        if (kapilar.length === secenekler.length) break
-      }
-      if (kapilar.length === secenekler.length || deneme > 20) return { gecit: L.gecit, bas: L.bas, kapilar: shuffle(r, kapilar), secenekler }
-    }
+    return { ...kapiliLabirent(r, SUTUN, SATIR, secenekler.length), secenekler }
   }, [q, SUTUN, SATIR])
 
   const [konum, setKonum] = useState(bas)
@@ -243,7 +256,7 @@ function Tahta({ q, state, pick, feedback, SUTUN, SATIR }: Ozellik & { SUTUN: nu
       <div
         ref={alan}
         className="mk-solucan-tahta relative mt-0.5 w-[min(1040px,94vw)] flex-1 touch-none select-none overflow-hidden rounded-[24px] bg-[#c9a873]"
-        style={{ minHeight: 'min(230px, 27vh)', backgroundImage: `url(${OYUN}/lab-zemin.webp)`, backgroundSize: 'clamp(420px, 78vw, 860px) auto' }}
+        style={{ minHeight: 'min(230px, 27vh)', maxWidth: boy.h ? boy.h * (SUTUN / SATIR) * 2.1 : undefined /* alçak yerde kareler yana yayılıp ezik görünmesin */, backgroundImage: `url(${OYUN}/lab-zemin.webp)`, backgroundSize: 'clamp(420px, 78vw, 860px) auto' }}
         role="application"
         aria-label="Labirent: ok tuşlarıyla ya da yön düğmeleriyle yürü"
         onPointerDown={(e) => (kaydir.current = [e.clientX, e.clientY])}

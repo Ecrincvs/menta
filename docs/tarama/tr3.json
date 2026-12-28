@@ -1,0 +1,996 @@
+{
+ "sinif": 3,
+ "ders": "turkce",
+ "adalar": {
+  "t1": {
+   "no": 1,
+   "ad": "Değerlerimizle Yaşıyoruz",
+   "etkinlikler": [
+    {
+     "etk": "okuma-kapi",
+     "ad": "Kapıyı Tıklatan Kardeş",
+     "meb": "T.O.3.3.c",
+     "ders": "Metni oku. Kim, ne yaptı? Metnin ana fikri ne?"
+    },
+    {
+     "etk": "okuma-para",
+     "ad": "Bahçedeki Para",
+     "meb": "T.O.3.3.a",
+     "ders": "Emir’in seçimini oku. Karakterleri ve olayları tanı."
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Sözcüğün Anlamı",
+     "meb": "T.Y.3.2.b",
+     "ders": "Bilmediğin bir sözcük mü var? Cümleye bak, anlamını tahmin et, sonra sözlükten kontrol et."
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "zit-anlam",
+     "ad": "Zıt Anlam Terazisi",
+     "meb": "T.O.3.2.h",
+     "ders": "Zıt anlamlı sözcükler: güzel – çirkin, açmak – kapatmak, erken – geç."
+    },
+    {
+     "etk": "saygi-sepet",
+     "ad": "Saygılı mı, Değil mi?",
+     "meb": "T.K.3.1.ç",
+     "ders": "Kapıyı tıklatmak, izin istemek, selam vermek saygılıdır. İzinsiz girmek saygısızlıktır."
+    },
+    {
+     "etk": "buyuk-harf",
+     "ad": "Büyük Harf Avcısı",
+     "meb": "T.Y.3.3.f",
+     "ders": "Cümle başı ve özel isimler (kişi, şehir, ülke, okul, dergi adı) büyük harfle başlar."
+    },
+    {
+     "etk": "duygu",
+     "ad": "Duyguyu Bul",
+     "meb": "T.O.3.3.a",
+     "ders": "Metinlerdeki karakterler neler hissediyor? Neşe, merhamet, pişmanlık, sevinç…"
+    },
+    {
+     "etk": "alfabe",
+     "ad": "Alfabetik Sıra",
+     "meb": "T.Y.3.2.b",
+     "ders": "Sözlükte sözcükler alfabetik sıradadır. İlk harfler aynıysa ikinci harfe bakarız."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Önce, Sonra",
+     "meb": "T.O.3.2.ç",
+     "ders": "Olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri doğru sıraya diz; anlamlı ve kurallı bir cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Her cümleyi dikkatle oku. Doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "Anlatan cümle nokta, soran cümle soru işareti, duygu bildiren cümle ünlem işaretiyle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Cümle büyük harfle başlar, özel adlar büyük harfle yazılır, sonuna uygun işaret konur."
+    },
+    {
+     "etk": "kesme-yazim",
+     "ad": "Kesme İşareti",
+     "meb": "T.Y.3.3.g",
+     "ders": "Özel adlara gelen ekleri kesme işaretiyle ayırırız: Mert’in, Ankara’ya."
+    },
+    {
+     "etk": "dinle-kelebek",
+     "ad": "Dinle: Gösterişli Kelebek",
+     "meb": "T.D.3.3.b",
+     "ders": "Metni dikkatle dinle. Konusu ne, bize ne öğretiyor (ana fikir)?"
+    },
+    {
+     "etk": "sirayla-yaz",
+     "ad": "Olayları Sırayla Yazalım",
+     "meb": "T.Y.3.2.g",
+     "ders": "Bir olayı kendi cümlelerimizle yazarken olayları yaşandığı sırayla yazarız: önce, sonra, en sonunda."
+    },
+    {
+     "etk": "baslik-tahmin",
+     "ad": "Başlıktan Tahmin",
+     "meb": "T.O.3.2.b",
+     "ders": "Okumadan önce başlığa ve resme bak; metinde neler anlatılacağını tahmin et."
+    },
+    {
+     "etk": "tahmin-once",
+     "ad": "Daha Önce Ne Oldu?",
+     "meb": "T.O.3.2.c",
+     "ders": "Okuduğun cümledeki ipuçlarından olaydan önce ne olduğunu tahmin et."
+    },
+    {
+     "etk": "devam",
+     "ad": "Hikâyenin Devamı",
+     "meb": "T.Y.3.2.a",
+     "ders": "Hikâyenin başını oku. Ona en uygun, akla yatkın devamı seç ya da sırala."
+    }
+   ]
+  },
+  "t2": {
+   "no": 2,
+   "ad": "Atatürk ve Kahramanlarımız",
+   "etkinlikler": [
+    {
+     "etk": "okuma-fener",
+     "ad": "Bayram Fenerleri",
+     "meb": "T.O.3.3.c",
+     "ders": "Fener alayını oku. Ana duyguyu ve benzetmeyi bul."
+    },
+    {
+     "etk": "okuma-kitaplik",
+     "ad": "Atatürk’ün Kitaplığı",
+     "meb": "T.O.3.3.b",
+     "ders": "Atatürk’ün kitap sevgisini oku. Konu ve ana fikir ne?"
+    },
+    {
+     "etk": "kavram",
+     "ad": "Kavram Eşleştir",
+     "meb": "T.Y.3.3.b",
+     "ders": "Fedakârlık, vatanseverlik, millî irade, cesaret, cumhuriyet…"
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Bayram Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Balo, engin, övünç, flama, devasa… Cümleden anlamı tahmin et."
+    },
+    {
+     "etk": "es-anlam",
+     "ad": "Eş Anlam Köprüsü",
+     "meb": "T.O.3.2.h",
+     "ders": "Eş anlamlı sözcükler aynı anlama gelir: yurt – vatan, yiğit – kahraman."
+    },
+    {
+     "etk": "es-balon",
+     "ad": "Eş Anlam Balonları",
+     "meb": "T.Y.3.2.f",
+     "ders": "Yalnızca eş anlamlı çiftlerin balonlarını patlat. Zıt çiftlere dikkat!"
+    },
+    {
+     "etk": "zit-anlam",
+     "ad": "Zıt Anlam",
+     "meb": "T.Y.3.2.e",
+     "ders": "cesur – korkak, zafer – yenilgi, zor – kolay."
+    },
+    {
+     "etk": "mektup",
+     "ad": "Mektup Yazalım",
+     "meb": "T.Y.3.2.ı",
+     "ders": "Mektup: hitap, giriş, gelişme, sonuç, ad ve imza. Tarih sağ üste yazılır. (Gerçek gönderim yapılmaz.)"
+    },
+    {
+     "etk": "olay-sepet",
+     "ad": "Hazırlık mı, Tören mi?",
+     "meb": "T.O.3.2.ğ",
+     "ders": "Bayram öncesi hazırlık olaylarını ve tören olaylarını ayır."
+    },
+    {
+     "etk": "kitap-turu",
+     "ad": "Kitap Türleri",
+     "meb": "T.O.3.2.ğ",
+     "ders": "Matematik, tarih, şiir, dil ve bilim kitapları bize farklı şeyler öğretir."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Bayram Sırası",
+     "meb": "T.O.3.2.ç",
+     "ders": "Olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, anlamlı bir cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Eş anlam, mektup, kesme ve bayramlar: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Yaşasın Cumhuriyet!” gibi coşku bildiren cümleler ünlemle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Atatürk, Erzurum, Cumhuriyet Bayramı gibi özel adlar büyük harfle başlar."
+    },
+    {
+     "etk": "kisaltma-ek",
+     "ad": "Kısaltmalara Ek",
+     "meb": "T.Y.3.3.d",
+     "ders": "Büyük harfli kısaltmalarda ek son harfin okunuşuna (TDK’nın, PTT’ye), küçük harfli kısaltmalarda sözcüğün okunuşuna (kg’dan, m’si) göre gelir."
+    },
+    {
+     "etk": "kesme-yazim",
+     "ad": "Kahramanların Adları",
+     "meb": "T.Y.3.3.g",
+     "ders": "Kişi ve yer adlarına gelen ekleri kesmeyle ayırırız: Nene Hatun’un, Erzurum’da."
+    },
+    {
+     "etk": "dinle-kose",
+     "ad": "Dinle: Atatürk Köşemiz",
+     "meb": "T.D.3.2.d",
+     "ders": "Metni dinle. Söylenmeyenleri ipuçlarından çıkar: Neden? Ne anlama geliyor?"
+    },
+    {
+     "etk": "jest-mimik",
+     "ad": "Jest ve Mimik",
+     "meb": "T.K.3.3.h",
+     "ders": "Jest: el ve kol hareketleri. Mimik: yüz ifadeleri. Konuşmamızı onlarla destekleriz."
+    },
+    {
+     "etk": "imza",
+     "ad": "İmzam",
+     "meb": "T.Y.3.1.e",
+     "ders": "İmzamızı adımız ya da soyadımızla, kendimize özgü biçimde oluştururuz; hep aynı biçimde atarız."
+    },
+    {
+     "etk": "davetiye",
+     "ad": "Davetiye Hazırlayalım",
+     "meb": "T.Y.3.2.ı",
+     "ders": "Davetiye: hitap, etkinlik, davet sözü, gün-saat-yer ve davet edenin adı."
+    },
+    {
+     "etk": "mektup-bolum",
+     "ad": "Mektubun Bölümleri",
+     "meb": "T.Y.3.2.ı",
+     "ders": "Her cümle mektubun hangi bölümüne ait?"
+    }
+   ]
+  },
+  "t3": {
+   "no": 3,
+   "ad": "Doğayı Tanıyoruz",
+   "etkinlikler": [
+    {
+     "etk": "okuma-sincap",
+     "ad": "Sincabın Kış Hazırlığı",
+     "meb": "T.O.3.3.a",
+     "ders": "Çıtır’ın hikâyesini oku. Neden–sonuç ilişkisine dikkat et!"
+    },
+    {
+     "etk": "okuma-kova",
+     "ad": "Musluktaki Kova",
+     "meb": "T.O.3.3.c",
+     "ders": "Defne’nin deneyini oku. Ana fikri bul."
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Doğa Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Koloni, refah, hasar, set, israf, tasarruf…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "canli-cansiz",
+     "ad": "Canlı mı, Cansız mı?",
+     "meb": "T.D.3.2.g",
+     "ders": "Salyangoz, mantar, karınca canlıdır; dürbün, toprak, taş cansızdır."
+    },
+    {
+     "etk": "zaman",
+     "ad": "Zaman Yolculuğu",
+     "meb": "T.K.3.3.f",
+     "ders": "Geçmiş: Dün yürüdüm. Şimdiki: Şu anda yürüyorum. Gelecek: Yarın yürüyeceğim."
+    },
+    {
+     "etk": "es-anlam",
+     "ad": "Eş Anlamlılar",
+     "meb": "T.O.3.2.h",
+     "ders": "hedef – amaç, vakit – zaman, yuva – barınak, çabuk – hızlı."
+    },
+    {
+     "etk": "zit-balon",
+     "ad": "Zıt Balonlar",
+     "meb": "T.K.3.2.e",
+     "ders": "gündüz – gece, ağlamak – gülmek… Eş anlamlı çiftlere dokunma!"
+    },
+    {
+     "etk": "afet",
+     "ad": "Doğa Olayları",
+     "meb": "T.Y.3.3.b",
+     "ders": "Doğa olaylarını tanıyalım. Ailemizle afet çantası hazırlamak ve plan yapmak bizi korur."
+    },
+    {
+     "etk": "atasozu",
+     "ad": "Atasözü Ağacı",
+     "meb": "T.K.3.2.m",
+     "ders": "Atasözleri öğüt verir: Birlikten kuvvet doğar. Damlaya damlaya göl olur."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Adım Adım",
+     "meb": "T.O.3.2.ç",
+     "ders": "Su döngüsünü, deney yönergesini ve olayları sırala."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Doğa Cümleleri",
+     "meb": "T.K.3.3.g",
+     "ders": "Karışık sözcüklerden anlamlı cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Doğa, zaman ve sözcükler: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Yaşasın, kar yağıyor!” Sevinç ünlemle, soru soru işaretiyle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Cümle büyük harfle başlar ve uygun işaretle biter."
+    },
+    {
+     "etk": "virgul-yazim",
+     "ad": "Virgülle Sırala",
+     "meb": "T.Y.3.3.g",
+     "ders": "Sıralanan sözcükleri virgülle ayırırız; “ve”den önce virgül gelmez: ekmek, su ve süt."
+    },
+    {
+     "etk": "dinle-orman",
+     "ad": "Dinle: Ormanda Bir Gün",
+     "meb": "T.D.3.3.a",
+     "ders": "Metni dinle. Olayları ve ne zaman olduklarını (sabah, öğle, akşam) aklında tut."
+    },
+    {
+     "etk": "konusma-plan",
+     "ad": "Konuşma Planı",
+     "meb": "T.K.3.1.d",
+     "ders": "Konuşma planı: konu seç, bilgi topla; giriş, gelişme ve sonucu planla."
+    },
+    {
+     "etk": "deney-yonerge",
+     "ad": "Deney Yönergesi",
+     "meb": "T.Y.3.2.ğ",
+     "ders": "Yönerge, bir işin nasıl yapılacağını adım adım anlatır. Önce malzemeler, sonra sıralı adımlar."
+    }
+   ]
+  },
+  "t4": {
+   "no": 4,
+   "ad": "Bilgi Hazinemiz",
+   "etkinlikler": [
+    {
+     "etk": "okuma-kart",
+     "ad": "Kütüphane Kartı",
+     "meb": "T.O.3.3.c",
+     "ders": "Ali kütüphanede. Oku ve soruları cevapla."
+    },
+    {
+     "etk": "okuma-sayfa",
+     "ad": "Uçan Sayfalar",
+     "meb": "T.O.3.2.f",
+     "ders": "Elif’in rüyasını oku. Hangisi gerçek, hangisi hayal?"
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Kitap Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Cemre, derya, destan, pusula, ilham…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "neden-sonuc",
+     "ad": "Neden, Sonuç",
+     "meb": "T.Y.3.2.o",
+     "ders": "Neden–sonuç cümlelerinde “için, çünkü, bu yüzden, bu nedenle” kullanılır."
+    },
+    {
+     "etk": "baglac",
+     "ad": "Bağlama Ögeleri",
+     "meb": "T.K.3.3.ğ",
+     "ders": "ve, veya, ya da, ile, ama, fakat, çünkü: tek başına anlamı olmayan ama cümleleri bağlayan sözcükler."
+    },
+    {
+     "etk": "gercek-hayal",
+     "ad": "Gerçek mi, Hayal mi?",
+     "meb": "T.D.3.2.e",
+     "ders": "Kitaplarda bazı olaylar gerçekte olabilir, bazıları hayal ürünüdür."
+    },
+    {
+     "etk": "kitap-fayda",
+     "ad": "Kitaplar Ne Söyler?",
+     "meb": "T.O.3.2.ğ",
+     "ders": "Kitaplar bizi eğlendirir, şaşırtır; hafızamızı ve sözcük dağarcığımızı geliştirir."
+    },
+    {
+     "etk": "dilekce",
+     "ad": "Dilekçe Yazalım",
+     "meb": "T.Y.3.2.ı",
+     "ders": "Dilekçe bir kuruma yazılır: kurumun adı, istek, saygı sözü, tarih, ad ve imza. (Uygulamada kişisel bilgi yazılmaz.)"
+    },
+    {
+     "etk": "kelime-avi",
+     "ad": "Kelime Avı",
+     "meb": "T.Y.3.3.b",
+     "ders": "Tabloda saklanan kelimeleri bul."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Okuma Yolculuğu",
+     "meb": "T.O.3.2.ç",
+     "ders": "Adımları ve olayları sırasıyla diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Yazım, dilekçe ve kitaplar: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "Okuduğun cümlenin ne anlattığına bak: bilgi mi, soru mu, duygu mu?"
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Ali, Ömer Seyfettin gibi kişi adları büyük harfle başlar."
+    },
+    {
+     "etk": "yazim-yanlisi",
+     "ad": "Yazım Dedektifi",
+     "meb": "T.Y.3.5.b",
+     "ders": "her şey, bir sürü, ya da ayrı; tutabilir bitişik yazılır. kütüphane, öğrenci, kahraman sözcüklerine dikkat!"
+    },
+    {
+     "etk": "dinle-karsilastir",
+     "ad": "Dinle ve Karşılaştır",
+     "meb": "T.D.3.3.ç",
+     "ders": "İki metni dinle. Benzer ve farklı yönlerini bul."
+    },
+    {
+     "etk": "gorus",
+     "ad": "Katılıyor muyum?",
+     "meb": "T.O.3.2.ı",
+     "ders": "Okuduğun görüşe katılıp katılmadığını nedeniyle söyle: “Katılıyorum/Katılmıyorum, çünkü …”"
+    },
+    {
+     "etk": "neden-soyle",
+     "ad": "Neden–Sonuç Söyleyelim",
+     "meb": "T.K.3.2.l",
+     "ders": "Olayın nedenini ve sonucunu doğru sırayla söyle: “… için …”, “çünkü”, “bu yüzden”."
+    },
+    {
+     "etk": "dilekce-uygun",
+     "ad": "Dilekçeye Uygun mu?",
+     "meb": "T.Y.3.2.ı",
+     "ders": "Hangi ifade dilekçeye yakışır, hangisi yakışmaz? (Örnekler hayalîdir.)"
+    },
+    {
+     "etk": "kaynak",
+     "ad": "Kaynağını Yaz",
+     "meb": "T.Y.3.2.j",
+     "ders": "Bir bilgiyi kitaptan ya da dergiden aldıysak kaynağını yazının sonuna yazarız."
+    },
+    {
+     "etk": "hata-bul",
+     "ad": "Hatayı Bul",
+     "meb": "T.Y.3.5.a",
+     "ders": "Yazıyı dikkatle oku; yanlış yazılmış sözcüğü ya da işaret hatasını bul."
+    }
+   ]
+  },
+  "t5": {
+   "no": 5,
+   "ad": "Yeteneklerimizi Kullanıyoruz",
+   "etkinlikler": [
+    {
+     "etk": "okuma-baglama",
+     "ad": "Bağlamanın Telleri",
+     "meb": "T.O.3.2.e",
+     "ders": "Can’ın müzik yolculuğunu oku. Ne çıkarım yapabilirsin?"
+    },
+    {
+     "etk": "okuma-kale",
+     "ad": "Kumdan Kale Yarışması",
+     "meb": "T.O.3.3.a",
+     "ders": "Takımın hikâyesini oku. Karakter, olay, yer: hikâye unsurlarını bul."
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Sanat Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Filografi, ebru, faal, çevik, azim, antrenör…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "cikarim",
+     "ad": "Çıkarım Dedektifi",
+     "meb": "T.O.3.2.e",
+     "ders": "Metinde her bilgi açıkça yazmaz. İpuçlarından yola çıkarak bilgi bulmaya çıkarım yapmak denir."
+    },
+    {
+     "etk": "kisilik-duygu",
+     "ad": "Kişilik mi, Duygu mu?",
+     "meb": "T.O.3.3.a",
+     "ders": "Meraklı, çalışkan → kişilik özelliği. Heyecan, endişe → duygu."
+    },
+    {
+     "etk": "benzetme",
+     "ad": "Gibi Gibi",
+     "meb": "T.Y.3.2.n",
+     "ders": "Benzetmede bir varlık “gibi” ya da “kadar” ile başka bir varlığa benzetilir."
+    },
+    {
+     "etk": "es-anlam",
+     "ad": "Eş Anlam Bulmacası",
+     "meb": "T.K.3.2.f",
+     "ders": "anı – hatıra, doğa – tabiat, sözcük – kelime, hediye – armağan."
+    },
+    {
+     "etk": "atasozu",
+     "ad": "Atasözü Eşleştir",
+     "meb": "T.K.3.2.m",
+     "ders": "İşleyen demir ışıldar: Çalışan gelişir."
+    },
+    {
+     "etk": "deger-balon",
+     "ad": "Oyunun Değerleri",
+     "meb": "T.K.3.1.ç",
+     "ders": "Sabır, dürüstlük, paylaşmak, empati… Oyunda önemli değerler."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Başarı Yolu",
+     "meb": "T.O.3.2.ç",
+     "ders": "Olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Kişilik, duygu, benzetme ve çıkarım: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Bravo, harika bir atış!” Övgü ve sevinç ünlemle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Kişi ve şehir adları büyük harfle başlar."
+    },
+    {
+     "etk": "tirnak-cizgi",
+     "ad": "Tırnak ve Konuşma Çizgisi",
+     "meb": "T.Y.3.3.g",
+     "ders": "Başkasının sözünü tırnak içinde yazarız. Karşılıklı konuşmalarda sözün başına konuşma çizgisi (-) koyarız."
+    },
+    {
+     "etk": "dinle-golge",
+     "ad": "Dinle: Gölge Kuklası",
+     "meb": "T.D.3.3.e",
+     "ders": "Anlatılanı dinle. Söylenenlerle resimleri eşleştir."
+    },
+    {
+     "etk": "ornek-ver",
+     "ad": "Örnek Verelim",
+     "meb": "T.K.3.2.i",
+     "ders": "Konuşurken düşüncemizi “örneğin, mesela” diyerek uygun örneklerle destekleriz."
+    }
+   ]
+  },
+  "t6": {
+   "no": 6,
+   "ad": "Bilim Yolculuğu",
+   "etkinlikler": [
+    {
+     "etk": "okuma-teleskop",
+     "ad": "Gökyüzünü Gözleyen Kız",
+     "meb": "T.O.3.3.a",
+     "ders": "Zehra’nın gözlemini oku. Merak ve araştırma!"
+    },
+    {
+     "etk": "okuma-eatik",
+     "ad": "Eski Telefonun Yolculuğu",
+     "meb": "T.O.3.3.c",
+     "ders": "E-atıklar nereye gider? Oku ve öğren."
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Bilim Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Mucit, icat, uydu, festival, kâşif…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "gercek-mecaz",
+     "ad": "Gerçek mi, Mecaz mı?",
+     "meb": "T.O.3.3.d",
+     "ders": "Hava soğuk (gerçek). Bana soğuk davrandı (mecaz: ilgisiz)."
+    },
+    {
+     "etk": "deyim",
+     "ad": "Deyimler",
+     "meb": "T.Y.3.3.c",
+     "ders": "Etekleri zil çalmak: çok sevinmek. Bir taşla iki kuş vurmak: tek işle iki iş başarmak."
+    },
+    {
+     "etk": "atasozu",
+     "ad": "Atasözünü Tamamla",
+     "meb": "T.K.3.2.m",
+     "ders": "Atasözleri atalarımızın öğütleridir: Ağaç yaşken eğilir. Emek olmadan yemek olmaz."
+    },
+    {
+     "etk": "yazisma",
+     "ad": "Yazışma Bölümleri",
+     "meb": "T.Y.3.1.ç",
+     "ders": "Merhaba ile başla, amacını anlat, teşekkür ederek bitir. (Gerçek gönderim yapılmaz.)"
+    },
+    {
+     "etk": "yontem",
+     "ad": "Okuma ve Dinleme Yöntemleri",
+     "meb": "T.O.3.1.ç",
+     "ders": "Göz atarak, işaretleyerek, not alarak okuma; katılımlı, katılımsız dinleme."
+    },
+    {
+     "etk": "bilim-avi",
+     "ad": "Bilim Avı",
+     "meb": "T.Y.3.3.b",
+     "ders": "Tabloda saklanan kelimeleri bul."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Bilim Adımları",
+     "meb": "T.O.3.2.ç",
+     "ders": "Adımları ve olayları sırala."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Mecaz, deyim, atasözü ve e-atık: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Robotum çalıştı!” Sevinci ünlemle gösteririz."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Gök cisimlerinin adları (Ay, Güneş) ve kişi adları büyük harfle başlar."
+    },
+    {
+     "etk": "iki-nokta",
+     "ad": "İki Nokta, Üç Nokta",
+     "meb": "T.Y.3.3.g",
+     "ders": "İki nokta (:) açıklama ve sıralamadan önce, üç nokta (...) tamamlanmamış sözde, eğik çizgi (/) 3/A gibi yazımlarda kullanılır."
+    },
+    {
+     "etk": "dinle-gokyuzu",
+     "ad": "Dinle: Pencereden Gökyüzü",
+     "meb": "T.D.3.3.c",
+     "ders": "Metni dinle. Konusunu bul, bilmeceleri çöz."
+    },
+    {
+     "etk": "dinleme-yontem",
+     "ad": "Hangi Dinleme Yöntemi?",
+     "meb": "T.D.3.1.b",
+     "ders": "Katılımlı: soru sorarak. Katılımsız: sessizce odaklanarak. Not alarak: önemli noktaları yazarak."
+    },
+    {
+     "etk": "yontem-neden",
+     "ad": "Neden Bu Yöntem?",
+     "meb": "T.D.3.5.a",
+     "ders": "Seçtiğin dinleme yöntemini ve nedenini açıkla."
+    }
+   ]
+  },
+  "t7": {
+   "no": 7,
+   "ad": "Millî Kültürümüz",
+   "etkinlikler": [
+    {
+     "etk": "okuma-kilim",
+     "ad": "Ninemin Kilimi",
+     "meb": "T.O.3.3.c",
+     "ders": "Ayşe ninesinden ne öğrendi? Oku ve bul."
+    },
+    {
+     "etk": "okuma-mendil",
+     "ad": "Teneffüste Mendil Kapmaca",
+     "meb": "T.O.3.3.a",
+     "ders": "Geleneksel bir oyunu oku. Olayları ve ana fikri bul."
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Kültür Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Telgraf, pul, müze, bando, gelenek…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "uslup",
+     "ad": "Konuşma Üslubu",
+     "meb": "T.K.3.1.a",
+     "ders": "Konuşma üslubu: duruma uygun söz ve ses tonu. Nazik ve saygılı konuşuruz."
+    },
+    {
+     "etk": "uygun-sozcuk",
+     "ad": "Uygun Sözcük",
+     "meb": "T.Y.3.3.b",
+     "ders": "Sözcükleri yerinde ve anlamına uygun kullanırız."
+    },
+    {
+     "etk": "geleneksel",
+     "ad": "Geleneksel mi, Dijital mi?",
+     "meb": "T.Y.3.2.ç",
+     "ders": "Seksek, mendil kapmaca, saklambaç geleneksel oyunlarımızdır."
+    },
+    {
+     "etk": "kultur",
+     "ad": "Kültür Hazinesi",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kilim, ebru, halay, gölge oyunu, türkü: kültür hazinemiz."
+    },
+    {
+     "etk": "atasozu",
+     "ad": "Komşuluk Atasözleri",
+     "meb": "T.K.3.3.d",
+     "ders": "Komşu komşunun külüne muhtaçtır. Birlikten kuvvet doğar."
+    },
+    {
+     "etk": "benzetme",
+     "ad": "Neye Benziyor?",
+     "meb": "T.K.3.2.ı",
+     "ders": "Bayrak, vatanın gökyüzündeki kalbidir. Müze, bir zaman makinesidir."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Kültür Yolculuğu",
+     "meb": "T.O.3.2.ç",
+     "ders": "Olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Kültür, üslup ve oyunlar: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Hadi, seksek oynayalım!” İstek ve seslenme ünlemle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "İstiklâl Marşı, Ankara gibi özel adlar büyük harfle başlar."
+    },
+    {
+     "etk": "kesme-sayi",
+     "ad": "Kesme: Ad ve Sayı",
+     "meb": "T.Y.3.3.g",
+     "ders": "Özel adlara ve rakamla yazılan sayılara gelen ekleri kesmeyle ayırırız: Ankara’da, 23 Nisan’da, 10’da."
+    },
+    {
+     "etk": "dinle-komsu",
+     "ad": "Dinle: Karşı Dairedeki Kız",
+     "meb": "T.D.3.2.c",
+     "ders": "Metni dinle. Olaylardan sonra neler olabileceğini tahmin et."
+    },
+    {
+     "etk": "dinleme-ortam",
+     "ad": "Dinleme Ortamı",
+     "meb": "T.D.3.4.a",
+     "ders": "Dinlemeden önce ortamı gözden geçir: sessiz mi, sesi duyabiliyor muyum?"
+    },
+    {
+     "etk": "iki-metin",
+     "ad": "İki Metni Karşılaştır",
+     "meb": "T.O.3.3.ç",
+     "ders": "İki kısa metni oku. Benzer ve farklı yönlerini bul."
+    }
+   ]
+  },
+  "t8": {
+   "no": 8,
+   "ad": "Hak ve Sorumluluklarımız",
+   "etkinlikler": [
+    {
+     "etk": "okuma-secim",
+     "ad": "Sınıf Başkanı Seçimi",
+     "meb": "T.O.3.3.c",
+     "ders": "Sınıftaki seçimi oku. Haklarımızı nasıl kullanırız?"
+    },
+    {
+     "etk": "okuma-park",
+     "ad": "Parktaki Sıra",
+     "meb": "T.O.3.3.a",
+     "ders": "Deniz’in parkta yaptıklarını oku. Hak mı, sorumluluk mu?"
+    },
+    {
+     "etk": "sozluk",
+     "ad": "Hak Sözcükleri",
+     "meb": "T.Y.3.2.b",
+     "ders": "Zanaat, çırak, tezahürat, demokrasi, şefkat…"
+    },
+    {
+     "etk": "sozluk-hafiza",
+     "ad": "Sözcük Hafızası",
+     "meb": "T.Y.3.3.b",
+     "ders": "Kartları çevir, sözcüğü anlamıyla eşleştir."
+    },
+    {
+     "etk": "hak-sorumluluk",
+     "ad": "Hak mı, Sorumluluk mu?",
+     "meb": "T.O.3.2.ğ",
+     "ders": "Oyun oynamak, eğitim almak haktır. Sınıfı temiz tutmak, kurallara uymak sorumluluktur."
+    },
+    {
+     "etk": "pekistirme",
+     "ad": "Pekiştirme",
+     "meb": "T.Y.3.3.e",
+     "ders": "Anlamı kuvvetlendirmek için sözcüğe ilave yapılır: sarı → sapsarı, temiz → tertemiz. Bitişik yazılır."
+    },
+    {
+     "etk": "pekistirme-balon",
+     "ad": "Pekiştirme Balonları",
+     "meb": "T.Y.3.3.e",
+     "ders": "Yalnızca anlamı kuvvetlendirilmiş sözcükleri patlat."
+    },
+    {
+     "etk": "gizlilik",
+     "ad": "Bilgilerimi Korurum",
+     "meb": "T.O.3.5.ç",
+     "ders": "Genel ağda adımızı, adresimizi, telefonumuzu ve şifremizi paylaşmayız. Bir büyüğümüze söyleriz."
+    },
+    {
+     "etk": "tur-tercih",
+     "ad": "Hangi Tür?",
+     "meb": "T.D.3.5.b",
+     "ders": "Masal, fabl, belgesel, röportaj, şiir, çizgi film: sen hangisini seversin?"
+    },
+    {
+     "etk": "yonerge",
+     "ad": "Yönerge Yazalım",
+     "meb": "T.Y.3.2.ğ",
+     "ders": "Yönerge, bir işi adım adım anlatır. Adımlar açık ve sıralı olmalı."
+    },
+    {
+     "etk": "sirala",
+     "ad": "Olay Sırası",
+     "meb": "T.O.3.2.ç",
+     "ders": "Olayları oluş sırasına göre diz."
+    },
+    {
+     "etk": "cumle",
+     "ad": "Cümle Treni",
+     "meb": "T.K.3.3.g",
+     "ders": "Sözcükleri sırala, cümle kur."
+    },
+    {
+     "etk": "dogru-yanlis",
+     "ad": "Doğru mu, Yanlış mı?",
+     "meb": "T.O.3.2.g",
+     "ders": "Haklar, sorumluluklar ve pekiştirme: doğru mu, yanlış mı?"
+    },
+    {
+     "etk": "hangi-isaret",
+     "ad": "Hangi İşaret?",
+     "meb": "T.Y.3.3.g",
+     "ders": "“Yaşasın, Elif başkan oldu!” Coşku ünlemle, soru soru işaretiyle biter."
+    },
+    {
+     "etk": "dogru-yazim",
+     "ad": "Doğru Yazalım",
+     "meb": "T.Y.3.3.f",
+     "ders": "Cümle büyük harfle başlar ve uygun işaretle biter."
+    },
+    {
+     "etk": "noktalama-gorev",
+     "ad": "İşaretlerin Görevleri",
+     "meb": "T.O.3.3.e",
+     "ders": "Nokta cümleyi bitirir, virgül sözcükleri ayırır, ünlem seslenir, üç nokta sözü yarım bırakır."
+    },
+    {
+     "etk": "dinle-usta",
+     "ad": "Dinle: Usta ile Çırak",
+     "meb": "T.D.3.3.b",
+     "ders": "Metni dinle. Konusunu ve ana fikrini bul."
+    },
+    {
+     "etk": "katilmiyorum",
+     "ad": "Katılmıyorum, Çünkü…",
+     "meb": "T.K.3.2.ğ",
+     "ders": "Katılmadığın bir görüşü nazikçe ve nedeniyle söyle: “Katılmıyorum, çünkü …”"
+    }
+   ]
+  }
+ }
+}

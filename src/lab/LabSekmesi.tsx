@@ -7,8 +7,8 @@ import { useState } from 'react'
 import { Obj } from '../components/ui/Obj'
 import { sfx } from '../audio/sfx'
 import type { Grade } from '../content/types'
+import { PaketEtiketi, deneyAc, useKilit } from '../odeme/erisim'
 import { useGame } from '../state/store'
-import { deneyAc } from './ac'
 import { DENEYLER, deneyKaydi, type Renk } from './experimentsData'
 
 /** zemin, kenar, etiket (etiket beyaz yazıyla okunur koyulukta) */
@@ -26,6 +26,7 @@ let sonFiltre: Grade | 0 = 0
 export function LabSekmesi() {
   const [filtre, setFiltre] = useState<Grade | 0>(sonFiltre)
   const sonuclar = useGame((s) => s.gameResults)
+  const { paketKilidi } = useKilit()
   const liste = DENEYLER.filter((d) => !filtre || d.sinif === filtre)
   const biten = liste.filter((d) => sonuclar[deneyKaydi(d.id)]).length
   return (
@@ -60,6 +61,7 @@ export function LabSekmesi() {
         {liste.filter((d) => d.sinif === g).map((d) => {
           const i = liste.indexOf(d)
           const [zemin, kenar, koyu] = RENK[d.renk]
+          const kilit = paketKilidi(deneyKaydi(d.id))
           const yildiz = sonuclar[deneyKaydi(d.id)]?.best ?? 0
           return (
             <motion.button
@@ -69,8 +71,8 @@ export function LabSekmesi() {
               transition={{ delay: Math.min(i, 10) * 0.03, type: 'spring', stiffness: 260, damping: 24 }}
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => deneyAc(d.id)}
-              aria-label={`${d.ad}, ${d.sinif}. sınıf${yildiz ? `, ${yildiz} yıldız` : ''}`}
+              onClick={() => void deneyAc(d.id)}
+              aria-label={`${d.ad}, ${d.sinif}. sınıf${kilit ? ', kilitli' : yildiz ? `, ${yildiz} yıldız` : ''}`}
               className="relative flex min-w-0 flex-col max-[699px]:last:col-span-2 overflow-hidden rounded-[20px] border-[2.5px] text-left shadow-[0_8px_18px_rgba(120,90,60,0.12)]"
               style={{ background: zemin, borderColor: kenar }}
             >
@@ -91,8 +93,14 @@ export function LabSekmesi() {
                 loading={i > 9 ? 'lazy' : undefined}
                 draggable={false}
                 className={`mt-auto block h-auto w-full ${d.no % 5 === 0 ? 'max-[699px]:mx-auto max-[699px]:w-[62%]' : ''}`}
-                style={{ maskImage: 'linear-gradient(180deg, transparent 0, #000 12%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 12%)' }}
+                style={{ filter: kilit ? 'grayscale(.7) opacity(.55)' : undefined, maskImage: 'linear-gradient(180deg, transparent 0, #000 12%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 12%)' }}
               />
+              {kilit && (
+                <span className="absolute inset-x-0 bottom-[clamp(5px,1vw,20px)] flex flex-col items-center gap-0.5">
+                  <Obj name="lock" size="clamp(24px,2.9vw,40px)" />
+                  <PaketEtiketi />
+                </span>
+              )}
             </motion.button>
           )
         })}

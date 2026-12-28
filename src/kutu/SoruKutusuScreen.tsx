@@ -15,6 +15,7 @@ import { SoruGorunumu } from '../games/quiz/QuizGame'
 import type { Question } from '../games/quiz/types'
 import { useRoundEngine } from '../games/useRoundEngine'
 import type { Rng } from '../learning/rng'
+import { PaketEtiketi, kutuTestiAc, useKilit } from '../odeme/erisim'
 import { useGame } from '../state/store'
 import { benzeri } from './benzer'
 import { Isilti, KUTU, KutuResmi, KutuZemin } from './KutuZemin'
@@ -34,7 +35,7 @@ function Liste() {
   const kutu = useGame((s) => s.soruKutusu)
   const sinif = useGame((s) => s.grade)
   const ogrenilen = useGame((s) => s.kutuOgrenilen)
-  const go = useGame((s) => s.go)
+  const { yeter } = useKilit()
   const [ders, setDers] = useState<SubjectId>()
   const hepsi = useMemo(() => sec(kutu, sinif), [kutu, sinif])
   const dersler = SUBJECTS.filter((s) => hepsi.some((k) => dersi(k) === s.id))
@@ -83,11 +84,12 @@ function Liste() {
               </div>
             </div>
             {liste.length > 0 && (
-              <button onClick={() => { sfx('tap'); go({ name: 'soru-kutusu', test: true, ders: secili }) }} className="mk-display flex min-h-[clamp(62px,5.6vw,84px)] w-full shrink-0 flex-col items-center justify-center gap-1 rounded-full px-[clamp(24px,3.2vw,56px)] py-2 text-[clamp(20px,2.1vw,35px)] leading-tight text-white shadow-[0_12px_24px_rgba(107,60,200,0.32)] transition active:scale-95 min-[560px]:w-auto" style={{ background: KUTU.mor }}>
+              <button onClick={() => void kutuTestiAc(secili)} className="mk-display flex min-h-[clamp(62px,5.6vw,84px)] w-full shrink-0 flex-col items-center justify-center gap-1 rounded-full px-[clamp(24px,3.2vw,56px)] py-2 text-[clamp(20px,2.1vw,35px)] leading-tight text-white shadow-[0_12px_24px_rgba(107,60,200,0.32)] transition active:scale-95 min-[560px]:w-auto" style={{ background: KUTU.mor }}>
                 <span className="flex items-center gap-3">
                   <svg viewBox="0 0 24 24" className="w-[1em]" aria-hidden><path d="M6 4.5v15L20 12Z" fill="#fff" stroke="#fff" strokeWidth="3" strokeLinejoin="round" /></svg>
                   Testi Başlat
                 </span>
+                {!yeter('plus') && <PaketEtiketi />}
               </button>
             )}
           </section>

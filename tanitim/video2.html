@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>MentaDers uygulama tanıtımı (9:16)</title>
+<style>
+@font-face { font-family: 'Baloo 2'; font-weight: 800; src: url('../node_modules/@fontsource/baloo-2/files/baloo-2-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Baloo 2'; font-weight: 800; src: url('../node_modules/@fontsource/baloo-2/files/baloo-2-latin-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('../node_modules/@fontsource/nunito/files/nunito-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF; }
+@font-face { font-family: 'Nunito'; font-weight: 800; src: url('../node_modules/@fontsource/nunito/files/nunito-latin-800-normal.woff2') format('woff2'); }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1080px; height: 1920px; overflow: hidden; background: #efeaff; }
+#sahne { position: absolute; inset: 0; overflow: hidden; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #1b2559;
+  background: linear-gradient(170deg, #e9e3ff 0%, #f6efff 38%, #fff6ea 100%); }
+.top { position: absolute; border-radius: 50%; filter: blur(70px); }
+#ust { position: absolute; left: 0; right: 0; top: 0; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#logo { display: flex; align-items: center; gap: 14px; font-size: 64px; line-height: 1; }
+#logo img { height: 96px; }
+.mor { color: #5b3fd9; }
+#baslik { font-size: 50px; line-height: 1; padding: 14px 40px 10px; border-radius: 999px; background: #5b3fd9; color: #fff; box-shadow: 0 10px 26px rgba(91, 63, 217, .3); }
+#tablet { position: absolute; background: #1b2040; box-shadow: 0 50px 90px rgba(40, 30, 90, .35), 0 0 0 3px #3a3f6b inset; }
+#ekran { position: absolute; overflow: hidden; background: #fff; }
+#ekran img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#iz { position: absolute; inset: 0; pointer-events: none; }
+.halka { position: absolute; border-radius: 50%; border: 6px solid #5b3fd9; background: rgba(91, 63, 217, .22); box-shadow: 0 0 0 3px rgba(255, 255, 255, .85); }
+#alt { position: absolute; left: 50px; right: 50px; display: flex; justify-content: center; }
+#alt span { display: inline-block; max-width: 980px; padding: 20px 40px; border-radius: 34px; background: rgba(27, 37, 89, .92); color: #fff; font-family: Nunito, sans-serif; font-size: 48px; line-height: 1.22; text-align: center; text-wrap: balance; }
+#kapanis { position: absolute; inset: 0; opacity: 0; }
+.karo { position: absolute; width: 420px; height: 560px; border-radius: 34px; overflow: hidden; border: 8px solid #fff; box-shadow: 0 26px 50px rgba(40, 30, 90, .28); }
+.karo img { width: 100%; height: 100%; object-fit: cover; }
+.karo b { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 10px 10px; text-align: center; color: #fff; font-size: 40px; background: linear-gradient(transparent, rgba(27, 37, 89, .85)); }
+#son { position: absolute; left: 0; right: 0; top: 600px; text-align: center; }
+#son .ad { font-size: 150px; line-height: 1; }
+#son .slogan { font-size: 70px; margin-top: 30px; }
+#son .adres { display: inline-block; margin-top: 60px; padding: 22px 70px 16px; border-radius: 999px; background: #5b3fd9; color: #fff; font-size: 72px; box-shadow: 0 16px 40px rgba(91, 63, 217, .35); }
+</style>
+</head>
+<body>
+<div id="sahne">
+  <div class="top" style="left:-160px;top:240px;width:520px;height:520px;background:#c9b8ff"></div>
+  <div class="top" style="right:-200px;top:980px;width:600px;height:600px;background:#ffd9b0"></div>
+  <div class="top" style="left:120px;bottom:-220px;width:560px;height:560px;background:#bfe6ff"></div>
+  <div id="ust">
+    <div id="logo"><img src="../public/assets/art/logo-tilki.webp" alt=""><span>Menta<span class="mor">Ders</span></span></div>
+    <div id="baslik"></div>
+  </div>
+  <div id="tablet"></div>
+  <div id="ekran"><img id="k1" alt=""><img id="k2" alt=""><div id="iz"></div></div>
+  <div id="alt"><span id="altyazi"></span></div>
+  <div id="kapanis">
+    <div class="karo" id="ka0"><img alt=""><b>Dersler</b></div>
+    <div class="karo" id="ka1"><img alt=""><b>Etkinlikler</b></div>
+    <div class="karo" id="ka2"><img alt=""><b>Görevler</b></div>
+    <div class="karo" id="ka3"><img alt=""><b>Kaşifin</b></div>
+    <div id="son">
+      <img id="sonLogo" src="../public/assets/art/logo-tilki.webp" alt="" style="height:300px">
+      <div class="ad">Menta<span class="mor">Ders</span></div>
+      <div class="slogan">Öğrenirken eğlen!</div>
+      <div class="adres">mentaders.com</div>
+    </div>
+  </div>
+</div>
+<script>
+// Veri (sahneler, kare zamanları, dokunma olayları, anlatım) cek2.mjs tarafından window.V olarak verilir; ciz(t) o ana ait kareyi kurar.
+const $ = (id) => document.getElementById(id)
+const sik = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x))
+const yum = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2)
+const geri = (k) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2) }
+const ara = (a, b, k) => a + (b - a) * k
+async function gorsel(img, url) {
+  if (img.dataset.u === url) return
+  img.dataset.u = url; img.src = url
+  try { await img.decode() } catch { /* bozuk kare atlanır */ }
+}
+function kareBul(s, tk) {
+  const k = s.kareler; let a = 0, b = k.length - 1
+  while (a < b) { const m = (a + b + 1) >> 1; if (k[m][0] <= tk) a = m; else b = m - 1 }
+  return s.klasor + '/' + k[a][1]
+}
+const EN = 768, BOY = 1024
+window.ciz = async (t) => {
+  const V = window.V
+  const i = Math.max(0, V.sahneler.findLastIndex((s) => t >= s.t0))
+  const s = V.sahneler[i], yerel = t - s.t0
+  const tk = s.bas + yerel * s.hiz
+  // kamera: tablet çerçeveli → uygulamanın içine (tam genişlik) → kapanışta geri çekilip kaybolur
+  const z = yum(sik((t - V.yakin) / 1.8))
+  const giris = geri(sik(t / 1.1))
+  const cikis = yum(sik((t - V.kapanis) / 0.9))
+  const w = ara(880, 1080, z), h = w * BOY / EN
+  const x = (1080 - w) / 2, y = ara(300, 170, z) + (1 - giris) * 260 + cikis * 2100
+  const cer = ara(30, 0, z), yuv = ara(40, 0, z)
+  Object.assign($('ekran').style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', borderRadius: yuv + 'px', opacity: sik(t / 0.6) })
+  Object.assign($('tablet').style, { left: x - cer + 'px', top: y - cer + 'px', width: w + 2 * cer + 'px', height: h + 2 * cer + 'px', borderRadius: yuv + cer + 'px', opacity: sik(t / 0.6) * (1 - z) })
+  // kareler: sahne başında önceki sahnenin son karesi üstte solar
+  await gorsel($('k1'), kareBul(s, tk))
+  const gecis = sik(yerel / 0.4)
+  if (i > 0 && gecis < 1) { const o = V.sahneler[i - 1]; await gorsel($('k2'), o.klasor + '/' + o.kareler.at(-1)[1]); $('k2').style.opacity = 1 - gecis; $('k2').style.transform = `translateX(${-gecis * 60}px)` }
+  else $('k2').style.opacity = 0
+  // dokunma ve kaydırma izleri
+  const olcek = w / EN
+  let iz = ''
+  for (const o of s.olaylar) {
+    const d = (tk - o.t) / s.hiz
+    if (o.tip === 'dokun' && d >= -0.25 && d < 0.75) {
+      const k = sik((d + 0.25) / 1.0), r = ara(26, 74, k) * olcek, op = d < 0.3 ? 1 : 1 - (d - 0.3) / 0.45
+      iz += `<div class="halka" style="left:${o.x * olcek - r}px;top:${o.y * olcek - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${op.toFixed(2)}"></div>`
+    }
+    if (o.tip === 'kaydir') {
+      const sure = o.ms / 1000 / s.hiz
+      if (d >= -0.15 && d < sure + 0.2) {
+        const k = yum(sik(d / sure)), r = 30 * olcek, yy = o.y - Math.sign(o.dy) * Math.min(Math.abs(o.dy), 260) * (k - 0.5)
+        const op = sik((d + 0.15) / 0.15) * sik((sure + 0.2 - d) / 0.2)
+        iz += `<div class="halka" style="left:${o.x * olcek - r}px;top:${yy * olcek - r}px;width:${2 * r}px;height:${2 * r}px;opacity:${(op * 0.9).toFixed(2)}"></div>`
+      }
+    }
+  }
+  $('iz').innerHTML = iz
+  // üst başlık
+  $('ust').style.opacity = sik(t / 0.8) * (1 - cikis)
+  $('ust').style.height = ara(275, 170, z) + 'px'
+  $('logo').style.display = z > 0.5 ? 'none' : 'flex'
+  $('logo').style.opacity = 1 - z * 2
+  $('baslik').textContent = s.baslik
+  const bg = sik(yerel / 0.35)
+  $('baslik').style.transform = `translateY(${(1 - geri(bg)) * 24}px) scale(${ara(1, 1.12, z)})`
+  $('baslik').style.opacity = bg
+  // altyazı
+  const satir = V.satirlar.find((a) => t >= a.t - 0.15 && t < a.t + a.sure + 0.35)
+  const altY = ara(300 + 880 * BOY / EN + 75, 1640, z)
+  $('alt').style.top = altY + 'px'
+  if (satir) { $('altyazi').textContent = satir.metin; $('alt').style.opacity = sik((t - satir.t + 0.15) / 0.25) * sik((satir.t + satir.sure + 0.35 - t) / 0.25) * (t < V.kapanis ? 1 - cikis : 1) }
+  else $('alt').style.opacity = 0
+  if (t >= V.kapanis) $('alt').style.top = '1660px'
+  // kapanış: dört özellik karosu, ardından logo
+  const kt = t - V.kapanis
+  $('kapanis').style.opacity = kt > 0 ? 1 : 0
+  if (kt > 0) {
+    const yer = [[90, 330, -4], [570, 400, 3], [90, 950, 3], [570, 1020, -4]]
+    for (let n = 0; n < 4; n++) {
+      const el = $('ka' + n)
+      await gorsel(el.querySelector('img'), V.karolar[n])
+      const g = geri(sik((kt - 0.5 - n * 0.28) / 0.6)), c = yum(sik((kt - 4.3 - n * 0.08) / 0.6))
+      const [kx, ky, aci] = yer[n]
+      Object.assign(el.style, { left: kx + 'px', top: ky + 'px', opacity: sik((kt - 0.5 - n * 0.28) / 0.2) * (1 - c), transform: `translateY(${(1 - g) * 200 - c * 160}px) rotate(${aci}deg) scale(${ara(0.7, 1, g) * (1 - c * 0.3)})` })
+    }
+    const lg = sik((kt - 4.7) / 0.7)
+    Object.assign($('son').style, { opacity: sik((kt - 4.7) / 0.3), transform: `scale(${ara(0.6, 1, geri(lg))})` })
+  }
+}
+</script>
+</body>
+</html>

@@ -1,29 +1,23 @@
 /**
  * EKRAN SÜRESİ — ebeveynin belirlediği sınırlar (saf fonksiyonlar, test edilebilir).
  * - Günlük süre sınırı: dolunca "bugünlük bu kadar" (ek süreyi yalnızca ebeveyn kapısıyla bir yetişkin verir)
- * - Mola hatırlatıcısı: belirli aralıkla 1 dakikalık göz/esneme molası
  * - Uyku saati: belirlenen saatten sabah 06:00'ya kadar oyun kapalı
- * Oyun ortasında kesmeyiz: kilit/mola, açık oyun bitip ekran değişince gösterilir.
+ * Oyun ortasında kesmeyiz: kilit, açık oyun bitip ekran değişince gösterilir.
  */
 export interface Limits {
   /** 0 = sınırsız */
   dailyMin: number
-  /** 0 = kapalı */
-  breakEvery: number
   /** '' = kapalı, 'SS:DD' */
   bedtime: string
 }
 
-export const DEFAULT_LIMITS: Limits = { dailyMin: 0, breakEvery: 20, bedtime: '' }
+export const DEFAULT_LIMITS: Limits = { dailyMin: 0, bedtime: '' }
 
 export const DAILY_OPTIONS = [0, 15, 20, 30, 45, 60]
-export const BREAK_OPTIONS = [0, 15, 20, 30]
 export const BEDTIME_OPTIONS = ['', '19:30', '20:00', '20:30', '21:00']
 
 /** Uyarının verileceği kalan süre (saniye) */
 export const WARN_AT = 120
-/** Mola süresi (saniye) */
-export const BREAK_SECONDS = 60
 
 export const dayKey = (d = new Date()) => {
   const z = (n: number) => String(n).padStart(2, '0')
@@ -41,22 +35,19 @@ export interface TimeInput {
   limits: Limits
   usedToday: number
   extraMin: number
-  sinceBreak: number
   now: Date
 }
 
 export interface TimeState {
   blocked: null | 'limit' | 'bedtime'
-  needBreak: boolean
   /** günlük sınır yoksa null */
   secondsLeft: number | null
 }
 
-export function screenTimeState({ limits, usedToday, extraMin, sinceBreak, now }: TimeInput): TimeState {
+export function screenTimeState({ limits, usedToday, extraMin, now }: TimeInput): TimeState {
   const secondsLeft = limits.dailyMin > 0 ? limits.dailyMin * 60 + extraMin * 60 - usedToday : null
   const blocked = isBedtime(now, limits.bedtime) && extraMin === 0 ? 'bedtime' : secondsLeft !== null && secondsLeft <= 0 ? 'limit' : null
-  const needBreak = !blocked && limits.breakEvery > 0 && sinceBreak >= limits.breakEvery * 60
-  return { blocked, needBreak, secondsLeft }
+  return { blocked, secondsLeft }
 }
 
 /** Son 14 günü tut */

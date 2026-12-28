@@ -1,0 +1,552 @@
+{
+ "sinif": 4,
+ "ders": "tarih",
+ "adalar": {
+  "a1": {
+   "no": 1,
+   "ad": "Birey ve Toplum",
+   "etkinlikler": [
+    {
+     "etk": "kimligim",
+     "ad": "Kimliğim",
+     "meb": "TODO-dogrula",
+     "ders": "Resmî kimlik belgemiz kim olduğumuzu gösterir. T.C. kimlik numaramız yalnızca bize aittir."
+    },
+    {
+     "etk": "fiziksel-kisisel",
+     "ad": "Fiziksel mi, Kişisel mi?",
+     "meb": "SB.4.1.2",
+     "ders": "Dış görünüşümüzle ilgili özellikler fiziksel, davranış ve duygularımızla ilgili olanlar kişisel özelliklerdir."
+    },
+    {
+     "etk": "ilgi-yetenek",
+     "ad": "İlgi mi, Yetenek mi?",
+     "meb": "SB.4.1.2",
+     "ders": "İlgi, bir etkinliğe yakınlık duymaktır. Yetenek ise bir işi iyi yapabilme becerisidir."
+    },
+    {
+     "etk": "farkliliklara-saygi",
+     "ad": "Farklılıklara Saygı",
+     "meb": "SB.4.1.2",
+     "ders": "Herkes birbirinden farklıdır. Empati kurar, farklılıklara hoşgörüyle yaklaşırız."
+    },
+    {
+     "etk": "kronoloji",
+     "ad": "Olayları Sırala",
+     "meb": "TODO-dogrula",
+     "ders": "Olayların oluş sırasına göre dizilmesine kronoloji denir. En eski olaydan başlarız."
+    },
+    {
+     "etk": "duygular-ve-empati",
+     "ad": "Duyguları Anlıyorum",
+     "meb": "SB.4.1.2",
+     "ders": "Arkadaşlarımızın duygularını anlamaya çalışır, onlara saygıyla davranırız."
+    },
+    {
+     "etk": "ilgime-gore",
+     "ad": "İlgime Göre Seçiyorum",
+     "meb": "SB.4.1.2",
+     "ders": "İlgi ve yeteneklerimize uygun kurs ve kulüpler bizi geliştirir."
+    },
+    {
+     "etk": "zaman-seridi",
+     "ad": "Zaman Şeridi",
+     "meb": "TODO-dogrula",
+     "ders": "Zaman şeridinde olaylar eskiden yeniye doğru dizilir."
+    },
+    {
+     "etk": "yalnizca-bana-ait",
+     "ad": "Yalnızca Bana Ait",
+     "meb": "SB.4.1.2",
+     "ders": "Bazı özelliklerimiz benzersizdir, bazıları başkalarıyla aynı olabilir."
+    },
+    {
+     "etk": "duygu-kartlari",
+     "ad": "Duygu Kartları",
+     "meb": "SB.4.1.2",
+     "ders": "Sevinç, üzüntü, korku, öfke… Herkesin duyguları vardır ve değerlidir."
+    },
+    {
+     "etk": "kimlik-kartinda-ne-var",
+     "ad": "Kimlik Kartında Ne Var?",
+     "meb": "TODO-dogrula",
+     "ders": "Kimlik kartımızda bizi tanıtan resmî bilgiler yer alır. Bu bilgileri yabancılarla paylaşmayız."
+    },
+    {
+     "etk": "zamani-sirala",
+     "ad": "Zamanı Sırala",
+     "meb": "TODO-dogrula",
+     "ders": "Günleri, ayları, yılları ve yaşam dönemlerini oluş sırasına göre dizebiliriz."
+    }
+   ]
+  },
+  "a2": {
+   "no": 2,
+   "ad": "Kültür ve Miras",
+   "etkinlikler": [
+    {
+     "etk": "aile-tarihi",
+     "ad": "Aile Tarihim",
+     "meb": "SB.4.3.2",
+     "ders": "Aile tarihimizi büyüklerimizle konuşarak (sözlü tarih), fotoğraf, mektup ve eski eşyalarla öğreniriz."
+    },
+    {
+     "etk": "cocuk-oyunlari",
+     "ad": "Dünden Bugüne Oyunlar",
+     "meb": "SB.4.3.1",
+     "ders": "Eskiden çocuklar sokakta grupça oynardı. Günümüzde oyun ve oyuncaklar değişti."
+    },
+    {
+     "etk": "kultur-ogeleri",
+     "ad": "Millî Kültürümüz",
+     "meb": "SB.4.3.3",
+     "ders": "Dilimiz, bayramlarımız, yemeklerimiz, türkülerimiz ve el sanatlarımız millî kültürümüzü oluşturur."
+    },
+    {
+     "etk": "milli-mucadele",
+     "ad": "Millî Mücadele",
+     "meb": "SB.4.4.1",
+     "ders": "Mustafa Kemal 19 Mayıs 1919’da Samsun’a çıkarak Millî Mücadele’yi başlattı. Türk milleti birlik içinde bağımsızlığını kazandı."
+    },
+    {
+     "etk": "kahramanlarimiz",
+     "ad": "Kahramanlarımız",
+     "meb": "SB.4.4.1",
+     "ders": "Millî Mücadele’de Hasan Tahsin, Sütçü İmam, Şahin Bey ve Şerife Bacı gibi pek çok kahraman görev aldı."
+    },
+    {
+     "etk": "milli-mucadele-gunleri",
+     "ad": "Millî Mücadele Günleri",
+     "meb": "SB.4.4.1",
+     "ders": "Samsun’a çıkış, TBMM’nin açılışı ve Büyük Zafer, Millî Mücadele’nin önemli günleridir."
+    },
+    {
+     "etk": "oyun-bilmeceleri",
+     "ad": "Hangi Oyun?",
+     "meb": "SB.4.3.1",
+     "ders": "Körebe, seksek, topaç, mangala… Geleneksel oyunların her birinin kendine özgü kuralı vardır."
+    },
+    {
+     "etk": "miras-dogru-yanlis",
+     "ad": "Mirasımı Tanıyorum",
+     "meb": "SB.4.3.3",
+     "ders": "Aile tarihimiz ve kültür ögelerimiz bize geçmişten kalan ortak mirastır."
+    },
+    {
+     "etk": "kaynak-sepetleri",
+     "ad": "Kaynak Sepetleri",
+     "meb": "SB.4.3.2",
+     "ders": "Aile tarihini sözlü, yazılı ve görsel kaynaklardan öğreniriz."
+    },
+    {
+     "etk": "bayramlar-unvanlar",
+     "ad": "Bayramlar ve Unvanlar",
+     "meb": "SB.4.4.1",
+     "ders": "Millî bayramlarımız Millî Mücadele’nin önemli olaylarını hatırlatır."
+    },
+    {
+     "etk": "aile-tarihi-kaynaklari",
+     "ad": "Aile Tarihi Kaynakları",
+     "meb": "SB.4.3.2",
+     "ders": "Eski fotoğraflar, mektuplar ve büyüklerimizin anıları aile tarihimizin kaynaklarıdır."
+    },
+    {
+     "etk": "tarih-seridi",
+     "ad": "Tarih Şeridi",
+     "meb": "SB.4.4.1",
+     "ders": "Olayları oluş sırasına dizmek geçmişi daha iyi anlamamızı sağlar."
+    }
+   ]
+  },
+  "a3": {
+   "no": 3,
+   "ad": "İnsanlar, Yerler ve Çevreler",
+   "etkinlikler": [
+    {
+     "etk": "yonler",
+     "ad": "Yönümü Buluyorum",
+     "meb": "SB.4.2.1",
+     "ders": "Güneş doğudan doğar. Sağ kolumuz doğuyu gösterirse önümüz kuzey, arkamız güney, solumuz batıdır."
+    },
+    {
+     "etk": "kroki-harita",
+     "ad": "Kroki ve Harita",
+     "meb": "SB.4.2.1",
+     "ders": "Kroki, bir yerin kuş bakışı kabataslak çizimidir. Fiziki haritada renkler yükseltiyi, siyasi haritada sınırları gösterir."
+    },
+    {
+     "etk": "dogal-beseri",
+     "ad": "Doğal mı, Beşerî mi?",
+     "meb": "SB.4.2.2",
+     "ders": "Kendiliğinden oluşanlar doğal unsur, insan eliyle yapılanlar beşerî unsurdur."
+    },
+    {
+     "etk": "hava-olaylari",
+     "ad": "Hava Olayları",
+     "meb": "TODO-dogrula",
+     "ders": "Yağmur, kar, rüzgâr ve sis hava olaylarıdır. Hava tahminleri günlük işlerimizi planlamamıza yardım eder."
+    },
+    {
+     "etk": "afetlere-hazirlik",
+     "ad": "Afetlere Hazırım",
+     "meb": "SB.4.2.3",
+     "ders": "Doğal afetleri önleyemeyiz ama hazırlıklı olarak zararını azaltabiliriz."
+    },
+    {
+     "etk": "harita-okuyorum",
+     "ad": "Harita Okuyorum",
+     "meb": "SB.4.2.1",
+     "ders": "Haritanın üstü kuzeyi, altı güneyi, sağı doğuyu, solu batıyı gösterir."
+    },
+    {
+     "etk": "afet-bilgisi",
+     "ad": "Afet Bilgisi",
+     "meb": "SB.4.2.3",
+     "ders": "Afetlerde doğru davranışları bilmek zararı azaltır."
+    },
+    {
+     "etk": "hava-dogru-yanlis",
+     "ad": "Hava Durumu",
+     "meb": "TODO-dogrula",
+     "ders": "Hava olayları gün içinde ve yerden yere değişir. Hava durumunu izleyerek hazırlık yaparız."
+    },
+    {
+     "etk": "deprem-cantasi",
+     "ad": "Deprem Çantam",
+     "meb": "SB.4.2.3",
+     "ders": "Deprem çantasında su, dayanıklı yiyecek, fener, düdük ve ilk yardım malzemesi bulunur."
+    },
+    {
+     "etk": "hava-olayi-kartlari",
+     "ad": "Hava Olayı Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Her hava olayının kendine özgü bir oluşumu vardır."
+    },
+    {
+     "etk": "yon-bulma-yollari",
+     "ad": "Yön Bulma Yolları",
+     "meb": "SB.4.2.1",
+     "ders": "Yönümüzü pusulayla, güneşle, Kutup Yıldızı’yla ve doğadaki ipuçlarıyla bulabiliriz."
+    },
+    {
+     "etk": "adim-adim-cevrem",
+     "ad": "Adım Adım Çevrem",
+     "meb": "SB.4.2.1",
+     "ders": "Kroki çizerken de afete hazırlanırken de adımları sırayla izleriz."
+    }
+   ]
+  },
+  "a4": {
+   "no": 4,
+   "ad": "Bilim, Teknoloji ve Toplum",
+   "etkinlikler": [
+    {
+     "etk": "teknoloji-hayatimizda",
+     "ad": "Teknoloji Hayatımızda",
+     "meb": "TODO-dogrula",
+     "ders": "Teknolojik ürünler ulaşım, iletişim, sağlık ve eğitimde hayatımızı kolaylaştırır."
+    },
+    {
+     "etk": "dun-bugun",
+     "ad": "Dün ve Bugün",
+     "meb": "TODO-dogrula",
+     "ders": "Teknolojik ürünler zaman içinde değişir ve gelişir."
+    },
+    {
+     "etk": "mucitler",
+     "ad": "Mucitler ve İcatlar",
+     "meb": "TODO-dogrula",
+     "ders": "Mucitler merak eder, dener ve insanların ihtiyaçlarına çözüm üretir."
+    },
+    {
+     "etk": "icat-fikirleri",
+     "ad": "İcatlar Neden Yapılır?",
+     "meb": "TODO-dogrula",
+     "ders": "İcatlar ihtiyaçlardan doğar. Biz de çevremizdeki ihtiyaçlar için özgün fikirler üretebiliriz."
+    },
+    {
+     "etk": "dogru-kullanim",
+     "ad": "Doğru Kullanım",
+     "meb": "TODO-dogrula",
+     "ders": "Teknolojik ürünleri kendimize, başkalarına ve doğaya zarar vermeden kullanırız."
+    },
+    {
+     "etk": "hangi-alanda",
+     "ad": "Hangi Alanda?",
+     "meb": "TODO-dogrula",
+     "ders": "Teknolojik ürünler eğitim, sağlık, tarım, ulaşım ve iletişimde kullanılır."
+    },
+    {
+     "etk": "eskiden-nasildi",
+     "ad": "Eskiden Nasıldı?",
+     "meb": "TODO-dogrula",
+     "ders": "Bugün makinelerle yaptığımız pek çok iş eskiden elle ve daha uzun sürede yapılırdı."
+    },
+    {
+     "etk": "mucit-dogru-yanlis",
+     "ad": "Mucit Gibi Düşün",
+     "meb": "TODO-dogrula",
+     "ders": "Mucitler merak eder, gözlem yapar ve vazgeçmeden dener."
+    },
+    {
+     "etk": "teknoloji-alanlari",
+     "ad": "Teknoloji Alanları",
+     "meb": "TODO-dogrula",
+     "ders": "Her teknolojik ürün belirli bir alandaki ihtiyacı karşılar."
+    },
+    {
+     "etk": "eski-yeni-kartlari",
+     "ad": "Eski–Yeni Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Teknolojik ürünler zamanla yerini daha gelişmiş olanlara bırakır."
+    },
+    {
+     "etk": "teknolojik-urunler",
+     "ad": "Teknolojik Ürün Avı",
+     "meb": "TODO-dogrula",
+     "ders": "İnsanların ihtiyaçlarını karşılamak için tasarladığı araçlar teknolojik üründür; taş ve ağaç doğal varlıktır."
+    },
+    {
+     "etk": "gelisim-sirasi",
+     "ad": "Gelişim Sırası",
+     "meb": "TODO-dogrula",
+     "ders": "Haberleşme, ulaşım ve aydınlatma araçları geçmişten bugüne adım adım gelişti."
+    }
+   ]
+  },
+  "a5": {
+   "no": 5,
+   "ad": "Üretim, Dağıtım ve Tüketim",
+   "etkinlikler": [
+    {
+     "etk": "istek-ihtiyac",
+     "ad": "İstek mi, İhtiyaç mı?",
+     "meb": "SB.4.5.2",
+     "ders": "Yaşamak için gerekli olanlar ihtiyaçtır. Olmasa da yaşayabileceğimiz şeyler istektir."
+    },
+    {
+     "etk": "ekonomik-faaliyetler",
+     "ad": "Meslekler ve Faaliyetler",
+     "meb": "TODO-dogrula",
+     "ders": "İnsanlar geçimlerini tarım, hayvancılık, sanayi, ticaret ve turizm gibi ekonomik faaliyetlerle sağlar."
+    },
+    {
+     "etk": "uretimden-tuketime",
+     "ad": "Üretimden Tüketime",
+     "meb": "SB.4.5.3",
+     "ders": "Bir ürün önce üretilir, sonra satış yerlerine dağıtılır ve en sonunda tüketilir."
+    },
+    {
+     "etk": "bilincli-tuketici",
+     "ad": "Bilinçli Tüketici",
+     "meb": "SB.4.5.2",
+     "ders": "Bilinçli tüketici ihtiyacını belirler, son kullanma tarihine bakar, fişini alır ve bütçesine göre harcar."
+    },
+    {
+     "etk": "tasarruf",
+     "ad": "Kaynakları Koruyorum",
+     "meb": "TODO-dogrula",
+     "ders": "Su, elektrik ve diğer kaynaklar sınırlıdır. İsraf etmeden, tasarruflu kullanırız."
+    },
+    {
+     "etk": "butcem",
+     "ad": "Bütçem",
+     "meb": "SB.4.5.2",
+     "ders": "Bütçe, gelir ve giderlerimizi planlamaktır. Giderimiz gelirimizi aşmamalıdır."
+    },
+    {
+     "etk": "yoreme-gore-is",
+     "ad": "Yöreme Göre İş",
+     "meb": "TODO-dogrula",
+     "ders": "İnsanların uğraştığı işler, yaşadıkları yerin özelliklerine göre değişir."
+    },
+    {
+     "etk": "tuketici-dogru-yanlis",
+     "ad": "Akıllı Alışveriş",
+     "meb": "SB.4.5.2",
+     "ders": "Bilinçli tüketici etiketi okur, fiyatları karşılaştırır ve fişini saklar."
+    },
+    {
+     "etk": "gelir-gider",
+     "ad": "Gelir mi, Gider mi?",
+     "meb": "SB.4.5.2",
+     "ders": "Aileye giren para gelir, harcanan para giderdir."
+    },
+    {
+     "etk": "ham-madde",
+     "ad": "Neyden Yapılır?",
+     "meb": "SB.4.5.3",
+     "ders": "Ürünler ham maddelerin işlenmesiyle üretilir."
+    },
+    {
+     "etk": "bilincli-davranislar",
+     "ad": "Bilinçli Davranışlar",
+     "meb": "SB.4.5.2",
+     "ders": "Bilinçli tüketici ihtiyacı kadar alır, tarihe bakar ve fişini ister."
+    },
+    {
+     "etk": "adim-adim-ekonomi",
+     "ad": "Adım Adım Ekonomi",
+     "meb": "SB.4.5.3",
+     "ders": "Ürünler tarladan sofraya, bütçe de plandan birikime adım adım ilerler."
+    }
+   ]
+  },
+  "a6": {
+   "no": 6,
+   "ad": "Etkin Vatandaşlık",
+   "etkinlikler": [
+    {
+     "etk": "cocuk-haklari",
+     "ad": "Çocuk Haklarım",
+     "meb": "TODO-dogrula",
+     "ders": "Eğitim, sağlık, oyun ve düşüncesini söyleme bütün çocukların hakkıdır."
+    },
+    {
+     "etk": "hak-sorumluluk",
+     "ad": "Hak mı, Sorumluluk mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Haklarımız olduğu gibi ailede ve okulda sorumluluklarımız da vardır."
+    },
+    {
+     "etk": "hak-kartlari",
+     "ad": "Hak Kartları",
+     "meb": "TODO-dogrula",
+     "ders": "Günlük yaşamda pek çok hakkımızı kullanırız."
+    },
+    {
+     "etk": "okulda-katilim",
+     "ad": "Okulda Katılım",
+     "meb": "SB.4.4.3",
+     "ders": "Okulda seçimlere katılır, kulüplerde görev alır ve fikirlerimizi saygıyla söyleriz."
+    },
+    {
+     "etk": "bagimsizlik-ozgurluk",
+     "ad": "Bağımsızlık ve Özgürlük",
+     "meb": "TODO-dogrula",
+     "ders": "Bağımsızlık, ülkemizin kendi kararlarını kendisinin vermesidir. Özgürlük, başkalarına zarar vermeden seçim yapabilmektir."
+    },
+    {
+     "etk": "sorumlu-davranis",
+     "ad": "Sorumlu Davranış",
+     "meb": "TODO-dogrula",
+     "ders": "Sorumluluk, üzerimize düşen görevi zamanında ve özenle yapmaktır."
+    },
+    {
+     "etk": "sinif-secimi",
+     "ad": "Sınıf Seçimi",
+     "meb": "SB.4.4.3",
+     "ders": "Seçimde herkes bir oy kullanır, oylar açıkça sayılır ve sonuca saygı duyulur."
+    },
+    {
+     "etk": "haklar-dogru-yanlis",
+     "ad": "Haklarımı Biliyorum",
+     "meb": "TODO-dogrula",
+     "ders": "Çocuk hakları doğuştan vardır ve bütün çocuklar için eşittir."
+    },
+    {
+     "etk": "evde-okulda",
+     "ad": "Evde mi, Okulda mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Evde de okulda da yaşımıza uygun sorumluluklarımız vardır."
+    },
+    {
+     "etk": "kulup-kartlari",
+     "ad": "Kulüp Kartları",
+     "meb": "SB.4.4.3",
+     "ders": "Okul kulüplerinde görev alarak okul yaşamına katılırız."
+    },
+    {
+     "etk": "cocuk-hakki-balonlari",
+     "ad": "Hak Balonları",
+     "meb": "TODO-dogrula",
+     "ders": "Hak, her çocuğun sahip olması gereken şeydir; her istediğimiz bir hak değildir."
+    },
+    {
+     "etk": "katilim-adimlari",
+     "ad": "Katılım Adımları",
+     "meb": "SB.4.4.3",
+     "ders": "Seçim yaparken de sorun çözerken de adımları birlikte ve sırayla izleriz."
+    }
+   ]
+  },
+  "a7": {
+   "no": 7,
+   "ad": "Küresel Bağlantılar",
+   "etkinlikler": [
+    {
+     "etk": "komsularimiz",
+     "ad": "Komşularımız",
+     "meb": "TODO-dogrula",
+     "ders": "Türkiye’nin sekiz kara komşusu vardır: batıda Yunanistan ve Bulgaristan, doğuda Gürcistan, Ermenistan, Azerbaycan (Nahçıvan) ve İran, güneyde Irak ve Suriye."
+    },
+    {
+     "etk": "baskentler",
+     "ad": "Başkentler",
+     "meb": "TODO-dogrula",
+     "ders": "Her ülkenin yönetim merkezi olan bir başkenti vardır. Bizim başkentimiz Ankara’dır."
+    },
+    {
+     "etk": "komsu-mu",
+     "ad": "Komşumuz mu?",
+     "meb": "TODO-dogrula",
+     "ders": "Ülkemizle sınırı olan ülkeler komşumuzdur. Japonya, Çin gibi ülkeler bize uzaktır."
+    },
+    {
+     "etk": "farkli-kulturler",
+     "ad": "Farklı Kültürlere Saygı",
+     "meb": "TODO-dogrula",
+     "ders": "Her ülkenin dili, yemekleri, giysileri ve gelenekleri farklı olabilir. Farklı kültürlere saygı duyarız."
+    },
+    {
+     "etk": "dunya-cocuklari",
+     "ad": "Dünya Çocukları",
+     "meb": "TODO-dogrula",
+     "ders": "Dünyanın her yerinde çocuklar oyun oynar, okula gider ve arkadaşlık kurar."
+    },
+    {
+     "etk": "dunya-baskentleri",
+     "ad": "Dünya Başkentleri",
+     "meb": "TODO-dogrula",
+     "ders": "Tokyo Japonya’nın, Pekin Çin’in, Paris Fransa’nın başkentidir."
+    },
+    {
+     "etk": "kitalar-denizler",
+     "ad": "Kıtalar ve Denizler",
+     "meb": "TODO-dogrula",
+     "ders": "Türkiye’nin toprakları Asya ve Avrupa’dadır; üç tarafı denizlerle çevrilidir."
+    },
+    {
+     "etk": "komsu-dogru-yanlis",
+     "ad": "Komşularımı Tanıyorum",
+     "meb": "TODO-dogrula",
+     "ders": "Komşu ülkelerimizin yönlerini ve başkentlerini bilmek ülkemizin konumunu anlamamızı sağlar."
+    },
+    {
+     "etk": "avrupa-asya",
+     "ad": "Avrupa mı, Asya mı?",
+     "meb": "TODO-dogrula",
+     "ders": "Ülkeler kıtalar üzerinde yer alır. Avrupa ve Asya bize en yakın kıtalardır."
+    },
+    {
+     "etk": "ulke-simgeleri",
+     "ad": "Ülke Simgeleri",
+     "meb": "TODO-dogrula",
+     "ders": "Her ülkenin kültürünü tanıtan yapıları, giysileri ve yemekleri vardır."
+    },
+    {
+     "etk": "saygili-davranislar",
+     "ad": "Saygılı Davranışlar",
+     "meb": "TODO-dogrula",
+     "ders": "Farklı kültürden insanlara merak, saygı ve dostlukla yaklaşırız."
+    },
+    {
+     "etk": "dunya-adimlari",
+     "ad": "Dünya Adımları",
+     "meb": "TODO-dogrula",
+     "ders": "Bir ülkeyi tanırken de yeni bir arkadaş edinirken de adım adım ilerleriz."
+    }
+   ]
+  }
+ }
+}

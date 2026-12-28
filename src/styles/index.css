@@ -279,6 +279,8 @@
   .mk-solucan > .mk-solucan-tahta { width: 100%; height: 100%; min-height: 0 !important; margin: 0; }
   .mk-solucan > .mk-solucan-yon { width: auto; display: grid; grid-template-columns: auto auto; align-content: center; gap: 18px; padding: 0 8px; }
 }
+/* geniş ve alçak ekranda kalplerin yanında “CAN” yazar: soru kutusu ona değmesin */
+@media (max-height: 480px) and (min-width: 860px) { .mk-genis-alan .mk-oyun-soru { width: calc(100vw - 400px); transform: translateX(-34px); } }
 @keyframes mk-orman-pirilti { 50% { opacity: 0.2; transform: scale(0.6); } }
 .mk-orman-pirilti { animation: mk-orman-pirilti 1.8s ease-in-out infinite; }
 
@@ -441,3 +443,18 @@
   .mk-giris-kart button:not(.transition):not(:disabled):hover { filter: brightness(1.250); }
 }
 @media (prefers-reduced-motion: reduce) { .mk-giris-kart { animation: none; } }
+
+/* tanıtım sayfası (src/screens/tanitim): iki düğme, yüzen kartlar, telefondaki alt çubuk */
+.mk-tn-dugme, .mk-tn-cizgi { font-family: var(--font-display); font-weight: 600; line-height: 1.1; border-radius: 999px; transition: filter 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out; }
+.mk-tn-dugme { color: #fff; background: linear-gradient(180deg, #e05a00, #c44a00); box-shadow: 0 6px 16px rgba(210, 83, 4, 0.28); }
+.mk-tn-parlak { background: linear-gradient(180deg, #f7730a, #dd3d00); box-shadow: 0 6px 14px rgba(226, 80, 10, 0.26); }
+.mk-tn-cizgi { color: #16265c; background: #fff; border: 2px solid #16265c; }
+.mk-tn { font-weight: 500; }
+.mk-tn .mk-display { font-weight: 600; }
+.mk-tn .mk-display[role='img'] { font-weight: 700; } /* logo */
+.mk-tn-kart { transition: transform 180ms ease-out, box-shadow 180ms ease-out; }
+@media (hover: hover) { .mk-tn-kart:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(80, 60, 150, 0.14); } }
+.mk-tn-dugme:active, .mk-tn-cizgi:active { scale: 0.98; }
+@media (hover: hover) { .mk-tn-dugme:hover { filter: brightness(1.07); } .mk-tn-cizgi:hover { background: #eef4ff; } }
+.mk-tn-dugme:focus-visible, .mk-tn-cizgi:focus-visible, .mk-tn button:focus-visible { outline: 3px solid #2f6fe0; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .mk-tn-kart { transition: none; } }

@@ -397,6 +397,17 @@ function Angle({ deg, size }: { deg: number; size: number }) {
   )
 }
 
+/** 10 birim yüksekliğinde blok (onluk: 1 sütun, yüzlük: 10 sütun). Tek SVG: küçülünce de her zaman 10 bölme görünür */
+function BirimKare({ en, u, dolgu, cizgi }: { en: number; u: number; dolgu: string; cizgi: string }) {
+  const c = 0.09
+  return (
+    <svg viewBox={`${-c} ${-c} ${en + 2 * c} ${10 + 2 * c}`} width={(en + 2 * c) * u} height={(10 + 2 * c) * u} className="block shrink-0" aria-hidden>
+      <rect width={en} height="10" rx="0.12" fill={dolgu} stroke={cizgi} strokeWidth={2 * c} />
+      <path d={Array.from({ length: 9 }, (_, i) => `M0 ${i + 1}H${en}${en > 1 ? `M${i + 1} 0V10` : ''}`).join('')} stroke={cizgi} strokeWidth={c} />
+    </svg>
+  )
+}
+
 function Blocks({ h, t, o, s }: { h: number; t: number; o: number; s: number }) {
   const u = 12 * s * 1.3
   return (
@@ -404,22 +415,14 @@ function Blocks({ h, t, o, s }: { h: number; t: number; o: number; s: number }) 
       {h > 0 && (
         <div className="flex gap-1">
           {Array.from({ length: h }).map((_, i) => (
-            <div key={i} className="grid grid-cols-10 gap-[1px] rounded-sm bg-[#d8670b] p-[1px]" style={{ width: u * 10 }}>
-              {Array.from({ length: 100 }).map((__, k) => (
-                <span key={k} className="block bg-[#ffb35c]" style={{ height: u - 1 }} />
-              ))}
-            </div>
+            <BirimKare key={i} en={10} u={u} dolgu="#ffb35c" cizgi="#d8670b" />
           ))}
         </div>
       )}
       {t > 0 && (
         <div className="flex gap-1">
           {Array.from({ length: t }).map((_, i) => (
-            <div key={i} className="flex flex-col gap-[1px] rounded-sm bg-[#149aa0] p-[1px]">
-              {Array.from({ length: 10 }).map((__, k) => (
-                <span key={k} className="block bg-[#5ee0e4]" style={{ width: u - 1, height: u - 1 }} />
-              ))}
-            </div>
+            <BirimKare key={i} en={1} u={u} dolgu="#5ee0e4" cizgi="#149aa0" />
           ))}
         </div>
       )}

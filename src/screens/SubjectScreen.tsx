@@ -8,6 +8,7 @@ import { gamesFor, themeFor } from '../content/games'
 import { subjectById } from '../content/subjects'
 import type { GameMeta, Grade, SubjectId } from '../content/types'
 import { useGame } from '../state/store'
+import { PaketEtiketi, etkinlikAc, useKilit } from '../odeme/erisim'
 import { sfx } from '../audio/sfx'
 import { mastery } from '../learning/mastery'
 import { HarfYolu } from '../components/HarfYolu'
@@ -23,7 +24,8 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
   const g = (grade ?? 1) as Grade
   const games = gamesFor(subject, g)
   const letterIdx = useGame((st) => st.letterIdx)
-  const lockedBy = (game: GameMeta) => (g === 1 && game.minLetter && LETTER_ORDER.indexOf(game.minLetter) > letterIdx ? game.minLetter : null)
+  const { tam, paketKilidi } = useKilit()
+  const lockedBy = (game: GameMeta) => (!tam && g === 1 && game.minLetter && LETTER_ORDER.indexOf(game.minLetter) > letterIdx ? game.minLetter : null)
 
   // program temalarına göre grupla
   const groups = useMemo(() => {
@@ -39,13 +41,12 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
 
   const open = (game: GameMeta) => {
     const lk = lockedBy(game)
-    if (lk) {
+    if (lk && !paketKilidi(game.id)) {
       sfx('wrong')
       speak(lk === 'j' ? 'Bu etkinlik tüm harfleri öğrenince açılacak!' : 'Bu etkinlik yeni harfler öğrenince açılacak!')
       return
     }
-    sfx('whoosh')
-    go({ name: 'game', gameId: game.id })
+    void etkinlikAc(game.id) // paket dışındaysa uyarı gösterir
   }
 
   let idx = 0
@@ -172,7 +173,11 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
                           {codes[0]}
                         </span>
                       )}
-                      {lk && (
+                      {paketKilidi(game.id) ? (
+                        <span className="absolute inset-0 grid place-items-center rounded-[22px] bg-[rgba(255,250,240,0.6)]">
+                          <PaketEtiketi />
+                        </span>
+                      ) : lk && (
                         <span className="absolute inset-0 grid place-items-center rounded-[22px] bg-[rgba(255,250,240,0.72)]">
                           <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow">
                             <LockIcon name="lock" size={22} shadow={false} />

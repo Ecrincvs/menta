@@ -5,7 +5,7 @@
  * Ada ekranı: sıralı etkinlikler (sırayla açılır) + sonda oyun(lar) (oyunlar baştan açık).
  */
 import { MOLA, molaSirasi } from '../content/mola'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { Hud } from '../components/Hud'
 import { BackButton, WoodSign } from '../components/ui/Controls'
@@ -15,6 +15,7 @@ import { gamesFor } from '../content/games'
 import { OYUN_BILGI, oyunTuruKimlikten } from '../content/oyunTuru'
 import type { Screen } from '../state/store'
 import { useGame } from '../state/store'
+import { etkinlikAc, useKilit } from '../odeme/erisim'
 import { sfx } from '../audio/sfx'
 import { speak } from '../audio/speech'
 import { AdaDiski, Cubuk, EtkinlikKarti, KAYAN, MOR, Ok, OyunKarti, YolZemin, kartYuzeyi } from './yolTasarim'
@@ -38,6 +39,8 @@ export interface YolConfig {
   adaScreen: (id: string) => Screen
   /** verilirse haritanın sonunda dersin serbest oyunlarına (ders ekranı) geçiş gösterilir */
   subject?: SubjectId
+  /** ada sayfasında etkinliklerin altındaki bölüm (konu tarama testleri) */
+  ek?: (id: string) => ReactNode
   /** haritanın üstünde gösterilen başka bir yola geçiş (ör. 1. sınıf Türkçede Okuma Yazma Yolu) */
   ustBaglanti?: { ad: string; alt: string; icon: string; screen: Screen }
 }
@@ -231,18 +234,18 @@ export function YolHarita({ cfg }: { cfg: YolConfig }) {
 
 // ───────────────────────── TEMA ADASI
 export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
-  const { gameResults, go } = useGame()
+  const { gameResults } = useGame()
   const { tema: t, acts, games } = cfg.oyunlari(temaId)
   const done = (id: string) => !!gameResults[id]
   const nextIdx = acts.findIndex((g) => !done(g.id))
+  const { tam, paketKilidi } = useKilit()
   const open = (id: string, locked: boolean) => {
-    if (locked) {
+    if (locked && !paketKilidi(id)) {
       sfx('wrong')
       speak('Önce sıradaki etkinliği bitirelim!')
       return
     }
-    sfx('whoosh')
-    go({ name: 'game', gameId: id })
+    void etkinlikAc(id) // paket dışındaysa uyarı gösterir
   }
 
   return (
@@ -264,16 +267,18 @@ export function YolAda({ cfg, temaId }: { cfg: YolConfig; temaId: string }) {
           <div className="grid grid-cols-2 gap-x-[clamp(12px,1.5vw,20px)] gap-y-[clamp(16px,1.8vw,24px)] sm:grid-cols-3 lg:grid-cols-4">
             {acts.map((g, k) => {
               const isDone = done(g.id)
-              const locked = nextIdx !== -1 && k > nextIdx
-              return <EtkinlikKarti key={g.id} no={k + 1} baslik={g.title} icon={g.icon} renk={t.color} koyu={t.dark} yildiz={gameResults[g.id]?.best ?? 0} bitti={isDone} sirada={k === nextIdx} kilit={locked} onClick={() => open(g.id, locked)} />
+              const ucretli = paketKilidi(g.id)
+              const locked = ucretli || (!tam && nextIdx !== -1 && k > nextIdx)
+              return <EtkinlikKarti key={g.id} no={k + 1} baslik={g.title} icon={g.icon} renk={t.color} koyu={t.dark} yildiz={gameResults[g.id]?.best ?? 0} bitti={isDone} sirada={k === nextIdx && !ucretli} kilit={locked} ucretli={ucretli} onClick={() => open(g.id, locked)} />
             })}
             {games.map((game, gi) => {
               const tur = oyunTuruKimlikten(game.id, t.no, gi)
               const bilgi = tur ? OYUN_BILGI[tur] : null
-              return <OyunKarti key={game.id} sira={acts.length + gi} baslik={game.title} etiket={bilgi ? `Oyun · ${bilgi.ad}` : 'Oyun'} aciklama={bilgi?.nasil} icon={bilgi?.icon ?? game.icon} tur={tur} yildiz={gameResults[game.id]?.best ?? 0} onClick={() => open(game.id, false)} />
+              return <OyunKarti key={game.id} sira={acts.length + gi} baslik={game.title} etiket={bilgi ? `Oyun · ${bilgi.ad}` : 'Oyun'} aciklama={bilgi?.nasil} icon={bilgi?.icon ?? game.icon} tur={tur} yildiz={gameResults[game.id]?.best ?? 0} ucretli={paketKilidi(game.id)} onClick={() => open(game.id, false)} />
             })}
           </div>
         </main>
+        {cfg.ek?.(temaId)}
         </div>
       </div>
     </div>

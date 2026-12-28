@@ -15,4 +15,10 @@ public/assets/art/raw
 docs/meb-kitaplar/**/*.pdf
 *.tsbuildinfo
 dist-test
+# yerel ödeme denemeleri
+.odeme-yerel
 !.env.production
+
+# tanıtım videosu çıktıları (büyük; tanitim/*.mjs ile yeniden üretilir) ve Python önbelleği
+tanitim/cikti/
+__pycache__/

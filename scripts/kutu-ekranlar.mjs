@@ -46,17 +46,24 @@ async function boy([w, h]) {
   await p.evaluate(() => { window.__mkStore.setState({ soruKutusu: [] }); window.__mkStore.getState().go({ name: 'soru-kutusu' }) }); await bak('bos')
   // ebeveyn paneli: gerçekçi iki haftalık kayıt
   await p.evaluate(async () => {
-    const { GAMES } = await import('/src/content/games.ts')
+    const [{ GAMES }, { useErisim }] = await Promise.all([import('/src/content/games.ts'), import('/src/odeme/erisim.ts')])
     const g = ['turkce', 'matematik', 'fen', 'hayat'].map((d) => GAMES.find((x) => x.subject === d && x.grades.includes(3)).id)
     const sessions = Array.from({ length: 40 }, (_, i) => ({ gameId: g[i % 4], date: new Date(Date.now() - (39 - i) * 6.3 * 3600000).toISOString(), stars: 1 + (i % 3), accuracy: 0.55 + (i % 4) * 0.12, seconds: 300 + (i % 5) * 220 }))
-    window.__mkStore.setState({ sessions, stars: 1240, badges: { 'ilk-adim': sessions[0].date } })
+    window.__mkStore.setState({ sessions, stars: 1240, badges: { 'ilk-adim': sessions[0].date } }); useErisim.setState({ plan: 'pro', hazir: true })
   })
   await bak('veli', { name: 'parent' })
   await p.getByLabel('Dönem').selectOption('gecen'); await bak('veli-gecen')
-  for (const [ad, dugme] of [['veli-hedef', 'Hedefler'], ['veli-ayar', 'Ayarlar']]) { await p.locator('nav:visible').getByRole('button', { name: dugme }).click(); await bak(ad) }
+  for (const [ad, dugme] of [['veli-hedef', 'Hedefler'], ['veli-ayar', 'Ayarlar']]) { await p.locator('nav:visible').getByRole('button', { name: dugme }).click()
+    if (dugme === 'Ayarlar') { // veli şifresi yok: önce çarpma sorusu, sonra şifre belirlenir
+      const [, a, x] = (await p.getByRole('dialog').innerText()).match(/(\S+) çarpı (\S+) kaç/), S = { altı: 6, yedi: 7, sekiz: 8, dokuz: 9 }
+      await p.getByLabel('Cevap').fill(String(S[a] * S[x])); await p.getByRole('button', { name: 'Gir', exact: true }).click()
+      const y = p.getByLabel('Yeni veli şifresi'); await y.waitFor({ timeout: 1500 }).then(async () => { await y.fill('4826'); await p.getByLabel('Veli şifresi tekrar').fill('4826'); await p.getByRole('button', { name: 'Kaydet' }).click() }, () => {})
+    }
+    await bak(ad) }
+  await p.evaluate(async () => (await import('/src/odeme/erisim.ts')).useErisim.setState({ plan: 'ucretsiz' })); await p.locator('nav:visible').getByRole('button', { name: 'Ana Sayfa' }).click(); await bak('veli-ucretsiz')
   await p.context().close()
 }
 const sira = BOY.filter((x) => !process.env.BOYUT || process.env.BOYUT.split(',').includes(x.join('x')))
-await Promise.all([0, 1, 2].map(async () => { for (let x; (x = sira.shift());) await boy(x).catch((e) => sorun.push(`${x.join('x')}: ${e.message.split('\n')[0]}`)) }))
+await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = sira.shift());) await boy(x).catch((e) => sorun.push(`${x.join('x')}: ${e.message.split('\n')[0]}`)) }))
 await b.close()
 console.log(sorun.length ? [...new Set(sorun)].join('\n') : '✓ taşma yok'); process.exit(sorun.length ? 1 : 0)

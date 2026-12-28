@@ -1,0 +1,588 @@
+{
+ "sinif": 1,
+ "ders": "hayat",
+ "adalar": {
+  "a1": {
+   "no": 1,
+   "ad": "Ben ve Okulum",
+   "etkinlikler": [
+    {
+     "etk": "tanisma",
+     "ad": "Haydi Tanışalım",
+     "meb": "HB.1.1.1",
+     "ders": "Tanışırken gözüne bakar, “Merhaba” der, adımızı söyleriz. Konuşanı dikkatle dinleriz."
+    },
+    {
+     "etk": "merhaba-treni",
+     "ad": "Merhaba Treni",
+     "meb": "HB.1.1.1",
+     "ders": "Tanışmanın da bir sırası vardır. Önce selam, sonra tanıtma, en son güzel bir dilek!"
+    },
+    {
+     "etk": "kibar-balon",
+     "ad": "Kibar Tanışma Balonları",
+     "meb": "HB.1.1.1",
+     "ders": "Kibar bir tanışmada gülümseriz, göz teması kurarız, dikkatle dinleriz."
+    },
+    {
+     "etk": "ortak-yonler",
+     "ad": "Ortak Yönlerimiz",
+     "meb": "HB.1.1.1",
+     "ders": "Arkadaşlarımızla ortak yönlerimizi bulur, nazik ve anlayışlı davranırız."
+    },
+    {
+     "etk": "okul-bolumleri",
+     "ad": "Okulumu Keşfediyorum",
+     "meb": "HB.1.1.2",
+     "ders": "Okulumuzda sınıf, kütüphane, kantin, lavabo, müdür odası ve öğretmenler odası vardır."
+    },
+    {
+     "etk": "seref-kosesi",
+     "ad": "Şeref Köşesi",
+     "meb": "HB.1.1.2",
+     "ders": "Şeref köşesi yazı tahtasının üstündedir: bayrağımız, Atatürk portresi, İstiklâl Marşı ve Gençliğe Hitabe."
+    },
+    {
+     "etk": "okul-davranis",
+     "ad": "Okulda Nasıl Davranırız?",
+     "meb": "HB.1.1.2",
+     "ders": "Kütüphanede sessiz oluruz, kantinde sıra bekleriz, tuvaleti temiz bırakırız."
+    },
+    {
+     "etk": "okul-balon",
+     "ad": "Okulumuzun Bölümleri",
+     "meb": "HB.1.1.2",
+     "ders": "Okulumuz birçok bölümden oluşur."
+    },
+    {
+     "etk": "kurallar",
+     "ad": "Kurallar Her Yerde",
+     "meb": "HB.1.1.3",
+     "ders": "Kurallar herkesin hakkını korur. Söz alarak konuşur, koridorda koşmaz, sıramızı bekleriz."
+    },
+    {
+     "etk": "sinif-okul",
+     "ad": "Sınıf mı, Okul mu?",
+     "meb": "HB.1.1.3",
+     "ders": "Bazı kurallar sınıfa, bazıları okulun tamamına aittir. Temizlik ve özen her yerde geçerli!"
+    },
+    {
+     "etk": "oyun-kurallari",
+     "ad": "Oyunların da Kuralı Var",
+     "meb": "HB.1.1.3",
+     "ders": "Oyunlarda sıramızı bekleriz, kaybedince arkadaşımızı tebrik ederiz. Kuralları birlikte belirleriz."
+    },
+    {
+     "etk": "kural-balon",
+     "ad": "Kural Balonları",
+     "meb": "HB.1.1.3",
+     "ders": "Kurallara uyan davranışları bul!"
+    },
+    {
+     "etk": "duygular",
+     "ad": "Neler Hissediyorum?",
+     "meb": "HB.1.1.4",
+     "ders": "Mutlu, üzgün, heyecanlı, şaşkın olabiliriz. Bütün duygular normaldir; onları sözlerimizle anlatırız."
+    },
+    {
+     "etk": "duygu-hafiza",
+     "ad": "Duygu Hafızası",
+     "meb": "HB.1.1.4",
+     "ders": "Kartları çevir, duygu adıyla yüzünü eşleştir!"
+    },
+    {
+     "etk": "dedektif",
+     "ad": "Dedektif Fındık",
+     "meb": "HB.1.1.4",
+     "ders": "Saç rengi, göz rengi, boy ve gözlük fiziksel özelliklerimizdir. İpuçlarını dikkatle dinle!"
+    },
+    {
+     "etk": "ozellik-duygu",
+     "ad": "Özellik mi, Duygu mu?",
+     "meb": "HB.1.1.4",
+     "ders": "Görünüşümüz fiziksel özelliklerimizdir; içimizden geçenler ise duygularımızdır."
+    },
+    {
+     "etk": "buyuyorum",
+     "ad": "Büyüyorum",
+     "meb": "HB.1.1.4",
+     "ders": "Büyürken boyumuz uzar. Herkes farklıdır ve bütün duygular normaldir."
+    }
+   ]
+  },
+  "a2": {
+   "no": 2,
+   "ad": "Sağlığım ve Güvenliğim",
+   "etkinlikler": [
+    {
+     "etk": "saglikli-tabak",
+     "ad": "Sağlıklı Tabak",
+     "meb": "HB.1.2.1",
+     "ders": "Dengeli besleniriz, öğün atlamayız. Abur cuburdan uzak dururuz."
+    },
+    {
+     "etk": "saglikli-mi",
+     "ad": "Sağlıklı mı?",
+     "meb": "HB.1.2.1",
+     "ders": "Spor yapar, erken yatar, dişlerimizi fırçalar, ellerimizi yıkarız."
+    },
+    {
+     "etk": "temizlik",
+     "ad": "Temizlik Balonları",
+     "meb": "HB.1.2.1",
+     "ders": "Kişisel bakımımıza özen gösteririz: dişler, eller, saçlar, tırnaklar!"
+    },
+    {
+     "etk": "gunum",
+     "ad": "Sağlıklı Günüm",
+     "meb": "HB.1.2.1",
+     "ders": "Sağlıklı bir gün düzenle başlar ve erken uykuyla biter."
+    },
+    {
+     "etk": "saglik-sorulari",
+     "ad": "Sağlık Soruları",
+     "meb": "HB.1.2.1",
+     "ders": "Kahvaltı enerji verir; diş fırçalamak dişleri, el yıkamak bizi mikroplardan korur."
+    },
+    {
+     "etk": "kahvalti",
+     "ad": "Kahvaltı Sofrası",
+     "meb": "HB.1.2.1",
+     "ders": "Kahvaltımızı yaparız, öğün atlamayız."
+    },
+    {
+     "etk": "kisisel-alan",
+     "ad": "Kişisel Alanıma Dikkat!",
+     "meb": "HB.1.2.2",
+     "ders": "Kişisel alan, çevremizdeki görünmez bir çember gibidir. İstemediğimiz şeye “Hayır!” der, güvendiğimiz büyüğe söyleriz."
+    },
+    {
+     "etk": "cember",
+     "ad": "Görünmez Çember",
+     "meb": "HB.1.2.2",
+     "ders": "Güvendiğimiz kişiler çemberimizin içindedir. Tanımadığımız kişiler dışında kalır."
+    },
+    {
+     "etk": "ne-yapmali",
+     "ad": "Ne Yapmalıyım?",
+     "meb": "HB.1.2.2",
+     "ders": "İstemediğimiz şeye “Hayır” deriz, tanımadığımız kişilerle iletişim kurmayız, büyüğümüze söyleriz."
+    },
+    {
+     "etk": "saygi",
+     "ad": "Saygı Sepetleri",
+     "meb": "HB.1.2.2",
+     "ders": "Biz de başkalarının kişisel alanına saygı gösteririz."
+    },
+    {
+     "etk": "trafik",
+     "ad": "Trafik Kuralları",
+     "meb": "HB.1.2.3",
+     "ders": "Yaya ışığında kırmızıda dururuz, yeşilde geçeriz. Arabada emniyet kemeri takar, arka koltukta otururuz."
+    },
+    {
+     "etk": "yaya-yolcu",
+     "ad": "Yaya mı, Yolcu mu?",
+     "meb": "HB.1.2.3",
+     "ders": "Trafikte bazen yaya, bazen yolcuyuz. Her ikisinin de kuralları var."
+    },
+    {
+     "etk": "yol-sahneleri",
+     "ad": "Okul Yolunda",
+     "meb": "HB.1.2.3",
+     "ders": "Kimi servisle, kimi yürüyerek, kimi arabayla okula gider. Herkes kurallara uyar."
+    },
+    {
+     "etk": "trafik-balon",
+     "ad": "Güvenli Trafik Balonları",
+     "meb": "HB.1.2.3",
+     "ders": "Trafikte güvenli davranışları bul!"
+    },
+    {
+     "etk": "acil",
+     "ad": "Eyvah, Acil Durum!",
+     "meb": "HB.1.2.4",
+     "ders": "Acil durumda önce sakin kalırız. Evde aile büyüğümüzden, okulda öğretmenimizden, dışarıda görevlilerden yardım isteriz. Acil Çağrı Merkezi: 112."
+    },
+    {
+     "etk": "acil-mi",
+     "ad": "Acil mi, Değil mi?",
+     "meb": "HB.1.2.4",
+     "ders": "Düşüp kalkamamak, gaz kokusu, kaybolmak acil durumdur. Pilin bitmesi acil değildir."
+    },
+    {
+     "etk": "acil-dogru",
+     "ad": "Acil Durumda Doğrular",
+     "meb": "HB.1.2.4",
+     "ders": "Sakin kalırız, büyüğümüze söyleriz. Adresimizi ve büyüğümüzün telefonunu biliriz. Kartı ailemizle doldururuz."
+    },
+    {
+     "etk": "yardim-hafiza",
+     "ad": "Yardım Hafızası",
+     "meb": "HB.1.2.4",
+     "ders": "Kartları çevir: hangi durumda kimden yardım isteriz?"
+    }
+   ]
+  },
+  "a3": {
+   "no": 3,
+   "ad": "Ailem ve Toplum",
+   "etkinlikler": [
+    {
+     "etk": "bizim-ev",
+     "ad": "Bizim Ev",
+     "meb": "HB.1.3.1",
+     "ders": "Aile, toplumun en küçük birliğidir. Ailemizde kendimizi güvende hissederiz."
+    },
+    {
+     "etk": "aile-turu",
+     "ad": "Çekirdek mi, Geniş mi?",
+     "meb": "HB.1.3.1",
+     "ders": "Her aile farklıdır ve her aile değerlidir. Bazı ailelerde büyükanne, dede gibi başka büyükler de yaşar."
+    },
+    {
+     "etk": "degerler",
+     "ad": "Aile Değerleri",
+     "meb": "HB.1.3.1",
+     "ders": "Sevgi, şefkat, saygı, anlayış, fedakârlık, birlik ve beraberlik aileyi güçlü kılar."
+    },
+    {
+     "etk": "akrabalar",
+     "ad": "Geniş Ailem",
+     "meb": "HB.1.3.1",
+     "ders": "Geniş ailede anneanne, babaanne, dede, teyze, hala, dayı, amca gibi büyüklerimiz de olabilir."
+    },
+    {
+     "etk": "ailece",
+     "ad": "Ailece Neler Yaparız?",
+     "meb": "HB.1.3.1",
+     "ders": "Ailece oyun oynar, masal dinler, bayramlarda bir araya geliriz."
+    },
+    {
+     "etk": "sihirli-sozcukler",
+     "ad": "Sihirli Sözcükler",
+     "meb": "HB.1.3.2",
+     "ders": "Günaydın, lütfen, teşekkür ederim, afiyet olsun, elinize sağlık: sihirli sözcüklerimiz!"
+    },
+    {
+     "etk": "gorgu",
+     "ad": "Kapıyı Çal",
+     "meb": "HB.1.3.2",
+     "ders": "Odalara girerken kapıyı çalarız. Sofraya birlikte oturur, birlikte kalkarız. Eşyaları izinle kullanırız."
+    },
+    {
+     "etk": "nezaket-balon",
+     "ad": "Nezaket Balonları",
+     "meb": "HB.1.3.2",
+     "ders": "Nezaket sözcükleri sihirli gibidir: herkesi mutlu eder."
+    },
+    {
+     "etk": "gorgu-sahneleri",
+     "ad": "Sofrada ve Evde",
+     "meb": "HB.1.3.2",
+     "ders": "Sofrada “lütfen” der, büyüklerimizi dinler, hata yapınca özür dileriz."
+    },
+    {
+     "etk": "gorev",
+     "ad": "Görev Sepetleri",
+     "meb": "HB.1.3.3",
+     "ders": "Ailede herkesin görevleri vardır. Oyuncak toplamak, çiçek sulamak çocukların yapabileceği işlerdir."
+    },
+    {
+     "etk": "takim",
+     "ad": "Biz İyi Bir Takımız",
+     "meb": "HB.1.3.3",
+     "ders": "Görevlerimizi yapınca ev düzenli olur, işler hızlı biter, birbirimize daha çok zaman kalır."
+    },
+    {
+     "etk": "koyde",
+     "ad": "Ahmet’in Köyünde",
+     "meb": "HB.1.3.3",
+     "ders": "Ahmet köyde hayvanlara yem ve su verir. Her çocuk evde bir göreve yardım edebilir."
+    },
+    {
+     "etk": "gorev-adim",
+     "ad": "Görev Adımları",
+     "meb": "HB.1.3.3",
+     "ders": "Görevlerimizi adım adım, düzenli yaparız."
+    }
+   ]
+  },
+  "a4": {
+   "no": 4,
+   "ad": "Yaşadığım Yer ve Ülkem",
+   "etkinlikler": [
+    {
+     "etk": "ulkem",
+     "ad": "Güzel Ülkem",
+     "meb": "HB.1.4.1",
+     "ders": "Ülkemizin adı Türkiye Cumhuriyeti, başkentimiz Ankara, para birimimiz Türk lirası. Üç tarafımız denizlerle çevrili."
+    },
+    {
+     "etk": "denizler",
+     "ad": "Dört Deniz",
+     "meb": "HB.1.4.1",
+     "ders": "Akdeniz, Karadeniz, Ege ve Marmara denizlerimizdir. Dördü de vatanımızın parçasıdır."
+    },
+    {
+     "etk": "sehirler",
+     "ad": "Şehrin Güzellikleri",
+     "meb": "HB.1.4.1",
+     "ders": "Her yerin tarihî yerleri, doğal güzellikleri, yöresel yiyecekleri ve kıyafetleri vardır. Pamukkale Denizli’de, künefe Hatay’da!"
+    },
+    {
+     "etk": "ulke-bilgi",
+     "ad": "Ülkemi Tanıyorum",
+     "meb": "HB.1.4.1",
+     "ders": "Türk lirasının sembolü ₺. Her şehrimizin tarihî yerleri, doğal güzellikleri ve lezzetleri vardır."
+    },
+    {
+     "etk": "bayragim",
+     "ad": "Bayrağım ve Marşım",
+     "meb": "HB.1.4.2",
+     "ders": "Bayrağımız kırmızı zemin üzerinde beyaz ay ve yıldızdır. Millî marşımız İstiklâl Marşı’dır, sözlerini Mehmet Âkif Ersoy yazdı."
+    },
+    {
+     "etk": "mars-balon",
+     "ad": "Bayrak ve Marş Balonları",
+     "meb": "HB.1.4.2",
+     "ders": "Bayrağımıza ve marşımıza saygı duyarız."
+    },
+    {
+     "etk": "bayrak-dy",
+     "ad": "Bayrak ve Marş Doğruları",
+     "meb": "HB.1.4.2",
+     "ders": "Bayrak törenlerinde hazır olda durur, İstiklâl Marşı’nı saygı ve coşkuyla söyleriz."
+    },
+    {
+     "etk": "ataturk",
+     "ad": "Atatürk’ü Tanıyalım",
+     "meb": "HB.1.4.3",
+     "ders": "Mustafa Kemal Atatürk Selanik’te doğdu. Annesi Zübeyde Hanım, babası Ali Rıza Bey. Cumhuriyetimizin kurucusudur."
+    },
+    {
+     "etk": "ataturk-album",
+     "ad": "Atatürk Albümü",
+     "meb": "HB.1.4.3",
+     "ders": "Atatürk düzenli ve azimli çalıştı; bilime, sanata ve spora meraklıydı."
+    },
+    {
+     "etk": "ataturk-dy",
+     "ad": "Atatürk Bilgi Yarışması",
+     "meb": "HB.1.4.3",
+     "ders": "Atatürk Selanik’te doğdu, Cumhuriyetimizi kurdu. Bilime, sanata, spora ve doğaya meraklıydı."
+    },
+    {
+     "etk": "milli-bayram",
+     "ad": "Al Bayrağı, Koş Bayrama",
+     "meb": "HB.1.4.4",
+     "ders": "Millî bayramlarımız: 23 Nisan, 19 Mayıs, 30 Ağustos, 29 Ekim. 15 Temmuz ise Demokrasi ve Millî Birlik Günü’dür."
+    },
+    {
+     "etk": "belirli-gunler",
+     "ad": "Belirli Günler Takvimi",
+     "meb": "HB.1.4.4",
+     "ders": "4 Ekim Hayvanları Koruma Günü, 24 Kasım Öğretmenler Günü, 22 Mart Dünya Su Günü…"
+    },
+    {
+     "etk": "kutlama",
+     "ad": "Kutlama Balonları",
+     "meb": "HB.1.4.4",
+     "ders": "Millî bayramlarda okulumuzu süsler, coşkuyla kutlarız."
+    },
+    {
+     "etk": "dini-bayram",
+     "ad": "El Öpenleriniz Çok Olsun",
+     "meb": "HB.1.4.5",
+     "ders": "Dinî bayramlarımız Ramazan ve Kurban Bayramı’dır. Büyüklerimizi ziyaret eder, ikram eder, yardımlaşırız."
+    },
+    {
+     "etk": "milli-dini",
+     "ad": "Millî mi, Dinî mi?",
+     "meb": "HB.1.4.5",
+     "ders": "Bayramlar birlik ve beraberliğimizi güçlendirir."
+    },
+    {
+     "etk": "bayram-hazirlik",
+     "ad": "Bayram Hazırlığı",
+     "meb": "HB.1.4.5",
+     "ders": "Bayramdan önce temizlik yapar, ikram hazırlarız. Bayramda büyüklerimizi ziyaret ederiz."
+    }
+   ]
+  },
+  "a5": {
+   "no": 5,
+   "ad": "Doğa ve Çevre",
+   "etkinlikler": [
+    {
+     "etk": "canli-cansiz",
+     "ad": "Canlı mı, Cansız mı?",
+     "meb": "HB.1.5.1",
+     "ders": "Doğada canlı ve cansız varlıklar vardır. Bitkiler ve hayvanlar canlıdır. Biz de doğanın parçasıyız."
+    },
+    {
+     "etk": "renkler",
+     "ad": "Doğanın Renkleri",
+     "meb": "HB.1.5.1",
+     "ders": "Doğadaki varlıkların renklerini ve şekillerini gözlemleriz."
+    },
+    {
+     "etk": "doga-gezisi",
+     "ad": "Doğa Gezisi",
+     "meb": "HB.1.5.1",
+     "ders": "Gözlem yaparken bitki koparmaz, hayvanları rahatsız etmeyiz. Gözlemimizi resimle ya da notla kaydederiz."
+    },
+    {
+     "etk": "doga-kartlari",
+     "ad": "Doğa Kartları",
+     "meb": "HB.1.5.1",
+     "ders": "Kartları çevir, doğadaki varlıkları özellikleriyle eşleştir."
+    },
+    {
+     "etk": "gozlem",
+     "ad": "Küçük Gözlemci",
+     "meb": "HB.1.5.1",
+     "ders": "Gözlemden önce neyi merak ettiğimizi belirleriz, gözlemimizi resimle ya da notla kaydederiz."
+    },
+    {
+     "etk": "gokyuzu",
+     "ad": "Gökyüzünde Neler Var?",
+     "meb": "HB.1.5.2",
+     "ders": "Güneş, Dünya ve Ay gök cisimleridir. Üçü de topa benzer. En büyüğü Güneş, en küçüğü Ay."
+    },
+    {
+     "etk": "gunduz-gece",
+     "ad": "Gündüz mü, Gece mi?",
+     "meb": "HB.1.5.2",
+     "ders": "Gündüz Güneş aydınlatır; gece Ay ve yıldızlar parlar."
+    },
+    {
+     "etk": "uzay",
+     "ad": "Uzay Yolculuğu",
+     "meb": "HB.1.5.2",
+     "ders": "İlk Türk astronot uzaya çıktı! Roket kalkmadan önce geri sayım yapılır."
+    },
+    {
+     "etk": "afetler",
+     "ad": "Afetleri Tanıyalım",
+     "meb": "HB.1.5.3",
+     "ders": "Afet, çevreye büyük zarar veren olaydır: deprem, sel, orman yangını, çığ, heyelan. Nedenlerini öğrenir, hazırlıklı oluruz."
+    },
+    {
+     "etk": "afet-kartlari",
+     "ad": "Afet Kartları",
+     "meb": "HB.1.5.3",
+     "ders": "Kartları çevir, afetle tanımını eşleştir."
+    },
+    {
+     "etk": "afet-dy",
+     "ad": "Afetler Doğru mu?",
+     "meb": "HB.1.5.3",
+     "ders": "Afetlerin nedenlerini öğrenir, hazırlıklı oluruz. Büyüklerimiz ve öğretmenimiz bize yol gösterir."
+    },
+    {
+     "etk": "olay-afet",
+     "ad": "Doğa Olayı mı, Afet mi?",
+     "meb": "HB.1.5.3",
+     "ders": "Her doğa olayı afet değildir. Afet, büyük zarar veren olaydır."
+    },
+    {
+     "etk": "geri-donusum",
+     "ad": "Atma, Yazık Olur!",
+     "meb": "HB.1.5.4",
+     "ders": "Kâğıt mavi, plastik sarı, cam yeşil, metal gri kutuya; biten piller kırmızı kutuya. Geri dönüşüm doğayı korur."
+    },
+    {
+     "etk": "kutular",
+     "ad": "Kutunun Rengi",
+     "meb": "HB.1.5.4",
+     "ders": "Her atık kendi rengindeki kutuya!"
+    },
+    {
+     "etk": "kutu-sorulari",
+     "ad": "Hangi Kutuya?",
+     "meb": "HB.1.5.4",
+     "ders": "Kâğıt mavi, plastik sarı, cam yeşil, metal gri, pil kırmızı kutuya!"
+    }
+   ]
+  },
+  "a6": {
+   "no": 6,
+   "ad": "Bilim, Teknoloji ve Sanat",
+   "etkinlikler": [
+    {
+     "etk": "bilim",
+     "ad": "Bilimin Peşindeyiz",
+     "meb": "HB.1.6.1",
+     "ders": "Bilim merakla başlar. Merak ederiz, soru sorarız, gözlem ve deneyle araştırırız. Vazgeçmeyiz!"
+    },
+    {
+     "etk": "merak",
+     "ad": "Merak Sorusu Avı",
+     "meb": "HB.1.6.1",
+     "ders": "“Neden?” ve “Nasıl?” diye sormak bilimin ilk adımıdır."
+    },
+    {
+     "etk": "bilim-dy",
+     "ad": "Bilim Doğruları",
+     "meb": "HB.1.6.1",
+     "ders": "Bilim merakla başlar. Deneyleri büyüklerimizle, güvenle yaparız."
+    },
+    {
+     "etk": "bilim-araclari",
+     "ad": "Bilim Araçları",
+     "meb": "HB.1.6.1",
+     "ders": "Bilim insanları mikroskop, büyüteç, teleskop gibi araçlar kullanır."
+    },
+    {
+     "etk": "teknoloji",
+     "ad": "Teknolojiyi Keşfedelim",
+     "meb": "HB.1.6.2",
+     "ders": "Teknoloji hayatımızı kolaylaştırır. “Bu ne işe yarar? Nasıl çalışır?” diye sorarız."
+    },
+    {
+     "etk": "guvenli-teknoloji",
+     "ad": "Güvenli Teknoloji",
+     "meb": "HB.1.6.2",
+     "ders": "Teknolojiyi amacına uygun ve ihtiyacımız kadar kullanırız. Kişisel bilgilerimizi ve fotoğraflarımızı paylaşmayız."
+    },
+    {
+     "etk": "dunden-bugune",
+     "ad": "Dünden Bugüne",
+     "meb": "HB.1.6.2",
+     "ders": "Teknoloji hayatımızı kolaylaştırır: mumdan ampule, at arabasından otobüse."
+    },
+    {
+     "etk": "tekno-balon",
+     "ad": "Teknoloji Balonları",
+     "meb": "HB.1.6.2",
+     "ders": "Teknolojik ürünleri doğadaki varlıklardan ayır!"
+    },
+    {
+     "etk": "sanat",
+     "ad": "Sanat Bize İyi Gelir",
+     "meb": "HB.1.6.3",
+     "ders": "Sanat, duygu ve düşüncelerimizi anlatmanın yoludur: resim, müzik, tiyatro, ebru, heykel, çini."
+    },
+    {
+     "etk": "sanat-balon",
+     "ad": "Sanat Balonları",
+     "meb": "HB.1.6.3",
+     "ders": "Sanatın birçok dalı vardır. Sen hangisini seversin?"
+    },
+    {
+     "etk": "sanat-atolye",
+     "ad": "Sanat Atölyesi",
+     "meb": "HB.1.6.3",
+     "ders": "Ebruda su yüzeyine boya damlatır, desen yaparız. Sanatçılar hayal güçleriyle üretir."
+    },
+    {
+     "etk": "bilim-sanat",
+     "ad": "Bilim, Teknoloji, Sanat",
+     "meb": "HB.1.6.3",
+     "ders": "Bilim, teknoloji ve sanat birbirini etkiler."
+    }
+   ]
+  }
+ }
+}

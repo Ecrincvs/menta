@@ -1,0 +1,672 @@
+{
+ "sinif": 3,
+ "ders": "fen",
+ "adalar": {
+  "u1": {
+   "no": 1,
+   "ad": "Bilimsel Keşif Yolculuğu",
+   "etkinlikler": [
+    {
+     "etk": "hangi-yontem",
+     "ad": "Hangi Yöntem?",
+     "meb": "FB.3.1.1",
+     "ders": "Bilim insanları bilgiye altı yolla ulaşır: tahmin etme, gözlem yapma, model oluşturma, belge taraması, deney yapma ve iletişim kurma."
+    },
+    {
+     "etk": "yontem-eslestir",
+     "ad": "Yöntem Eşleştir",
+     "meb": "FB.3.1.1",
+     "ders": "Tahmin “Bence…” demektir; gözlem dikkatle incelemektir; model küçük bir benzerdir."
+    },
+    {
+     "etk": "yontem-hafiza",
+     "ad": "Yöntem Kartları",
+     "meb": "FB.3.1.1",
+     "ders": "Kartları çevir, örnek durumu yöntemiyle eşleştir!"
+    },
+    {
+     "etk": "gok-modeli",
+     "ad": "Toplarla Gökyüzü",
+     "meb": "FB.3.1.1",
+     "ders": "Model oluşturmak bir şeyin küçük bir benzerini yapmaktır. Farklı büyüklükte toplarla Güneş, Dünya ve Ay’ı karşılaştırabiliriz."
+    },
+    {
+     "etk": "tahmin-gozlem",
+     "ad": "Tahmin mi, Gözlem mi?",
+     "meb": "FB.3.1.1",
+     "ders": "Tahmin önceki bilgilerimize dayanır. Gözlem ise dikkatle bakıp gördüğümüzü kaydetmektir."
+    },
+    {
+     "etk": "guvenilir-kaynak",
+     "ad": "Güvenilir Kaynak",
+     "meb": "FB.3.1.1",
+     "ders": "Bilgi toplarken kitap, dergi ve güvenilir kaynakları kullanırız. Emin olmadığımız bilgiyi bir büyüğümüzle kontrol ederiz."
+    },
+    {
+     "etk": "arastirma-adimlari",
+     "ad": "Araştırma Adımları",
+     "meb": "FB.3.1.1",
+     "ders": "Merak ederiz, soru sorarız, yöntem seçeriz, veri toplar ve paylaşırız. Deneyleri bir büyüğün yardımıyla yaparız."
+    },
+    {
+     "etk": "gozlem-defteri",
+     "ad": "Göçmen Kuş Defteri",
+     "meb": "FB.3.1.1",
+     "ders": "Gözlem defterine kuşları sayıp yazarız. Veriler grafikle kaydedilir; grafiği okuyup karşılaştırma yaparız."
+    },
+    {
+     "etk": "yontem-dogru-mu",
+     "ad": "Bilim Doğru mu?",
+     "meb": "FB.3.1.1",
+     "ders": "Yöntemler her zaman aynı sırayla kullanılmaz. Önemli olan farklı yolları denemek ve güvenilir kaynak kullanmaktır."
+    },
+    {
+     "etk": "bilim-insani-gibi",
+     "ad": "Bilim İnsanı Gibi",
+     "meb": "FB.3.1.2",
+     "ders": "Bilim insanları sabırlı ve kararlıdır, duydukları her şeye hemen inanmaz, kanıt ararlar."
+    },
+    {
+     "etk": "herkes-mi",
+     "ad": "Herkes mi, Bazısı mı?",
+     "meb": "FB.3.1.2",
+     "ders": "Bilim insanlarının ortak özellikleri vardır; ama çalıştıkları alan ve ilgi alanları farklıdır."
+    },
+    {
+     "etk": "bilim-kartlari",
+     "ad": "Bilim Kartları",
+     "meb": "FB.3.1.2",
+     "ders": "Aziz Sancar Nobel ödülü aldı; Safiye Ali ilk kadın doktorumuzdur; Cahit Arf büyük bir matematikçidir."
+    },
+    {
+     "etk": "bilim-insanlari",
+     "ad": "Bilim İnsanları",
+     "meb": "FB.3.1.2",
+     "ders": "Bilim insanları meraklı, sabırlı, dürüst ve sorumludur. İş birliği yapar, doğayı korurlar."
+    }
+   ]
+  },
+  "u2": {
+   "no": 2,
+   "ad": "Canlılar Dünyasına Yolculuk",
+   "etkinlikler": [
+    {
+     "etk": "canli-cansiz",
+     "ad": "Canlı mı, Cansız mı?",
+     "meb": "FB.3.2.1",
+     "ders": "Canlıların yedi ortak özelliği vardır: büyüme, beslenme, üreme, hareket, tepki verme, boşaltım ve solunum."
+    },
+    {
+     "etk": "hangi-ozellik",
+     "ad": "Hangi Özellik?",
+     "meb": "FB.3.2.1",
+     "ders": "Çorba içmek beslenme, terlemek boşaltım, ürkmek tepki vermedir."
+    },
+    {
+     "etk": "uc-grup",
+     "ad": "Bitki, Hayvan, Mantar",
+     "meb": "FB.3.2.1",
+     "ders": "Canlıları dört grupta inceleriz: mikroskopla görülebilen canlılar, mantarlar, bitkiler ve hayvanlar."
+    },
+    {
+     "etk": "canlilar-dunyasi",
+     "ad": "Canlılar Dünyası",
+     "meb": "FB.3.2.1",
+     "ders": "Sınıflandırma, canlıları benzer özelliklerine göre gruplamaktır. Bazı mantarlar zehirlidir; doğada bulduğumuz mantara dokunmayız."
+    },
+    {
+     "etk": "mikroskop-masasi",
+     "ad": "Mikroskop Masası",
+     "meb": "FB.3.2.1",
+     "ders": "Lam uzun bir cam, lamel küçük ince bir camdır. Cam kırılabilir; öğretmenimizle dikkatle çalışırız."
+    },
+    {
+     "etk": "duyu-modeli",
+     "ad": "Duyu Avatarı",
+     "meb": "FB.3.2.2",
+     "ders": "İnsanda beş duyu organı vardır: göz, kulak, burun, dil ve deri."
+    },
+    {
+     "etk": "duyu-eslestir",
+     "ad": "Duyu Hafızası",
+     "meb": "FB.3.2.2",
+     "ders": "Kartları çevir, organı göreviyle eşleştir!"
+    },
+    {
+     "etk": "duyu-istasyonlari",
+     "ad": "Duyu İstasyonları",
+     "meb": "FB.3.2.2",
+     "ders": "Duyu istasyonlarında zarar vermeyen malzemeler kullanılır. Tanımadığımız şeyi tatmaz, koklamayız."
+    },
+    {
+     "etk": "kelebek-modeli",
+     "ad": "Kelebeğin Duyuları",
+     "meb": "FB.3.2.2",
+     "ders": "Kelebek antenleriyle koku alır, bacaklarındaki algılayıcılarla tat alır, bal özünü hortumuyla emer."
+    },
+    {
+     "etk": "hayvan-duyulari",
+     "ad": "Hayvan Süper Duyuları",
+     "meb": "FB.3.2.2",
+     "ders": "Yunus alt çenesiyle işitir, örümcek bacak tüyleriyle hisseder, küstüm otu dokununca yaprak kapatır."
+    },
+    {
+     "etk": "saglikli-duyular",
+     "ad": "Sağlıklı Duyular",
+     "meb": "FB.3.2.2",
+     "ders": "Duyu organlarımızın sağlığını koruruz. Hastalanınca doktora gideriz."
+    },
+    {
+     "etk": "duyular-birlikte",
+     "ad": "Duyular Birlikte",
+     "meb": "FB.3.2.2",
+     "ders": "Duyu organları birbirini etkiler ve bizi tehlikelerden korur. Burnumuz kapalıyken tat zor anlaşılır."
+    },
+    {
+     "etk": "dongu-sirala",
+     "ad": "Döngü Çemberi",
+     "meb": "FB.3.2.3",
+     "ders": "Her canlı doğar, büyür, çoğalır ve ölür. Yeni canlılarla döngü yeniden başlar."
+    },
+    {
+     "etk": "yumurta-tohum",
+     "ad": "Yumurta, Tohum, Doğum",
+     "meb": "FB.3.2.3",
+     "ders": "Yeni canlılar yumurtadan, tohumdan ya da doğumla meydana gelir."
+    },
+    {
+     "etk": "kim-ne-kadar",
+     "ad": "Kim Ne Kadar Yaşar?",
+     "meb": "FB.3.2.3",
+     "ders": "Canlıların ömrü farklıdır: marul bir yıl bile yaşamaz, kaplumbağa çok uzun yaşar, zeytin ağacı yüzlerce yıl yaşayabilir."
+    }
+   ]
+  },
+  "u3": {
+   "no": 3,
+   "ad": "Yer Bilimciler İş Başında",
+   "etkinlikler": [
+    {
+     "etk": "kayac-maden-mineral",
+     "ad": "Kayaç, Maden, Mineral",
+     "meb": "FB.3.3.1",
+     "ders": "Yer kabuğu kayaçlardan oluşur. Ekonomik değeri olan kayaçlar madendir. Mineraller kayaca renk, parlaklık ve dayanıklılık verir."
+    },
+    {
+     "etk": "maden-mi",
+     "ad": "Maden mi?",
+     "meb": "FB.3.3.1",
+     "ders": "Madenler ekonomik değeri olan kayaçlardır. Toprak örneğinin maddi değeri yoktur."
+    },
+    {
+     "etk": "madenden-urune",
+     "ad": "Madenden Ürüne",
+     "meb": "FB.3.3.1",
+     "ders": "Mermer tezgâhta, bakır tencerede, altın mücevherde, kömür ısınmada kullanılır."
+    },
+    {
+     "etk": "madenin-yolculugu",
+     "ad": "Madenin Yolculuğu",
+     "meb": "FB.3.3.1",
+     "ders": "Madenin yeri bulunur, plan yapılır, maden çıkarılır, fabrikada işlenir ve kullanıma hazır olur."
+    },
+    {
+     "etk": "bil-bakalim",
+     "ad": "Bil Bakalım Ben Neyim?",
+     "meb": "FB.3.3.1",
+     "ders": "Elmas bilinen en sert maddedir. Mermer, taş kömürü, bor ve bakır ülkemizin önemli madenleridir."
+    },
+    {
+     "etk": "yer-bilimci",
+     "ad": "Yer Bilimci Doğru mu?",
+     "meb": "FB.3.3.1",
+     "ders": "Yer bilimciler yer kabuğundaki kayaçları büyüteçle inceler ve yeni madenler keşfeder."
+    },
+    {
+     "etk": "maden-hafiza",
+     "ad": "Maden Hafızası",
+     "meb": "FB.3.3.1",
+     "ders": "Kartları çevir, madeni ürünüyle eşleştir!"
+    },
+    {
+     "etk": "fosil-modeli",
+     "ad": "Kazı Alanı",
+     "meb": "FB.3.3.2",
+     "ders": "Fosil bilimci (paleontolog) toprak katmanlarını dikkatle kazar ve fosilleri inceler."
+    },
+    {
+     "etk": "fosil-oykusu",
+     "ad": "Fosilin Hikâyesi",
+     "meb": "FB.3.3.2",
+     "ders": "Çiçek toprağa düşer, üstü çamurla örtülür, toprak katılaşır ve izi kalır. Çok uzun zaman sonra fosil bulunur."
+    },
+    {
+     "etk": "fosil-nedir",
+     "ad": "Fosil Nedir?",
+     "meb": "FB.3.3.2",
+     "ders": "Fosil, çok eski canlıların kayaç, buzul ya da reçine içinde kalan izidir. Her canlı fosilleşmez."
+    },
+    {
+     "etk": "kim-ne-inceler",
+     "ad": "Kim Ne İnceler?",
+     "meb": "FB.3.3.2",
+     "ders": "Yer bilimci kayaçları, fosil bilimci fosilleri inceler. Fosil bilimine paleontoloji denir."
+    }
+   ]
+  },
+  "u4": {
+   "no": 4,
+   "ad": "Maddeyi Tanıyalım, Karıştırıp Ayıralım",
+   "etkinlikler": [
+    {
+     "etk": "kati-sivi-gaz",
+     "ad": "Katı, Sıvı, Gaz",
+     "meb": "FB.3.4.1",
+     "ders": "Maddeler katı, sıvı ve gaz hâlinde bulunur. Katının belirli bir şekli vardır; sıvı kabın şeklini alır; gaz bulunduğu yere yayılır."
+    },
+    {
+     "etk": "kap-modeli",
+     "ad": "Kap Modeli",
+     "meb": "FB.3.4.1",
+     "ders": "Taş kabın içinde şeklini korur, su kabın şeklini alır, hava kapalı kabın her yerini doldurur."
+    },
+    {
+     "etk": "esnek-mi",
+     "ad": "Nitelik Dedektifi",
+     "meb": "FB.3.4.1",
+     "ders": "Nitelik, maddenin gözlenebilen özelliğidir: sert, yumuşak, kırılgan, esnek, pürüzlü gibi."
+    },
+    {
+     "etk": "puruzlu-mu",
+     "ad": "Pürüzlü mü?",
+     "meb": "FB.3.4.1",
+     "ders": "Dokununca pütürlü gelen maddeler pürüzlüdür. Az pürüzlü maddeler rahatsız etmez ama tam düz değildir."
+    },
+    {
+     "etk": "hal-sorulari",
+     "ad": "Bana Bir Madde Söyle",
+     "meb": "FB.3.4.1",
+     "ders": "Tanımadığımız maddeye dokunmaz, asla tatmayız; önce öğretmenimize sorarız. İşimiz bitince ellerimizi yıkarız."
+    },
+    {
+     "etk": "saf-karisim",
+     "ad": "Saf mı, Karışım mı?",
+     "meb": "FB.3.4.2",
+     "ders": "Saf maddenin içinde başka madde yoktur. Karışım en az iki maddeden oluşur ve maddeler özelliklerini kaybetmez."
+    },
+    {
+     "etk": "yontem-hafizasi",
+     "ad": "Yöntem Hafızası",
+     "meb": "FB.3.4.2",
+     "ders": "Eleme elekle, süzme süzgeçle, mıknatısla ayırma mıknatısla yapılır. Yüzdürmede su, dinlendirmede bekleme kullanılır."
+    },
+    {
+     "etk": "nasil-ayiralim",
+     "ad": "Nasıl Ayıralım?",
+     "meb": "FB.3.4.2",
+     "ders": "Demir tozunu mıknatıs çeker, talaş suda yüzer, kum suyun dibine çöker, makarna süzgeçte kalır."
+    },
+    {
+     "etk": "ayirma-laboratuvari",
+     "ad": "Ayırma Laboratuvarı",
+     "meb": "FB.3.4.2",
+     "ders": "Karışımı nasıl ayıracağımızı tahmin etmek hipotezdir. Sonuç uymazsa vazgeçmeyiz, hipotezi yenileyip tekrar deneriz."
+    },
+    {
+     "etk": "deney-tasarla",
+     "ad": "Deney Tasarla",
+     "meb": "FB.3.4.2",
+     "ders": "Deneyi öğretmenimizle yaparız. Hiçbir maddeyi koklamaz, tatmaz; gözümüzü ovuşturmayız."
+    },
+    {
+     "etk": "hangi-kutu",
+     "ad": "Hangi Kutu?",
+     "meb": "FB.3.4.3",
+     "ders": "Geri dönüşüm kutuları: cam, kâğıt, plastik, metal ve atık pil. Kırık cama dokunmayız, bir büyüğümüz toplar."
+    },
+    {
+     "etk": "ne-kadar-surer",
+     "ad": "Ne Kadar Sürer?",
+     "meb": "FB.3.4.3",
+     "ders": "Kâğıt birkaç ayda, muz kabuğu bir yılda, sakız birkaç yılda yok olur. Pet şişe ise yüzlerce yıl doğada kalır."
+    },
+    {
+     "etk": "geri-donusum-faydasi",
+     "ad": "Faydaları Bul",
+     "meb": "FB.3.4.3",
+     "ders": "Geri dönüşüm doğal kaynakları korur, atığı azaltır, aile ve ülke ekonomisine katkı sağlar."
+    },
+    {
+     "etk": "tesis-bandi",
+     "ad": "Geri Dönüşüm Tesisi",
+     "meb": "FB.3.4.3",
+     "ders": "Tesislerde demirli atıklar mıknatısla, büyük parçalar elekle, atık su süzgeçle ayrılır."
+    },
+    {
+     "etk": "atik-bilgisi",
+     "ad": "Atık Bilgisi",
+     "meb": "FB.3.4.3",
+     "ders": "Her atık çöp değildir. Boş şişe saksı, karton kutu oyuncak kutusu olabilir. Bu sürdürülebilirliktir."
+    }
+   ]
+  },
+  "u5": {
+   "no": 5,
+   "ad": "Hareketi Keşfediyorum",
+   "etkinlikler": [
+    {
+     "etk": "bes-hareket",
+     "ad": "Beş Hareket",
+     "meb": "FB.3.5.1",
+     "ders": "Beş hareket durumu vardır: hızlanma, yavaşlama, dönme, sallanma ve yön değiştirme."
+    },
+    {
+     "etk": "trafik-lambasi",
+     "ad": "Hareketi Eşleştir",
+     "meb": "FB.3.5.1",
+     "ders": "Rüzgârda bayrak sallanır, yeşil ışıkta araç hızlanır, kırmızı ışıkta yavaşlar, anahtar döner."
+    },
+    {
+     "etk": "hangi-hareket",
+     "ad": "Hangi Hareket?",
+     "meb": "FB.3.5.1",
+     "ders": "Hareket, bir varlığın yerini, konumunu ya da durumunu değiştirmesidir. Canlılar kendiliğinden, cansızlar bir etkiyle hareket eder."
+    },
+    {
+     "etk": "iyi-mi-riskli-mi",
+     "ad": "Olumlu mu, Olumsuz mu?",
+     "meb": "FB.3.5.1",
+     "ders": "Hareketlerin olumlu ve olumsuz sonuçları olabilir. Kurallara uyar, dikkatli oluruz."
+    },
+    {
+     "etk": "parkta-hareket",
+     "ad": "Parkta Hareket",
+     "meb": "FB.3.5.1",
+     "ders": "Bir hikâyede beş hareket durumunu da bulabiliriz."
+    },
+    {
+     "etk": "hareket-dogru-mu",
+     "ad": "Hareket Doğru mu?",
+     "meb": "FB.3.5.1",
+     "ders": "Hareket eden araçlardan, dönen aletlerden uzak dururuz. Salıncağın önünden geçmeyiz."
+    },
+    {
+     "etk": "it-cek",
+     "ad": "İt mi, Çek mi?",
+     "meb": "FB.3.5.2",
+     "ders": "Kuvvet; bir cismi hareket ettirmek, durdurmak, yönünü ya da şeklini değiştirmek için uygulanan etkidir. İtme ve çekme birer kuvvettir."
+    },
+    {
+     "etk": "kuvvet-oklari",
+     "ad": "Kuvvet Okları",
+     "meb": "FB.3.5.2",
+     "ders": "Cismi kendimizden uzaklaştırırsak itme, kendimize yaklaştırırsak çekme kuvveti uygularız."
+    },
+    {
+     "etk": "ne-olacak",
+     "ad": "Ne Olacak?",
+     "meb": "FB.3.5.2",
+     "ders": "Önce tahmin ederiz, sonra gözleriz. Kuvvet hareketi başlatır, durdurur, yönü ve şekli değiştirir."
+    },
+    {
+     "etk": "kuvvet-etkisi",
+     "ad": "Kuvvetin Etkileri",
+     "meb": "FB.3.5.2",
+     "ders": "Kuvvet, cismin hareketini ve şeklini değiştirebilir."
+    },
+    {
+     "etk": "balonun-degisimi",
+     "ad": "Balonun Değişimi",
+     "meb": "FB.3.5.2",
+     "ders": "Balonu şişirince büyür, bastırınca şekli değişir. Bunu kuvvet yapar."
+    },
+    {
+     "etk": "kuvvet-dogru-mu",
+     "ad": "Kuvvet Doğru mu?",
+     "meb": "FB.3.5.2",
+     "ders": "Hareket ve spor kaslarımızı güçlendirir, kendimizi iyi hissettirir."
+    }
+   ]
+  },
+  "u6": {
+   "no": 6,
+   "ad": "Yaşamımızı Kolaylaştıran Elektrik",
+   "etkinlikler": [
+    {
+     "etk": "fis-pil",
+     "ad": "Fiş mi, Pil mi?",
+     "meb": "FB.3.6.1",
+     "ders": "Bir aracın elektrikli olup olmadığını enerjisini nereden aldığına bakarak anlarız: şehir elektriği, pil ya da insan gücü."
+    },
+    {
+     "etk": "ne-ise-yarar",
+     "ad": "Ne İşe Yarar?",
+     "meb": "FB.3.6.1",
+     "ders": "Elektrikli araçları aydınlatma, ısınma, iletişim ve ev işleri için kullanırız."
+    },
+    {
+     "etk": "elektrikli-mi",
+     "ad": "Elektrikli mi?",
+     "meb": "FB.3.6.1",
+     "ders": "Pil, araçlara taşınabilir enerji verir. Suyu piknik tüpünde ısıtmak elektriksiz, su ısıtıcısında ısıtmak elektriklidir."
+    },
+    {
+     "etk": "kesinti-aksami",
+     "ad": "Kesinti Akşamı",
+     "meb": "FB.3.6.1",
+     "ders": "Elektrik kesilince şehir elektriğiyle çalışan araçlar durur; pilli el feneri ise çalışmaya devam eder."
+    },
+    {
+     "etk": "guvenli-mi",
+     "ad": "Güvenli mi?",
+     "meb": "FB.3.6.2",
+     "ders": "Elektrikli araçları bir büyüğümüzün yardımıyla kullanırız. Priz ve kablolara dokunmayız."
+    },
+    {
+     "etk": "ne-yapmali",
+     "ad": "Ne Yapmalı?",
+     "meb": "FB.3.6.2",
+     "ders": "Su ve elektrik bir araya gelirse hiçbir şeye dokunmadan büyüğümüze haber veririz. Sarkan telden uzaklaşırız."
+    },
+    {
+     "etk": "guvenlik-dogru-mu",
+     "ad": "Güvenlik Doğru mu?",
+     "meb": "FB.3.6.2",
+     "ders": "Güvenli kullanım elektrik çarpmasını, yangını ve arızayı önler."
+    },
+    {
+     "etk": "tasarruf-avcisi",
+     "ad": "Tasarruf Avcısı",
+     "meb": "FB.3.6.3",
+     "ders": "Elektrik sınırlı bir kaynaktır. Tasarruf ederek doğayı korur, aile bütçesine katkı sağlarız."
+    },
+    {
+     "etk": "tasarruf-israf",
+     "ad": "Tasarruf mu, İsraf mı?",
+     "meb": "FB.3.6.3",
+     "ders": "Gereksiz yanan ışıkları söndürür, buzdolabının kapağını açık bırakmayız."
+    },
+    {
+     "etk": "tasarruf-cozum",
+     "ad": "Sorun ve Çözüm",
+     "meb": "FB.3.6.3",
+     "ders": "Küçük davranışlarla büyük tasarruf yapabiliriz."
+    },
+    {
+     "etk": "fatura-modeli",
+     "ad": "Fatura Dedektifi",
+     "meb": "FB.3.6.3",
+     "ders": "Tasarruf planı uygulayan ailenin faturası azalır. Eski ve yeni faturayı karşılaştırırız."
+    },
+    {
+     "etk": "tasarruf-plani",
+     "ad": "Tasarruf Planım",
+     "meb": "FB.3.6.3",
+     "ders": "Faturayı incele, liste hazırla, bir ay uygula ve karşılaştır."
+    }
+   ]
+  },
+  "u7": {
+   "no": 7,
+   "ad": "Toprağı Tanıyorum, Tarımı Keşfediyorum",
+   "etkinlikler": [
+    {
+     "etk": "toprak-nasil-olusur",
+     "ad": "Toprak Nasıl Oluşur?",
+     "meb": "FB.3.7.1",
+     "ders": "Kayaçlar yağmur, rüzgâr ve sıcaklık değişimiyle aşınıp ufalanır. Araya hava, su ve canlı kalıntıları karışır; toprak oluşur."
+    },
+    {
+     "etk": "toprak-kavanozu",
+     "ad": "Toprak Kavanozu",
+     "meb": "FB.3.7.1",
+     "ders": "Toprak bir karışımdır: kum, kil, küçük taşlar, hava, su, canlı kalıntıları ve solucanlar."
+    },
+    {
+     "etk": "toprakta-ne-var",
+     "ad": "Toprakta Ne Var?",
+     "meb": "FB.3.7.1",
+     "ders": "Plastik, pil ve cam kırığı toprağa ait değildir; toprağı kirletir."
+    },
+    {
+     "etk": "kim-ne-yapar",
+     "ad": "Kim Ne Yapar?",
+     "meb": "FB.3.7.1",
+     "ders": "Solucan toprağı havalandırır, canlı kalıntıları verimli yapar, su bitkiyi büyütür."
+    },
+    {
+     "etk": "toprak-labirenti",
+     "ad": "Toprak Labirenti",
+     "meb": "FB.3.7.1",
+     "ders": "Toprağın rengi, sertliği ve suyu tutması her yerde aynı değildir."
+    },
+    {
+     "etk": "toprak-dedektifi",
+     "ad": "Toprak Dedektifi",
+     "meb": "FB.3.7.1",
+     "ders": "Toprağı eldivenle ve bir büyüğümüzle inceleriz. İşimiz bitince ellerimizi yıkarız."
+    },
+    {
+     "etk": "saksi-modeli",
+     "ad": "Saksı Modeli",
+     "meb": "FB.3.7.2",
+     "ders": "Bitki büyümek için ışık, su ve uygun sıcaklığa ihtiyaç duyar."
+    },
+    {
+     "etk": "bitkinin-ihtiyaclari",
+     "ad": "Bitkinin İhtiyaçları",
+     "meb": "FB.3.7.2",
+     "ders": "Su, besin maddelerini bitkiye taşır. Bitki besin yapmak için Güneş’ten enerji alır."
+    },
+    {
+     "etk": "hepsinde-mi",
+     "ad": "Hepsinde mi?",
+     "meb": "FB.3.7.2",
+     "ders": "Her bitkinin ışık, su ve uygun sıcaklık ihtiyacı vardır. Mevsim ve ürün verme süresi ise farklıdır."
+    },
+    {
+     "etk": "tohum-ekme",
+     "ad": "Tohum Ekme Sırası",
+     "meb": "FB.3.7.2",
+     "ders": "Tohum toprağa ekilir; uygun koşullarda önce filiz, sonra fide, sonra büyük bitki olur."
+    },
+    {
+     "etk": "hangi-sebze",
+     "ad": "Bil Bakalım Hangi Ürün?",
+     "meb": "FB.3.7.2",
+     "ders": "Domates, havuç, patates, üzüm ve elma soframıza tarımla gelir."
+    },
+    {
+     "etk": "sulamali-miyim",
+     "ad": "Sulamalı mıyım?",
+     "meb": "FB.3.7.2",
+     "ders": "Toprak kuruysa sularız, çok ıslaksa bekleriz. Fazla su köklere zarar verir."
+    },
+    {
+     "etk": "topragi-koru",
+     "ad": "Toprağı Koru",
+     "meb": "FB.3.7.2",
+     "ders": "Toprak yaşamın kaynağıdır. Kirletmez, betonla kaplamayız."
+    }
+   ]
+  },
+  "u8": {
+   "no": 8,
+   "ad": "Canlıların Yaşam Alanlarına Yolculuk",
+   "etkinlikler": [
+    {
+     "etk": "kim-nerede",
+     "ad": "Kim Nerede Yaşar?",
+     "meb": "FB.3.8.1",
+     "ders": "Yaşam alanı, canlının yaşadığı, yiyecek bulduğu ve kendini güvende hissettiği yerdir."
+    },
+    {
+     "etk": "diorama",
+     "ad": "Dört Yaşam Alanı",
+     "meb": "FB.3.8.1",
+     "ders": "Orman ağaçlık ve gölgeliktir. Deniz tuzlu ve derindir. Göl karayla çevrilidir. Çöl kumlu ve kuraktır."
+    },
+    {
+     "etk": "alan-karti",
+     "ad": "Yaşam Alanı Kartı",
+     "meb": "FB.3.8.1",
+     "ders": "Her yaşam alanı, orada yaşayan canlıların ihtiyaçlarına uygundur."
+    },
+    {
+     "etk": "colde-kim-var",
+     "ad": "Çölde Kim Var?",
+     "meb": "FB.3.8.1",
+     "ders": "Çölde su çok azdır; gündüz çok sıcak, gece serindir. Akrep ve yılanı yalnızca uzaktan gözleriz."
+    },
+    {
+     "etk": "yasam-alani",
+     "ad": "Yaşam Alanı Soruları",
+     "meb": "FB.3.8.1",
+     "ders": "Her canlı kendi özelliklerine uygun yerde yaşar. Doğa gezisini büyüklerimizle yapar, canlılara dokunmayız."
+    },
+    {
+     "etk": "hangisi-cesitli",
+     "ad": "Hangisi Daha Çeşitli?",
+     "meb": "FB.3.8.2",
+     "ders": "Canlı çeşitliliği, bir yerde yaşayan farklı canlıların sayısıdır. Tek bir canlıdan çok olması çeşitlilik değildir."
+    },
+    {
+     "etk": "uludag-gezisi",
+     "ad": "Uludağ Gezisi",
+     "meb": "FB.3.8.2",
+     "ders": "Uludağ Millî Parkı’nda çok sayıda bitki, kuş ve hayvan yaşar; burada canlı çeşitliliği zengindir."
+    },
+    {
+     "etk": "cesitlilik-dogru-mu",
+     "ad": "Çeşitlilik Doğru mu?",
+     "meb": "FB.3.8.2",
+     "ders": "Gözlemde sabırlı oluruz; canlıları korkutmaz, bilmediğimiz bitki ve hayvana dokunmayız."
+    },
+    {
+     "etk": "koru-zarar",
+     "ad": "Zarar mı, Koruma mı?",
+     "meb": "FB.3.8.3",
+     "ders": "Ağaçları kontrolsüz kesmek, göl ve denize çöp atmak yaşam alanlarını tehdit eder."
+    },
+    {
+     "etk": "canlilar-ne-ister",
+     "ad": "Canlılar Ne İster?",
+     "meb": "FB.3.8.3",
+     "ders": "Canlılar yaşamak için temiz hava, su, besin ve güvenli bir çevreye ihtiyaç duyar."
+    },
+    {
+     "etk": "agac-kesilince",
+     "ad": "Ağaç Kesilince",
+     "meb": "FB.3.8.3",
+     "ders": "Ağaçlar kesilirse kuşlar, böcekler ve gölgede yaşayan bitkiler zarar görür. Fidan dikerek ormanı geri getirebiliriz."
+    },
+    {
+     "etk": "yasam-alanini-koru",
+     "ad": "Yaşam Alanını Koru",
+     "meb": "FB.3.8.3",
+     "ders": "Yaşam alanını korumak canlı çeşitliliğini korumaktır. Fidan diker, yangına karşı önlem alır, enerjiyi dikkatli kullanırız."
+    }
+   ]
+  }
+ }
+}

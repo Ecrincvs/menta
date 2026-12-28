@@ -3,6 +3,7 @@
  */
 import { ALANLAR } from '../content/generators/hbYolu'
 import { alanOyunlari } from '../content/hbYoluGames'
+import { TaramaKartlari } from '../tarama/TaramaKartlari'
 import { YolAda, YolHarita, type YolConfig } from './YolScreen'
 
 const HB_YOLU: YolConfig = {
@@ -14,6 +15,7 @@ const HB_YOLU: YolConfig = {
   oyunlari: alanOyunlari,
   adaScreen: (id) => ({ name: 'hb-alan', alan: id }),
   subject: 'hayat',
+  ek: (id) => <TaramaKartlari yolId="hb1" adaId={id} />,
 }
 
 export const HayatYoluScreen = () => <YolHarita cfg={HB_YOLU} />
