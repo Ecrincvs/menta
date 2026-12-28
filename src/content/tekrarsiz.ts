@@ -60,13 +60,23 @@ export function kacOge(kalanOge: number, istenen: number, enAz: number, h: Quest
   return !cokOgeli(h[h.length - 1]) && kalanOge - n >= tur.kalan ? n : 0
 }
 
+/** turda en çok yinelenen soru kalıbının sayısı: sayılar ve tırnak içi sözcükler farklı sayılmaz */
+function enCokKalip(h: Question[]): number {
+  const n = new Map<string, number>()
+  for (const q of h) {
+    if (q.type === 'choice' && q.passage) continue
+    const k = `${q.type}¦${q.prompt.replace(/“[^”]*”/g, '“”').replace(/[\d.,]+/g, '#')}`
+    n.set(k, (n.get(k) ?? 0) + 1)
+  }
+  return Math.max(0, ...n.values())
+}
 /** başka etkinliğe yedek olabilecek soru: kısa ve kendi başına anlaşılır */
 const yedeklik = (q: Question) => ['choice', 'input', 'order', 'sort', 'match'].includes(q.type)
 
-export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekler?: Gen[]; komsular?: () => Gen[]; oyun?: boolean }): Gen {
+export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekler?: (sinif: number) => Gen[]; komsular?: () => Gen[]; oyun?: boolean }): Gen {
   const sarili: Gen & { ham?: Gen } = (rng, sinif, seviye, gecmis) => {
     tur.kalan = Math.max(0, o.toplam(sinif) - gecmis.length - 1)
-    const ekler = sinif === 2 ? (o.ekler ?? []) : []
+    const ekler = o.ekler?.(sinif) ?? []
     const cikan = cikanlar(gecmis)
     let enIyi: Question | null = null
     let enAz = 9
@@ -85,11 +95,14 @@ export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekle
       const bas = Math.floor(rng() * gs.length)
       return gs.some((_, i) => bak(gs[(bas + i) % gs.length], deneme, uygun))
     }
-    if (ekler.length && rng() < 0.6 && sirayla(ekler, 2)) return enIyi!
+    // aynı kalıptan (“… hangi gruba girer?”) çok sorulduysa sıra kesin olarak ek sorulardadır
+    if (ekler.length && rng() < (enCokKalip(gecmis) > 4 ? 1 : 0.6) && sirayla(ekler, 2)) return enIyi!
     if (bak(gen, gecmis.length ? 30 : 1) || !gecmis.length || sirayla(ekler, 2)) return enIyi!
     const k = o.komsular?.() ?? []
     // ada oyunu kendi türünde kalır: yalnız soru-cevap biçimindeki oyunlar komşudan soru alır
     if (k.length && (!o.oyun || (enIyi as Question | null)?.type === 'choice')) sirayla(k, 6, o.oyun ? (q) => q.type === 'choice' : yedeklik)
+    // kart ve sepet karışık oyunda kartlar bittiyse komşunun sepet / eşleştirme / kart sorusu gelir
+    else if (k.length && ['sort', 'match', 'memory', 'pop'].includes((enIyi as Question | null)?.type ?? '') && new Set(gecmis.map((q) => q.type)).size > 1) sirayla(k, 6, (q) => ['sort', 'match', 'memory'].includes(q.type))
     return enIyi!
   }
   sarili.ham = gen // tur uzunluğu etkinliğin kendi sorularına bakar (ek15/tur.ts)

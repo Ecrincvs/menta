@@ -17,7 +17,7 @@ import {
 import { EK_BAGLANTI, OYUN_YEDEK, ekli, oyunCesitle } from '../bankalar'
 import { oyunTuru } from '../oyunTuru'
 import { GAMES } from '../games'
-import { EK15 } from '../ek15'
+import { ekSorular } from '../ek15'
 import { turSayisi } from '../ek15/tur'
 import { tekrarsiz } from '../tekrarsiz'
 import { TORBA_EK } from '../torbaEk'
@@ -173,5 +173,5 @@ for (const id of Object.keys(HAM)) { const a = ada(id); if (a && !oyunMu(id)) (A
 for (const g of GAMES) {
   const gen = HAM[g.id], a = ada(g.id)
   if (!gen) continue
-  GENERATORS[g.id] = tekrarsiz(gen, { toplam: (s) => turSayisi(g.id, gen, s as Grade, g.total ?? 6), ekler: EK15[g.id], oyun: oyunMu(g.id), komsular: a ? () => (ADA[a] ?? []).filter((x) => x !== g.id).map((x) => HAM[x]) : undefined })
+  GENERATORS[g.id] = tekrarsiz(gen, { toplam: (s) => turSayisi(g.id, gen, s as Grade, g.total ?? 6), ekler: (s) => ekSorular(g.id, s), oyun: oyunMu(g.id), komsular: a ? () => (ADA[a] ?? []).filter((x) => x !== g.id).map((x) => HAM[x]) : undefined })
 }
