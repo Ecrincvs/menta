@@ -54,10 +54,9 @@ async function boy([w, h]) {
   await bak('veli', { name: 'parent' })
   await p.getByLabel('Dönem').selectOption('gecen'); await bak('veli-gecen')
   for (const [ad, dugme] of [['veli-hedef', 'Hedefler'], ['veli-ayar', 'Ayarlar']]) { await p.locator('nav:visible').getByRole('button', { name: dugme }).click()
-    if (dugme === 'Ayarlar') { // veli şifresi yok: önce çarpma sorusu, sonra şifre belirlenir
+    if (dugme === 'Ayarlar') { // testte hesap yok: yazılı çarpma sorusu çıkar
       const [, a, x] = (await p.getByRole('dialog').innerText()).match(/(\S+) çarpı (\S+) kaç/), S = { altı: 6, yedi: 7, sekiz: 8, dokuz: 9 }
       await p.getByLabel('Cevap').fill(String(S[a] * S[x])); await p.getByRole('button', { name: 'Gir', exact: true }).click()
-      const y = p.getByLabel('Yeni veli şifresi'); await y.waitFor({ timeout: 1500 }).then(async () => { await y.fill('4826'); await p.getByLabel('Veli şifresi tekrar').fill('4826'); await p.getByRole('button', { name: 'Kaydet' }).click() }, () => {})
     }
     await bak(ad) }
   await p.evaluate(async () => (await import('/src/odeme/erisim.ts')).useErisim.setState({ plan: 'ucretsiz' })); await p.locator('nav:visible').getByRole('button', { name: 'Ana Sayfa' }).click(); await bak('veli-ucretsiz')

@@ -47,8 +47,14 @@ export const konuSirasi = (k: TaramaKaydi) => Object.entries(k.konular).sort(([,
 /** çalışma planına giden zayıf konular: etkinlik kimliği → doğru oranı. Düzelen konu listeden çıkar. */
 export function zayifYaz(eski: Record<string, number>, kayit: TaramaKaydi, birim: Pick<UniteTestleri, 'konular'>, etkinlik: (kind: string) => string): Record<string, number> {
   const y = { ...eski }
+  // birkaç konu aynı etkinliğe bağlı olabilir: önce toplanır, yoksa sonuncu konu ötekileri ezer
+  const toplam = new Map<string, [number, number]>()
   for (const [ad, [d, n]] of Object.entries(kayit.konular)) {
     const id = etkinlik(birim.konular[ad].etk)
+    const t = toplam.get(id) ?? [0, 0]
+    toplam.set(id, [t[0] + d, t[1] + n])
+  }
+  for (const [id, [d, n]] of toplam) {
     if (d / n >= 0.8) delete y[id]
     else y[id] = d / n
   }

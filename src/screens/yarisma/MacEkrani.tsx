@@ -2,6 +2,7 @@
  * Yarışma oyun ekranı — bir Mac'i (yönetici ya da istemci) evrelerine göre çizer:
  * lobi → hazır → soru → cevap → sıralama → … → sonuç (+ yanlışlarımı çalış)
  */
+import { useSureBekle } from '../../state/sureKilidi'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Obj } from '../../components/ui/Obj'
@@ -27,6 +28,7 @@ export function MacEkrani({ mac, onCik, onTekrar, secenek }: { mac: Mac; onCik: 
     () => mac.gorunum(),
   )
   const hata = mac.hata?.()
+  useSureBekle(!hata && g.evre !== 'lobi' && g.evre !== 'sonuc')
   // ekrandan çıkınca odayı kapat (StrictMode'un deneme amaçlı söküp takmasında kapatma)
   const aktif = useRef(true)
   useEffect(() => {
@@ -459,6 +461,7 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
   const sira = ben ? g.oyuncular.findIndex((o) => o.id === benId) + 1 : 0
   const odulu = ben ? odul({ ...ben, cevaplar: {}, bot: undefined }, g.toplam, sira) : null
   const verildi = useRef(false)
+  const calisildi = useRef(false)
   const [tekrar, setTekrar] = useState(false)
   useEffect(() => {
     sfx('zafer')
@@ -486,7 +489,7 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
   const takimKazanan = g.takimPuan ? (g.takimPuan[0] === g.takimPuan[1] ? null : g.takimPuan[0] > g.takimPuan[1] ? 0 : 1) : undefined
   const turnuvaGecti = secenek?.turnuva && sira > 0 && sira <= secenek.turnuva.gecmeSirasi
 
-  if (tekrar) return <YanlisCalis sorular={yanlislar} onBitti={() => setTekrar(false)} />
+  if (tekrar) return <YanlisCalis sorular={yanlislar} odul={calisildi} onBitti={() => setTekrar(false)} />
 
   const baslik =
     takimKazanan !== undefined
@@ -579,18 +582,18 @@ function Sonuc({ g, mac, onCik, onTekrar, secenek }: { g: Gorunum; mac: Mac; onC
 }
 
 /* ================================================================ yanlışlarımı çalış */
-function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => void }) {
+function YanlisCalis({ sorular, odul, onBitti }: { sorular: YSoru[]; /** ödül maç başına bir kez verilir */ odul: { current: boolean }; onBitti: () => void }) {
   const [i, setI] = useState(0)
   const [secilen, setSecilen] = useState<number | null>(null)
   const [dogruSayi, setDogruSayi] = useState(0)
   const { finishGame } = useGame()
   const q = sorular[i]
   const bitti = i >= sorular.length
-  const verildi = useRef(false)
+  const [odullu] = useState(!odul.current)
   useEffect(() => {
-    if (bitti && !verildi.current) {
-      verildi.current = true
+    if (bitti && !odul.current) {
       if (dogruSayi > 0) {
+        odul.current = true
         sfx('coin')
         finishGame({ gameId: 'yarisma-tekrar', stars: dogruSayi >= sorular.length ? 2 : 1, accuracy: dogruSayi / sorular.length, seconds: 0, coins: Math.floor(dogruSayi / 2), xp: dogruSayi * 5 })
       }
@@ -607,7 +610,7 @@ function YanlisCalis({ sorular, onBitti }: { sorular: YSoru[]; onBitti: () => vo
           <Yazi className="text-[28px]">
             {dogruSayi}/{sorular.length} soruyu bu kez doğru yaptın!
           </Yazi>
-          {dogruSayi > 0 && (
+          {odullu && dogruSayi > 0 && (
             <span className="mk-display rounded-full bg-[#dcebff] px-4 py-1.5 text-[18px] text-[#0b2350]">
               +{Math.floor(dogruSayi / 2)} çiçek · +{dogruSayi * 5} XP
             </span>

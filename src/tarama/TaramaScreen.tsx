@@ -2,6 +2,7 @@
  * KONU TARAMA TESTİ ekranı — oyunlardan farklıdır: can, ipucu ve anında “doğru/yanlış” yoktur.
  * Çocuk soruyu boş bırakabilir, istediği soruya dönüp cevabını değiştirebilir; sonuç test bitince görünür.
  */
+import { useSureBekle } from '../state/sureKilidi'
 import { AnimatePresence } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { sfx } from '../audio/sfx'
@@ -61,6 +62,7 @@ function Test({ yol, ada, no, birim, sorular }: { yol: TestYolu; ada: TestAdasi;
   const [soru, setSoru] = useState(Math.min(bas.soru, sorular.length - 1))
   const [sor, setSor] = useState(false)
   const [sonuc, setSonuc] = useState<{ kayit: TaramaKaydi; kutuya: number } | null>(null)
+  useSureBekle(!sonuc)
   const sn = useRef(bas.sn), an = useRef(Date.now()), bitti = useRef(false)
   const kaydir = useRef<HTMLDivElement>(null)
 

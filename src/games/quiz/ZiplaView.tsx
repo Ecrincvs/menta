@@ -154,7 +154,6 @@ export function ZiplaView({ q, state, pick, feedback }: { q: ChoiceQ; state: (i:
               setTimeout(() => setCarpti(false), 500)
             }
             pick(secenek)
-            if (secenek !== q.answer) setTimeout(() => setSira((n) => n + 1), 700)
           }
         } else if (!s.bitti && s.x < KASIF_X - YARI - 0.06) {
           // üstünden atladı: sıradaki kutu

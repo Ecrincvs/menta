@@ -8,10 +8,10 @@
  * her hesap yalnızca kendi satırını okuyup yazabilir (docs/bulut/kurulum.sql).
  */
 import { bulutVar } from './ayar'
-import { birlestir } from './birlestir'
+import { birlestir, izle, type Iz } from './birlestir'
 import { epostaDenetle, sifreDenetle, yerelHesaplariSil } from './yerelHesap'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { misafirBitir, useGame } from '../state/store'
+import { ilkKayit, misafirBitir, useGame } from '../state/store'
 import { kayitli, suz } from '../state/yedek'
 import { rolDenetle, rolOku, serbestMi, yerelRol, yerelRolYaz, type Rol } from './rolKilidi'
 
@@ -21,7 +21,10 @@ export { bulutVar }
 
 let istemci: Promise<SupabaseClient> | null = null
 /** istemci ilk gerektiğinde yüklenir (açılış paketini büyütmez) */
-const al = (): Promise<SupabaseClient> => (istemci ??= import('@supabase/supabase-js').then((m) => m.createClient(URL_!, ANAHTAR!)))
+const al = (): Promise<SupabaseClient> => (istemci ??= import('@supabase/supabase-js').then((m) => m.createClient(URL_!, ANAHTAR!)).catch((e) => {
+  istemci = null // internet yokken yüklenemedi: sonraki denemede yeniden istenir
+  throw e
+}))
 /** MentaBooks gibi diğer bölümler aynı oturumu kullanır (yalnızca bulutVar doğruyken çağır) */
 export const bulutIstemci = al
 
@@ -143,30 +146,59 @@ export function hataYazi(e: unknown): string {
 /* ---------------------------------------------------------------- eşitleme */
 let aktif: string | null = null
 let zaman: ReturnType<typeof setTimeout> | undefined
+/** yalnız oynama süresi değiştiyse kayıt beş saniyede bir değil, üç dakikada bir gönderilir */
+let sureZaman: ReturnType<typeof setTimeout> | undefined
+const SURE_ARA = 180_000
 /** gönderilmeyi bekleyen ilk değişikliğin anı: oyun sürerken arka arkaya gelen değişiklikler gönderimi sonsuza dek ertelemesin */
 let bekleyenAn = 0
 let sonGonderilen = ''
 /** buluttaki satırın bildiğimiz son değişiklik anı; null = satır henüz yok */
 let sonGuncel: string | null = null
 let dinleniyor = false
+/** her giriş/çıkışta artar: beklerken hesap değiştiyse eski isteğin sonucu kullanılmaz */
+let nesil = 0
+/**
+ * SON ORTAK HÂL — buluttaki kaydın bu cihazın bildiği son hâlinin izi, cihazda saklanır. İnternetsiz oynanan ilerleme,
+ * uygulama kapanıp açılsa da bununla ayırt edilir ve buluttakinin altında kaybolmaz.
+ */
+const ORTAK = 'mk-son-esitleme'
+function ortakYaz(uid: string, veri: Record<string, unknown>) {
+  try {
+    localStorage.setItem(ORTAK, JSON.stringify({ uid, iz: izle(veri) }))
+  } catch {
+    /* depolama dolu ya da kapalı */
+  }
+}
+function ortakOku(uid: string): Iz {
+  try {
+    const o = JSON.parse(localStorage.getItem(ORTAK) ?? 'null') as { uid?: string; iz?: Iz } | null
+    return o?.uid === uid && o.iz ? o.iz : {}
+  } catch {
+    return {}
+  }
+}
 const ayniAn = (a: string | null, b: string | null) => (a && b ? Date.parse(a) === Date.parse(b) : a === b)
 
-/** buluttaki kaydı bu cihaza yükler; kayıt yoksa false. koru: bu cihazda değişip henüz gönderilmemiş alanlar kaybolmaz */
-async function cek(uid: string, koru = false): Promise<boolean> {
+/** buluttaki kaydı bu cihaza yükler; kayıt yoksa false. Bu cihazda değişip henüz gönderilmemiş alanlar kaybolmaz */
+async function cek(uid: string): Promise<boolean> {
+  const benim = nesil
   const b = await al()
   const { data, error } = await b.from('ilerleme').select('veri,guncel').eq('user_id', uid).maybeSingle()
   if (error) throw error
+  if (benim !== nesil) throw new Error('hesap değişti')
   const gelen = data?.veri as Record<string, unknown> | undefined
   if (!data || !gelen || typeof gelen !== 'object' || !Object.keys(gelen).length) return false
-  // başka hesaba geçildiyse önceki ailenin veli şifresi bu hesaba taşınmaz
-  const onceki = useGame.getState().hesap === uid ? {} : { veliPin: '' }
-  const yerel = kayitli()
+  // cihazdaki kayıt başka hesabınsa hiçbir alanı bu hesaba taşınmaz: boş kayıttan başlanır
+  const bizim = useGame.getState().hesap === uid
+  const yerel: Record<string, unknown> = bizim ? { ...ilkKayit(), ...kayitli() } : ilkKayit()
   const uzak = suz(gelen, yerel, true)
-  const temel = koru && sonGonderilen ? (JSON.parse(sonGonderilen) as Record<string, unknown>) : {}
+  const temel = bizim ? ortakOku(uid) : {}
   sonGuncel = data.guncel as string
   // iki cihazın yeni ortak hâli buluttaki kayıttır; bizde ondan farklı kalan alanlar sıradaki gönderimde yazılır
-  sonGonderilen = JSON.stringify({ ...yerel, ...onceki, ...uzak, hesap: uid })
-  useGame.setState({ ...onceki, ...birlestir(temel, yerel, uzak), hesap: uid } as never)
+  sonGonderilen = JSON.stringify({ ...yerel, ...uzak, hesap: uid })
+  const { rol, oturum } = useGame.getState()
+  useGame.setState({ ...(bizim ? {} : { ...yerel, rol, oturum }), ...birlestir(temel, yerel, uzak), hesap: uid } as never)
+  ortakYaz(uid, uzak)
   return true
 }
 
@@ -175,8 +207,17 @@ async function cek(uid: string, koru = false): Promise<boolean> {
  * Başka bir cihaz arada daha yeni bir kayıt yazdıysa onun üstüne YAZILMAZ; o kayıt alınır, bu cihazın değişiklikleriyle
  * birleştirilir (birlestir.ts) ve yeniden gönderilir.
  */
-export async function simdiGonder(deneme = 0): Promise<void> {
+export async function simdiGonder(): Promise<void> {
+  try {
+    await gonder(0)
+  } catch {
+    /* çevrimdışı: değişiklikler cihazda durur, sonraki denemede gider */
+  }
+}
+async function gonder(deneme: number): Promise<void> {
   clearTimeout(zaman)
+  clearTimeout(sureZaman)
+  sureZaman = undefined
   bekleyenAn = 0
   const uid = aktif
   if (!uid) return
@@ -184,21 +225,23 @@ export async function simdiGonder(deneme = 0): Promise<void> {
   const metin = JSON.stringify(veri)
   if (metin === sonGonderilen) return
   const b = await al()
+  if (aktif !== uid) return
   const yeni = new Date().toISOString()
   if (sonGuncel === null) {
     const { error } = await b.from('ilerleme').upsert({ user_id: uid, veri, guncel: yeni })
-    if (error) return
+    if (error || aktif !== uid) return
   } else {
     const { data, error } = await b.from('ilerleme').update({ veri, guncel: yeni }).eq('user_id', uid).eq('guncel', sonGuncel).select('user_id')
-    if (error) return
+    if (error || aktif !== uid) return
     if (!data || data.length === 0) {
       // birleşen kayıt yeniden gönderilir; yine çakışırsa sonraki değişiklikte denenir
-      if ((await cek(uid, true)) && deneme < 3) await simdiGonder(deneme + 1)
+      if ((await cek(uid)) && deneme < 3) await gonder(deneme + 1)
       return
     }
   }
   sonGuncel = yeni
   sonGonderilen = metin
+  ortakYaz(uid, veri)
 }
 
 /** öne gelince: başka cihazda ilerleme olduysa onu al */
@@ -208,7 +251,7 @@ async function yenilikVarMi(): Promise<void> {
   try {
     const b = await al()
     const { data } = await b.from('ilerleme').select('guncel').eq('user_id', uid).maybeSingle()
-    if (data && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid, true)
+    if (data && aktif === uid && !ayniAn(data.guncel as string, sonGuncel)) await cek(uid)
   } catch {
     /* çevrimdışı: sonraki denemede */
   }
@@ -220,26 +263,32 @@ async function yenilikVarMi(): Promise<void> {
  */
 async function esitle(uid: string, takmaAd?: string): Promise<void> {
   aktif = null
+  const benim = ++nesil
   sonGuncel = null
   misafirBitir() // misafirin yaptıkları hesaba karışmaz
   const st = useGame.getState()
   if (!(await cek(uid))) {
-    if (st.hesap && st.hesap !== uid) {
-      const rol = st.rol
-      st.resetProgress()
-      useGame.setState({ rol, veliPin: '' })
-    }
+    // cihazdaki ilerleme başka ailenin: yeni hesap boş başlar
+    if (st.hesap && st.hesap !== uid) useGame.setState({ ...ilkKayit(), rol: st.rol, settings: st.settings, oturum: st.oturum, badgeQueue: [] })
     useGame.setState({ hesap: uid })
     // kayıtta yazılan takma ad (onay bağlantısıyla dönüldüğünde form artık yoktur)
     if (takmaAd) useGame.getState().setNickname(takmaAd)
     sonGonderilen = ''
   }
+  if (benim !== nesil) return
   aktif = uid
   if (!dinleniyor) {
     dinleniyor = true
     // son değişiklikten 4 sn sonra, en geç 20 saniyede bir toplu gönder; sekme arka plana geçerken bekletmeden gönder
-    useGame.subscribe(() => {
+    const alanlar = Object.keys(ilkKayit()) as (keyof ReturnType<typeof useGame.getState>)[]
+    useGame.subscribe((s, o) => {
       if (!aktif) return
+      const degisen = alanlar.filter((k) => s[k] !== o[k])
+      if (!degisen.length) return
+      if (degisen.every((k) => k === 'usage')) {
+        sureZaman ??= setTimeout(() => void simdiGonder(), SURE_ARA)
+        return
+      }
       clearTimeout(zaman)
       bekleyenAn ||= Date.now()
       zaman = setTimeout(() => void simdiGonder(), Math.max(0, Math.min(4000, bekleyenAn + 20_000 - Date.now())))
@@ -249,8 +298,19 @@ async function esitle(uid: string, takmaAd?: string): Promise<void> {
       else void yenilikVarMi()
     })
     window.addEventListener('focus', () => void yenilikVarMi())
+    window.addEventListener('online', () => void simdiGonder())
   }
   await simdiGonder()
+  if (benim === nesil) void adiSahiplen()
+}
+
+/** aile hesabının takma adını sunucuda ayırtır; ad başka hesabınsa yeni ad seçtirilir (bileşen: AdSecimi) */
+async function adiSahiplen(): Promise<void> {
+  const st = useGame.getState()
+  if (st.rol === 'ogretmen' || st.nickname === ilkKayit().nickname) return
+  const { adAyirt } = await import('./takmaAd')
+  const r = await adAyirt(st.nickname)
+  if (!r.ok && r.alinmis && aktif && useGame.getState().nickname === st.nickname) useGame.setState({ adSor: { ad: st.nickname, oneri: r.oneri } })
 }
 
 /* ---------------------------------------------------------------- hesap işlemleri */
@@ -424,15 +484,16 @@ export async function sifreSifirla(eposta: string): Promise<Sonuc> {
   }
 }
 
-/** açık oturumun şifresi doğru mu? (veli şifresi unutulunca; oturum ve ilerleme değişmez) */
-export async function sifreDogru(sifre: string): Promise<{ ok: true } | { ok: false; hata: string }> {
+/** açık oturumun şifresi doğru mu? (veli ayarları ve satın alma için; oturum ve ilerleme değişmez) */
+export async function sifreDogru(sifre: string): Promise<{ ok: true } | { ok: false; hata: string; yanlis?: boolean }> {
   try {
     const b = await al()
     const email = (await b.auth.getSession()).data.session?.user.email
     if (!email) return { ok: false, hata: hataYazi({ code: 'session_not_found' }) }
     const { error } = await b.auth.signInWithPassword({ email, password: sifre })
     if (!error) return { ok: true }
-    return { ok: false, hata: (error as { code?: string }).code === 'invalid_credentials' ? 'Hesap şifresi yanlış.' : hataYazi(error) }
+    const yanlis = (error as { code?: string }).code === 'invalid_credentials'
+    return { ok: false, yanlis, hata: yanlis ? 'Hesap şifresi yanlış.' : hataYazi(error) }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
   }
@@ -477,8 +538,9 @@ export async function hesabiSil(): Promise<Sonuc> {
     } catch {
       /* depolama kapalı */
     }
-    useGame.getState().resetProgress()
-    useGame.setState({ oturum: false, rol: 'ogrenci', veliPin: '', screen: { name: 'giris' }, history: [] })
+    nesil++
+    localStorage.removeItem(ORTAK)
+    useGame.setState({ ...ilkKayit(), settings: useGame.getState().settings, badgeQueue: [], screen: { name: 'giris' }, history: [] })
     return { ok: true }
   } catch (e) {
     return { ok: false, hata: hataYazi(e) }
@@ -493,6 +555,7 @@ export async function cikisYap(): Promise<void> {
     await Promise.race([simdiGonder().catch(() => {}), new Promise((t) => setTimeout(t, 4000))])
     if (!cikildiMi()) return // bu arada yeniden giriş yapıldı: yeni oturum kapatılmasın
     aktif = null
+    nesil++
     await (await al()).auth.signOut({ scope: 'local' }) // oturumu cihazdan internet beklemeden siler
   } catch {
     if (cikildiMi()) aktif = null
@@ -502,9 +565,11 @@ export async function cikisYap(): Promise<void> {
 /**
  * Açılış: kayıtlı oturum varsa ilerlemeyi eşitler. Dönen değer:
  * 'acik' oturum var · 'sifre' şifre yenileme bağlantısıyla gelindi · 'yok' oturum yok / bulut kapalı ·
- * 'gecersiz' e-postadaki bağlantı kullanılmış ya da süresi dolmuş · 'sifreOlustur' kod doğrulandı, şifre bekleniyor
+ * 'gecersiz' e-postadaki bağlantı kullanılmış ya da süresi dolmuş · 'sifreOlustur' kod doğrulandı, şifre bekleniyor ·
+ * 'cevrimdisi' sunucuya ulaşılamadı: hesaptan çıkılmaz, bu cihazdaki kayıtla sürer (internet gelince yeniden denenir)
  */
-export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok' | 'gecersiz' | 'sifreOlustur'> {
+let olayDinleniyor = false
+export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifre' | 'yok' | 'gecersiz' | 'sifreOlustur' | 'cevrimdisi'> {
   if (!bulutVar) return 'yok'
   try {
     // bağlantı hatalıysa (süresi dolmuş, iki kez dokunulmuş) sunucu adrese #error=... ekler
@@ -515,10 +580,13 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     }
     const kurtarma = /type=recovery/.test(location.hash)
     const b = await al()
-    b.auth.onAuthStateChange((olay) => {
-      if (olay === 'PASSWORD_RECOVERY') sifreYenile()
-    })
-    const { data } = await b.auth.getSession()
+    if (!olayDinleniyor) {
+      olayDinleniyor = true
+      b.auth.onAuthStateChange((olay) => {
+        if (olay === 'PASSWORD_RECOVERY') sifreYenile()
+      })
+    }
+    const { data, error } = await b.auth.getSession()
     if (kurtarma) return 'sifre'
     // hesaptan çıkılmış (ya da “Beni hatırla” işaretsizdi ve tarayıcı kapandı) ama eski oturum cihazda kalmış: içeri alınmaz, oturum silinir
     if (data.session && (cikildiMi() || hatirlamaBitti())) {
@@ -526,6 +594,8 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
       return 'yok'
     }
     if (!data.session) {
+      // oturumun süresi dolmuş ama internet yokken yenilenemedi: çıkış sayılmaz
+      if (error && !cikildiMi() && !hatirlamaBitti() && (error.name === 'AuthRetryableFetchError' || !navigator.onLine)) return 'cevrimdisi'
       if (sifreBekleniyor()) localStorage.removeItem(BEKLEYEN_ANAHTAR)
       return 'yok'
     }
@@ -538,6 +608,6 @@ export async function oturumuAc(sifreYenile: () => void): Promise<'acik' | 'sifr
     if (r && !serbestMi(u.email ?? '')) useGame.setState({ rol: r })
     return 'acik'
   } catch {
-    return 'yok'
+    return cikildiMi() || hatirlamaBitti() ? 'yok' : 'cevrimdisi'
   }
 }

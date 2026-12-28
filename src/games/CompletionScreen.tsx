@@ -1,3 +1,4 @@
+import { sureDolduysaDon } from '../state/sureKilidi'
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { Confetti } from '../components/fx/Confetti'
@@ -171,7 +172,7 @@ export function CompletionScreen({ result, meta, onReplay }: { result: GameResul
               whileTap={{ scale: 0.97 }}
               onClick={() => {
                 sfx('tap')
-                onReplay()
+                if (!sureDolduysaDon()) onReplay()
               }}
               aria-label="Tekrar oyna"
               className="mk-display flex min-h-[64px] items-center justify-center gap-2 rounded-full border-2 border-[#d9cdf6] bg-white text-[clamp(18px,2.2vw,24px)]"

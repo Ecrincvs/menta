@@ -40,7 +40,7 @@ export function CalismaPlani() {
   const hafta = secili && haftalar.includes(secili) ? secili : buHafta
   const sira = haftalar.indexOf(hafta)
   const plan = planBul(planlar, hafta, grade)
-  const durum = useMemo(() => (grade ? konuDurumu(konular({ sinif: grade, gameResults })) : null), [grade, gameResults])
+  const durum = useMemo(() => (grade ? konuDurumu(konular({ sinif: grade, gameResults, zayif: st.zayif })) : null), [grade, gameResults, st.zayif])
   if (!grade || !durum) return null
 
   const odevler = st.odevler.filter((o) => !st.odevSonuc[o.id])
@@ -68,7 +68,7 @@ export function CalismaPlani() {
             <ZilSimge />
             {odevler.length > 0 && <span className="absolute -right-1 -top-1 grid h-6 min-w-6 place-items-center rounded-full bg-[#ef4444] px-1 text-[13px] font-black text-white">{odevler.length}</span>}
           </button>
-          <button onClick={() => { sfx('tap'); go({ name: 'avatar' }) }} aria-label="Profilim" className="h-[clamp(48px,4.300vw,72px)] w-[clamp(48px,4.300vw,72px)] shrink-0 overflow-hidden rounded-full bg-[#ffd39a] transition active:scale-95 [&_img]:h-full [&_img]:w-full">
+          <button onClick={() => { sfx('tap'); go({ name: 'avatar' }) }} aria-label="Profilim" className="max-[380px]:hidden h-[clamp(48px,4.300vw,72px)] w-[clamp(48px,4.300vw,72px)] shrink-0 overflow-hidden rounded-full bg-[#ffd39a] transition active:scale-95 [&_img]:h-full [&_img]:w-full">
             <Avatar config={st.avatar} bust still size={72} />
           </button>
         </div>
@@ -93,7 +93,7 @@ export function CalismaPlani() {
           <h2 className={BASLIK}>Konu Durumun</h2>
           <div className="flex flex-1 items-center justify-center gap-[clamp(14px,2.200vw,42px)] max-[359px]:gap-2.5 tab:gap-3">
             <Halka durum={durum} />
-            <ul className="flex flex-col gap-[clamp(6px,1vw,18px)] whitespace-nowrap text-[clamp(15px,1.400vw,24px)] tab:text-[16px] font-semibold" style={{ color: YAZI }}>
+            <ul className="flex flex-col gap-[clamp(6px,1vw,18px)] min-w-0 whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:text-[14px] text-[clamp(15px,1.400vw,24px)] tab:text-[16px] font-semibold" style={{ color: YAZI }}>
               {([['#4a9dfb', 'İyi', durum.iyi], ['#ffc857', 'Orta', durum.orta], ['#ff9a3c', 'Geliştirilmeli', durum.gelistir]] as const).map(([r, ad, n]) => (
                 <li key={ad} className="flex items-center gap-[0.500em]"><span className="h-[1em] w-[1em] shrink-0 rounded-full" style={{ background: r }} />{ad} ({n} konu)</li>
               ))}

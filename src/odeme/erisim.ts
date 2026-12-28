@@ -1,9 +1,10 @@
 /** Abonelik bu sürümde yok: hiçbir şey kilitli değil, ekranlar etkinliği buradan açar (asıl kod `odeme` dalında). */
 import { sfx } from '../audio/sfx'
+import { sureDolduysaDon } from '../state/sureKilidi'
 import type { SubjectId } from '../content/types'
 import { useGame, type Screen } from '../state/store'
 
-const ac = (hedef: Screen) => { sfx('whoosh'); useGame.getState().go(hedef) }
+const ac = (hedef: Screen) => { if (sureDolduysaDon()) return; sfx('whoosh'); useGame.getState().go(hedef) }
 export const etkinlikAc = (gameId: string) => ac({ name: 'game', gameId })
 export const deneyAc = (id: string) => ac({ name: 'deney', id })
 export const kutuTestiAc = (ders?: SubjectId) => ac({ name: 'soru-kutusu', test: true, ders })

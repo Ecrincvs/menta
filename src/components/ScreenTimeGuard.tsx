@@ -7,11 +7,13 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useGame } from '../state/store'
-import { WARN_AT, dayKey, screenTimeState } from '../state/screenTime'
+import { WARN_AT, dayKey } from '../state/screenTime'
+import { sureDurumu } from '../state/sureKilidi'
 import { Mascot } from '../characters/Mascot'
 import { CandyButton } from './ui/Controls'
 import { Obj } from './ui/Obj'
 import { ParentGate } from './VeliKapisi'
+import { useDialog } from './SettingsDialog'
 import { speak } from '../audio/speech'
 
 const TICK = 5
@@ -21,9 +23,16 @@ export function ScreenTimeGuard() {
   const [overlay, setOverlay] = useState<null | 'limit' | 'bedtime'>(null)
   const [warn, setWarn] = useState(false)
   const warned = useRef('')
-  const inGame = (st.screen.name === 'game' || st.screen.name === 'deney')
+  const inGame = st.screen.name === 'game' || st.screen.name === 'deney' || st.sureBekle > 0
   // “Kim giriyor?” ekranı da kapanmaz: süre dolmuşken veli buradan paneline girebilsin
   const inParent = st.screen.name === 'parent' || st.screen.name === 'kim'
+
+  // kilit açıkken başka bir şey değişmez: sabah olunca ya da ek süre bitince kendiliğinden yeniden bakılır
+  const [, setTik] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => setTik((n) => n + 1), 20_000)
+    return () => clearInterval(t)
+  }, [])
 
   // süre sayacı
   useEffect(() => {
@@ -38,12 +47,7 @@ export function ScreenTimeGuard() {
   overlayRef.current = overlay
 
   const today = dayKey()
-  const state = screenTimeState({
-    limits: st.limits,
-    usedToday: st.usage[today] ?? 0,
-    extraMin: st.extra.day === today ? st.extra.min : 0,
-    now: new Date(),
-  })
+  const state = sureDurumu()
 
   // karar: oyun ortasında ve ebeveyn panelinde gösterme
   useEffect(() => {
@@ -84,11 +88,12 @@ export function ScreenTimeGuard() {
 function LimitOverlay({ kind }: { kind: 'limit' | 'bedtime' }) {
   const { grantExtra, nickname } = useGame()
   const [step, setStep] = useState<'main' | 'gate' | 'grant'>('main')
+  const pencere = useDialog()
   useEffect(() => {
     speak(kind === 'bedtime' ? `İyi geceler ${nickname}! Uyku vakti geldi. Yarın yeni maceralarda görüşürüz.` : `Bugün harika çalıştın ${nickname}! Bugünlük bu kadar, yarın yeni maceralarda görüşürüz.`)
   }, [kind, nickname])
   return (
-    <motion.div className="fixed inset-0 z-[80] grid place-items-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: kind === 'bedtime' ? 'radial-gradient(circle at 50% 30%, #4b3c9e 0%, #241a5c 70%, #140e38 100%)' : 'radial-gradient(circle at 50% 40%, #fff3c4 0%, #ffbf7a 60%, #e8846a 100%)' }} role="dialog" aria-modal="true" aria-label="Bugünlük bu kadar">
+    <motion.div ref={pencere} tabIndex={-1} data-pencere role="dialog" aria-modal="true" aria-label={kind === 'bedtime' ? 'Uyku vakti' : 'Bugünlük bu kadar'} className="fixed inset-0 z-[80] grid place-items-center p-4 outline-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} style={{ background: kind === 'bedtime' ? 'radial-gradient(circle at 50% 30%, #4b3c9e 0%, #241a5c 70%, #140e38 100%)' : 'radial-gradient(circle at 50% 40%, #fff3c4 0%, #ffbf7a 60%, #e8846a 100%)' }}>
       {kind === 'bedtime' &&
         Array.from({ length: 24 }).map((_, i) => (
           <motion.span key={i} className="absolute h-1.5 w-1.5 rounded-full bg-white" style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 60}%` }} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 2 + (i % 4), repeat: Infinity }} />
@@ -98,10 +103,10 @@ function LimitOverlay({ kind }: { kind: 'limit' | 'bedtime' }) {
         {step === 'grant' && (
           <>
             <h2 className="mk-title text-[30px]">Ek süre</h2>
-            <p className="text-[16px] font-bold text-[var(--mk-ink-soft)]">{kind === 'bedtime' ? 'Bu gece için uyku saati kilidini kaldırır.' : 'Yalnızca bugün için geçerlidir.'}</p>
+            <p className="text-[16px] font-bold text-[var(--mk-ink-soft)]">{kind === 'bedtime' ? 'Uyku saati, seçtiğiniz süre kadar uzar.' : 'Yalnızca bugün için geçerlidir.'}</p>
             <div className="flex flex-wrap justify-center gap-3">
               {[10, 15, 30].map((m) => (
-                <CandyButton key={m} color="green" onClick={() => grantExtra(m)}>
+                <CandyButton key={m} color="green" onClick={() => grantExtra(m, kind === 'bedtime')}>
                   +{m} dk
                 </CandyButton>
               ))}

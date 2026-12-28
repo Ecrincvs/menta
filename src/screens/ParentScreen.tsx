@@ -1,14 +1,14 @@
 /**
  * EBEVEYN PANELİ (referans: docs/reference/ebeveyn-paneli-referans.png).
  * Geniş ekranda solda menü, telefonda altta sekmeler. Bütün sayılar çocuğun gerçek kayıtlarındandır.
- * Veli ile çocuk aynı hesabı kullanır; panel şifresiz açılır (proje sahibi 2026-12-28), yalnız Ayarlar (süre sınırı, sınıf, sıfırlama) veli şifresi ister.
+ * Veli ile çocuk aynı hesabı kullanır; panel ayrı şifre sormadan açılır (proje sahibi 2026-12-28), yalnız Ayarlar (süre sınırı, sınıf, sıfırlama) hesabın kendi şifresini ister.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '../characters/Avatar'
 import { bulutVar } from '../bulut/ayar'
 import { Modal } from '../components/SettingsDialog'
 import { SinifKarti } from '../components/UyelikKartlari'
-import { ParentGate, PinBelirle } from '../components/VeliKapisi'
+import { ParentGate } from '../components/VeliKapisi'
 import { BackButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
 import { GAMES, gameById } from '../content/games'
@@ -100,7 +100,7 @@ export function ParentScreen() {
               {sekme === 'hedef' && <Hedefler />}
               {sekme === 'etkinlik' && <Etkinlikler />}
               {sekme === 'ayar' && <ScreenTimeSection />}
-              {sekme === 'ayar' && <>{!misafir && <Baglar />}<Sifirla /></>}
+              {sekme === 'ayar' && <>{!misafir && bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}<Sifirla /></>}
         </div>
       </main>
 
@@ -112,32 +112,10 @@ export function ParentScreen() {
           </button>
         ))}
       </nav>
-      {kapi && <Modal onClose={() => setKapi(false)} label="Veli onayı"><ParentGate belirle onPass={() => { setKapi(false); setAcildi(true); setSekme('ayar'); kaydir.current?.scrollTo({ top: 0 }) }} onCancel={() => setKapi(false)} /></Modal>}
+      {kapi && <Modal onClose={() => setKapi(false)} label="Veli onayı"><ParentGate onPass={() => { setKapi(false); setAcildi(true); setSekme('ayar'); kaydir.current?.scrollTo({ top: 0 }) }} onCancel={() => setKapi(false)} /></Modal>}
     </div>
   )
 }
-
-/* ================================ AİLE HESABI ================================ */
-function VeliSifresi() {
-  const [acik, setAcik] = useState(false)
-  const [not, setNot] = useState('')
-  return (
-    <Kart baslik="Veli Şifresi" ikon="aile">
-      <p className="mb-3 font-semibold" style={{ color: SOFT }}>Ayarlar bölümü bu 4 haneli şifreyle açılır. Çocuğunuz şifreyi bilmeden süre sınırını değiştiremez.</p>
-      <button onClick={() => { sfx('tap'); setNot(''); setAcik(true) }} className={DUGME}>Veli şifresini değiştir</button>
-      {not && <p role="status" className="mt-2 font-bold text-[#17632b]">{not}</p>}
-      {acik && <Modal onClose={() => setAcik(false)} label="Veli şifresi"><PinBelirle onTamam={() => { setAcik(false); setNot('Yeni veli şifresi kaydedildi.') }} onCancel={() => setAcik(false)} /></Modal>}
-    </Kart>
-  )
-}
-
-/** veli şifresi + öğretmenin sınıfı */
-const Baglar = () => (
-  <div className="grid grid-cols-1 items-start gap-[clamp(10px,1.3vw,22px)] min-[900px]:grid-cols-2">
-    <VeliSifresi />
-    {bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}
-  </div>
-)
 
 /* ================================ ANA SAYFA ================================ */
 function AnaSayfa({ tumu }: { tumu: () => void }) {

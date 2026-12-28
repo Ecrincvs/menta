@@ -2,6 +2,7 @@
  * SORU KUTUSU ekranı — bekleyen sorular (derse göre süzülür) ve test.
  * Testte her sorunun sayısı/kelimesi değişmiş benzeri gelir; iki kez doğru yapılan soru kutudan çıkar.
  */
+import { useSureBekle } from '../state/sureKilidi'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { sfx } from '../audio/sfx'
@@ -188,6 +189,7 @@ function TestTuru({ liste, tekrar }: { liste: KutuKaydi[]; tekrar: () => void })
   const beceri = useCallback((s: TestSorusu) => s.skill, [])
   const onSoru = useCallback((s: TestSorusu, dogru: boolean) => setOgrendi(useGame.getState().kutuCevap(s.id, dogru)), [])
   const eng = useRoundEngine<TestSorusu>({ gameId: META.id, skill: META.skill, total: liste.length, make, beceri, onSoru })
+  useSureBekle(!eng.result)
   const kutlandi = useRef(-1)
   const mesaj = eng.feedback === 'correct' && ogrendi ? 'Bunu öğrendin! Soru kutudan çıktı.' : eng.message
   useEffect(() => {

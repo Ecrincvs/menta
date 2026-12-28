@@ -15,6 +15,8 @@ import { useGame } from '../state/store'
 import { streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
 import { sfx } from '../audio/sfx'
+import { adDegistir } from '../bulut/takmaAd'
+import { AdOnerileri } from '../components/AdSecimi'
 
 
 type Bolum = 'resim' | 'hesap' | 'ilerleme'
@@ -56,21 +58,32 @@ const MenuSusu = () => (
 )
 
 export function AvatarScreen() {
-  const { avatar, setAvatar, nickname, setNickname, back, grade, go, rol } = useGame()
+  const { avatar, setAvatar, nickname, back, grade, go, rol } = useGame()
   const [draft, setDraft] = useState<AvatarConfig>(() => normalizeAvatar(avatar))
   const [bolum, setBolum] = useState<Bolum>('resim')
   const [ayar, setAyar] = useState(false)
-  const [name, setName] = useState(nickname)
+  const [name, setNameHam] = useState(nickname)
+  const [adHata, setAdHata] = useState<{ yazi: string; oneri: string[] } | null>(null)
+  const [mesgul, setMesgul] = useState(false)
+  const setName = (s: string) => { setNameHam(s); setAdHata(null) }
   /** oyunlarda boydan görünen kaşif, seçilen resme en yakın olandır (ayrı bir kaşif seçimi yok: proje sahibi 2026-12-23) */
   const resimSec = (id: string) => {
     sfx('pop')
     setDraft((d) => ({ ...d, resim: id, preset: PROFIL_RESIMLERI.find((r) => r.id === id)?.kasif ?? d.preset }))
   }
   const lv = levelFromXp(useGame((x) => x.xp))
-  const save = () => {
-    sfx('fanfare')
+  const save = async () => {
+    if (mesgul) return
     setAvatar(draft)
-    setNickname(name.trim() || 'Kaşif')
+    setMesgul(true)
+    const r = await adDegistir(name.trim() || nickname)
+    setMesgul(false)
+    if (!r.ok) {
+      sfx('wrong')
+      setBolum('hesap')
+      return setAdHata({ yazi: r.hata, oneri: r.oneri })
+    }
+    sfx('fanfare')
     if (grade === null && rol !== 'ogretmen') go({ name: 'grade' })
     else back()
   }
@@ -150,14 +163,14 @@ export function AvatarScreen() {
 
           <div className={`min-h-0 flex-1 pc:overflow-y-auto px-[clamp(14px,2.300vw,40px)] pb-4`} style={{ scrollbarWidth: 'thin' }}>
             {bolum === 'resim' && <ResimSec secili={draft.resim} sec={resimSec} />}
-            {bolum === 'hesap' && <Hesap name={name} setName={setName} />}
+            {bolum === 'hesap' && <Hesap name={name} setName={setName} adHata={adHata} />}
             {bolum === 'ilerleme' && <Ilerleme />}
           </div>
 
           {kayitli && (
             <footer className="sticky bottom-0 z-10 flex shrink-0 justify-end gap-[clamp(10px,1.200vw,20px)] bg-[linear-gradient(180deg,rgba(252,252,255,0),#fcfcff_28%)] px-[clamp(14px,3.200vw,60px)] pb-[clamp(12px,2.200vh,24px)] pt-4">
               <button onClick={() => { sfx('tap'); back() }} className="mk-display min-h-[clamp(52px,4vw,68px)] flex-1 rounded-full border-[3px] border-[#c3d5ee] bg-white px-[clamp(20px,3.200vw,56px)] text-[clamp(17px,1.600vw,26px)] active:scale-[0.98] min-[560px]:flex-none">İptal</button>
-              <button onClick={save} className="mk-display flex min-h-[clamp(52px,4vw,68px)] flex-1 items-center justify-center gap-3 rounded-full px-[clamp(24px,3.500vw,60px)] text-[clamp(17px,1.700vw,28px)] text-white shadow-[0_8px_18px_rgba(8,71,149,0.28)] active:scale-[0.98] min-[560px]:flex-none" style={{ background: MAVI }}><Cizim d={Y.tik} boy="1.400em" /> Kaydet</button>
+              <button onClick={() => void save()} disabled={mesgul} className="mk-display flex min-h-[clamp(52px,4vw,68px)] flex-1 items-center justify-center gap-3 rounded-full px-[clamp(24px,3.500vw,60px)] text-[clamp(17px,1.700vw,28px)] text-white shadow-[0_8px_18px_rgba(8,71,149,0.28)] active:scale-[0.98] min-[560px]:flex-none" style={{ background: MAVI }}><Cizim d={Y.tik} boy="1.400em" /> Kaydet</button>
             </footer>
           )}
         </main>
@@ -201,14 +214,15 @@ function ResimSec({ secili, sec }: { secili?: string; sec: (id: string) => void 
 
 // ───────────────────────── hesap ve ilerleme
 const Kutu = ({ children, className = '' }: { children: ReactNode; className?: string }) => <section className={`rounded-[24px] border-2 border-[#e1ebf9] bg-white p-[clamp(14px,1.600vw,26px)] ${className}`}>{children}</section>
-function Hesap({ name, setName }: { name: string; setName: (s: string) => void }) {
+function Hesap({ name, setName, adHata }: { name: string; setName: (s: string) => void; adHata: { yazi: string; oneri: string[] } | null }) {
   const { grade, rol, hesap, go } = useGame()
   return (
     <div className="grid max-w-[900px] gap-3">
       <Kutu>
         <label className="mk-display block text-[19px]" htmlFor="takma-ad">Takma adın</label>
         <input id="takma-ad" value={name} onChange={(e) => setName(e.target.value.slice(0, 16))} className="mk-display mt-2 w-full max-w-[360px] rounded-[18px] border-2 border-[#c3d5ee] bg-white px-4 py-2.5 text-[21px] outline-none focus:border-[#0b57ae]" />
-        <p className="mt-2 text-[15px] font-semibold text-[#5c5f8f]">Gerçek adını yazmana gerek yok, bir takma ad yeter.</p>
+        <p className="mt-2 text-[15px] font-semibold text-[#5c5f8f]">Gerçek adını yazmana gerek yok, bir takma ad yeter. Herkesin takma adı farklıdır.</p>
+        {adHata && <div className="mt-3 flex flex-col items-start gap-2"><p role="alert" className="text-[16px] font-semibold text-[#b8302c]">{adHata.yazi}</p><AdOnerileri oneri={adHata.oneri} sec={setName} /></div>}
       </Kutu>
       {rol !== 'ogretmen' && (
         <Kutu className="flex flex-wrap items-center justify-between gap-3">

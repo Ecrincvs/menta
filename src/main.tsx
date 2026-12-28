@@ -21,10 +21,12 @@ import '@fontsource/nunito/latin-900.css'
 import '@fontsource/nunito/latin-ext-900.css'
 import './styles/index.css'
 import App from './App'
+import { HataSiniri, yuklemeHatasiniDinle } from './components/HataSiniri'
 import { GizlilikSayfasi } from './components/Gizlilik'
 import { loadArtManifest } from './art/artRegistry'
 
 void loadArtManifest()
+yuklemeHatasiniDinle()
 
 // tanıtım sayfasındaki deneme penceresi (yalnız sayfanın içindeyken): gerçek oyun ve deney, üye olmadan
 const ne = window.parent !== window ? new URLSearchParams(location.search).get('dene') : null
@@ -32,7 +34,7 @@ const Dene = lazy(() => import('./screens/tanitim/Dene').then((m) => ({ default:
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {location.pathname.replace(/\/$/, '') === '/gizlilik' ? <GizlilikSayfasi /> : ne === 'kosu' || ne === 'yuzme' || ne === 'turkce' || ne === 'matematik' || ne === 'fen' || ne === 'hayat' ? <Suspense fallback={null}><Dene ne={ne} /></Suspense> : <App />}
+    <HataSiniri>{location.pathname.replace(/\/$/, '') === '/gizlilik' ? <GizlilikSayfasi /> : ne === 'kosu' || ne === 'yuzme' || ne === 'turkce' || ne === 'matematik' || ne === 'fen' || ne === 'hayat' ? <Suspense fallback={null}><Dene ne={ne} /></Suspense> : <App />}</HataSiniri>
   </StrictMode>,
 )
 

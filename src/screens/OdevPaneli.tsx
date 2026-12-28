@@ -276,6 +276,7 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
         return { soru: q.soru.trim(), secenekler: dolu.map((z) => z.x), dogru: d >= 0 ? d : undefined, gorsel: q.gorsel }
       })
       .filter((q) => q.soru || q.gorsel)
+      .map((q, i) => (q.soru ? q : { ...q, soru: `${i + 1}. soru (resimde)` })) // yalnız resimli soru
     if (!temiz.length) return setHata('Ödevde en az bir soru olmalı.')
     const o: Odev = { id: eski?.id ?? `o${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`, baslik: baslik.trim().slice(0, 80) || 'Ödev', ogretmen: nickname, ogrenciler: secili, tarih: eski?.tarih ?? new Date().toISOString(), son: son || undefined, not: ogrNot.trim() || undefined, sorular: temiz }
     if (hedef) {

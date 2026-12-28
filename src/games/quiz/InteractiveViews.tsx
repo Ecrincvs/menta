@@ -3,7 +3,7 @@
  * Amaç tanımadan üretmeye geçmek: çocuk cevabı kendisi yazar, eşleri kendisi kurar (game-mechanics-developer skill).
  */
 import { motion } from 'framer-motion'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { InputQ, Lesson, MatchQ, MemoryQ, Option } from './types'
 import { VisualView } from './Visuals'
 import { Obj } from '../../components/ui/Obj'
@@ -123,19 +123,20 @@ export function InputView({ q, feedback, answer }: { q: InputQ; feedback: Feedba
   const solved = feedback === 'correct' || feedback === 'reveal'
   const keys = q.keys === 'digits' ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] : q.keys
   const max = Math.max(q.answer.length, 1)
+  const sil = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const press = (k: string) => {
-    if (solved) return
+    if (solved || shake) return
     sfx('tap')
     if (q.keys !== 'digits') speak(k, { rate: 1.1 })
     setVal((v) => (v.length >= max + 1 ? v : v + k))
   }
   const check = () => {
-    if (solved || !val) return
+    if (solved || shake || !val) return
     if (val.toLocaleLowerCase('tr-TR') === q.answer.toLocaleLowerCase('tr-TR')) answer(true)
     else {
       setShake(true)
-      setTimeout(() => {
+      sil.current = setTimeout(() => {
         setShake(false)
         setVal('')
       }, 500)
@@ -143,7 +144,10 @@ export function InputView({ q, feedback, answer }: { q: InputQ; feedback: Feedba
     }
   }
   useEffect(() => {
-    if (feedback === 'reveal') setVal(q.answer)
+    if (feedback !== 'reveal') return
+    clearTimeout(sil.current) // yanlış cevabı silen zamanlayıcı doğru cevabı silmesin
+    setShake(false)
+    setVal(q.answer)
   }, [feedback, q.answer])
 
   return (

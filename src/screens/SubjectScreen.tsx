@@ -35,7 +35,7 @@ export function SubjectScreen({ subject, serbest = false }: { subject: SubjectId
       m.set(t, [...(m.get(t) ?? []), game])
     }
     // kitaptaki tema sırası: başlıktaki numaraya göre (numarasızlar başta)
-    const num = (t: string) => Number(t.match(/^(d+)./)?.[1] ?? 0)
+    const num = (t: string) => Number(t.match(/^(\d+)\./)?.[1] ?? 0)
     return [...m.entries()].sort((a, b) => num(a[0]) - num(b[0]))
   }, [games, g])
 

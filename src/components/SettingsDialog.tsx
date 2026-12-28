@@ -10,10 +10,48 @@ import { GizlilikMetni } from './Gizlilik'
 import { ParentGate } from './VeliKapisi'
 import { yedekCoz, yedekIndir, yedekYukle, type Yedek } from '../state/yedek'
 
+/** açılınca odak pencereye gelir ve içinde döner; Esc en üstteki pencereyi kapatır; kapanınca odak eski yerine döner */
+export function useDialog(kapat?: () => void) {
+  const ref = useRef<HTMLDivElement>(null)
+  const kapatRef = useRef(kapat)
+  kapatRef.current = kapat
+  useEffect(() => {
+    const once = document.activeElement as HTMLElement | null
+    const p = ref.current
+    if (p && !p.contains(document.activeElement)) p.focus()
+    const tus = (e: KeyboardEvent) => {
+      const hepsi = document.querySelectorAll('[data-pencere]')
+      if (!p || hepsi[hepsi.length - 1] !== p) return
+      if (e.key === 'Escape') return kapatRef.current?.()
+      if (e.key !== 'Tab') return
+      const o = [...p.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href], [tabindex="0"]')].filter((x) => !x.hasAttribute('disabled') && x.offsetParent !== null)
+      if (!o.length) return e.preventDefault()
+      const [ilk, son] = [o[0], o[o.length - 1]], a = document.activeElement
+      if (e.shiftKey ? a === ilk || a === p : a === son) {
+        e.preventDefault()
+        ;(e.shiftKey ? son : ilk).focus()
+      } else if (!p.contains(a)) {
+        e.preventDefault()
+        ilk.focus()
+      }
+    }
+    window.addEventListener('keydown', tus)
+    return () => {
+      window.removeEventListener('keydown', tus)
+      setTimeout(() => once?.isConnected && once.focus())
+    }
+  }, [])
+  return ref
+}
+
 export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+  const ref = useDialog(onClose)
   return (
     <motion.div
-      className="fixed inset-0 z-50 grid place-items-center bg-[rgba(47,33,128,0.32)] p-[clamp(12px,4vw,24px)] backdrop-blur-[3px]"
+      ref={ref}
+      tabIndex={-1}
+      data-pencere
+      className="fixed inset-0 z-50 grid place-items-center outline-none bg-[rgba(47,33,128,0.32)] p-[clamp(12px,4vw,24px)] backdrop-blur-[3px]"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

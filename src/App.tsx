@@ -5,8 +5,8 @@ import { evEkrani, useGame, type Screen } from './state/store'
 import type { SubjectId } from './content/types'
 import { WelcomeScreen } from './screens/WelcomeScreen'
 import { GirisScreen } from './screens/GirisScreen'
-import { odevCoz } from './odev/odev'
-import { raporCoz } from './odev/rapor'
+import { baglantiyiAl, bekleyeniEkle } from './odev/gelenBaglanti'
+import { AdSecimi } from './components/AdSecimi'
 import { GradeSelectScreen } from './screens/GradeSelectScreen'
 import { WorldOverlay } from './screens/WorldScreen'
 import { SubjectScreen } from './screens/SubjectScreen'
@@ -77,26 +77,7 @@ export default function App() {
   // ilk açılış: önceki ilerlemeden hak edilmiş rozetleri sessizce ver (eski kayıtlar için)
   useEffect(() => {
     // QR ile gelindiyse (…/?kod=1234) doğrudan yarışmaya katılma ekranı
-    const om = location.hash.match(/^#odev=([\w-]+)/)
-    if (om) {
-      const o = odevCoz(om[1])
-      if (o) {
-        useGame.getState().odevEkle(o)
-        useGame.getState().bildir(`“${o.baslik}” ödevi eklendi. Giriş yapınca “Ödevlerim”de göreceksin.`)
-      } else useGame.getState().bildir('Bu ödev bağlantısı açılamadı.')
-      history.replaceState(null, '', location.pathname + location.search)
-    }
-    // ilerleme raporu bağlantısı (#rapor=…): öğretmenin cihazında öğrencinin satırı güncellenir
-    const rm = location.hash.match(/^#rapor=([\w-]+)/)
-    if (rm) {
-      const r = raporCoz(rm[1])
-      if (r) {
-        useGame.getState().raporEkle(r)
-        const son = r.odevler[r.odevler.length - 1]
-        useGame.getState().bildir(`${r.ad} adlı öğrencinin sonucu alındı${son ? `: ${son.baslik} ${son.puanlanan ? `${son.dogru}/${son.puanlanan} doğru` : 'tamamlandı'}` : ''}. Öğretmen olarak girince “Öğrencilerim”de görünür.`)
-      } else useGame.getState().bildir('Bu sonuç bağlantısı açılamadı.')
-      history.replaceState(null, '', location.pathname + location.search)
-    }
+    baglantiyiAl() // öğretmenin ödevi (#odev=…) ya da öğrencinin sonucu (#rapor=…)
     const kod = new URLSearchParams(location.search).get('kod')
     if (kod && /^\d{4,5}$/.test(kod)) {
       history.replaceState(null, '', location.pathname)
@@ -109,7 +90,12 @@ export default function App() {
   // kayıtlı oturum varsa ilerlemeyi buluttan al ve giriş sayfasını atla; şifre yenileme bağlantısıysa yeni şifre sor
   useEffect(() => {
     const sifre = () => useGame.setState({ screen: { name: 'giris', sifre: true }, history: [] })
-    void oturumuAc(sifre).then((d) => {
+    let cevrimdisi = false
+    // bağlantıyla gelen ödev, hesabın kaydı buluttan geldikten sonra eklenir (girişte oturum, eşitlemeden sonra açılır)
+    let hazir = false
+    const birak = useGame.subscribe((s, o) => { if (hazir && s.oturum && !o.oturum) bekleyeniEkle() })
+    const ac = () => void oturumuAc(sifre).then((d) => {
+      cevrimdisi = d === 'cevrimdisi'
       const st = useGame.getState()
       if (d === 'sifre') sifre()
       // kod doğrulandı ama şifre oluşturulmadı: giriş sayfası "Şifreni oluştur" adımını gösterir
@@ -123,7 +109,15 @@ export default function App() {
         const s2 = useGame.getState()
         if (s2.screen.name === 'giris') useGame.setState({ screen: evEkrani(), history: [] })
       }
+      hazir = true
+      bekleyeniEkle()
     })
+    ac()
+    // sunucuya ulaşılamadıysa oyun bu cihazdaki kayıtla sürer; bağlantı gelince hesap yeniden eşitlenir
+    const dene = () => { if (cevrimdisi && !useGame.getState().misafir) { cevrimdisi = false; ac() } }
+    window.addEventListener('online', dene)
+    const t = setInterval(dene, 60_000)
+    return () => { birak(); window.removeEventListener('online', dene); clearInterval(t) }
   }, [])
 
   useEffect(() => {
@@ -207,6 +201,7 @@ export default function App() {
         <BadgeToast />
         <KasifTepkisi />
         <Bildirim />
+        <AdSecimi />
         <ScreenTimeGuard />
       </div>
     </MotionConfig>

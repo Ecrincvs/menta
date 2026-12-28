@@ -83,6 +83,7 @@ export class OdaYonetici implements Mac {
     this.ag = 'baglaniyor'
     this.yay()
     const ws = await baglan()
+    if (this.kapandi) return ws?.close() // bağlanırken odadan çıkıldı
     if (!ws) {
       this.ag = 'yok'
       this.yay()
@@ -245,7 +246,9 @@ export class OdaYonetici implements Mac {
     this.oyuncular.push(b)
     this.yay()
   }
+  private kapandi = false
   kapat() {
+    this.kapandi = true
     this.temizle()
     this.gonder({ t: 'kapat' })
     this.ws?.close()
@@ -334,6 +337,7 @@ export class OdaIstemci implements Mac {
   }
   private async ac() {
     const ws = await baglan()
+    if (this.kapandi) return ws?.close() // bağlanırken çıkıldı: odada hayalet oyuncu kalmasın
     if (!ws) {
       return this.hataYay('Sınıf sunucusuna ulaşılamadı. Öğretmenin yarışmayı açtığından ve aynı ağda olduğundan emin ol.')
     }
@@ -400,7 +404,9 @@ export class OdaIstemci implements Mac {
     this.ws?.send(JSON.stringify({ t: 'cevap', no: g.no, secim }))
     this.yay()
   }
+  private kapandi = false
   kapat() {
+    this.kapandi = true
     this.ws?.close()
     this.dinleyiciler.clear()
   }

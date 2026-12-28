@@ -6,7 +6,6 @@ import { useGame } from '../state/store'
 import type { Grade } from '../content/types'
 import { bulutVar } from './ayar'
 import type { Rol } from './rolKilidi'
-import { pinDenemeSil } from './veliPin'
 
 /* hesap.ts bu dosyayı kullanır; döngü olmasın diye istemci gerektiğinde alınır */
 async function rpc<T>(ad: string, par?: Record<string, unknown>): Promise<T> {
@@ -75,12 +74,8 @@ export async function sinifaKatil(kod: string) {
 /** üyelik kartı. Öğrenci, Veli ve Sınıf aynı aile hesabını açar (tek e-posta); Sınıf kartında ayrıca öğretmenin kodu yazılır */
 export type Tur = 'ogrenci' | 'ogretmen' | 'veli' | 'sinif'
 export const turRolu = (t: Tur): Rol => (t === 'ogretmen' ? 'ogretmen' : 'ogrenci')
-/** aile üyeliğinde çocuğun sınıfı ve veli şifresinin özeti; kod ekranı boyunca giriş sayfası saklar */
-export interface Ek { sinif?: Grade; pin?: string; /** katılınacak sınıfın kodu */ kod?: string }
+/** aile üyeliğinde çocuğun sınıfı; kod ekranı boyunca giriş sayfası saklar */
+export interface Ek { sinif?: Grade; /** katılınacak sınıfın kodu */ kod?: string }
 export function ekiUygula(ek: Ek | undefined): void {
   if (ek?.sinif) useGame.getState().setGrade(ek.sinif)
-  if (ek?.pin) {
-    useGame.setState({ veliPin: ek.pin })
-    pinDenemeSil()
-  }
 }

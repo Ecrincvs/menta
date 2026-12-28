@@ -2,6 +2,7 @@
  * ÖDEV ÇÖZME — öğretmenin hazırladığı ödev soru soru gösterilir: çoktan seçmeli (şıklara dokun) ya da yazmalı (cevabı yaz).
  * Can, süre ve yıldız yoktur. Sonunda doğru sayısı ve soruların dökümü çıkar; sonuç öğretmene metin olarak paylaşılabilir.
  */
+import { useSureBekle } from '../state/sureKilidi'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useGame } from '../state/store'
@@ -26,6 +27,7 @@ export function OdevScreen({ id }: { id: string }) {
   /** yalnızca yanlışların tekrar çözüldüğü alıştırma turu: sorulacak soruların sıra numaraları */
   const [yan, setYan] = useState<number[] | null>(null)
   const [yanNot, setYanNot] = useState('')
+  useSureBekle(!!o && !bitti)
 
   if (!o) {
     return (

@@ -415,7 +415,7 @@ const cevre4: Gen = (rng, _g, l) => {
 const alan4: Gen = (rng, _g, l) => {
   const a = randInt(rng, 2, 5 + l * 2), b = randInt(rng, 2, 4 + l * 2)
   const v = randInt(rng, 0, l === 1 ? 1 : 2)
-  if (v === 0) return inp(`Bir dikdörtgen, her sırada ${a} birim kare olacak şekilde ${b} sıra birim kareyle kaplandı. Alanı kaç birim karedir?`, a * b, `${b} sıra × ${a} = ${a * b} birim kare`, { kind: 'groups', img: 'checkered', groups: Math.min(b, 6), per: Math.min(a, 6) })
+  if (v === 0) return inp(`Bir dikdörtgen, her sırada ${a} birim kare olacak şekilde ${b} sıra birim kareyle kaplandı. Alanı kaç birim karedir?`, a * b, `${b} sıra × ${a} = ${a * b} birim kare`, a <= 6 && b <= 6 ? { kind: 'groups', img: 'checkered', groups: b, per: a } : { kind: 'shape', shape: 'dikdortgen', color: '#5aa8ff' })
   if (v === 1) return inp(`Bir kenarı ${a} birim olan kare kaç birim kareyle kaplanır?`, a * a, `${a} sıra × ${a} = ${a * a} birim kare`, { kind: 'shape', shape: 'kare', color: '#5bc236' })
   return inp(`Alanı ${a * b} birim kare olan dikdörtgenin her sırasında ${a} birim kare var. Kaç sıra vardır?`, b, `${a * b} ÷ ${a} = ${b} sıra`, { kind: 'shape', shape: 'dikdortgen', color: '#ffb020' })
 }
