@@ -20,7 +20,7 @@ fs.writeFileSync(`${D}/g.ts`, `export { EK } from './on'
 export { GAMES, themeFor } from '${kok}/src/content/games'
 export { GENERATORS } from '${kok}/src/content/generators'
 export { makeRng } from '${kok}/src/learning/rng'; export { turSayisi } from '${kok}/src/content/ek15/tur'
-export { anahtar, tekrarOrani } from '${kok}/src/content/tekrarsiz'`)
+export { TUR_UZUNLUK } from '${kok}/src/content/ek15/turUzunluk'; export { anahtar, tekrarOrani } from '${kok}/src/content/tekrarsiz'`)
 await build({ configFile: false, envFile: false, logLevel: 'silent', resolve: { tsconfigPaths: false }, build: { ssr: `${D}/g.ts`, outDir: `${D}/o`, minify: false, emptyOutDir: false, copyPublicDir: false, rollupOptions: { output: { entryFileNames: 'g.mjs', codeSplitting: false } } }, ssr: { noExternal: true } })
 const cik = `${D}/o/g.mjs`
 fs.writeFileSync(cik, fs.readFileSync(cik, 'utf8').replaceAll('import.meta.env', '({})'))
@@ -28,6 +28,7 @@ globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}
 const m = await import(pathToFileURL(cik).href)
 fs.rmSync(D, { recursive: true, force: true })
 const { GAMES, GENERATORS, makeRng, turSayisi, anahtar, tekrarOrani, themeFor, EK } = m
+for (const k of Object.keys(m.TUR_UZUNLUK)) delete m.TUR_UZUNLUK[k] // hedef tam turdur, kısaltılmış tur değil
 const N = 15, norm = (s) => s.toLocaleLowerCase('tr-TR').trim()
 /** sorunun kalıbı: sayı ve tırnak içi atılır; “aynı soru” hissini ölçer */
 const kalip = (q) => `${q.type}¦${(q.passage ? `metin ${q.passage.title} ${q.prompt}` : q.prompt.replace(/“[^”]*”/g, '“”').replace(/[\d.,]+/g, '#')).slice(0, 60)}`

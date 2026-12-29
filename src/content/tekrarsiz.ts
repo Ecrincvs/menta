@@ -47,7 +47,20 @@ export function tekrarOrani(q: Question, h: Question[], cikan = cikanlar(h)): nu
 }
 
 /** o an üretilen sorudan sonra turda kaç soru kaldı (torbalar öğelerini buna göre paylaştırır) */
-export const tur = { kalan: 4 }
+export const tur = {
+  kalan: 4,
+  /** kalan sorulardan en çok bu kadarını etkinliğin ek soruları karşılar: torba o kadar öğe saklamaz, kutuda daha çok kart çıkar */
+  ek: 0,
+  /** önceki turlarda çıkan öğeler → sırası (büyük = daha yeni); QuizGame doldurur (../games/sonOge.ts) */
+  eski: new Map<string, number>(),
+}
+/** önce uzun süredir (ya da hiç) çıkmamış öğeler: en az `enAz` öğe döner */
+export function tazeler<T>(ogeler: T[], adi: (x: T) => string[], enAz: number): T[] {
+  if (!tur.eski.size) return ogeler
+  const yas = new Map(ogeler.map((x) => [x, Math.max(...adi(x).map((a) => tur.eski.get(kucuk(a)) ?? -1))]))
+  const yeni = ogeler.filter((x) => yas.get(x) === -1).length
+  return [...ogeler].sort((a, b) => yas.get(a)! - yas.get(b)!).slice(0, Math.max(enAz, yeni))
+}
 const cokOgeli = (q?: Question) => !!q && ['sort', 'match', 'memory', 'pop'].includes(q.type)
 /**
  * Torbadan bu soruda kaç öğe çıksın? 0 = tek öğelik soru.
@@ -55,9 +68,12 @@ const cokOgeli = (q?: Question) => !!q && ['sort', 'match', 'memory', 'pop'].inc
  */
 export function kacOge(kalanOge: number, istenen: number, enAz: number, h: Question[], prompt: string): number {
   if (kalanOge < enAz) return 0
-  const n = Math.max(enAz, Math.min(istenen, kalanOge - tur.kalan))
-  if (!h.some((q) => q.prompt === prompt)) return n
-  return !cokOgeli(h[h.length - 1]) && kalanOge - n >= tur.kalan ? n : 0
+  const gerek = Math.max(0, tur.kalan - tur.ek)
+  const ilk = !h.some((q) => q.prompt === prompt)
+  // torba genişse ilk soru dolu gelir: kalan öğe tur sonuna yetmese de birkaç soru kısalır, kutuda az kart olmasından iyidir
+  const n = Math.max(enAz, Math.min(istenen, ilk && kalanOge >= 16 ? kalanOge : kalanOge - gerek))
+  if (ilk) return n
+  return !cokOgeli(h[h.length - 1]) && kalanOge - n >= gerek ? n : 0
 }
 
 /** turda en çok yinelenen soru kalıbının sayısı: sayılar ve tırnak içi sözcükler farklı sayılmaz */
@@ -77,6 +93,7 @@ export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekle
   const sarili: Gen & { ham?: Gen } = (rng, sinif, seviye, gecmis) => {
     tur.kalan = Math.max(0, o.toplam(sinif) - gecmis.length - 1)
     const ekler = o.ekler?.(sinif) ?? []
+    tur.ek = Math.max(0, ekler.length - gecmis.length)
     const cikan = cikanlar(gecmis)
     let enIyi: Question | null = null
     let enAz = 9
@@ -85,7 +102,9 @@ export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekle
         // sırayla dönen üreticiler geçmişin uzunluğuna bakar: tek denemede bir soru eksik geçmiş verilir ki öbür türe de sıra gelsin
         const q = g(rng, sinif, seviye, i % 2 ? gecmis.slice(1) : gecmis)
         if (!uygun(q)) continue
-        const t = q.type === 'trace' ? 0 : tekrarOrani(q, gecmis, cikan)
+        let t = q.type === 'trace' ? 0 : tekrarOrani(q, gecmis, cikan)
+        // önceki turda çıkmış soru: yenisi varsa o seçilir, yoksa sorulur
+        if (t === 0 && tur.eski.size && q.type !== 'trace') { const l = ogeler(q); t = (0.01 * l.filter((x) => tur.eski.has(x)).length) / l.length }
         if (t < enAz) { enAz = t; enIyi = q }
         if (t === 0) return true
       }
@@ -98,6 +117,7 @@ export function tekrarsiz(gen: Gen, o: { toplam: (sinif: number) => number; ekle
     // aynı kalıptan (“… hangi gruba girer?”) çok sorulduysa sıra kesin olarak ek sorulardadır
     if (ekler.length && rng() < (enCokKalip(gecmis) > 4 ? 1 : 0.6) && sirayla(ekler, 2)) return enIyi!
     if (bak(gen, gecmis.length ? 30 : 1) || !gecmis.length || sirayla(ekler, 2)) return enIyi!
+    if (enAz <= 0.01) return enIyi!
     const k = o.komsular?.() ?? []
     // ada oyunu kendi türünde kalır: yalnız soru-cevap biçimindeki oyunlar komşudan soru alır
     if (k.length && (!o.oyun || (enIyi as Question | null)?.type === 'choice')) sirayla(k, 6, o.oyun ? (q) => q.type === 'choice' : yedeklik)

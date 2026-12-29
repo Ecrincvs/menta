@@ -125,7 +125,7 @@ const GM2_BINS: SortQ['bins'] = [
   { id: 'mecaz', label: 'Mecaz anlam', img: 'sparkles', color: '#a855f7' },
 ]
 const GM2_ITEMS: SortQ['items'] = [
-  { label: 'Keskin bıçak elini kesti.', bin: 'gercek' },
+  { label: 'Keskin makas kâğıdı kesti.', bin: 'gercek' },
   { label: 'Ağır çantayı taşıdı.', bin: 'gercek' },
   { label: 'Sıcak çay içtik.', bin: 'gercek' },
   { label: 'Boş bardağı doldurdu.', bin: 'gercek' },

@@ -36,6 +36,8 @@ import type { Grade } from '../../content/types'
 import type { Feedback } from '../useRoundEngine'
 import type { Level } from '../../learning/mastery'
 import { turSayisi, UZUN_TUR } from '../../content/ek15/tur'
+import { tur } from '../../content/tekrarsiz'
+import { sonOgeler, sonOgeYaz } from '../sonOge'
 
 type Answer = (correct: boolean, opts?: { explain?: string; hint?: string; delay?: number }) => void
 
@@ -49,9 +51,14 @@ export default function QuizGame({ gameId, onReplay }: { gameId: string; onRepla
   })
   const [grade] = useState(() => (useGame.getState().grade ?? meta.grades[0]) as Grade) // tur boyunca sabit
   const needsReview = useGame((s) => s.skills[meta.skill]?.needsReview ?? false)
-  const make = useCallback((rng: Parameters<typeof gen>[0], g: Grade, l: Parameters<typeof gen>[2], h: Question[]) => gen(rng, g, l, h), [gen])
+  // önceki turlarda çıkan nesneler geriye atılır: etkinlik yeniden açılınca yenileri gelir
+  const [eski] = useState(() => sonOgeler(gameId))
+  const make = useCallback((rng: Parameters<typeof gen>[0], g: Grade, l: Parameters<typeof gen>[2], h: Question[]) => {
+    tur.eski = eski
+    try { return gen(rng, g, l, h) } finally { tur.eski = new Map() }
+  }, [gen, eski])
   // ilk denemede yanlış yapılan soru Soru Kutusu'na düşer
-  const onSoru = useCallback((q: Question, dogru: boolean, level: Level) => { if (!dogru) useGame.getState().kutuyaAt({ gameId, grade, level, q }) }, [gameId, grade])
+  const onSoru = useCallback((q: Question, dogru: boolean, level: Level) => { sonOgeYaz(gameId, q); if (!dogru) useGame.getState().kutuyaAt({ gameId, grade, level, q }) }, [gameId, grade])
   const eng = useRoundEngine<Question>({ gameId, skill: meta.skill, total: turSayisi(gameId, gen, grade, meta.total ?? 6), make, onSoru, devamli: UZUN_TUR.includes(grade) })
   const q = eng.question
 
@@ -624,13 +631,22 @@ function Wheel() {
 }
 
 /* ================================ AYIRMA (SEPETLER) ================================ */
-function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answer: Answer }) {
+function SortView({ q: soru, feedback, answer }: { q: SortQ; feedback: Feedback; answer: Answer }) {
+  // kısa ekrana sığan kart sayısı (dik telefonda yazılar uzunsa daha az); fazlası (kutusunda başka kart kalıyorsa) gösterilmez
+  const [q] = useState(() => {
+    const items = [...soru.items]
+    const uzun = items.reduce((t, x) => t + x.label.length, 0) / items.length > 20
+    const en = innerHeight <= 560 ? 8 : innerWidth >= 640 ? 99 : innerHeight <= 600 ? (uzun ? 4 : 5) : innerHeight <= 720 ? (uzun ? 5 : 7) : 99
+    for (let i = items.length - 1; i >= 0 && items.length > en; i--) if (items.filter((x) => x.bin === items[i].bin).length > 1) items.splice(i, 1)
+    return { ...soru, items }
+  })
   const [placed, setPlaced] = useState<Record<number, string>>({})
   const [selected, setSelected] = useState<number | null>(null)
   const [shake, setShake] = useState<number | null>(null)
   const binRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const revealed = feedback === 'reveal'
   const allPlaced = Object.keys(placed).length === q.items.length
+  const [dar] = useState(() => innerWidth < 640 || innerHeight <= 560) // telefonda çok kart sığsın
 
   const drop = (i: number, binId: string) => {
     if (placed[i] || revealed) return
@@ -661,12 +677,14 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
   }
 
   return (
-    <div className="flex h-full flex-col items-center gap-3 px-3">
-      <div className="w-[min(720px,92vw)]">
+    <div className="flex h-full flex-col items-center gap-3 px-3 [@media(max-height:560px)]:gap-1.5">
+      <div className="w-[min(720px,92vw)] [@media(max-height:560px)]:[zoom:0.78]">
         <SpeechBubble soru text={q.prompt} spoken={q.spoken} tail="none" />
       </div>
+      {/* yan tutulan telefonda kartlar solda, kutular sağda */}
+      <div className="contents [@media(max-height:560px)]:flex [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:w-full [@media(max-height:560px)]:flex-1 [@media(max-height:560px)]:items-start [@media(max-height:560px)]:gap-3 [@media(max-height:560px)]:pb-12">
       {/* öğeler */}
-      <div className="flex min-h-[110px] max-w-[1000px] shrink-0 flex-wrap content-start justify-center gap-3 [@media(max-height:560px)]:mb-4 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:gap-2">
+      <div className="flex min-h-[110px] max-w-[1000px] shrink-0 flex-wrap content-start justify-center gap-3 max-sm:mb-3 max-sm:gap-1.5 [@media(max-height:560px)]:m-0 [@media(max-height:560px)]:min-h-0 [@media(max-height:560px)]:w-[56%] [@media(max-height:560px)]:gap-1">
         {q.items.map((it, i) => {
           if (placed[i] || revealed) return null
           return (
@@ -689,17 +707,17 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
               initial={{ scale: 0, y: -30 }}
               animate={shake === i ? { x: [0, -12, 12, -8, 8, 0], scale: 1, y: 0 } : { scale: selected === i ? 1.08 : 1, y: selected === i ? -8 : 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 18, delay: shake === i ? 0 : i * 0.05 }}
-              className="flex cursor-grab items-center gap-2 rounded-2xl px-3 py-2 active:cursor-grabbing [@media(max-height:560px)]:py-1"
-              style={{ ...tileStyle('idle'), touchAction: 'none', outline: selected === i ? '4px solid #2a7fd4' : 'none', maxWidth: 260 }}
+              className="flex min-h-[44px] cursor-grab items-center gap-2 rounded-2xl px-3 py-2 active:cursor-grabbing max-sm:gap-1.5 max-sm:px-2 max-sm:py-1 [@media(max-height:560px)]:min-h-[34px] [@media(max-height:560px)]:gap-1.5 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:py-0.5"
+              style={{ ...tileStyle('idle'), touchAction: 'none', outline: selected === i ? '4px solid #2a7fd4' : 'none', maxWidth: innerHeight <= 560 ? 215 : 260 }}
             >
-              {it.img && <Obj name={it.img} size={48} shadow={false} />}
-              <span className="mk-display text-[clamp(15px,1.7vw,20px)] leading-tight">{it.label}</span>
+              {it.img && <Obj name={it.img} size={dar ? 30 : 48} shadow={false} />}
+              <span className="mk-display text-[clamp(15px,1.7vw,20px)] leading-tight [@media(max-height:560px)]:text-[13px]">{it.label}</span>
             </motion.div>
           )
         })}
       </div>
       {/* kutular */}
-      <div className="mt-auto flex w-full max-w-[1000px] items-stretch justify-center gap-[clamp(10px,2vw,24px)] pb-2">
+      <div className="mt-auto flex w-full max-w-[1000px] items-stretch justify-center gap-[clamp(10px,2vw,24px)] pb-2 [@media(max-height:560px)]:mt-3 [@media(max-height:560px)]:w-[44%] [@media(max-height:560px)]:gap-2 [@media(max-height:560px)]:self-stretch [@media(max-height:560px)]:pb-0">
         {q.bins.map((b) => {
           const inBin = q.items.map((it, i) => ({ it, i })).filter(({ it, i }) => (revealed ? it.bin === b.id : placed[i] === b.id))
           return (
@@ -712,12 +730,12 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
               aria-label={`${b.label} kutusu`}
               onClick={() => selected !== null && drop(selected, b.id)}
               whileHover={selected !== null ? { scale: 1.04 } : {}}
-              className="relative flex min-h-[clamp(150px,24vh,220px)] flex-1 flex-col items-center rounded-[26px] border-4 p-2 pt-10 [@media(max-height:560px)]:min-h-[92px] [@media(max-height:560px)]:pt-7"
+              className="relative flex min-h-[clamp(150px,24vh,220px)] max-sm:[@media(max-height:720px)]:min-h-[104px] flex-1 flex-col items-center rounded-[26px] border-4 p-2 pt-10 [@media(max-height:560px)]:min-h-[92px] [@media(max-height:560px)]:pt-7"
               style={{ borderColor: b.color, background: `linear-gradient(180deg, color-mix(in oklab, ${b.color} 8%, white), color-mix(in oklab, ${b.color} 30%, white))`, boxShadow: `inset 0 6px 12px color-mix(in oklab, ${b.color} 22%, transparent), 0 6px 0 color-mix(in oklab, ${b.color} 72%, black), 0 16px 24px rgba(50,30,110,0.22)${selected !== null ? `, 0 0 0 6px ${b.color}66` : ''}`, cursor: selected !== null ? 'pointer' : 'default' }}
             >
-              <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ background: b.color }}>
-                {b.img && <Obj name={b.img} size={30} shadow={false} />}
-                <span className="mk-display text-[clamp(18px,2vw,24px)] [text-shadow:0_2px_0_rgba(0,0,0,0.25)]">{b.label}</span>
+              <div className="absolute -top-5 flex items-center gap-1.5 rounded-full px-4 py-1.5 text-white [@media(max-height:560px)]:-top-3 [@media(max-height:560px)]:px-2 [@media(max-height:560px)]:py-0.5 shadow-[0_6px_16px_rgba(90,80,120,0.12)]" style={{ background: b.color }}>
+                {b.img && <Obj name={b.img} size={innerHeight <= 560 ? 18 : 30} shadow={false} />}
+                <span className="mk-display text-[clamp(18px,2vw,24px)] [@media(max-height:560px)]:text-[13px] [@media(max-height:560px)]:leading-tight [text-shadow:0_2px_0_rgba(0,0,0,0.25)]">{b.label}</span>
               </div>
               <div className="flex flex-wrap justify-center gap-1.5">
                 {inBin.map(({ it, i }) => (
@@ -731,6 +749,7 @@ function SortView({ q, feedback, answer }: { q: SortQ; feedback: Feedback; answe
             </motion.div>
           )
         })}
+      </div>
       </div>
     </div>
   )
