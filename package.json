@@ -18,7 +18,7 @@
     "sinif": "node scripts/yarisma-sunucu.mjs"
   },
   "dependencies": {
-    "@aicirkit/billing-sdk": "0.6.0",
+    "@aicirkit/billing-sdk": "0.7.1",
     "@capacitor/android": "^9.1.1",
     "@capacitor/core": "^9.1.1",
     "@elevenlabs/elevenlabs-js": "^2.82.0",

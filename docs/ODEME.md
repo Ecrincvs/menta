@@ -7,7 +7,7 @@ Profil → Abonelik → paket seç → veli şifresi → sipariş özeti + satı
 Uygulama Stripe ile doğrudan konuşmaz. Kart bilgisi MentaDers'e hiç gelmez. Paket, sayfa dönünce değil, billing ilk dönemin ödendiğini söyleyince açılır.
 Sunucu: `scripts/odeme/billing-cekirdek.mjs`; istemci: `src/odeme/odeme.ts`; pencereler: `src/screens/AbonelikPencereleri.tsx`. (`cekirdek.mjs` ve `kur.mjs` eski, doğrudan Stripe sürümüdür; yalnız ortak yardımcıları kullanılır.)
 
-SDK (`@aicirkit/billing-sdk` 0.6.0) yönergeden farklıdır, SDK belgesine uyulur:
+SDK (`@aicirkit/billing-sdk` 0.7.1) yönergeden farklıdır, SDK belgesine uyulur:
 - Billing uygulamaya webhook göndermez: durum sorulur (dönüşte bir dakika boyunca, sonra en çok 10 dakikada bir). İmza anahtarı yoktur.
 - Müşteri portalı yoktur: iptal (dönem sonunda) uygulamadan, kart değiştirme Stripe'ın sayfasından yapılır. Fatura listesi uygulamada yoktur.
 - Müşteri açmak için velinin adı, soyadı ve adresi zorunludur; yalnız billing'e gider, bizde saklanmaz.
