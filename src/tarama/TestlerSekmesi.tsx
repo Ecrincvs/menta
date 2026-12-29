@@ -236,13 +236,13 @@ function TestSec({ birim, kapat }: { birim: Birim; kapat: () => void }) {
           const alt = yarim[id] ? 'Yarım kaldı' : k ? `${k.enIyi}/${n} doğru` : testDuzeyi(no)
           return (
             <li key={no}>
-              <button onClick={() => { kapat(); void taramaAc(yol.id, ada.id, no) }} aria-label={`${ada.title}, ${no}. Test, ${alt}${kilit ? ', kilitli' : ''}`} className="flex min-h-[64px] w-full items-center gap-3 rounded-[20px] bg-white p-2.5 text-left shadow-[0_4px_12px_rgba(70,50,140,0.12)] transition active:scale-[0.98]">
+              <button onClick={() => { kapat(); void taramaAc(yol.id, ada.id, no) }} aria-label={`${ada.title}, ${no}. Test, ${alt}${kilit ? ', Menta Plus ile açılır' : ''}`} className="flex min-h-[64px] w-full items-center gap-3 rounded-[20px] bg-white p-2.5 text-left shadow-[0_4px_12px_rgba(70,50,140,0.12)] transition active:scale-[0.98]">
                 <span className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-[14px] font-display text-[21px] font-semibold text-white" style={{ background: gecis(r.dolu) }}>{no}</span>
                 <span className="min-w-0 flex-1 leading-tight">
                   <span className="block font-display text-[18px] font-semibold">{no}. Test</span>
                   <span className="block text-[15px] font-medium text-[#4a5088]">{alt}</span>
                 </span>
-                <span className="shrink-0 rounded-full px-4 py-1.5 font-display text-[15px] font-semibold" style={kilit ? { color: MOR.vurgu, boxShadow: `inset 0 0 0 2px ${MOR.cerceve}` } : { background: gecis(r.dolu), color: '#fff' }}>{kilit ? 'Kilitli' : yarim[id] ? 'Devam et' : k ? 'Yeniden' : 'Başla'}</span>
+                <span className="shrink-0 rounded-full px-4 py-1.5 font-display text-[15px] font-semibold" style={kilit ? { color: MOR.vurgu, boxShadow: `inset 0 0 0 2px ${MOR.cerceve}` } : { background: gecis(r.dolu), color: '#fff' }}>{kilit ? 'Menta Plus' : yarim[id] ? 'Devam et' : k ? 'Yeniden' : 'Başla'}</span>
               </button>
             </li>
           )

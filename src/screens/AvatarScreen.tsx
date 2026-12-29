@@ -6,7 +6,7 @@
  *  - Hesap Bilgileri, İlerleme Durumum, Abonelik (yalnız ödeme açıkken), Ayarlar
  */
 import { AnimatePresence, motion } from 'framer-motion'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode } from 'react'
 import { Obj } from '../components/ui/Obj'
 import { SettingsDialog } from '../components/SettingsDialog'
 import { Avatar } from '../characters/Avatar'
@@ -14,12 +14,15 @@ import { PROFIL_RESIMLERI, normalizeAvatar, profilResmi, type AvatarConfig, type
 import { useGame } from '../state/store'
 import { streakDays } from '../rewards/badges'
 import { levelFromXp } from '../learning/mastery'
+import { ODEME_ACIK } from '../odeme/ayar'
 import { sfx } from '../audio/sfx'
 import { adDegistir } from '../bulut/takmaAd'
 import { AdOnerileri } from '../components/AdSecimi'
 
+// DEV koşulu: abonelik sayfasının kodu (fiyatlar) yayın paketine girmez (docs/ODEME.md)
+const AbonelikSekmesi = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
-type Bolum = 'resim' | 'hesap' | 'ilerleme'
+type Bolum = 'resim' | 'hesap' | 'ilerleme' | 'abonelik'
 
 const INK = '#1b1b55'
 const MAVI = 'linear-gradient(180deg,#0b57ae,#084795)'
@@ -96,6 +99,7 @@ export function AvatarScreen() {
     // öğretmenin oyun ilerlemesi ve paketi yok
     ...(rol === 'ogretmen' ? [] : ([
       { ad: 'İlerleme Durumum', renk: ['#2f8f3a', '#d9f3d6'], kisa: 'İlerleme', d: Y.grafik, b: 'ilerleme' as const, ac: sec('ilerleme') },
+      ...(AbonelikSekmesi ? [{ ad: 'Abonelik', renk: ['#7a49d6', '#e9defd'], d: Y.tac, b: 'abonelik' as const, ac: sec('abonelik') }] : []),
     ] as Oge[])),
     { ad: 'Ayarlar', renk: ['#d2456a', '#fddde6'], d: Y.ayar, ac: () => setAyar(true) },
   ]
@@ -103,6 +107,7 @@ export function AvatarScreen() {
     resim: ['Profil Resmini Seç', 'MentaDers’te seni en iyi yansıtan profil resmini seç!'],
     hesap: ['Hesap Bilgileri', 'Takma adını buradan değiştirebilirsin.'],
     ilerleme: ['İlerleme Durumum', 'Bugüne kadar neler başardın, bir bak!'],
+    abonelik: ['Abonelik', ''],
   }[bolum]
   const kayitli = bolum === 'resim' || bolum === 'hesap'
 
@@ -161,10 +166,16 @@ export function AvatarScreen() {
             </div>
           </header>
 
-          <div className={`min-h-0 flex-1 pc:overflow-y-auto px-[clamp(14px,2.300vw,40px)] pb-4`} style={{ scrollbarWidth: 'thin' }}>
+          <div className={`min-h-0 flex-1 pc:overflow-y-auto ${bolum === 'abonelik' ? '' : 'px-[clamp(14px,2.300vw,40px)] pb-4'}`} style={{ scrollbarWidth: 'thin' }}>
             {bolum === 'resim' && <ResimSec secili={draft.resim} sec={resimSec} />}
             {bolum === 'hesap' && <Hesap name={name} setName={setName} adHata={adHata} />}
             {bolum === 'ilerleme' && <Ilerleme />}
+            {bolum === 'abonelik' && AbonelikSekmesi && (
+              // sayfa tam ekran için tasarlandı: burada orantılı küçülür
+              <div className="flex min-h-full flex-col bg-[#fbf4f3] pc:[zoom:0.780]">
+                <Suspense fallback={null}><AbonelikSekmesi anaSayfa={() => setBolum('resim')} /></Suspense>
+              </div>
+            )}
           </div>
 
           {kayitli && (

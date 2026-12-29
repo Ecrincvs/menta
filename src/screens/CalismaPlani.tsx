@@ -1,13 +1,14 @@
 /**
  * KİŞİSEL ÇALIŞMA PLANIM (menü → Çalışma Planım; referans: docs/reference/calisma-plani-referans.png).
- * Planı `src/plan/plan.ts` kurar; kutucuklar elle değil, etkinlikler bitince işaretlenir.
+ * Planı `src/plan/plan.ts` kurar; kutucuklar elle değil, etkinlikler bitince işaretlenir. Menta Plus/Pro özelliğidir:
+ * ücretsiz pakette konu durumu görünür, plan ve eksikler kilitlidir.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { sfx } from '../audio/sfx'
 import { Avatar } from '../characters/Avatar'
 import { Modal, PanelDugme } from '../components/SettingsDialog'
 import { Obj } from '../components/ui/Obj'
-import { etkinlikAc } from '../odeme/erisim'
+import { etkinlikAc, useKilit } from '../odeme/erisim'
 import { sonYazi } from '../odev/odev'
 import { DersSimge, HedefSimge, SaatSimge, TakvimResmi, TakvimSimge, UyariSimge, ZilSimge, Dalgalar } from '../plan/PlanCizim'
 import { DERS_ADI, gunBitti, haftaBasi, haftaYazi, konuDurumu, konular, PLAN_ODUL, PLAN_SURUM, planBul, planEkle, planKur, siradakiEtkinlik, type HaftaPlani, type PlanTuru } from '../plan/plan'
@@ -24,6 +25,8 @@ const yuzde = (x: number) => `%${Math.round(x * 100)}`
 export function CalismaPlani() {
   const st = useGame()
   const { grade, planlar, gameResults, go } = st
+  const { yeter } = useKilit()
+  const acik = yeter('plus')
   const buHafta = haftaBasi()
   const [secili, setSecili] = useState<string | null>(null)
   const [zil, setZil] = useState(false)
@@ -104,15 +107,18 @@ export function CalismaPlani() {
         {/* haftanın planı */}
         <section className={`${KART} flex flex-col p-[clamp(10px,1.100vw,20px)] dik:col-span-2`} aria-label="Haftalık plan">
           <h2 className={`${BASLIK} mb-[clamp(6px,0.700vw,12px)] flex items-center gap-[clamp(8px,1vw,18px)] px-1`}><HedefSimge className="w-[clamp(30px,2.700vw,46px)]" />{hafta === buHafta ? 'Bu Haftaki Çalışma Planın' : 'O Haftaki Çalışma Planın'}</h2>
+          <Kilitli acik={acik} yazi="Haftalık çalışma planın Menta Plus ve Menta Pro’da!">
             <ol className="flex flex-1 flex-col gap-[clamp(6px,0.450vw,8px)]">
               {plan?.gunler.map((_, i) => <Gun key={i} plan={plan} i={i} bugun={hafta === buHafta && (new Date().getUTCDay() + 6) % 7 === i} buHafta={hafta === buHafta} />)}
             </ol>
+          </Kilitli>
         </section>
 
         <div className="flex flex-col gap-[clamp(10px,min(1.400vw,2.200vh),26px)] dik:col-span-2 dik:flex-row [&>*]:dik:w-0 [&>*]:dik:flex-1">
           {/* eksikler */}
           <section className={`${KART} flex flex-1 flex-col p-[clamp(12px,1.200vw,22px)]`}>
             <h2 className={`${BASLIK} mb-[clamp(6px,0.700vw,12px)] flex items-center gap-[clamp(8px,1vw,18px)]`}><UyariSimge className="w-[clamp(30px,2.600vw,44px)]" />Öne Çıkan Eksiklerin</h2>
+            <Kilitli acik={acik} yazi="Eksiklerin Menta Plus ile burada!">
               {eksikler.length ? (
                 <ul className="flex flex-1 flex-col justify-evenly rounded-[18px] border-2 border-[#f3eef4] bg-[#fffaf8] px-[clamp(10px,1vw,18px)] py-1">
                   {eksikler.map((k, i) => {
@@ -134,6 +140,7 @@ export function CalismaPlani() {
               ) : (
                 <p className="grid flex-1 place-items-center rounded-[18px] bg-[#f2f7ff] p-4 text-center text-[clamp(15px,1.250vw,21px)] tab:text-[18px] font-bold" style={{ color: YAZI }}>{durum.genel === null ? 'Birkaç etkinlik yapınca zorlandığın konular burada görünür.' : 'Şu an eksiğin yok. Harikasın!'}</p>
               )}
+            </Kilitli>
           </section>
 
           {/* hedef */}
@@ -141,7 +148,7 @@ export function CalismaPlani() {
             <div className="min-w-0 flex-1">
               <h2 className={`${BASLIK} flex items-center gap-[clamp(8px,0.800vw,14px)]`}><HedefSimge className="w-[clamp(28px,2.500vw,42px)]" />Bu Haftanın Hedefi</h2>
               <p className="mt-1 text-[clamp(15px,1.250vw,22px)] tab:text-[18px] font-semibold leading-snug" style={{ color: YAZI }}>
-                {planEksik ? `Eksik olduğun ${planEksik} konuyu tamamlayıp başarı oranını %${hedef}’in üzerine çıkarmak!` : `Planındaki etkinlikleri bitirip başarı oranını %${hedef}’in üzerine çıkarmak!`}
+                {planEksik && acik ? `Eksik olduğun ${planEksik} konuyu tamamlayıp başarı oranını %${hedef}’in üzerine çıkarmak!` : `Planındaki etkinlikleri bitirip başarı oranını %${hedef}’in üzerine çıkarmak!`}
               </p>
             </div>
             <TakvimResmi tek className="w-[clamp(72px,min(6vw,10vh),108px)] shrink-0" />
@@ -237,3 +244,18 @@ function Halka({ durum }: { durum: ReturnType<typeof konuDurumu> }) {
   )
 }
 
+/** ücretsiz pakette içerik bulanık görünür, üstünde Menta Plus kartı durur */
+function Kilitli({ acik, yazi, children }: { acik: boolean; yazi: string; children: ReactNode }) {
+  const go = useGame((s) => s.go)
+  if (acik) return children
+  return (
+    <div className="relative flex min-h-[170px] flex-1 flex-col overflow-hidden rounded-[18px]">
+      <div className="flex flex-1 flex-col opacity-60 blur-[5px]" inert aria-hidden>{children}</div>
+      <div className="absolute inset-0 grid place-content-center justify-items-center gap-2 bg-white/45 p-3 text-center">
+        <Obj name="crown" size={46} shadow={false} />
+        <p className="mk-display max-w-[420px] text-[clamp(17px,1.500vw,25px)] font-extrabold leading-tight">{yazi}</p>
+        <button onClick={() => { sfx('tap'); go({ name: 'panel', sekme: 'abonelik' }) }} className="mk-display min-h-[46px] rounded-full bg-[linear-gradient(180deg,#ff8b28,#f86508)] px-6 text-[17px] font-bold text-white shadow-[0_5px_12px_rgba(242,106,15,0.300)] transition active:scale-95">Paketleri gör</button>
+      </div>
+    </div>
+  )
+}

@@ -18,6 +18,9 @@ import { Isilti, KutuResmi } from '../kutu/KutuZemin'
 import { taramaAdi } from '../tarama/ad'
 import { useZayifKonular } from '../tarama/konuAdlari'
 import { mastery } from '../learning/mastery'
+import { ODEME_ACIK } from '../odeme/ayar'
+import { useKilit } from '../odeme/erisim'
+import { PLANLAR, type Plan } from '../odeme/paketler'
 import { BADGES, badgesFor } from '../rewards/badges'
 import { BEDTIME_OPTIONS, DAILY_OPTIONS, dayKey } from '../state/screenTime'
 import { useGame, type SessionLog } from '../state/store'
@@ -54,6 +57,7 @@ function zamanYaz(tarih: string) {
 }
 
 export function ParentScreen() {
+  const go = useGame((s) => s.go)
   const misafir = useGame((s) => s.misafir)
   const [sekme, setSekme] = useState<Sekme>('ana')
   const kaydir = useRef<HTMLElement>(null)
@@ -64,6 +68,7 @@ export function ParentScreen() {
   const menu: { ad: string; ikon: IkonAdi; aktif?: boolean; ac: () => void }[] = [
     { ad: 'Ana Sayfa', ikon: 'ev', aktif: sekme === 'ana' || sekme === 'etkinlik', ac: () => ac('ana') },
     { ad: 'Hedefler', ikon: 'hedef', aktif: sekme === 'hedef', ac: () => ac('hedef') },
+    ...(ODEME_ACIK ? [{ ad: 'Abonelik', ikon: 'kart' as const, ac: () => { sfx('tap'); go({ name: 'panel', sekme: 'abonelik' }) } }] : []),
     { ad: 'Ayarlar', ikon: 'ayar', aktif: sekme === 'ayar', ac: () => ac('ayar') },
   ]
 
@@ -174,7 +179,7 @@ function AnaSayfa({ tumu }: { tumu: () => void }) {
       </div>
 
       <div className="grid grid-cols-1 gap-[clamp(10px,1.3vw,22px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1.14fr)]">
-        <Kart baslik="Derslere Göre İlerleme" ikon="cubuk" not="Doğru cevap oranı">
+        <Kart baslik="Derslere Göre İlerleme" ikon="cubuk" gerek="pro" not="Doğru cevap oranı">
           <ul>
             {dersler.map((d) => {
               const ss = secili.filter((s) => gameById(s.gameId)?.subject === d.id)
@@ -190,7 +195,7 @@ function AnaSayfa({ tumu }: { tumu: () => void }) {
             })}
           </ul>
         </Kart>
-        <Kart baslik="Haftalık Çalışma Süresi" ikon="grafik" not={donem === 'gecen' ? 'Geçen hafta' : 'Bu hafta'}>
+        <Kart baslik="Haftalık Çalışma Süresi" ikon="grafik" gerek="plus" not={donem === 'gecen' ? 'Geçen hafta' : 'Bu hafta'}>
           <Grafik key={donem} dakikalar={gunler} sonGun={bugunSira} />
         </Kart>
         <Kart baslik="Son Etkinlikler" ikon="saat" dugme={{ ad: 'Tümünü Gör', ac: tumu }}>
@@ -232,7 +237,7 @@ function PlanKarti() {
   const plan = useGame((s) => planBul(s.planlar, haftaBasi(), s.grade))
   const biten = plan?.gunler.filter((_, i) => gunBitti(plan, i)).length ?? 0
   return (
-    <Kart baslik="Haftalık Çalışma Planı" ikon="takvim" not={plan && `${biten} / ${plan.gunler.length} gün tamamlandı`}>
+    <Kart baslik="Haftalık Çalışma Planı" ikon="takvim" gerek="plus" not={plan && `${biten} / ${plan.gunler.length} gün tamamlandı`}>
       {!plan ? <Bos>Çocuğunuz Çalışma Planım sayfasını açınca bu haftanın planı burada görünür.</Bos> : (
         <ul className="flex flex-col gap-2">
           {plan.gunler.map((g, i) => {
@@ -309,7 +314,7 @@ function Hedefler() {
           ))}
         </ul>
       </Kart>
-      <Kart baslik="Beceri Ustalığı" ikon="yildiz">
+      <Kart baslik="Beceri Ustalığı" ikon="yildiz" gerek="pro">
         {beceriler.length === 0 && <Bos>Birkaç etkinlik yapıldıktan sonra burada görünecek.</Bos>}
         <ul className="flex max-h-[420px] flex-col gap-3 overflow-y-auto pr-1">
           {beceriler.map((r) => (
@@ -320,7 +325,7 @@ function Hedefler() {
           ))}
         </ul>
       </Kart>
-      <Kart baslik="Zorlanılan Konular ve Öneriler" ikon="ampul">
+      <Kart baslik="Zorlanılan Konular ve Öneriler" ikon="ampul" gerek="pro">
         {zor.length === 0 ? (
           <p className="font-bold text-[#3f8f0c]">Şu an belirgin bir zorlanma görünmüyor. Harika gidiyor!</p>
         ) : (
@@ -334,7 +339,7 @@ function Hedefler() {
           </ul>
         )}
         <p className="mt-3 text-[14px] font-semibold" style={{ color: SOFT }}>
-          Önerilen kullanım: günde 15–20 dakika. Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.
+          Önerilen kullanım: günde 15–20 dakika. {ODEME_ACIK ? 'Uygulamada reklam ve açık sohbet yoktur. Abonelik isteğe bağlıdır; “Abonelik” sayfasından yönetilir.' : 'Uygulamada reklam, sohbet veya uygulama içi satın alma yoktur.'}
         </p>
       </Kart>
     </div>
@@ -345,7 +350,7 @@ function Etkinlikler() {
   const sonuc = useGame().gameResults
   const liste = GAMES.filter((g) => g.available && sonuc[g.id])
   return (
-    <Kart baslik="Bütün Etkinlikler" ikon="kitap" not={`${liste.length} etkinlik`}>
+    <Kart baslik="Bütün Etkinlikler" ikon="kitap" gerek="pro" not={`${liste.length} etkinlik`}>
       {liste.length === 0 && <Bos>Henüz tamamlanan etkinlik yok.</Bos>}
       <ul className="grid gap-2 min-[700px]:grid-cols-2">
         {liste.map((g) => {
@@ -467,16 +472,25 @@ function OptionRow<T extends string | number>({ label, value, options, fmt, onPi
 
 
 /* ================================ PARÇALAR ================================ */
-function Kart({ baslik, ikon, not, dugme, children }: { baslik: string; ikon: IkonAdi; not?: string; dugme?: { ad: string; ac: () => void }; children: ReactNode }) {
+function Kart({ baslik, ikon, not, gerek, dugme, children }: { baslik: string; ikon: IkonAdi; not?: string; /** bu raporu açan en düşük paket (haftalık rapor: Plus, ayrıntılı rapor: Pro) */ gerek?: Plan; dugme?: { ad: string; ac: () => void }; children: ReactNode }) {
+  const { yeter } = useKilit()
+  const go = useGame((s) => s.go)
+  const kilit = gerek && !yeter(gerek) ? PLANLAR[gerek].ad : null
   return (
     <section className={`${CERCEVE} flex min-w-0 flex-col p-[clamp(12px,1.2vw,20px)]`} aria-label={baslik}>
       <div className="mb-[clamp(8px,0.8vw,14px)] flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-[14px] bg-[#efe1fd]"><Ikon ad={ikon} renk="#8a4df0" className="w-[62%]" /></span>
         <h2 className="mk-display min-w-0 flex-[1_1_54%] text-[clamp(18px,1.5vw,25px)] leading-tight">{baslik}</h2>
-        {not && <span className="text-[14px] font-semibold" style={{ color: SOFT }}>{not}</span>}
+        {not && !kilit && <span className="text-[14px] font-semibold" style={{ color: SOFT }}>{not}</span>}
         {dugme && <button onClick={dugme.ac} className="min-h-[44px] shrink-0 text-[clamp(14px,1.05vw,17px)] font-extrabold text-[#7a2fe0]">{dugme.ad} →</button>}
       </div>
-      {children}
+      {kilit ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[18px] bg-[#f6eefe] p-5 text-center">
+          <Ikon ad="kilit" renk="#8a4df0" className="w-[38px]" />
+          <p className="text-[16px] font-bold">Bu rapor {kilit} ile açılır.</p>
+          <button onClick={() => go({ name: 'panel', sekme: 'abonelik' })} className={DUGME}>Paketleri gör</button>
+        </div>
+      ) : children}
     </section>
   )
 }

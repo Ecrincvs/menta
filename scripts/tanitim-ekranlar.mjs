@@ -85,7 +85,7 @@ const gez = async ([w, h]) => {
       await p.getByRole('radio', { name: /Yıllık/ }).click(); await p.locator('#paket-pro').scrollIntoViewIfNeeded(); await cek('6-paketler-yillik')
       await dugme(/Menta Pro’ya Geç/).click(); await dugme('Öğrenci: Üye Ol').waitFor(); await p.evaluate(() => window.scrollTo(0, 0))
       await p.reload(); await p.locator('video[aria-label="MentaDers tanıtım"]').waitFor()
-    }
+    } else sorun.push(`${w}: abonelik paketleri yok (yerelde VITE_ODEME=1 olmalı)`)
     // ders şeridi → Türkçe: 1. sınıf okuma metni; bir yanlış, sonra üç doğru
     await dugme('Türkçe dersini aç').click()
     const t = p.frameLocator('dialog iframe'), sec = (ad) => t.getByRole('button', { name: ad, exact: true })

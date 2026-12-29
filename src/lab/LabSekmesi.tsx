@@ -4,10 +4,11 @@
  */
 import { motion } from 'framer-motion'
 import { useState } from 'react'
+import { PaketEtiketi } from '../components/PaketUyarisi'
 import { Obj } from '../components/ui/Obj'
 import { sfx } from '../audio/sfx'
 import type { Grade } from '../content/types'
-import { PaketEtiketi, deneyAc, useKilit } from '../odeme/erisim'
+import { deneyAc, useKilit } from '../odeme/erisim'
 import { useGame } from '../state/store'
 import { DENEYLER, deneyKaydi, type Renk } from './experimentsData'
 
@@ -72,7 +73,7 @@ export function LabSekmesi() {
               whileHover={{ y: -4 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => void deneyAc(d.id)}
-              aria-label={`${d.ad}, ${d.sinif}. sınıf${kilit ? ', kilitli' : yildiz ? `, ${yildiz} yıldız` : ''}`}
+              aria-label={`${d.ad}, ${d.sinif}. sınıf${kilit ? ', Menta Plus ile açılır' : yildiz ? `, ${yildiz} yıldız` : ''}`}
               className="relative flex min-w-0 flex-col max-[699px]:last:col-span-2 overflow-hidden rounded-[20px] border-[2.5px] text-left shadow-[0_8px_18px_rgba(120,90,60,0.12)]"
               style={{ background: zemin, borderColor: kenar }}
             >

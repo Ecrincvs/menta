@@ -4,7 +4,7 @@
  * Kartların güncel tasarımı: docs/reference/ana-sayfa-referans.png (2026-12-28), resimler o görselin kendisinden: scripts/art/ana-kirp.py; yazılar ince (600/500).
  */
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { misafirdenCik, useGame } from '../state/store'
 import { Obj } from '../components/ui/Obj'
 import { SettingsDialog } from '../components/SettingsDialog'
@@ -28,14 +28,17 @@ import { MenuDalgasi } from '../plan/PlanCizim'
 import { GOREVLER_ACIK } from '../plan/ayar'
 import { GorevlerSekmesi, useGorevler } from './GorevlerSekmesi'
 import type { SubjectId } from '../content/types'
+import { ODEME_ACIK } from '../odeme/ayar'
+import { odemeDonusu } from '../odeme/odeme'
 import { TestlerSekmesi } from '../tarama/TestlerSekmesi'
 import { LabSekmesi } from '../lab/LabSekmesi'
 import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
 import { SesDugmesi } from '../lab/SesDugmesi'
 
 // DEV koşulu: sayfanın kodu (fiyatlar) yayın paketine hiç girmez. Yayına alırken bu koşul kaldırılır (docs/ODEME.md)
+const AbonelikSekmesi = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
-export type PanelSekme = 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' | 'testler'
+export type PanelSekme = 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' | 'testler'
 
 /** arşivdeki ya da birleşen sekmelerin bugünkü karşılığı */
 const sekmeBul = (s: PanelSekme): PanelSekme => (s === 'dersler' ? 'ana' : s === 'gorevler' && !GOREVLER_ACIK ? 'plan' : s)
@@ -79,8 +82,8 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
   useSinifOdevleri()
   const st = useGame()
   const { go, grade, sessions, badges } = st
-  const [sekme, setSekme] = useState<PanelSekme>(() => sekmeBul(ilk))
-  // panel zaten açıkken başka sekmeye gidilirse sekme değişir
+  const [sekme, setSekme] = useState<PanelSekme>(() => (odemeDonusu() ? 'abonelik' : sekmeBul(ilk)))
+  // panel zaten açıkken başka sekmeye gidilirse (ör. kilitli deneydeki “Menta Plus’a Geç” → Abonelik) sekme değişir
   const [sonIlk, setSonIlk] = useState(ilk)
   if (ilk !== sonIlk) {
     setSonIlk(ilk)
@@ -157,13 +160,14 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
     { id: 'basarilar', ad: 'Başarılar', ikon: <IkonKupa />, ac: () => go({ name: 'hazine', tab: 'rozet' }) },
     { id: 'kitaplar', ad: 'Kitaplar', ikon: <IkonKitap />, aktif: sekme === 'kitaplar', ac: () => setSekme('kitaplar') },
     { id: 'magazam', ad: 'Mağazam', ikon: <IkonMagaza />, aktif: sekme === 'magazam', ac: () => setSekme('magazam') },
+    { id: 'abonelik', ad: 'Abonelik', ikon: <IkonTac />, aktif: sekme === 'abonelik', ac: () => setSekme('abonelik') },
     { id: 'profil', ad: 'Profil', ikon: <IkonKisi />, ac: () => go({ name: 'avatar' }) },
   ]
   const ozelSekme = sekme === 'lab' || sekme === 'testler' || sekme === 'oyunlar' || sekme === 'kitaplar' || sekme === 'magazam'
   const menu = (ogretmen
     ? tumMenu.filter((m) => ['ana', 'testler', 'oyunlar', 'lab', 'kitaplar', 'magazam', 'profil'].includes(m.id)).map((m) => (m.id === 'ana' ? { ...m, ad: 'Öğretmen Paneli', aktif: !ozelSekme } : m))
-    : tumMenu.filter((m) => m.id !== 'magazam')
-  ).filter((m) => (GOREVLER_ACIK || m.id !== 'gorevler') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
+    : tumMenu.filter((m) => m.id !== 'magazam' && m.id !== 'abonelik') // Abonelik, Profil sayfasının menüsündedir (proje sahibi 2026-12-23)
+  ).filter((m) => (GOREVLER_ACIK || m.id !== 'gorevler') && (ODEME_ACIK || m.id !== 'abonelik') && (MENTABOOKS_ACIK || (m.id !== 'kitaplar' && m.id !== 'magazam')))
   const tikla = (f: () => void) => () => {
     sfx('tap')
     f()
@@ -238,7 +242,7 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
       </aside>
 
       {/* ------------------------------------------------ içerik */}
-      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ks:pb-[72px] ${sekme === 'testler' ? 'bg-[linear-gradient(180deg,#fff7f2,#fff4ee_60%,#ffece3)]' : planda ? 'bg-[linear-gradient(160deg,#eef4ff,#f8f8ff_45%,#f5f6ff)] pc:!pb-0' : ''}`}>
+      <main className={`relative flex min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-[clamp(104px,15vw,132px)] pc:pb-5 ks:pb-[72px] ${sekme === 'testler' ? 'bg-[linear-gradient(180deg,#fff7f2,#fff4ee_60%,#ffece3)]' : sekme === 'abonelik' ? 'bg-[#fbf4f3]' : planda ? 'bg-[linear-gradient(160deg,#eef4ff,#f8f8ff_45%,#f5f6ff)] pc:!pb-0' : ''}`}>
         {/* büyük resim + karşılama (telefonda logo üstte, selamlama resmin altında: tilki ve arka plan açıkta kalır) */}
         <div className="flex items-center justify-between px-[clamp(14px,3vw,28px)] py-[clamp(8px,1.4vw,14px)] pc:hidden ks:py-1">
           <Logo size="sm" />
@@ -246,7 +250,11 @@ export function PanelScreen({ sekme: ilk = 'ana' }: { sekme?: PanelSekme }) {
             {gm?.label ?? 'Sınıf'}
           </button>
         </div>
-        {planda ? <CalismaPlani /> : (<>
+        {AbonelikSekmesi && sekme === 'abonelik' ? (
+          <Suspense fallback={null}>
+            <AbonelikSekmesi anaSayfa={() => setSekme('ana')} />
+          </Suspense>
+        ) : planda ? <CalismaPlani /> : (<>
         <div className="relative">
           {/* Görevlerim sekmesinde büyük resim yok: başlık ve sayaçlar aynı satırda, görevler tek ekrana sığar */}
           {!sadeUst && !ustsuz && <img src={`${ART}/hero.webp`} alt="Tilki Fındık çalışma masasında kitap okuyor" draggable={false} className={`block aspect-[1387/380] max-h-[44dvh] w-full object-cover object-[68%_50%] sm:object-[50%_50%] ks:aspect-auto ks:h-[104px] ks:min-h-0 ks:object-[50%_88%] ${sekme === 'ana' && !ogretmen ? 'rounded-b-[clamp(20px,2.200vw,30px)] pc:max-h-[32dvh] pc:object-[50%_72%] min-h-[clamp(120px,calc(100dvh-690px),240px)]' : 'min-h-[clamp(120px,calc(100dvh-640px),240px)]'}`} />}
@@ -414,6 +422,11 @@ const IkonKitap = () => (
 const IkonMagaza = () => (
   <Svg>
     <path d="M4 10v9h16v-9M3 6l1.500-2h15L21 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM10 19v-5h4v5" />
+  </Svg>
+)
+const IkonTac = () => (
+  <Svg>
+    <path d="M4 17 3 7l5 4 4-6 4 6 5-4-1 10zM5 20.500h14" />
   </Svg>
 )
 const IkonKisi = () => (

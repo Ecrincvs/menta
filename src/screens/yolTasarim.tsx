@@ -3,9 +3,9 @@
  * Dil ana sayfayla aynıdır: sade gün batımı resmi, ders renginde çerçeveli kartlar, mor ana düğme.
  * Derinlik: kartın altında kalınlık, yumuşak gölge, üstte ışık; simgeler kaide üstünde durur.
  */
-import { PaketEtiketi } from '../odeme/erisim'
 import { motion } from 'framer-motion'
 import type { ReactNode } from 'react'
+import { PaketEtiketi } from '../components/PaketUyarisi'
 import { Obj } from '../components/ui/Obj'
 import type { OyunTuru } from '../content/oyunTuru'
 
@@ -99,7 +99,7 @@ export function EtkinlikKarti({ no, baslik, icon, renk, koyu, yildiz, bitti, sir
       whileHover={!kilit ? { y: -5 } : {}}
       whileTap={!kilit ? { scale: 0.97, y: 3 } : {}}
       onClick={onClick}
-      aria-label={`${no}. ${baslik}${ucretli ? ', kilitli' : kilit ? ', kilitli' : bitti ? `, ${yildiz} yıldız` : ''}`}
+      aria-label={`${no}. ${baslik}${ucretli ? ', Menta Plus ile açılır' : kilit ? ', kilitli' : bitti ? `, ${yildiz} yıldız` : ''}`}
       className="relative flex min-h-[clamp(164px,17vw,196px)] flex-col items-center gap-1.5 rounded-[26px] px-3 pb-3.5 pt-4 text-center"
       style={kilit ? KILIT_YUZEYI : kartYuzeyi(renk, sirada)}
     >
@@ -144,7 +144,7 @@ export function OyunKarti({ baslik, etiket, aciklama, icon, tur, yildiz, ucretli
       whileHover={{ y: -5 }}
       whileTap={{ scale: 0.98, y: 3 }}
       onClick={onClick}
-      aria-label={`${etiket}: ${baslik}${aciklama ? ', ' + aciklama : ''}${ucretli ? ', kilitli' : ''}`}
+      aria-label={`${etiket}: ${baslik}${aciklama ? ', ' + aciklama : ''}${ucretli ? ', Menta Plus ile açılır' : ''}`}
       className="relative col-span-2 flex min-h-[clamp(150px,17vw,196px)] overflow-hidden rounded-[26px] text-left"
       style={{ background: 'linear-gradient(160deg,#fffaf0,#fff0c9 55%,#ffdf8f)', border: '2.5px solid #f0c25a', boxShadow: 'inset 0 2px 0 #fff, 0 5px 0 #e3ad3c, 0 16px 26px rgba(200,140,30,0.24)' }}
     >

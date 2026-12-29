@@ -3,7 +3,7 @@
  * penceresini (Kart) açar, “Ücretsiz Başla” dört üyelik türünün sayfasını (UyelikSayfasi.tsx). Eski tek ekranlık giriş: menta-yedek/giris-2026-12-24.
  * Veli ve çocuk aynı e-postayı kullanır (aile hesabı): girişten sonra “Kim giriyor?” (KimScreen.tsx). Öğretmen ana sayfasına girer.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode, useRef } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode, useRef } from 'react'
 import { say } from '../olcum/say'
 import { girisEkrani, misafirBasla, misafirBitir, useGame, type Screen } from '../state/store'
 import { GIZLILIK_TARIHI, GizlilikMetni } from '../components/Gizlilik'
@@ -13,6 +13,7 @@ import { bagKodu, ekiUygula, sinifaKatil, turRolu, type Ek, type Tur } from '../
 import { adBos } from '../bulut/takmaAd'
 import { AdOnerileri } from '../components/AdSecimi'
 import type { Grade } from '../content/types'
+import { ODEME_ACIK } from '../odeme/ayar'
 import { UyelikSayfasi, type MenuHedef } from './UyelikSayfasi'
 import { epostaDenetle, sifreDenetle, yerelGiris, yerelKayit, yerelOturumYaz } from '../bulut/yerelHesap'
 import { BEKLEYEN_ANAHTAR, bulutVar, cikisYap, girisYap, hatirlaYaz, kayitOl, kodlaOnayla, kodTemizle, onayYenidenGonder, sifreKoduyla, sifreOlustur, sifreSifirla, sifresizOturumuKapat, simdiGonder, yeniSifreKaydet } from '../bulut/hesap'
@@ -112,7 +113,7 @@ const BEKLEME_SN = 61
 
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 /** tur verilirse üyelik formu, yoksa giriş paneli; dar: dik ekrandaki kısa ve geniş hâli */
-function Kart({ olcek = 1, dar = false, tur, sinifla, uyeOl, hesabimVar }: { /** Sınıf Üyeliği formundan: hesabı olan aile girişe geçer */ hesabimVar?: () => void; /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ }) {
+function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl, hesabimVar }: { /** Sınıf Üyeliği formundan: hesabı olan aile girişe geçer */ hesabimVar?: () => void; /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ yenile?: boolean }) {
   const setNickname = useGame((s) => s.setNickname)
   const sekme = tur ? 'yeni' : 'giris'
   const [gizlilik, setGizlilik] = useState(false)
@@ -188,7 +189,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla, uyeOl, hesabimVar }: { /**
       const bilgi = k.ok ? `“${k.ad}” sınıfına katıldın. Ödevlerin ana sayfana gelecek.` : `Giriş yapıldı ama sınıfa katılamadın. ${k.hata} Kodu çocuğun ana sayfasında Ödevlerim → Sınıfa katıl bölümünde yeniden yazabilirsiniz.`
       return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi }, history: [] })
     }
-    const ev: Screen = girisEkrani()
+    const ev: Screen = yenile && ODEME_ACIK && useGame.getState().rol !== 'ogretmen' ? { name: 'panel', sekme: 'abonelik' } : girisEkrani()
     useGame.setState({ oturum: true, screen: ev, history: [] })
   }
   const gir = async (secilen: Rol | null = null) => {
@@ -548,6 +549,7 @@ function Kart({ olcek = 1, dar = false, tur, sinifla, uyeOl, hesabimVar }: { /**
   )
 }
 
+const Paketler = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
 export function GirisScreen() {
   const ekran = useGame((s) => s.screen)
@@ -587,14 +589,14 @@ export function GirisScreen() {
   }
   if (uyelik)
     return (
-      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={sinifGiris} form={tur && <Kart key={tur} tur={tur} hesabimVar={tur === 'sinif' ? sinifGiris : undefined} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
+      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={sinifGiris} yenile={() => giriseDon(true, 'Üyeliğini yenilemek için hesabınla giriş yap.')} form={tur && <Kart key={tur} tur={tur} hesabimVar={tur === 'sinif' ? sinifGiris : undefined} yenile={yenile} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
     )
   return (
     <>
-      <TanitimSayfasi kapali={acik} girisYap={() => setAcik(true)} uyeOl={() => uyeOl()} git={git} dersAc={(d) => misafirBasla(undefined, d)} />
+      <TanitimSayfasi kapali={acik} girisYap={() => setAcik(true)} uyeOl={() => uyeOl()} git={git} dersAc={(d) => misafirBasla(undefined, d)} paketler={Paketler && <Suspense fallback={<div className="min-h-[600px]" />}><Paketler anaSayfa={() => uyeOl()} hesapAc={() => uyeOl(true)} /></Suspense>} />
       {acik && <GirisPenceresi kapat={kapat}>
         {bilgi && <p role="status" className="mb-2 rounded-[16px] bg-white px-4 py-2 text-center text-[16px] font-bold" style={{ color: INK }}>{bilgi}</p>}
-        <div className="rounded-[37px] bg-white"><Kart key={`${yenile}${sinifla}${zorunlu}`} olcek={w >= 700 ? 1.15 : 1} dar={w < 480} sinifla={sinifla} uyeOl={() => { vazgec(); setSinifla(false); setBilgi(''); uyeOl(yenile) }} /></div>
+        <div className="rounded-[37px] bg-white"><Kart key={`${yenile}${sinifla}${zorunlu}`} olcek={w >= 700 ? 1.15 : 1} dar={w < 480} yenile={yenile} sinifla={sinifla} uyeOl={() => { vazgec(); setSinifla(false); setBilgi(''); uyeOl(yenile) }} /></div>
       </GirisPenceresi>}
     </>
   )

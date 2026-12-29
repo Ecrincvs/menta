@@ -140,6 +140,9 @@ await adim('adı başka hesapta olan eski öğrenci: ilerleme durur, önceki ail
   await v.getByRole('dialog', { name: 'Yeni takma ad seç' }).waitFor(); await goster(v, 'ad-sec'); await yaz(v, 'Yeni takma ad', 'can'); await bas(v, 'Kaydet'); await v.getByText('Bu takma ad alınmış.').waitFor(); await yaz(v, 'Yeni takma ad', 'Efe'); await bas(v, 'Kaydet'); await v.waitForFunction(() => window.__mkStore.getState().nickname === 'Efe'); await bulutta("veri->>'nickname'='Efe'")
   await bas(v, /^Veli/); await ekran(v, 'parent'); await bas(v, 'Ayarlar'); await yaz(v, 'Hesap şifresi', SIFRE); await bas(v, 'Devam'); await v.getByRole('radio', { name: '30 dk' }).first().waitFor()
 })
+await adim('abonelik düğmesi hesap şifresi ister', async () => {
+  await st(v, () => window.__mkStore.getState().go({ name: 'panel', sekme: 'abonelik' })); await bas(v, 'Menta Plus’a Geç'); await v.getByLabel('Hesap şifresi', { exact: true }).waitFor(); await goster(v, 'abonelik-onay'); await bas(v, 'Vazgeç')
+})
 await adim('kardeş eklenir, “Kim giriyor?”da seçilir, ilerlemeler karışmaz', async () => {
   const c = await cihaz('kardes', 1280, 800); await bas(c, 'Giriş Yap'); await yaz(c, 'E-posta adresi', 'aile@ornek.com'); await yaz(c, 'Şifre', SIFRE); await c.getByLabel('Şifre', { exact: true }).press('Enter')
   await bas(c, 'Veli: Ebeveyn Paneli'); await bas(c, 'Ayarlar'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await bas(c, 'Kardeş ekle')

@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { ucretliMi } from '../odeme/kural'
 import { DENEYLER, deneyKaydi, sonrakiDeney } from './experimentsData'
 
 describe('Menta Lab verisi', () => {
@@ -7,6 +8,11 @@ describe('Menta Lab verisi', () => {
     expect(DENEYLER.map((d) => d.no)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1))
     for (const s of [1, 2, 3, 4]) expect(DENEYLER.filter((d) => d.sinif === s)).toHaveLength(5)
     expect(new Set(DENEYLER.map((d) => d.id)).size).toBe(20)
+  })
+  it('ücretsiz pakette her sınıfın ilk 4 deneyi açık, 5. deneyi kilitli', () => {
+    for (const s of [1, 2, 3, 4] as const)
+      // hangi sınıfın öğrencisi bakarsa baksın aynı
+      for (const ogrenci of [1, 2, 3, 4] as const) expect(DENEYLER.filter((d) => d.sinif === s).map((d) => ucretliMi(deneyKaydi(d.id), ogrenci))).toEqual([false, false, false, false, true])
   })
   it('kart resimleri dosyada var, açıklamalar üç maddeli', () => {
     for (const d of DENEYLER) {

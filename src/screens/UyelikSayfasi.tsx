@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { Logo } from '../components/Logo'
+import { ODEME_ACIK } from '../odeme/ayar'
 import type { Tur } from '../bulut/uyelik'
 import { bulutVar } from '../bulut/ayar'
 import { sfx } from '../audio/sfx'
@@ -76,7 +77,7 @@ const Resim = ({ t, kisa = false }: { t: (typeof TURLER)[number]; /** formda res
   </div>
 )
 
-export function UyelikSayfasi({ tur, sec, form, menu, git, giris, sinifGiris, bilgi }: { /** hesabı olan aile sınıf koduyla girer */ sinifGiris: () => void; tur: Tur | null; sec: (t: Tur | null) => void; form: ReactNode; menu: 'tam' | 'yazi' | null; git: (h: MenuHedef) => void; giris: () => void; /** neden gelindi (ör. misafir paket almak istedi) */ bilgi?: string }) {
+export function UyelikSayfasi({ tur, sec, yenile, form, menu, git, giris, sinifGiris, bilgi }: { /** hesabı olan aile sınıf koduyla girer */ sinifGiris: () => void; tur: Tur | null; sec: (t: Tur | null) => void; yenile: () => void; form: ReactNode; menu: 'tam' | 'yazi' | null; git: (h: MenuHedef) => void; giris: () => void; /** neden gelindi (ör. misafir paket almak istedi) */ bilgi?: string }) {
   const secili = TURLER.find((t) => t.id === tur)
   const sayfa = useRef<HTMLDivElement>(null)
   useEffect(() => { sayfa.current?.scrollTo({ top: 0 }) }, [tur])
@@ -102,7 +103,7 @@ export function UyelikSayfasi({ tur, sec, form, menu, git, giris, sinifGiris, bi
               {(['sol', 'sag'] as const).map((y) => <img key={y} aria-hidden src={`${K}/cali-ust-${y}.webp`} alt="" className={`pointer-events-none absolute top-0 hidden w-[clamp(110px,11.600vw,230px)] -translate-y-[66%] min-[700px]:block ${y === 'sol' ? '-left-[clamp(12px,2vw,40px)]' : '-right-[clamp(12px,2vw,40px)]'}`} />)}
               <ul className="relative grid grid-cols-2 gap-[clamp(10px,1.250vw,24px)] min-[1000px]:grid-cols-4">
                 {TURLER.filter((t) => t.id !== 'sinif' || bulutVar).map((t) => {
-                  const ikinci = t.id === 'sinif' ? { yazi: 'Hesabım var, katıl', bas: sinifGiris } : null
+                  const ikinci = t.id === 'sinif' ? { yazi: 'Hesabım var, katıl', bas: sinifGiris } : ODEME_ACIK && t.id !== 'ogretmen' ? { yazi: 'Üyeliğimi Yenile', bas: yenile, ad: `${t.ad}: Üyeliğimi Yenile` } : null
                   return (
                     <li key={t.id} className="flex min-w-0 flex-col overflow-hidden rounded-[clamp(24px,2.900vw,52px)] border-[clamp(4px,0.700vw,12px)] border-white shadow-[0_12px_30px_rgba(190,110,90,0.16)]" style={{ background: t.zemin }}>
                       <Resim t={t} />
@@ -111,7 +112,7 @@ export function UyelikSayfasi({ tur, sec, form, menu, git, giris, sinifGiris, bi
                         <p className="mx-auto mb-[clamp(12px,1.400vw,24px)] mt-1 max-w-[17em] text-pretty text-[clamp(15px,1.350vw,23px)] leading-snug" style={{ color: SOFT }}>{t.yazi}</p>
                         <div className={ikinci ? 'mt-auto' : 'my-auto'}>
                           <button onClick={() => uyeOl(t.id)} aria-label={`${t.ad}: Üye Ol`} className={`${DUGME} text-white shadow-[0_6px_14px_rgba(90,60,60,0.2)]`} style={dolu(t)}>Üye Ol <Cizim d="M5 12h14M13 6l6 6-6 6" boy="1.250em" /></button>
-                          {ikinci && <button onClick={() => { sfx('tap'); ikinci.bas() }} className={`${DUGME} mt-[clamp(8px,0.800vw,14px)] border-[1.500px] bg-white/70 !text-[clamp(15px,1.350vw,21px)]`} style={{ borderColor: t.cizgi }}>{ikinci.yazi}</button>}
+                          {ikinci && <button onClick={() => { sfx('tap'); ikinci.bas() }} aria-label={ikinci.ad} className={`${DUGME} mt-[clamp(8px,0.800vw,14px)] border-[1.500px] bg-white/70 !text-[clamp(15px,1.350vw,21px)]`} style={{ borderColor: t.cizgi }}>{ikinci.yazi}</button>}
                         </div>
                       </div>
                     </li>

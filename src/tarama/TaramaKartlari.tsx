@@ -1,5 +1,6 @@
 /** Ada sayfasında etkinliklerin altındaki “Konu Tarama Testleri” bölümü */
-import { PaketEtiketi, taramaAc, taramaKilitli, useErisim } from '../odeme/erisim'
+import { PaketEtiketi } from '../components/PaketUyarisi'
+import { taramaAc, taramaKilitli, useErisim } from '../odeme/erisim'
 import { MOR, Ok } from '../screens/yolTasarim'
 import { useGame } from '../state/store'
 import { SORU_SAYISI, testKimligi } from './hesap'
@@ -26,7 +27,7 @@ export function TaramaKartlari({ yolId, adaId }: { yolId: string; adaId: string 
             <li key={no}>
               <button
                 onClick={() => void taramaAc(yolId, adaId, no)}
-                aria-label={`${no}. Test, ${alt}${kilit ? ', kilitli' : ''}`}
+                aria-label={`${no}. Test, ${alt}${kilit ? ', Menta Plus ile açılır' : ''}`}
                 className="flex min-h-[76px] w-full items-center gap-3 rounded-[20px] border-2 border-[#dccff5] bg-[#faf7ff] p-3 text-left transition active:scale-[0.98]"
               >
                 <span className="mk-display grid h-[50px] w-[50px] shrink-0 place-items-center rounded-[16px] text-[25px] text-white" style={{ background: k ? 'linear-gradient(180deg,#4b9a2b,#3a7d1f)' : MOR }}>{no}</span>

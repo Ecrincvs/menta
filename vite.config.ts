@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 // @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
 import { elevenlabsSes } from './scripts/ses/eklenti.mjs'
+// @ts-expect-error — düz JS sunucu eklentisi (tipi yok)
+import { odemeSunucusu } from './scripts/odeme/eklenti.mjs'
 
 /** Yayın paketine girmemesi gerekenleri derleme sonunda çıkarır: ham kaynak görseller ve üretim günlüğü (uygulama kullanmaz) */
 const paketTemizle = () => ({
@@ -20,7 +22,7 @@ const paketTemizle = () => ({
 })
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), elevenlabsSes(), paketTemizle()],
+  plugins: [react(), tailwindcss(), elevenlabsSes(), odemeSunucusu(), paketTemizle()],
   // proje skill'leri izlenmez (çok dosya, bellek yer)
   server: { watch: { ignored: ['**/.claude/**'] } },
   build: {

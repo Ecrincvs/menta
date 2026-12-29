@@ -29,7 +29,7 @@ export type Screen =
   | { name: 'giris'; /** şifre yenileme bağlantısıyla gelindi */ sifre?: boolean; /** açılışta gösterilecek not (ör. geçersiz e-posta bağlantısı) */ bilgi?: string; /** üyelik sayfası açık gelsin */ yeni?: boolean; /** girişten sonra abonelik sayfası açılsın */ yenile?: boolean }
   /** öğretmenin hazırladığı ödevi çözme */
   | { name: 'odev'; id: string }
-  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'lab' | 'testler' }
+  | { name: 'panel'; sekme?: 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' | 'testler' }
   /** Menta Lab deneyi (src/lab/experimentsData.ts) */
   | { name: 'deney'; id: string }
   /** Soru Kutusu: yanlış yapılan soruların benzerleri (src/kutu/); test: çözme ekranı, ders: yalnızca bu ders */
