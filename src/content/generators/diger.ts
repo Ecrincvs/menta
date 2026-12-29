@@ -168,7 +168,7 @@ const MIKNATIS: Gen = (rng) =>
     ],
     items: [
       { label: 'Ataş', img: 'paperclip', bin: 'ceker' }, { label: 'Demir çivi', bin: 'ceker' }, { label: 'Toplu iğne', bin: 'ceker' }, { label: 'Çelik vida', bin: 'ceker' },
-      { label: 'Tahta kalem', img: 'pencil', bin: 'cekmez' }, { label: 'Kâğıt', img: 'newspaper', bin: 'cekmez' }, { label: 'Cam şişe', img: 'bottle', bin: 'cekmez' }, { label: 'Plastik oyuncak', img: 'teddy', bin: 'cekmez' },
+      { label: 'Tahta kalem', img: 'pencil', bin: 'cekmez' }, { label: 'Kâğıt', img: 'newspaper', bin: 'cekmez' }, { label: 'Cam şişe', img: 'glassbottle', bin: 'cekmez' }, { label: 'Plastik oyuncak', img: 'teddy', bin: 'cekmez' },
     ],
     explain: 'Mıknatıs demir, nikel ve kobalt içeren maddeleri çeker; tahta, kâğıt, cam ve plastiği çekmez.',
   })

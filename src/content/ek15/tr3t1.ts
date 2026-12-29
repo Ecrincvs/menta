@@ -65,7 +65,7 @@ export const TR3T1: Record<string, Gen[]> = {
       “Öğretmenimiz Bize güzel bir Masal okudu.” Bu cümlede kaç yanlış büyük harf vardır?|İki|Bir;Üç;Dört|“bize” ve “masal” özel isim değildir, küçük harfle yazılır.
       “Komşumuz Ela geldi.” cümlesinde “Ela” neden büyük harfle yazılır?|Kişi adı olduğu için|Kısa bir sözcük olduğu için;Cümlenin başında olduğu için;Sondan bir önce geldiği için|Kişi adları özel isimdir.
       Gezi defterindeki hangi cümle doğru yazılmış?|Bugün Anıtkabir’i gezdik.|Bugün anıtkabir’i gezdik.;bugün Anıtkabir’i gezdik.;Bugün Anıtkabir’i Gezdik.|Cümle başı ve özel isim büyük harfle başlar.
-      “Dün … adlı kitabı bitirdim.” Kitabın adı boşluğa nasıl yazılır?|Mavi Balina|mavi balina;Mavi balina;mavi Balina|Kitap adlarındaki sözcükler büyük harfle başlar.
+      “Dün … adlı kitabı bitirdim.” Kitabın adı boşluğa nasıl yazılır?|Turuncu Aslan|turuncu aslan;Turuncu aslan;turuncu Aslan|Kitap adlarındaki sözcükler büyük harfle başlar.
       “serçe pencereye kondu.” Bu cümledeki yanlış nasıl düzeltilir?|“serçe” büyük harfle başlar|“kondu” büyük harfle başlar;Sondaki nokta silinir;“pencere” büyük harfle başlar|Cümlenin ilk harfi büyük yazılır.
       Kulüp listesinde hangi ad doğru yazılmış?|Ömer Yıldız|ömer yıldız;Ömer yıldız;ömer Yıldız|Hem ad hem soyadı büyük harfle başlar.`),
     ...dy(`

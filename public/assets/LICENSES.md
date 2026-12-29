@@ -5,6 +5,8 @@ Her harici asset burada kayıtlı olmalıdır. Lisansı belirsiz içerik projeye
 | Klasör / Dosya | Kaynak | Lisans | Not |
 |---|---|---|---|
 | `objects/*.png` | Microsoft Fluent Emoji (3D stil) — https://github.com/microsoft/fluentui-emoji | MIT © Microsoft Corporation | 256×256 PNG, değiştirilmeden kullanılıyor. Lisans metni: `objects/LICENSE-fluentui-emoji.txt` |
+| `objects/bottle.png` | Su şişesi — proje sahibinin deney görselinden (`art/lab/08/plastik-sise.webp`) | Proje sahibi | Fluent’teki şampanya şişesinin yerine (2026-12-29) |
+| `objects/glassbottle.png`, `oil.png`, `cork.png` | Cam şişe, zeytinyağı, mantar tıpa — proje için çizildi (`scripts/art/siseler.mjs`) | Proje sahibi | Harici kaynak yok |
 | `objects/trflag.png` | Türk bayrağı simgesi — proje için SVG'den çizildi (Fluent stiline uyumlu) | Proje sahibi | Harici kaynak yok |
 | `art/characters/*.webp`, `art/backgrounds/*.webp` | OpenAI görsel modelleriyle (gpt-image-1.5 / gpt-image-2) proje için üretildi; tarifler `scripts/art/prompts.mjs`, kayıt `art/generation-log.jsonl` | OpenAI kullanım koşullarına göre çıktıların hakları kullanıcıya aittir | Özgün karakterler; bilinen bir markayı taklit etmez |
 | Maskot "Fındık" (SVG yedek), çocuk avatarları, 3D dünya, UI | Minik Kaşifler projesi için özgün olarak kodla üretildi (SVG / Three.js) | Proje sahibi | Harici kaynak yok |

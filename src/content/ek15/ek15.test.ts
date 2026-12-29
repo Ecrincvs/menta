@@ -10,6 +10,7 @@ import type { Grade } from '../types'
 import type { Question } from '../../games/quiz/types'
 import { EK15 } from '.'
 import { anahtar, TUR_SORU, turSayisi } from './tur'
+import { TUR_UZUNLUK } from './turUzunluk'
 
 const ikonlar = new Set(fs.readdirSync('public/assets/objects').map((f) => f.replace(/\.png$/, '')))
 const norm = (s: string) => s.toLocaleLowerCase('tr-TR').trim()
@@ -64,6 +65,6 @@ describe('15 soruluk tur', () => {
     expect(eksik, `${eksik.length} etkinlik: ${eksik.join(' ')}`).toEqual([])
   })
   test('1. sınıfın soru sayısı değişmez', () => {
-    for (const g of GAMES) for (const s of g.grades) if (s === 1) expect(turSayisi(g.id, GENERATORS[g.id], s, g.total ?? 6)).toBe(g.total ?? 6)
+    for (const g of GAMES) for (const s of g.grades) if (s === 1) expect(turSayisi(g.id, GENERATORS[g.id], s, g.total ?? 6)).toBe(Math.min(g.total ?? 6, TUR_UZUNLUK[g.id] ?? 99))
   })
 })

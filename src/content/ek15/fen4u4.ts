@@ -44,7 +44,7 @@ export const FEN4U4: Record<string, Gen[]> = {
     Kovadaki suyun üstünde buz parçaları yüzüyor. Kovada suyun hangi hâlleri var?|Katı ve sıvı|Yalnızca sıvı;Yalnızca katı;Yalnızca gaz|Buz suyun katı hâli, altındaki su ise sıvı hâlidir.|ice
     Hangi iki madde oda sıcaklığında aynı hâldedir?|Sirke ve ayçiçek yağı|Sirke ve tuğla;Tuğla ve hava;Hava ve ayçiçek yağı|Sirke de ayçiçek yağı da akar, ikisi de sıvıdır.
     Kapalı bir kutuda ne olduğunu bilmiyorsun. Salladıkça “şıp şıp” diye çalkalanıyor. İçinde hangisi olabilir?|Portakal suyu|Tahta küp;Yün yumak;Demir bilye|Çalkalanıp yer değiştiren madde sıvıdır.
-    Maden suyu şişesini açınca yükselen kabarcıklar hangi hâldedir?|Gaz|Katı;Sıvı|Kabarcıkların içinde gaz vardır, bu yüzden yukarı çıkıp havaya karışır.|bottle
+    Maden suyu şişesini açınca yükselen kabarcıklar hangi hâldedir?|Gaz|Katı;Sıvı|Kabarcıkların içinde gaz vardır, bu yüzden yukarı çıkıp havaya karışır.|glassbottle
     Hangi üçlüde sırasıyla bir katı, bir sıvı ve bir gaz vardır?|Tuğla, sirke, hava|Buz, taş, su;Süt, su, hava;Demir, tahta, cam|Tuğla katı, sirke sıvı, hava gazdır.
     Pirinç bir kaptan ötekine akarak boşalır. Buna rağmen neden katıdır?|Her tanesinin belirli şekli vardır|Pirinç suda haşlandığı için;Pirincin rengi beyaz olduğu için;Pirinç torbada satıldığı için|Taneler tek tek şeklini korur, bu yüzden pirinç katıdır.`), ...sira(`
     Hâlleri verilen sıraya göre diz: önce katı, sonra sıvı, en son gaz.|Cam şişe > Elma sirkesi > Balondaki hava|Şişe katı, sirke sıvı, hava gazdır.|testtube`), ...dy(`

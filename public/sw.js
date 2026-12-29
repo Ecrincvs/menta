@@ -8,7 +8,9 @@
 const SURUM = 'mentaders-v1'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((adlar) => Promise.all(adlar.filter((a) => a !== SURUM).map((a) => caches.delete(a)))).then(() => self.clients.claim()))
+  e.waitUntil(caches.keys().then((adlar) => Promise.all(adlar.filter((a) => a !== SURUM).map((a) => caches.delete(a))))
+    // 2026-12-29: yanlış şişe resmi (şampanya) kayıtlı kalmasın
+    .then(() => caches.open(SURUM)).then((c) => c.delete('/assets/objects/bottle.png')).then(() => self.clients.claim()))
 })
 const kaydet = async (istek, yanit) => {
   if (yanit && yanit.ok && yanit.status === 200) (await caches.open(SURUM)).put(istek, yanit.clone())

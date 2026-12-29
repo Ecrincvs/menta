@@ -5,6 +5,7 @@
  */
 import { GAMES, gameById, themeFor } from '../content/games'
 import { TUR_SORU, UZUN_TUR } from '../content/ek15/tur'
+import { TUR_UZUNLUK } from '../content/ek15/turUzunluk'
 import { LETTER_ORDER } from '../content/letters'
 import { SUBJECTS } from '../content/subjects'
 import type { GameMeta, Grade, SubjectId } from '../content/types'
@@ -82,7 +83,7 @@ const GIRIS_SN = 45
 /** turdaki soru sayısı; az turlu olanlar (hafıza, bulmaca) soru değil oyundur, bir turu daha uzun sürer */
 const soruSayisi = (g: GameMeta, sinif: Grade) => {
   const n = g.total ?? 6
-  return n <= 3 ? n * 2 : UZUN_TUR.includes(sinif) && !/-oyun/.test(g.id) ? TUR_SORU : n
+  return n <= 3 ? n * 2 : Math.min(TUR_UZUNLUK[g.id] ?? TUR_SORU, UZUN_TUR.includes(sinif) && !/-oyun/.test(g.id) ? TUR_SORU : n)
 }
 /** çocuğun soru başına süresi: son 20 oturumdan (15–60 sn); 5 oturumdan azsa sınıf ortalaması */
 export function soruHizi(sessions: PlanGirdisi['sessions'], sinif: Grade) {

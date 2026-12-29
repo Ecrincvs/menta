@@ -826,7 +826,7 @@ const HAMMADDE_P: P[] = [
   ['Peynir', 'Süt', 'cheese', 'milk'],
   ['Kazak', 'Yün', 'tshirt', 'sheep'],
   ['Masa', 'Kereste', 'seat', 'wood'],
-  ['Zeytinyağı', 'Zeytin', 'bottle', 'tree'],
+  ['Zeytinyağı', 'Zeytin', 'oil', 'tree'],
   ['Salça', 'Domates', 'jar', 'tomato'],
   ['Bal', 'Çiçek özü', 'honey', 'flower'],
 ]
@@ -838,7 +838,7 @@ const EKONOMI_O: O[] = [
   { q: 'Bilinçli alışverişi sırala.', s: ['İhtiyacını belirle', 'Liste yap', 'Fiyatları karşılaştır', 'Son kullanma tarihine bak', 'Fişini al'], ex: 'Bilinçli tüketici planlı alışveriş yapar.', img: 'cart' },
   { q: 'Kâğıdın geri dönüşümünü sırala.', s: ['Atık kâğıt ayrılır', 'Geri dönüşüm kutusuna atılır', 'Tesise taşınır', 'Yeni kâğıt üretilir', 'Yeniden kullanılır'], ex: 'Geri dönüşüm ağaçların korunmasına yardım eder.', img: 'recycle' },
   { q: 'Salçanın yapılışını sırala.', s: ['Domates yetiştirilir', 'Domates toplanır', 'Fabrikada işlenir', 'Kavanozlanır', 'Markete gönderilir'], ex: 'Tarım ürünü sanayide işlenir, ticaretle bize ulaşır.', img: 'tomato' },
-  { q: 'Zeytinyağının yolculuğunu sırala.', s: ['Zeytin toplanır', 'Zeytin sıkılır', 'Yağ şişelenir', 'Markete taşınır', 'Yemekte kullanılır'], ex: 'Zeytin işlenerek yağa dönüşür.', img: 'bottle' },
+  { q: 'Zeytinyağının yolculuğunu sırala.', s: ['Zeytin toplanır', 'Zeytin sıkılır', 'Yağ şişelenir', 'Markete taşınır', 'Yemekte kullanılır'], ex: 'Zeytin işlenerek yağa dönüşür.', img: 'oil' },
 ]
 
 /* --- 6. ünite ekleri --- */

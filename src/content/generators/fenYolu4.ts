@@ -157,13 +157,13 @@ const ICERIK_Q: Q[] = [
   { q: 'Et, balık, yumurta ve kuru baklagillerde en çok hangisi bulunur?', a: 'Protein', w: ['Karbonhidrat', 'Vitamin', 'Su'], ex: 'Bu besinler protein bakımından zengindir.', img: 'fish' },
   { q: 'Demir ve kalsiyum hangi besin içeriğine örnektir?', a: 'Mineral', w: ['Vitamin', 'Protein', 'Yağ'], ex: 'Demir, kalsiyum, potasyum birer mineraldir.', img: 'milk' },
   { q: 'Koşarken ve oynarken gereken enerjiyi öncelikle hangi besin içeriğinden alırız?', a: 'Karbonhidrat', w: ['Vitamin', 'Su', 'Mineral'], ex: 'Karbonhidratların öncelikli görevi enerji vermektir.', img: 'running' },
-  { q: 'Zeytin, ceviz ve tereyağı hangi besin içeriği bakımından zengindir?', a: 'Yağ', w: ['Vitamin', 'Karbonhidrat', 'Su'], ex: 'Yağlar da vücudumuza enerji verir.', img: 'bottle' },
+  { q: 'Zeytin, ceviz ve tereyağı hangi besin içeriği bakımından zengindir?', a: 'Yağ', w: ['Vitamin', 'Karbonhidrat', 'Su'], ex: 'Yağlar da vücudumuza enerji verir.', img: 'oil' },
   { q: 'Vitamin, su ve mineraller vücudumuzda hangi görevi yapar?', a: 'Düzenleyici', w: ['Enerji verici', 'Yapıcı', 'Onarıcı'], ex: 'Vitamin, su ve mineraller düzenleyicidir.', img: 'apple' },
 ]
 const ICERIK_P: P[] = [
   ['Karbonhidrat', 'Ekmek ve makarnada bol', 'bread'],
   ['Protein', 'Yapıcı ve onarıcıdır', 'egg'],
-  ['Yağ', 'Zeytin ve cevizde bol', 'bottle'],
+  ['Yağ', 'Zeytin ve cevizde bol', 'oil'],
   ['Vitamin', 'Sebze ve meyvede bol', 'orange'],
   ['Su', 'Vücudumuzun büyük bölümü', 'water2'],
   ['Mineral', 'Demir, kalsiyum gibi maddeler', 'rock'],
@@ -172,7 +172,7 @@ const ICERIK_P: P[] = [
 const BESIN_BINS: SortQ['bins'] = [
   { id: 'karbon', label: 'Karbonhidrat', img: 'bread', color: '#f59e0b' },
   { id: 'protein', label: 'Protein', img: 'egg', color: '#ef4444' },
-  { id: 'yag', label: 'Yağ', img: 'bottle', color: '#84cc16' },
+  { id: 'yag', label: 'Yağ', img: 'oil', color: '#84cc16' },
 ]
 const BESIN_ITEMS: SortQ['items'] = [
   { label: 'Ekmek', img: 'bread', bin: 'karbon' },
@@ -185,7 +185,7 @@ const BESIN_ITEMS: SortQ['items'] = [
   { label: 'Tavuk eti', img: 'chicken', bin: 'protein' },
   { label: 'Kırmızı et', img: 'forkplate', bin: 'protein' },
   { label: 'Nohut', img: 'bowl', bin: 'protein' },
-  { label: 'Zeytinyağı', img: 'bottle', bin: 'yag' },
+  { label: 'Zeytinyağı', img: 'oil', bin: 'yag' },
   { label: 'Tereyağı', img: 'cheese', bin: 'yag' },
   { label: 'Ceviz', img: 'squirrel', bin: 'yag' },
   { label: 'Fındık', img: 'squirrel', bin: 'yag' },
@@ -471,7 +471,7 @@ const YUZME_BINS: SortQ['bins'] = [
 const YUZME_ITEMS: SortQ['items'] = [
   { label: 'Tahta parçası', img: 'wood', bin: 'yuzer' },
   { label: 'Plastik top', img: 'ball', bin: 'yuzer' },
-  { label: 'Mantar tıpa', img: 'bottle', bin: 'yuzer' },
+  { label: 'Mantar tıpa', img: 'cork', bin: 'yuzer' },
   { label: 'Kuru yaprak', img: 'fallenleaf', bin: 'yuzer' },
   { label: 'Kapağı kapalı boş şişe', img: 'bottle', bin: 'yuzer' },
   { label: 'Taş', img: 'rock', bin: 'batar' },
@@ -537,9 +537,9 @@ const HAL_ITEMS: SortQ['items'] = [
   { label: 'Tahta masa', img: 'wood', bin: 'kati' },
   { label: 'Su', img: 'water2', bin: 'sivi' },
   { label: 'Süt', img: 'milk', bin: 'sivi' },
-  { label: 'Zeytinyağı', img: 'bottle', bin: 'sivi' },
+  { label: 'Zeytinyağı', img: 'oil', bin: 'sivi' },
   { label: 'Meyve suyu', img: 'glass', bin: 'sivi' },
-  { label: 'Kolonya', img: 'bottle', bin: 'sivi' },
+  { label: 'Kolonya', img: 'glassbottle', bin: 'sivi' },
   { label: 'Hava', img: 'cloud', bin: 'gaz' },
   { label: 'Su buharı', img: 'teapot', bin: 'gaz' },
   { label: 'Balonun içindeki hava', img: 'balloon', bin: 'gaz' },
@@ -861,12 +861,12 @@ const KUTU_ITEMS: SortQ['items'] = [
 ]
 const DONUSUR_HIT = ['Gazete', 'Cam şişe', 'Pet şişe', 'Konserve kutusu', 'Karton kutu', 'Cam kavanoz', 'İçecek kutusu']
 const DONUSUR_WRONG = ['Islak mendil', 'Muz kabuğu', 'Kirli peçete', 'Sakız', 'Yemek artığı', 'Çay posası']
-const DONUSUR_IMG: Record<string, string> = { Gazete: 'newspaper', 'Cam şişe': 'bottle', 'Pet şişe': 'bottle', 'Konserve kutusu': 'can', 'Karton kutu': 'package', 'Cam kavanoz': 'jar', 'İçecek kutusu': 'soda', 'Muz kabuğu': 'banana', 'Kirli peçete': 'toiletpaper', 'Yemek artığı': 'forkplate', 'Çay posası': 'teapot' }
+const DONUSUR_IMG: Record<string, string> = { Gazete: 'newspaper', 'Cam şişe': 'glassbottle', 'Pet şişe': 'bottle', 'Konserve kutusu': 'can', 'Karton kutu': 'package', 'Cam kavanoz': 'jar', 'İçecek kutusu': 'soda', 'Muz kabuğu': 'banana', 'Kirli peçete': 'toiletpaper', 'Yemek artığı': 'forkplate', 'Çay posası': 'teapot' }
 const DONUSUM_Q: Q[] = [
   { q: 'Kullanılmış kâğıt, cam, plastik ve metalin işlenip yeniden ürüne dönüştürülmesine ne denir?', a: 'Geri dönüşüm', w: ['İsraf', 'Tüketim', 'Kirlilik'], ex: 'Geri dönüşümle atıklar yeniden ham madde olur.', img: 'recycle' },
   { q: 'Bir eşyayı atmadan aynı ya da farklı amaçla tekrar kullanmaya ne denir?', a: 'Yeniden kullanım', w: ['Geri dönüşüm', 'Tüketim', 'Üretim'], ex: 'Yeniden kullanımda eşya işlenmeden tekrar kullanılır.', img: 'recycle2' },
   { q: 'Biten piller nereye atılmalıdır?', a: 'Atık pil kutusuna', w: ['Çöp kovasına', 'Lavaboya', 'Bahçeye'], ex: 'Piller toprağı ve suyu kirletir; ayrı toplanır.', img: 'battery' },
-  { q: 'Kızartmadan kalan atık yağ ne yapılmalıdır?', a: 'Biriktirip toplama noktasına verilir', w: ['Lavaboya dökülür', 'Toprağa dökülür', 'Çöpe dökülür'], ex: 'Atık yağ suya ve toprağa dökülmez; büyüklerimiz toplama noktasına verir.', img: 'bottle' },
+  { q: 'Kızartmadan kalan atık yağ ne yapılmalıdır?', a: 'Biriktirip toplama noktasına verilir', w: ['Lavaboya dökülür', 'Toprağa dökülür', 'Çöpe dökülür'], ex: 'Atık yağ suya ve toprağa dökülmez; büyüklerimiz toplama noktasına verir.', img: 'oil' },
   { q: 'Geri dönüşüm işareti nasıl bir şekildir?', a: 'Birbirini izleyen üç ok', w: ['Kırmızı bir çarpı', 'Sarı bir yıldız', 'Mavi bir daire'], ex: 'Üç ok, atığın yeniden ürüne dönüştüğünü anlatır.', img: 'recycle' },
   { q: 'Kâğıdı geri dönüştürmek en çok hangisini korur?', a: 'Ağaçları', w: ['Taşları', 'Bulutları', 'Yıldızları'], ex: 'Kâğıt ağaçtan üretilir; geri dönüşüm ağaçları korur.', img: 'tree' },
   { q: 'Hangisi yeniden kullanıma örnektir?', a: 'Eski kot pantolondan çanta dikmek', w: ['Pantolonu çöpe atmak', 'Yenisini satın almak', 'Dolapta unutmak'], ex: 'Eski eşyaya yeni bir görev vermek yeniden kullanımdır.', img: 'backpack' },
