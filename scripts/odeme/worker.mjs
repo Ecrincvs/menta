@@ -1,6 +1,6 @@
 /**
- * YAYIN GİRİŞİ (Cloudflare Worker) — HENÜZ BAĞLI DEĞİL. /api/odeme/* isteklerini karşılar, gerisi siteye gider.
- * Ayar örneği: scripts/odeme/wrangler.ornek.jsonc. Gizli değerler Cloudflare'de "Secret" olarak tutulur; bkz. docs/ODEME.md.
+ * YAYIN GİRİŞİ (Cloudflare Worker) (ayar: kökteki wrangler.jsonc). /api/odeme/* isteklerini karşılar, gerisi siteye gider.
+ * Gizli değerler Cloudflare'de "Secret" olarak tutulur; bkz. docs/ODEME.md.
  * Deneme: WRANGLER=<klasör> node scripts/odeme/worker-dene.mjs
  */
 import { billingIstemcisi } from './billing.mjs'
@@ -39,7 +39,8 @@ export default {
       supabaseUrl: env.SUPABASE_URL,
       supabaseAnon: env.SUPABASE_ANON_KEY,
       tamErisim: epostaListesi(env.ODEME_TAM_ERISIM),
-      deneme: epostaListesi(env.ODEME_DENEME),
+      // satış herkese ODEME_HERKESE = 1 ile açılır; o zamana kadar yalnız ODEME_DENEME listesi satın alır (liste yoksa kimse)
+      deneme: env.ODEME_HERKESE === '1' ? undefined : epostaListesi(env.ODEME_DENEME),
       depo: supabaseDeposu(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
       cokKopya: true,
     })

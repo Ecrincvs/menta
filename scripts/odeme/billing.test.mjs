@@ -19,8 +19,8 @@ describe('billing', () => {
   })
 })
 
-it('ödeme yayına bağlanmadan önce satıcı bilgisi doldurulmuş olmalı (ön bilgilendirmede zorunlu)', async () => {
-  const { existsSync } = await import('node:fs')
+it('satış herkese açılmadan önce satıcı bilgisi doldurulmuş olmalı (ön bilgilendirmede zorunlu)', async () => {
+  const { ODEME_HERKESE } = await import('../../src/odeme/ayar.ts')
   const { saticiTamam } = await import('../../src/odeme/satis.ts')
-  if (existsSync('wrangler.jsonc')) expect(saticiTamam()).toBe(true)
+  if (ODEME_HERKESE) expect(saticiTamam()).toBe(true)
 })

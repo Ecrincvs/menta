@@ -54,7 +54,7 @@ writeFileSync(path.join(gecici, 'site', 'index.html'), 'SITE')
 const kur = (ek) => baslat({
   name: 'menta-deneme', entrypoint: path.resolve('scripts/odeme/worker.mjs'), compatibilityDate: '2026-11-01', compatibilityFlags: ['nodejs_compat'],
   assets: path.join(gecici, 'site'), dev: { server: { port: 0 }, inspector: false, logLevel: 'error', persist: false, watch: false },
-  bindings: Object.fromEntries(Object.entries({ BILLING_API_URL: adres, BILLING_APP_ID: 'app', BILLING_CLIENT_ID: 'cli_live_x', BILLING_SECRET_KEY: 'gizli', SUPABASE_URL: adres, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'servis', ...ek }).map(([k, value]) => [k, { type: 'plain_text', value }])),
+  bindings: Object.fromEntries(Object.entries({ BILLING_API_URL: adres, BILLING_APP_ID: 'app', BILLING_CLIENT_ID: 'cli_live_x', BILLING_SECRET_KEY: 'gizli', SUPABASE_URL: adres, SUPABASE_ANON_KEY: 'a', SUPABASE_SERVICE_ROLE_KEY: 'servis', ODEME_DENEME: 'veli@ornek.test', ...ek }).map(([k, value]) => [k, { type: 'plain_text', value }])),
 })
 let hata = 0
 const bak = (ad, tamam, ayrinti) => { console.log(`${tamam ? '✓' : '✗'} ${ad}${tamam ? '' : ` → ${JSON.stringify(ayrinti)}`}`); if (!tamam) hata++ }
@@ -83,6 +83,13 @@ try {
 } finally { await w.dispose() }
 const t = await kur({ BILLING_CLIENT_ID: 'cli_test_x', BILLING_SECRET_KEY: 'sk_test_x' })
 try { bak('yayında test anahtarı kabul edilmez', (await t.fetch('http://localhost/api/odeme/durum')).status === 503) } finally { await t.dispose() }
+for (const [ad, ek, beklenen] of [['deneme listesi yoksa kimseye satılmaz', { ODEME_DENEME: '' }, 403], ['gizli değerler girilmemişse ödeme kapalı, site açık', { BILLING_SECRET_KEY: '' }, 503]]) {
+  const k = await kur(ek)
+  try {
+    const y = await k.fetch('http://localhost/api/odeme/baslat', { method: 'POST', headers: { authorization: 'Bearer iyi', 'content-type': 'application/json' }, body: JSON.stringify(govde) })
+    bak(ad, y.status === beklenen && (await (await k.fetch('http://localhost/')).text()) === 'SITE', y.status)
+  } finally { await k.dispose() }
+}
 taklit.close()
 try { rmSync(gecici, { recursive: true, force: true }) } catch { /* dosya hâlâ açık */ }
 console.log(hata ? `${hata} SORUN` : 'sorun yok')

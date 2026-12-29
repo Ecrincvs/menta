@@ -60,6 +60,7 @@ describe('satın alma', () => {
   it('canlı denemede yalnız listedeki e-posta satın alır', async () => {
     ortam.deneme = ['baska@ornek.com']
     const y = await satinAl(); expect([y.status, (await y.json()).hata]).toEqual([403, 'satis_kapali']); expect(musteri).toBe(null); expect(odemeler.size).toBe(0)
+    ortam.deneme = []; expect((await satinAl()).status).toBe(403) // liste girilmemişse kimseye satılmaz
     ortam.deneme = ['veli@ornek.com']; expect((await satinAl()).status).toBe(200)
   })
   it('satış sözleşmesi onaylanmadan ya da eski metinle ödeme açılmaz; onay kaydedilir', async () => {

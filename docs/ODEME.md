@@ -37,7 +37,7 @@ Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yayın sun
 - Kilit uygulamanın içindedir (içerik zaten cihazda durur); paketi her zaman sunucu söyler.
 
 ## Canlıda deneme (2026-12-29)
-Aboneliği yalnız `https://mentaders.com/?odeme-deneme=1` bağlantısını açan tarayıcı görür (`?odeme-deneme=0` kapatır); başka kimse paket ya da kilit görmez. Sunucu yalnız Cloudflare'deki `ODEME_DENEME` listesindeki e-postaya satar (`src/odeme/ayar.ts`, `billing-cekirdek.mjs`). Gizlilik testi, derlenmiş sürümde: `node scripts/odeme-gizli-test.mjs`.
+Aboneliği yalnız `https://mentaders.com/?odeme-deneme=1` bağlantısını açan tarayıcı görür (`?odeme-deneme=0` kapatır); başka kimse paket ya da kilit görmez. Sunucu yalnız Cloudflare'deki `ODEME_DENEME` listesindeki e-postaya satar (`src/odeme/ayar.ts`, `billing-cekirdek.mjs`); liste yoksa kimseye satmaz. Gizlilik testi, derlenmiş sürümde: `node scripts/odeme-gizli-test.mjs`.
 AICirkit panelindeki Stripe bağlantısını proje sahibinin ekip arkadaşı kurdu: panel ayarları ve anahtarlar sorulmadan değiştirilmez.
 
 ## Yayına almadan önce
@@ -52,9 +52,10 @@ AICirkit panelindeki Stripe bağlantısını proje sahibinin ekip arkadaşı kur
 - [ ] Yayın günü `GIZLILIK_TARIHI` güncellenir; yurt dışına aktarım (Stripe) hukukçuya sorulur; CLAUDE.md kişisel veri kuralı için proje sahibinin kararı alınır
 - [ ] `docs/bulut/odeme.sql` Supabase'de çalıştırılır
 - [x] Worker girişi `scripts/odeme/worker.mjs` billing sürümüne geçirildi, Cloudflare motorunda denendi (2026-12-28)
-- [ ] `scripts/odeme/wrangler.ornek.jsonc` Cloudflare'deki proje adıyla köke `wrangler.jsonc` olarak konur; gizli değerler Cloudflare Secret olarak girilir
+- [x] Kökte `wrangler.jsonc` (Cloudflare projesi `mentaclass`)
+- [ ] Gizli değerler Cloudflare Secret olarak girilir
 - [ ] Billing panelinde canlı uygulama, fiyatlar (onaydan sonra; MENTA_PLUS_AYLIK vergisi “dahil” yapılır), yönlendirme ve dönüş adresleri (yayın sunucusu yalnız canlı, yerel sunucu yalnız test anahtarı kabul eder)
-- [ ] Canlıda deneme: gerçek kartla küçük bir ödeme, iptal ve iade denenir (aşağıda); sonra `ODEME_HERKESE = true` yapılır, `ODEME_DENEME` silinir
+- [ ] Canlıda deneme: gerçek kartla küçük bir ödeme, iptal ve iade denenir (aşağıda); sonra `ODEME_HERKESE = true` yapılır, Cloudflare'de `ODEME_HERKESE` = 1 girilir
 
 ## Veli ve paket
 Veli ile çocuk aynı hesabı kullanır: velinin aldığı paket çocukta da açılır. Satın alma ve “Aboneliği yönet” veli şifresi ister, sayfa herkese açıktır.
