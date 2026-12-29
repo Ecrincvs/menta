@@ -6,6 +6,7 @@ import { makeRng } from '../../learning/rng'
 import type { Question } from '../../games/quiz/types'
 import type { Gen } from '../generators/helpers'
 import type { Grade } from '../types'
+import { TUR_UZUNLUK } from './turUzunluk'
 
 export const TUR_SORU = 15
 /** 15 soruluk tura geçen sınıflar */
@@ -16,7 +17,12 @@ const OYUN_TUR: Question['type'][] = ['memory', 'pop', 'search', 'model', 'trace
 export { anahtar } from '../tekrarsiz'
 
 const oyunMu = new Map<string, boolean>()
-export function turSayisi(id: string, gen: Gen | undefined, sinif: Grade, normal: number): number {
+/** turdaki soru sayısı: etkinliğin kendi tekrarsız soruları yetmiyorsa tur kısalır, başka konudan soru gelmez */
+export const turSayisi = (id: string, gen: Gen | undefined, sinif: Grade, normal: number): number => {
+  const n = tamTur(id, gen, sinif, normal)
+  return Math.min(n, TUR_UZUNLUK[id] ?? n)
+}
+function tamTur(id: string, gen: Gen | undefined, sinif: Grade, normal: number): number {
   if (!UZUN_TUR.includes(sinif)) return normal
   if (!gen) return TUR_SORU
   let o = oyunMu.get(id)

@@ -158,7 +158,7 @@ const MAT_OYUN: Record<string, string[]> = {
 }
 for (const [k, ids] of Object.entries(MAT_OYUN)) OYUN_YEDEK[k] = ids.map((id) => GENERATORS[id]).filter(Boolean)
 
-// turda tekrar yok (bütün sınıflar) + 2. sınıfta etkinliğe yazılmış ek sorular; torba yetmezse aynı adanın öbür etkinliklerinden sorulur
+// turda tekrar yok (bütün sınıflar) + 2. sınıfta etkinliğe yazılmış ek sorular; kendi sorusu biten etkinliğin turu kısalır (ek15/turUzunluk.ts); yalnız karışık ada oyunu ve harf etkinliği (komşusu aynı harfi çalıştırır) komşusundan sorar
 const ada = (id: string) => id.match(/^(?:oy|my|hb|ty1|[a-z]+[2-4])-[^-]+-/)?.[0]
 const HAM = { ...GENERATORS }
 for (const [id, metin] of Object.entries(TORBA_EK)) {
@@ -173,5 +173,5 @@ for (const id of Object.keys(HAM)) { const a = ada(id); if (a && !oyunMu(id)) (A
 for (const g of GAMES) {
   const gen = HAM[g.id], a = ada(g.id)
   if (!gen) continue
-  GENERATORS[g.id] = tekrarsiz(gen, { toplam: (s) => turSayisi(g.id, gen, s as Grade, g.total ?? 6), ekler: (s) => ekSorular(g.id, s), oyun: oyunMu(g.id), komsular: a ? () => (ADA[a] ?? []).filter((x) => x !== g.id).map((x) => HAM[x]) : undefined })
+  GENERATORS[g.id] = tekrarsiz(gen, { toplam: (s) => turSayisi(g.id, gen, s as Grade, g.total ?? 6), ekler: (s) => ekSorular(g.id, s), oyun: oyunMu(g.id), komsular: a && (oyunMu(g.id) || a.startsWith('oy-')) ? () => (ADA[a] ?? []).filter((x) => x !== g.id).map((x) => HAM[x]) : undefined })
 }

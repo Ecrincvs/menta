@@ -3,7 +3,7 @@
  *  1. Sepet / eşleştirme / hafıza / balon torbaları (yolKit) yalnız çıkmamış öğelerden seçer; torba azalınca kalan öğeler
  *     tek tek sorulur ("“Topaç” hangi gruba girer?").
  *  2. `tekrarsiz` her üreticiyi sarar: tekrar eden soruyu geri çevirir, etkinliğin ek sorularına, o da biterse
- *     aynı adanın öbür etkinliklerine bakar.
+ *     (yalnız karışık ada oyunlarında) aynı adanın öbür etkinliklerine bakar. Öbür etkinliklerin turu kendi sorusu kadardır.
  */
 import type { Question } from '../games/quiz/types'
 import type { Gen } from './generators/helpers'

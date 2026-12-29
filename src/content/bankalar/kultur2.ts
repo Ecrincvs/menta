@@ -14,7 +14,7 @@ const banka: Banka = {
     { konu: 'kultur', q: 'Keçinin yavrusuna ne denir?', a: 'Oğlak', w: ['Kuzu', 'Tay', 'Buzağı'], ex: 'Keçinin yavrusu oğlaktır.', kaynak: 'genel kültür · hayvanlar' },
     { konu: 'kultur', q: 'Hangi kuş uçamaz ama çok iyi yüzer?', a: 'Penguen', w: ['Serçe', 'Kartal', 'Leylek'], ex: 'Penguenler uçamaz, kanatlarıyla yüzer.', img: 'penguin', kaynak: 'genel kültür · hayvanlar' },
     { konu: 'kultur', q: 'Karada en hızlı koşan hayvan hangisidir?', a: 'Çita', w: ['Fil', 'Kaplumbağa', 'İnek'], ex: 'Çita karadaki en hızlı koşucudur.', kaynak: 'genel kültür · hayvanlar' },
-    { konu: 'kultur', q: 'Dünyanın en büyük hayvanı hangisidir?', a: 'Mavi balina', w: ['Fil', 'Zürafa', 'Timsah'], ex: 'Mavi balina yaşayan en büyük hayvandır.', img: 'whale', kaynak: 'genel kültür · hayvanlar' },
+    { konu: 'kultur', q: 'Dünyanın en büyük hayvanı hangisidir?', a: 'Balina', w: ['Fil', 'Zürafa', 'Timsah'], ex: 'Dünyanın en büyük hayvanı bir balina türüdür.', img: 'whale', kaynak: 'genel kültür · hayvanlar' },
     { konu: 'kultur', q: 'Karada yaşayan en büyük hayvan hangisidir?', a: 'Fil', w: ['At', 'Aslan', 'Ayı'], ex: 'Karadaki en büyük hayvan fildir.', img: 'elephant', kaynak: 'genel kültür · hayvanlar' },
     { konu: 'kultur', q: 'Develer en çok nerede yaşamaya uygundur?', a: 'Çölde', w: ['Buzullarda', 'Denizde', 'Sık ormanda'], ex: 'Develer sıcak ve kurak çöllere dayanıklıdır.', img: 'desert', kaynak: 'genel kültür · hayvanlar' },
     { konu: 'kultur', q: 'Kutup ayısının kürkü ne renk görünür?', a: 'Beyaz', w: ['Siyah', 'Kahverengi', 'Gri'], ex: 'Kutup ayısı karların içinde bembeyaz görünür.', img: 'bear', kaynak: 'genel kültür · hayvanlar' },
