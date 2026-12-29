@@ -58,6 +58,8 @@ export interface OdevSonuc {
   puanlanan: number
   /** öğrencinin cevapları (şık sırası ya da yazdığı metin) */
   cevaplar: (number | string | null)[]
+  /** öğretmenin kontrolünden sonra soru soru durum ('1' doğru, '0' yanlış, '-' bekliyor) */
+  durum?: string
 }
 
 const temiz = (s: string) => s.replace(/\s+/g, ' ').trim()

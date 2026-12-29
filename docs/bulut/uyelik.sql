@@ -188,10 +188,15 @@ create or replace function public.sinif_odev_listesi(p_sinif uuid) returns table
   select o.id,
          jsonb_set(o.odev, '{sorular}', (select jsonb_agg(q - 'gorsel' order by n) from jsonb_array_elements(o.odev -> 'sorular') with ordinality z (q, n))),
          o.hedef, o.gruplar, o.tarih,
-         coalesce((select jsonb_agg(jsonb_build_object('ogrenci', t.ogrenci, 'cevaplar', t.cevaplar, 'dogru', t.dogru, 'puanlanan', t.puanlanan, 'durum', t.durum, 'deneme', t.deneme, 'tarih', t.tarih))
+         coalesce((select jsonb_agg(jsonb_build_object('ogrenci', t.ogrenci, 'cevaplar', t.cevaplar, 'dogru', t.dogru, 'puanlanan', t.puanlanan, 'durum', t.durum, 'deneme', t.deneme, 'tarih', t.tarih, 'cozum', t.cozum))
                      from public.odev_teslimleri t where t.odev = o.id), '[]'::jsonb)
     from public.sinif_odevleri o join public.siniflar s on s.id = o.sinif
    where o.sinif = p_sinif and s.ogretmen = (select auth.uid()) order by o.tarih desc
+$$;
+
+-- öğretmen: tek ödevin içeriği, görselleriyle (öğrencinin cevaplarına bakarken)
+create or replace function public.sinif_odev_icerik(p_odev uuid) returns jsonb language sql stable security definer set search_path = '' as $$
+  select o.odev from public.sinif_odevleri o join public.siniflar s on s.id = o.sinif where o.id = p_odev and s.ogretmen = (select auth.uid())
 $$;
 
 create or replace function public.sinif_odev_sil(p_odev uuid) returns void language sql volatile security definer set search_path = '' as $$
@@ -223,6 +228,23 @@ begin
       deneme = public.odev_teslimleri.deneme + 1, cozum = now();
   return true;
 end $$;
+
+-- öğretmen: açık uçlu soruları kontrol eder. p_durum: soru başına '1' doğru, '0' yanlış, '-' henüz bakılmadı; sayılar sunucuda hesaplanır
+create or replace function public.odev_kontrol(p_odev uuid, p_ogrenci uuid, p_durum text, p_cozum timestamptz) returns boolean language plpgsql volatile security definer set search_path = '' as $$
+declare v_ben uuid := public.uyelik_ben();
+begin
+  if p_durum is null or p_durum !~ '^[01-]{1,60}$' then return false; end if;
+  -- öğrenci bu arada yeniden yolladıysa (p_cozum eskiyse) eski cevaplara verilen işaret yazılmaz
+  update public.odev_teslimleri t
+     set durum = p_durum, dogru = length(replace(replace(p_durum, '0', ''), '-', '')), puanlanan = length(replace(p_durum, '-', ''))
+    from public.sinif_odevleri o join public.siniflar s on s.id = o.sinif
+   where t.odev = p_odev and t.ogrenci = p_ogrenci and o.id = t.odev and s.ogretmen = v_ben and length(t.durum) = length(p_durum) and t.cozum = p_cozum;
+  return found;
+end $$;
+-- öğrenci: yolladığı ödevlerin (öğretmenin kontrolünden sonraki) sonucu
+create or replace function public.odev_sonuclarim() returns table (odev uuid, durum text, dogru int, puanlanan int) language sql stable security definer set search_path = '' as $$
+  select t.odev, t.durum, t.dogru, t.puanlanan from public.odev_teslimleri t where t.ogrenci = (select auth.uid())
+$$;
 
 /* ---------------------------------------------------------------- takma ad: her aile hesabında farklıdır */
 -- büyük/küçük harf, boşluk, noktalama ve Türkçe harf farkı sayılmaz (src/bulut/takmaAd.ts → adAnahtari ile aynı)
@@ -368,7 +390,7 @@ do $$ declare f text; begin
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
   end loop;
   foreach f in array array['sinif_ac(text,int)','siniflarim()','sinif_sil(uuid)','siniftan_cikar(uuid,uuid)','sinifa_katil(text)','katildigim_siniflar()','siniftan_ayril(uuid)',
-                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)','takma_ad_al(text,uuid)','takma_ad_bak(text)','kardes_ekle(text,int)','kardes_sil(uuid)','say(jsonb)'] loop
+                           'sinif_odev_ver(uuid,jsonb,uuid[],jsonb)','sinif_odev_listesi(uuid)','sinif_odev_icerik(uuid)','sinif_odev_sil(uuid)','sinif_odevlerim(uuid[])','odev_teslim(uuid,jsonb,int,int,text)','odev_kontrol(uuid,uuid,text,timestamptz)','odev_sonuclarim()','takma_ad_al(text,uuid)','takma_ad_bak(text)','kardes_ekle(text,int)','kardes_sil(uuid)','say(jsonb)'] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;

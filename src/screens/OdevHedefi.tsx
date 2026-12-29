@@ -17,7 +17,7 @@ export const hedefHatasi = (h: Hedef, soru: number): string | null =>
 
 const karistir = (l: string[]) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
 
-export function OdevHedefi({ ilk, hedef, degis }: { /** açılışta seçilecek sınıf; 'yok': dosya/bağlantı */ ilk?: string; hedef: Hedef | null; degis: (h: Hedef | null) => void }) {
+export function OdevHedefi({ ilk, sabit, hedef, degis }: { /** ödev sınıfın içinden veriliyor: sınıf yeniden sorulmaz */ sabit?: boolean; /** açılışta seçilecek sınıf; 'yok': dosya/bağlantı */ ilk?: string; hedef: Hedef | null; degis: (h: Hedef | null) => void }) {
   const [liste, setListe] = useState<Sinif[]>([])
   const [boy, setBoy] = useState(2)
   const sec = (s: Sinif) => degis({ sinif: s.id, ad: s.ad, tur: 'hepsi', secili: [], gruplar: [] })
@@ -41,11 +41,11 @@ export function OdevHedefi({ ilk, hedef, degis }: { /** açılışta seçilecek 
   const tasi = (id: string, i: number) => hedef && degis({ ...hedef, gruplar: hedef.gruplar.map((g, k) => ({ ...g, uyeler: k === (i + 1) % hedef.gruplar.length ? [...g.uyeler, id] : g.uyeler.filter((u) => u !== id) })) })
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[14px] font-extrabold">2. Hangi sınıfa?</span>
-      <div role="radiogroup" aria-label="Hangi sınıfa?" className="flex flex-wrap gap-1.5">
+      <span className="text-[14px] font-extrabold">{sabit ? '3. Kimlere?' : '3. Hangi sınıfa?'}</span>
+      {!sabit && <div role="radiogroup" aria-label="Hangi sınıfa?" className="flex flex-wrap gap-1.5">
         {liste.map((x) => <button key={x.id} type="button" role="radio" aria-checked={hedef?.sinif === x.id} onClick={() => { sfx('tap'); sec(x) }} className={cip(hedef?.sinif === x.id)}>{x.ad} ({x.ogrenciler.length})</button>)}
         <button type="button" role="radio" aria-checked={!hedef} onClick={() => { sfx('tap'); degis(null) }} className={cip(!hedef)}>Dosya ya da bağlantıyla</button>
-      </div>
+      </div>}
       {hedef && s && (
         <>
           <div role="radiogroup" aria-label="Kimlere?" className="flex flex-wrap gap-1.5">

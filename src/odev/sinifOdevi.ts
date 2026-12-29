@@ -5,7 +5,7 @@
 import { gecTeslim, odevCoz, type Odev } from './odev'
 
 export interface OdevGrubu { ad: string; uyeler: string[] }
-export interface Teslim { ogrenci: string; cevaplar: (number | string | null)[]; dogru: number; puanlanan: number; durum: string; deneme: number; tarih: string }
+export interface Teslim { ogrenci: string; cevaplar: (number | string | null)[]; dogru: number; puanlanan: number; durum: string; deneme: number; tarih: string; /** son yollama anı (eski sunucuda yok) */ cozum?: string }
 /** öğretmenin gördüğü ödev */
 export interface SinifOdevi { id: string; odev: Pick<Odev, 'baslik' | 'sorular' | 'son' | 'not'>; hedef: string[] | null; gruplar: OdevGrubu[] | null; tarih: string; teslimler: Teslim[] }
 /** öğrenciye gelen satır; odev: null → içeriği cihazda var */

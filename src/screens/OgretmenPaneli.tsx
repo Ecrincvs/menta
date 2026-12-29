@@ -56,17 +56,19 @@ export function OgretmenAna() {
   const [sinif, setSinif] = useState({ ogrenci: 0, yildiz: 0, odev: 0 })
   /** elle tutulan eski liste, yalnız kullanan öğretmende görünür: “Yeni grup” kutusu sınıf açma sanılıyordu */
   const eskiListe = !bulutVar || ogrenciListesi.length > 0 || gruplar.length > 0
+  /** Sınıflarım tek başınaysa bütün genişliği kullanır */
+  const yan = eskiListe || odevler.some((o) => o.ogretmen === nickname)
   const gelen = ogrenciListesi.filter((a) => raporlar[anahtar(a)]).length
   return (
     <>
-      <div className="grid grid-cols-2 gap-[clamp(10px,1.4vw,18px)] md:grid-cols-4">
+      {(!bulutVar || eskiListe) && <div className="grid grid-cols-2 gap-[clamp(10px,1.4vw,18px)] md:grid-cols-4">
         <Ozet ikon="friends" deger={ogrenciListesi.length + sinif.ogrenci} ad="Öğrenci" />
         <Ozet ikon="memo" deger={odevler.filter((o) => o.ogretmen === nickname).length + sinif.odev} ad="Verilen ödev" />
         <Ozet ikon="target" deger={`${gelen + sinif.ogrenci} / ${ogrenciListesi.length + sinif.ogrenci}`} ad="Raporu gelen" />
         <Ozet ikon="star" deger={ogrenciListesi.reduce((a, x) => a + (raporlar[anahtar(x)]?.yildiz ?? 0), sinif.yildiz)} ad="Sınıfın yıldızı" />
-      </div>
-      <div className="grid flex-1 items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.25fr_1fr]">
-        <Siniflarim sayac={setSinif} />
+      </div>}
+      <div className={`grid flex-1 items-start gap-[clamp(12px,1.6vw,20px)] ${yan ? 'pc:grid-cols-[1.25fr_1fr]' : ''}`}>
+        <div className={yan ? 'pc:col-span-2' : ''}><Siniflarim sayac={setSinif} /></div>
         {eskiListe && <Ogrencilerim />}
         <OdevPaneli />
         <OdevDokumu />

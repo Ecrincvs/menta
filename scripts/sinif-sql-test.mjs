@@ -38,6 +38,10 @@ const l = await olarak('ogr', 'select * from public.sinif_odev_listesi($1)', [S.
 esit('öğretmen sonucu ve deneme sayısını görür', [l.length, l1.teslimler.length, l1.teslimler[0].dogru, l1.teslimler[0].deneme, 'gorsel' in l1.odev.sorular[0], l1.odev.sorular.map((x) => x.soru).join('')], [3, 1, 3, 2, false, 'abc'])
 const g = (await benim('ada')).find((x) => x.id === o3.id).grup
 esit('ortak çalışma: grup arkadaşının durumu', g, { ad: 'Yıldızlar', uyeler: [{ ad: 'ada', ben: true, bitti: false }, { ad: 'can', ben: false, bitti: true }] })
+esit('ödevin içeriğini yalnız kendi öğretmeni açar', [(await olarak('ogr', 'select public.sinif_odev_icerik($1) v', [o1.id]))[0].v.sorular.length > 0, (await olarak('ogr2', 'select public.sinif_odev_icerik($1) v', [o1.id]))[0].v, (await olarak('ece', 'select public.sinif_odev_icerik($1) v', [o1.id]))[0].v], [true, null, null])
+const kn = (kim, d, an = l1.teslimler[0].cozum) => olarak(kim, 'select public.odev_kontrol($1,$2,$3,$4) v', [o1.id, l1.teslimler[0].ogrenci, d, an]).then((x) => x[0].v), dz = '1'.repeat(l1.teslimler[0].durum.length)
+esit('açık uçluyu yalnız sınıfın öğretmeni kontrol eder; eski yollamaya yazılmaz', [await kn('ogr2', dz), await kn('ada', dz), await kn('ogr', dz + '1'), await kn('ogr', dz, '2020-01-01'), await kn('ogr', dz)], [false, false, false, false, true])
+esit('öğrenci kontrol edilen sonucu görür, başkasınınkini görmez', [(await olarak('ada', 'select * from public.odev_sonuclarim()')).map((x) => [x.durum, x.dogru, x.puanlanan]), (await olarak('ogr2', 'select * from public.odev_sonuclarim()')).length], [[[dz, dz.length, dz.length]], 0])
 esit('başka öğretmen göremez', (await olarak('ogr2', 'select * from public.sinif_odev_listesi($1)', [S.id])).length, 0)
 await olarak('ogr2', 'select public.sinif_odev_sil($1)', [o1.id]); esit('başka öğretmen silemez', (await benim('ece')).length, 1)
 await red('tabloya doğrudan erişim yok', () => olarak('ada', 'select * from public.odev_teslimleri'))

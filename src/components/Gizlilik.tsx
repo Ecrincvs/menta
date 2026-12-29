@@ -7,7 +7,7 @@ import { ODEME_ACIK } from '../odeme/ayar'
  */
 export const VERI_SORUMLUSU = 'Ecrin Çavuş'
 export const ILETISIM = 'dersmenta@gmail.com'
-export const GIZLILIK_TARIHI = '28 Aralık 2026'
+export const GIZLILIK_TARIHI = '29 Aralık 2026'
 
 const B = ({ children }: { children: React.ReactNode }) => <h3 className="mk-display mt-3 text-[17px] text-[#1b2559]">{children}</h3>
 const P = ({ children }: { children: React.ReactNode }) => <p className="text-[14px] font-semibold leading-relaxed text-[#3b4468]">{children}</p>
@@ -71,7 +71,7 @@ export function GizlilikMetni() {
       <B>Kimlerle paylaşılır?</B>
       <P>{ODEME_ACIK ? 'Kimseye satılmaz; satın alan velinin yukarıda yazan ödeme bilgisi dışında kimseyle paylaşılmaz. Uygulamada kişiyi izleyen bir araç ve açık sohbet yoktur. ' : 'Kimseyle satılmaz ve paylaşılmaz. Uygulamada kişiyi izleyen bir araç, uygulama içi satın alma ve açık sohbet yoktur. '}Oyunlardaki arkadaşlar gerçek kişiler değil, uygulamanın kaşif karakterleridir; mesajlar yalnızca hazır cümlelerdir.</P>
       <P>Sınıfta Yarışma Modu kullanılırsa, çocuğun takma adı ve puanı yalnızca aynı okul ağındaki yarışma odasında görünür; okul dışına çıkmaz.</P>
-      <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’nde gelişimi görür; süre sınırı gibi ayarları hesabın şifresiyle değiştirir. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Bu bağ Ebeveyn Paneli → Ayarlar’dan kaldırılabilir.</P>
+      <P><b>Veli:</b> çocukla aynı hesabı kullanır; Ebeveyn Paneli’nde gelişimi görür; süre sınırı gibi ayarları hesabın şifresiyle değiştirir. <b>Sınıf bağlantısı:</b> öğretmenin sınıf koduyla katılan öğrencinin takma adını, sınıfını, yıldızlarını, etkinlik sonuçlarını ve çalışma süresini o öğretmen görür. Kod, çocuğun ana sayfasındaki Ödevlerim bölümünde yazılır; bağ yine oradan kaldırılabilir.</P>
       <P>Sınıf koduyla katılan öğrencinin sınıf ödevindeki cevapları ve sonucu, ödev bitince öğretmene kendiliğinden gider. Ortak çalışmada gruptaki öğrenciler birbirinin yalnızca takma adını ve bölümünü bitirip bitirmediğini görür. Dosya ya da bağlantıyla gelen ödevin sonucu, veli ya da öğrenci “gönder” dediğinde iletilir.</P>
 
       {MENTABOOKS_ACIK && (

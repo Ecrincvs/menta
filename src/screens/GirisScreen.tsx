@@ -180,12 +180,12 @@ function Kart({ olcek = 1, dar = false, tur, sinifla, uyeOl, hesabimVar }: { /**
     if (tur) ekiUygula(ekRef.current) // üyelik formunda seçilen sınıf
     if (yeniAd) void simdiGonder() // yeni hesabın takma adı beklemeden buluta yazılsın
     const kodu = ekRef.current?.kod
-    if (kodlu && !kodu) return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi: 'Giriş yapıldı ama sınıf kodu yazılmadı. Kodu Veli → Ayarlar bölümünde yazabilirsiniz.' }, history: [] })
+    if (kodlu && !kodu) return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi: 'Giriş yapıldı ama sınıf kodu yazılmadı. Kodu çocuğun ana sayfasında Ödevlerim → Sınıfa katıl bölümünde yazabilirsiniz.' }, history: [] })
     if (kodlu && kodu) {
       setMesgul(true)
       const k = await sinifaKatil(kodu)
       setMesgul(false)
-      const bilgi = k.ok ? `“${k.ad}” sınıfına katıldın. Ödevlerin ana sayfana gelecek.` : `Giriş yapıldı ama sınıfa katılamadın. ${k.hata} Kodu Veli → Ayarlar bölümünde yeniden yazabilirsiniz.`
+      const bilgi = k.ok ? `“${k.ad}” sınıfına katıldın. Ödevlerin ana sayfana gelecek.` : `Giriş yapıldı ama sınıfa katılamadın. ${k.hata} Kodu çocuğun ana sayfasında Ödevlerim → Sınıfa katıl bölümünde yeniden yazabilirsiniz.`
       return useGame.setState({ oturum: true, screen: { name: 'kim', bilgi }, history: [] })
     }
     const ev: Screen = girisEkrani()
