@@ -1,12 +1,13 @@
 /**
- * Bir ünitenin (ya da birkaçının) 4 testindeki BÜTÜN soruları iki ekran boyutunda açar; taşma ve kırık resim arar (dev sunucusu açıkken).
+ * Bir ünitenin (ya da birkaçının) testlerindeki BÜTÜN soruları iki ekran boyutunda açar; taşma ve kırık resim arar (dev sunucusu açıkken).
  *   HAFIF=1: görüntü saklamaz, boyutları sırayla gezer, boş bellek 300 MB altına inerse durur (belleği az bilgisayar için)
+ *   TEST=5,6: yalnız bu testler · KARE=gorsel: temas tablosuna yalnız görselli soruları alır
  *   node scripts/tarama-sorular.mjs mat1-t1,mat1-t2   ·   BOYUT=390x844,1180x820   ·   görüntüler: screenshots/tarama/sorular/<ünite>-<boyut>.png (temas tablosu)
  */
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
 import os from 'node:os'
-const HAFIF = !!process.env.HAFIF
+const HAFIF = !!process.env.HAFIF, TEST = (process.env.TEST ?? '1,2,3,4,5,6').split(',').map(Number), YALNIZ = process.env.KARE === 'gorsel'
 const OUT = 'screenshots/tarama/sorular'; fs.mkdirSync(OUT, { recursive: true })
 const UN = process.argv[2].split(','), BOY = (process.env.BOYUT ?? '390x844,1180x820').split(',').map((x) => x.split('x').map(Number))
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--mute-audio'] })
@@ -21,12 +22,13 @@ const gez = async ([w, h]) => {
     if (HAFIF && os.freemem() < 3e8) { sorun.push(`${w} bellek az, ${u} ve sonrası denetlenmedi`); break }
     const [yol, ada] = u.split('-'), kare = []
     await p.evaluate(async (g) => { window.__mkStore.setState((x) => ({ grade: g, oturum: true, taramaYarim: {}, settings: { ...x.settings, voice: false, sfx: false } })); (await import('/src/odeme/erisim.ts')).useErisim.setState({ plan: 'plus', hazir: true }) }, Number(yol.at(-1)))
-    for (let no = 1; no <= 4; no++) {
+    for (const no of TEST) {
       await p.evaluate(() => window.__mkStore.getState().go({ name: 'panel', sekme: 'testler' }))
       await p.evaluate(async ([y, a, n]) => { await (await import('/src/odeme/erisim.ts')).taramaAc(y, a, n) }, [yol, ada, no])
       for (let i = 1; ; i++) {
         await p.getByRole('heading', { name: new RegExp(`^${i}\\. soru:`) }).waitFor({ timeout: 15000 })
         await p.evaluate(() => Promise.all([...document.images].map((r) => r.complete || new Promise((o) => { r.onload = r.onerror = o; setTimeout(o, 3000) }))))
+        const resimli = await p.locator('[role=img], main img, [role=radio] img').count()
         await p.waitForTimeout(await p.locator('[role=img]').count() ? 750 : 120)
         for (const m of await p.evaluate(() => {
           const r = []
@@ -41,7 +43,7 @@ const gez = async ([w, h]) => {
           for (const g of document.images) if (g.complete && !g.naturalWidth) r.push(`kırık resim ${g.src}`)
           return [...new Set(r)]
         })) sorun.push(`${u} ${no}.${i} ${w}: ${m}`)
-        if (!HAFIF) kare.push((await p.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'))
+        if (!HAFIF && (!YALNIZ || resimli)) kare.push((await p.screenshot({ type: 'jpeg', quality: 60 })).toString('base64'))
         const s = p.getByRole('button', { name: 'Sonraki' }); if (!(await s.count()) || await s.isDisabled()) break
         await s.click()
       }

@@ -16,6 +16,9 @@ const GECE: Metin = { metin: { title: 'Gece', text: 'Gece oldu. Ay çıktı. Bur
 const GOL: Metin = { metin: { title: 'Göl', text: 'Umut kaskını taktı, bisiklete bindi. Yolda Ceren ile karşılaştı. Birlikte göl kenarına gittiler. Orada ördekleri izlediler.' } }
 const BALON: Metin = { metin: { title: 'Balon', text: 'Bora sarı bir balon aldı. Balonu sıkı tutmadı. Balon uçtu, bir dala takıldı. Bora çok üzüldü. Gökçe kendi mor balonunu ona uzattı. Bora gülümsedi.' } }
 
+const BILMECE: Metin = { metin: { title: 'Bilmece', text: 'Çetin bir bilmece sordu: “Geceleri çıkar, bize ışık saçar.” Abisi düşündü ama bilemedi. Gökçe camı açtı, gökyüzüne baktı. “Buldum, bu ay.” dedi.' } }
+const BONCUK: Metin = { metin: { title: 'Boncuk', text: 'Selin yerde bir boncuk buldu. Masaları dolaştı, “Bu kimin?” diye sordu. Gonca’nın kolyesinde bir boncuk eksikti. Boncuk oraya uydu. Gonca Selin’e teşekkür etti.' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['ses', 'Hangisinin adı “b” sesiyle başlar?', [{ label: 'Balon', img: 'balloon' }, { label: 'Gemi', img: 'ship' }, { label: 'Kedi', img: 'cat' }], '“Balon” derken ilk duyduğumuz ses “b” sesidir.'],
@@ -64,5 +67,29 @@ export const TESTLER: Satir[][] = [
     ['okuma', '“Şule çorbasını içti, sonra masayı sildi.”\nŞule önce ne yaptı?', ['çorba içti', 'masayı sildi', 'süt içti'], '“Sonra” sözcüğü masayı silmenin ikinci iş olduğunu gösterir. Şule önce çorba içti.'],
     ['okuma', 'Bora’nın balonu neden uçtu?', ['Bora onu sıkı tutmadı.', 'Gökçe onu dala attı.', 'Bora onu Gökçe’ye uzattı.'], 'Metinde Bora’nın balonu sıkı tutmadığı, sonra da balonun uçtuğu yazar.', BALON],
     ['okuma', 'Bora sonunda neden gülümsedi?', ['Gökçe ona balon uzattı.', 'Sarı balon daldan indi.', 'Dalda bir kuş gördü.'], 'Gökçe kendi mor balonunu Bora’ya uzattı. Bora buna sevindi ve gülümsedi.', BALON],
+  ],
+  [
+    ['ses', 'Resme bak. Adı hangi sesle başlar?', ['g', 'c', 'k'], 'Resimde gemi var. Gemi derken ilk “g” sesini duyarız.', { kind: 'image', img: 'ship' }],
+    ['yer', 'Hangisinin adı “ç” sesiyle biter?', [{ label: 'Ağaç', img: 'tree' }, { label: 'Çiçek', img: 'flower' }, { label: 'Uçak', img: 'airplane' }], 'Ağaç derken en son “ç” sesi çıkar. Çiçek ve uçak “k” ile biter.'],
+    ['harf', 'Hangi sözcükte “ş” harfi vardır?', ['beş', 'ses', 'saç'], '“beş” sözcüğünün son harfi “ş” harfidir. Bu harfin altında bir işaret vardır.'],
+    ['hece', 'Resmin adı hangi heceyle başlar?', ['bi', 'di', 'be'], 'Resimde bisiklet var: bi - sik - let. İlk hece “bi” olur.', { kind: 'image', img: 'bicycle' }],
+    ['birlestir', '“bil” ve “ye” hecelerini birleştir. Hangi sözcük olur?', ['bilye', 'bilgi', 'bölge'], 'Önce “bil”, sonra “ye” okuruz: bilye.'],
+    ['sozcuk', 'Resmin adı hangisidir?', ['bebek', 'böcek', 'börek'], 'Resimde bebek var. Hece hece okuruz: be - bek.', { kind: 'image', img: 'baby' }],
+    ['kayip', 'Resmin adında son harf hangisidir?', ['Ş', 'S', 'Ç'], 'Resimde güneş var. Güneş derken son ses “ş” sesidir.', { kind: 'word', img: 'sun', word: 'güneş', hide: [4] }],
+    ['okuma', '“Dedem okumak için gözlük …”\nCümleyi hangi sözcük tamamlar?', ['taktı', 'içti', 'biçti'], 'Gözlük göze takılır. Cümle “Dedem okumak için gözlük taktı.” olur.'],
+    ['okuma', 'Bilmeceyi kim sordu?', ['Çetin', 'Gökçe', 'abisi'], 'Metnin ilk cümlesinde bilmeceyi Çetin’in sorduğu yazıyor.', BILMECE],
+    ['okuma', 'Gökçe cevabı bulmak için nereye baktı?', ['gökyüzüne', 'denize', 'sokaklara'], 'Gökçe camı açtı ve gökyüzüne baktı. Orada ayı gördü.', BILMECE],
+  ],
+  [
+    ['ses', 'Üçünün de adı hangi sesle başlar?', ['b', 'd', 'g'], 'Bulut, balık, bisiklet. Üçü de “b” sesiyle başlar.', { kind: 'images', imgs: ['cloud', 'fish', 'bicycle'] }],
+    ['yer', 'Hangi ad “c” ile başlar, “z” ile biter?', ['Cengiz', 'Cansu', 'Deniz'], '“Cengiz” adının ilk harfi “C”, son harfi “z” olur. “Deniz” de “z” ile biter ama “D” ile başlar.'],
+    ['harf', 'Hangi sözcükte hem “ç” hem “c” vardır?', ['çocuk', 'çorba', 'gece'], '“çocuk” sözcüğü “ç” ile başlar, ortasında “c” vardır.'],
+    ['hece', 'Hangi sözcük dört hecelidir?', ['bisikletçi', 'gözlükçü', 'çiçekçi'], 'Hecelerine ayıralım: bi - sik - let - çi. Öbür sözcükler üçer hecelidir.'],
+    ['birlestir', 'İki sözcüğe de aynı hece gelir. Hangisidir?', ['cek', 'çek', 'cak'], '“cek” gelince “böcek” ve “örümcek” sözcükleri olur.', { kind: 'sequence', items: ['bö?', 'örüm?'] }],
+    ['sozcuk', '“Kanatları renklidir. Çiçeklere konar.”\nHangisi anlatılıyor?', [{ label: 'Kelebek', img: 'butterfly' }, { label: 'Tırtıl', img: 'bug' }, { label: 'Balık', img: 'fish' }], 'Renkli kanatlarıyla çiçeklere konan kelebektir. Tırtılın ve balığın kanadı yoktur.'],
+    ['kayip', 'İki sözcüğe de aynı harf gelir. Hangisidir?', ['b', 'g', 'c'], '“b” gelince “beş” ve “tabak” sözcükleri olur.', { kind: 'sequence', items: ['?eş', 'ta?ak'] }],
+    ['okuma', 'Sözcükleri sıraya koy. Hangi cümle olur?', ['Barış sıcak çorba içti.', 'Çorba sıcak Barış içti.', 'Barış içti çorba sıcak.'], 'Önce kişiyi, sonra ne içtiğini, en son yaptığı işi söyleriz.', { kind: 'sequence', items: ['çorba', 'Barış', 'içti', 'sıcak'] }],
+    ['okuma', 'Selin masaları dolaşırken ne yaptı?', ['Boncuk kimin diye sordu.', 'Masaları tek tek sildi.', 'Kendi kolyesini aradı.'], 'Selin, boncuğun sahibini bulmak için “Bu kimin?” diye sordu.', BONCUK],
+    ['okuma', 'Boncuk kimin kolyesindendir?', ['Gonca’nın', 'Selin’in', 'Burcu’nun'], 'Gonca’nın kolyesinde bir boncuk eksikti. Bulunan boncuk oraya uydu.', BONCUK],
   ],
 ]

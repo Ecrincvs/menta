@@ -17,6 +17,9 @@ const YAGMUR: Metin = { metin: { title: 'YAĞMUR', text: 'Hafize dışarı çık
 const PIDE: Metin = { metin: { title: 'SICAK PİDE', text: 'Havva fırından pide aldı. Yolda kar başladı. Havva pideyi paltosunun altına sakladı. Pide eve kadar sıcak kaldı.' } }
 const SEPET: Metin = { metin: { title: 'BOŞ SEPET', text: 'Ferhat bahçeden havuç topladı. Havuçları sepete koydu. Sonra su içmeye gitti. O sırada bir tavşan geldi. Ferhat döndü. Sepet boştu!' } }
 
+const JUDO: Metin = { metin: { title: 'JUDO', text: 'Jülide judo kursuna gitti. İlk gün minderde ayağı kaydı. Hocası gülümsedi: “Önce düşmeyi öğreneceğiz.” Jülide ayağa kalktı, yeniden denedi.' } }
+const POGACA: Metin = { metin: { title: 'ÜÇ POĞAÇA', text: 'Vefa’nın üç poğaçası vardı. Parkta Hira ile Yiğit’i gördü. Onlara da birer poğaça verdi. Üçü çimene oturdu. Sonra Hira çantasından üç mandalina çıkardı.' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['ses', 'Resme bak. Adı hangi sesle başlar?', ['f', 'v', 'p'], 'Resimde fil var. “Fil” derken ilk duyduğumuz ses f’dir.', { kind: 'image', img: 'elephant' }],
@@ -65,5 +68,29 @@ export const TESTLER: Satir[][] = [
     ['cumle', 'Resme uyan cümle hangisidir?', ['Köpek ağacın altında.', 'Köpek ağacın üstünde.', 'Köpek evin altında.'], 'Resimde bir ağaç var. Köpek de ağacın altında duruyor.', { kind: 'position', subject: 'dog', ref: 'tree', rel: 'altinda' }],
     ['metin', 'Havuçları kim yemiş olabilir?', ['tavşan', 'horoz', 'Ferhat'], 'Ferhat su içmeye gidince tavşan geldi. Sonra sepet boş kaldı. Demek ki havuçları tavşan yemiştir.', SEPET],
     ['metin', 'Bu metinde en önce ne oldu?', ['Ferhat havuç topladı.', 'Tavşan sepete geldi.', 'Ferhat su içti.'], 'Ferhat önce havuç topladı. Sonra su içmeye gitti. Tavşan ondan sonra geldi.', SEPET],
+  ],
+  [
+    ['ses', 'Hangisinin adı “p” sesiyle başlar?', [{ label: 'Penguen', img: 'penguin' }, { label: 'Balon', img: 'balloon' }, { label: 'Top', img: 'ball' }], 'Penguen derken ilk “p” sesini duyarız. Balon “b” ile başlar, top “p” ile biter.'],
+    ['ses', 'Resme bak. Adı hangi sesle biter?', ['v', 'f', 'e'], 'Resimde ev var. Ev derken en son “v” sesi çıkar.', { kind: 'image', img: 'house' }],
+    ['harf', 'Alfabede “h” harfinden hemen sonra hangi harf gelir?', ['ı', 'i', 'j'], 'Alfabeyi sırayla söyleyelim: g, ğ, h, ı, i, j. “h” harfinden sonra “ı” gelir.'],
+    ['hece', 'Resmin adı hangi heceyle biter?', ['puz', 'buz', 'pus'], 'Resimde karpuz var. Hecelerine ayıralım: kar - puz.', { kind: 'image', img: 'watermelon' }],
+    ['birlestir', 'Heceleri birleştir. Hangi sözcük olur?', ['havlu', 'havuz', 'hamur'], '“hav” ile “lu” birleşince “havlu” olur.', { kind: 'sequence', items: ['hav', 'lu'] }],
+    ['eksik', 'Eksik harf hangisidir?', ['F', 'V', 'P'], 'Resimde telefon var: te - le - fon. Son hece “f” ile başlar.', { kind: 'word', img: 'telephone', word: 'telefon', hide: [4] }],
+    ['sozcuk', 'Resmin adı hangisidir?', ['kirpi', 'kirpik', 'köprü'], 'Resimde kirpi var: kir - pi. Sonuna “k” gelseydi “kirpik” olurdu.', { kind: 'image', img: 'hedgehog' }],
+    ['cumle', '“Ferit hızlı koştu çünkü …”\nCümleyi hangisi tamamlar?', ['geç kalmıştı.', 'hiç acelesi yoktu.', 'evde uyuyordu.'], 'Geç kalan kişi acele eder. Ferit bu yüzden hızlı koşmuş.'],
+    ['cumle', 'Hangi cümle doğru yazılmıştır?', ['Hülya Ankara’ya gitti.', 'hülya Ankara’ya gitti.', 'Hülya ankara’ya gitti.'], 'Kişi ve şehir adları büyük harfle başlar: Hülya, Ankara.'],
+    ['metin', 'Jülide judoda önce neyi öğrenecek?', ['düşmeyi', 'yüzmeyi', 'zıplamayı'], 'Hocası “Önce düşmeyi öğreneceğiz.” dedi.', JUDO],
+  ],
+  [
+    ['ses', 'Hangisinin adında “h” sesi başta değildir?', [{ label: 'Ahtapot', img: 'octopus' }, { label: 'Horoz', img: 'rooster' }, { label: 'Harita', img: 'map' }], 'Ahtapot “a” ile başlar, “h” sesi içindedir. Horoz ve harita “h” ile başlar.'],
+    ['harf', 'Hangi sözcükte hem “h” hem “f” vardır?', ['hafta', 'hava', 'fidan'], '“hafta” sözcüğü h ile başlar, içinde f de vardır. “hava” sözcüğünde f, “fidan” sözcüğünde h yoktur.'],
+    ['hece', 'Hangisinin adı iki hecelidir?', [{ label: 'Köpek', img: 'dog' }, { label: 'Fil', img: 'elephant' }, { label: 'Zürafa', img: 'giraffe' }], 'Kö - pek iki hecelidir. Fil tek, zürafa üç hecelidir.'],
+    ['birlestir', 'İki sözcüğe de aynı hece gelir. Hangisidir?', ['fa', 'va', 'ğa'], '“fa” gelince “kafa” ve “fare” sözcükleri olur.', { kind: 'sequence', items: ['ka?', '?re'] }],
+    ['eksik', 'Eksik harfler sırayla hangisidir?', ['T, P', 'D, P', 'T, B'], 'Resimde kitap var. Ortasında “t”, sonunda “p” vardır.', { kind: 'word', img: 'book', word: 'kitap', hide: [2, 4] }],
+    ['sozcuk', '“Pastanın üstünde yanar. Üfleyince söner.”\nBu hangisidir?', [{ label: 'Mum', img: 'candle' }, { label: 'Güneş', img: 'sun' }, { label: 'Yıldız', img: 'star' }], 'Doğum günü pastasında mum yanar, üfleyince söner. Güneş ve yıldız gökyüzündedir.'],
+    ['cumle', '“Topum nerede ( ) Yaşasın, buldum ( )”\nBoş yerlere sırayla hangi işaretler gelir?', ['? !', '! ?', '. ?'], 'İlk cümle soru sorar. İkinci cümle sevinç anlatır, sonuna ünlem konur.'],
+    ['cumle', 'Sözcükleri sıraya koy. Hangi cümle olur?', ['Pazar günü pikniğe gideceğiz.', 'Pikniğe günü gideceğiz pazar.', 'Pazar pikniğe gideceğiz günü.'], 'Önce ne zaman, sonra nereye, en son ne yapacağımızı söyleriz.', { kind: 'sequence', items: ['pikniğe', 'gideceğiz', 'pazar', 'günü'] }],
+    ['metin', 'Vefa’ya kaç poğaça kaldı?', ['bir', 'iki', 'üç'], 'Üç poğaçadan birini Hira’ya, birini Yiğit’e verdi. Kendisine bir tane kaldı.', POGACA],
+    ['metin', 'Hira mandalinaları neden çıkarmış olabilir?', ['Paylaşmak için', 'Saklamak için', 'Saymak için'], 'Üç çocuk ve üç mandalina var. Vefa gibi Hira da yiyeceğini paylaşmak istemiştir.', POGACA],
   ],
 ]

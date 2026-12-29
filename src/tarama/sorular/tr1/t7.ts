@@ -17,6 +17,9 @@ const KOPRU: Metin = { metin: { title: 'Taş Köprü', text: 'Selin ile dayısı
 const KILIM: Metin = { metin: { title: 'Kilimdeki Kuşlar', text: 'Fatma Nine kilim dokuyordu. Umut desenlere baktı. “Bunlar ne?” diye sordu. Nine, “Onlar kuş. Dokumayı bana annem öğretti.” dedi. Umut da öğrenmek istedi. Ninenin yanına oturdu, eline ipi aldı.' } }
 const TOREN: Metin = { metin: { title: 'Törenimiz', text: '23 Nisan yaklaşıyordu. Sınıfımızı bayraklarla süsledik. Arda şiir ezberledi. Nil ile Can halk oyunu çalıştı. Bayram günü çok yağmur yağdı. Bahçe ıslandı. Töreni spor salonunda yaptık. Hepimiz mutluyduk.' } }
 
+const KASIK: Metin = { metin: { title: 'Tahta Kaşık', text: 'Benim adım Yaman. Dedem tahtadan kaşık yapar. Bu işi kendi dedesinden öğrenmiş. Bana da küçük bir kaşık yaptı. Sapına adımın ilk harfini yazdı. Çorbamı hep onunla içiyorum.' } }
+const FOTO: Metin = { metin: { title: 'Duvardaki Fotoğraf', text: 'Duvarda eski bir fotoğraf vardı. Fotoğrafta atlı bir adam duruyordu. Selim, “Bu kim?” diye sordu. Halası, “Büyük dedemiz. Köylere atıyla mektup götürürmüş.” dedi. O sırada kapıya postacı geldi. Selim ona gülümsedi.' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['anlama', 'Nine çocuklara ne verdi?', ['Mendil ve şeker', 'Kitap ve şeker', 'Mendil ve para'], 'Metinde ninenin mendil ve şeker verdiği yazıyor.', ZIL],
@@ -65,5 +68,29 @@ export const TESTLER: Satir[][] = [
     ['mi', 'Topaç döndümü.\nBu soru cümlesinin doğru yazılışı hangisidir?', ['Topaç döndü mü?', 'Topaç döndümü?', 'Topaç döndü mü.'], 'Soru soran “mü” ayrı yazılır. Cümlenin sonuna da soru işareti konur.'],
     ['cumle', 'Atalarımız bu köprüyü yıllar önce … .\nBoşluğa hangisi gelmelidir?', ['yaptı', 'yapacak', 'yapıyor'], '“Yıllar önce” geçmişi anlatır. Bu yüzden “yaptı” deriz.'],
     ['hitap', 'Ninenden mektup geldi. Sen de ona mektup yazıyorsun.\nMektuba nasıl başlarsın?', ['Sevgili nineciğim,', 'Görüşürüz nineciğim,', 'Hoşça kal nineciğim,'], 'Mektuba seslenme sözüyle başlarız. “Görüşürüz” ve “hoşça kal” sonda söylenir.'],
+  ],
+  [
+    ['anlama', 'Kaşığın sapında hangi harf vardır?', ['Y', 'D', 'K'], 'Dede, çocuğun adının ilk harfini yazdı. Çocuğun adı Yaman, ilk harfi Y.', KASIK],
+    ['anlama', 'Dede kaşık yapmayı kimden öğrenmiş?', ['Kendi dedesinden', 'Yaman’dan', 'Bir komşusundan'], 'Metinde yazıyor: Bu işi kendi dedesinden öğrenmiş.', KASIK],
+    ['sira', 'Bayrak asıldı. Direk dikildi. Bayrak dalgalandı.\nBu olaylardan hangisi en önce olmuştur?', ['Direk dikildi.', 'Bayrak asıldı.', 'Bayrak dalgalandı.'], 'Bayrağı asmak için önce direk gerekir. Bayrak asılınca dalgalanır.'],
+    ['hitap', 'Nil telefonda amcasıyla konuştu. Konuşma bitiyor.\nNil ne demelidir?', ['Hoşça kal amcacığım.', 'Hoş geldin amcacığım.', 'Alo, orada mısın?'], 'Konuşma biterken “hoşça kal” deriz. “Hoş geldin” eve gelene söylenir.'],
+    ['buyuk', 'Yaşadığımız ülkenin adı hangisinde doğru yazılmıştır?', ['Türkiye', 'türkiye', 'TürkiYe'], 'Ülke adları büyük harfle başlar. Öbür harfler küçük yazılır.'],
+    ['nokta', 'Ninem pazardan elma, armut, üzüm aldı.\nBu cümlede kaç virgül vardır?', ['2', '1', '3'], 'Elmadan ve armuttan sonra virgül var. Virgül, sayılan sözcükleri ayırır.'],
+    ['nokta', 'Topacı Elif( )e verdim.\nAyraç içine hangi işaret gelmelidir?', ['Kesme işareti (’)', 'Virgül (,)', 'Nokta (.)'], 'Elif bir kişi adıdır. Ada gelen eki kesme işaretiyle ayırırız: Elif’e.'],
+    ['mi', 'Hangi cümlede “mi” soru sormak için yazılmıştır?', ['Sandık eski mi?', 'Büyük bir gemi geldi.', 'Yeşil kilimi serdik.'], 'Soru soran “mi” ayrı yazılır. “Gemi” ve “kilimi” sözcüklerinde “mi” sözcüğün parçasıdır.'],
+    ['benzet', 'Bu gece ay, top gibi yuvarlak.\nAy hangi yönüyle topa benzetilmiştir?', ['Şekliyle', 'Sesiyle', 'Kokusuyla'], '“Yuvarlak” sözcüğü şekli anlatır. Ay da top da yuvarlaktır.'],
+    ['cumle', 'Beni yere sererler. Yünden dokunurum.\nk … l … m\nEksik harfleri tamamlayınca hangi sözcük olur?', ['kilim', 'kalem', 'kilit'], 'Yere serilen dokuma kilimdir. Kalem yazı yazar, kilit ise “t” ile biter.'],
+  ],
+  [
+    ['anlama', 'Fotoğraftaki adam ne iş yaparmış?', ['Mektup götürürmüş.', 'Fotoğraf çekermiş.', 'At satarmış.'], 'Halası söylüyor: Büyük dede köylere atıyla mektup götürürmüş.', FOTO],
+    ['anlama', 'Selim postacıyı görünce kimi hatırlamış olabilir?', ['Fotoğraftaki adamı', 'Okuldaki arkadaşını', 'Atlı bir çocuğu'], 'Büyük dede de postacı gibi mektup götürürmüş. İkisi aynı işi yapıyor.', FOTO],
+    ['sira', 'Tabloda Umut’un bayram günü var.\nUmut törenden hemen önce ne yaptı?', ['Dedesine gitti.', 'Kahvaltı yaptı.', 'Balon aldı.'], 'Tören en altta yazıyor. Onun hemen üstünde dede ziyareti var.', { kind: 'tablo', satirlar: [['Sıra', 'Umut ne yaptı?'], ['1', 'Kahvaltı yaptı.'], ['2', 'Dedesine gitti.'], ['3', 'Törene katıldı.']] }],
+    ['hitap', '“Selam, naber?”\nBu sözü kime söylemek uygundur?', ['Sınıf arkadaşına', 'Okul müdürüne', 'Yaşlı komşuna'], 'Arkadaşlarımızla böyle konuşabiliriz. Büyüklerimize “Merhaba, nasılsınız?” deriz.'],
+    ['buyuk', 'mersin, masa, ayşe\nBu sözcüklerden kaçı büyük harfle başlamalıdır?', ['2', '1', '3'], 'Mersin şehir adı, Ayşe kişi adıdır. Masa ise her masa için söylenir, küçük yazılır.'],
+    ['nokta', 'Hangi cümlede virgül unutulmuştur?', ['Nar üzüm ve incir yedik.', 'Nar, üzüm ve incir yedik.', 'Nar ve üzüm yedik.'], 'Nar ile üzümün arasında virgül olmalıdır: Nar, üzüm ve incir yedik.'],
+    ['nokta', 'Ada( )ya topacı sordum( )\nAyraçlara sırayla hangi işaretler gelir?', ['’ ve .', '’ ve ?', ', ve .'], 'Ada kişi adıdır, eki kesmeyle ayrılır. Cümle bir şey bildirir, noktayla biter.'],
+    ['mi', 'Cevap: “Evet, dedem uyudu.”\nBu cevabın sorusu hangisidir?', ['Dedem uyudu mu?', 'Dedem uyudumu?', 'Dedem nerede uyudu?'], '“Evet” diye cevap verilen soruda “mu” vardır. “Mu” ayrı yazılır.'],
+    ['benzet', 'Hangi benzetme yanlıştır?', ['Yastık taş gibi yumuşak.', 'Limon güneş gibi sarı.', 'Çorba ateş gibi sıcak.'], 'Taş serttir. Yumuşak bir yastık taşa değil, pamuğa benzetilir.'],
+    ['cumle', 'İşini çok iyi bilen ve yapan kişiye … denir.\nBoşluğa hangi sözcük gelmelidir?', ['usta', 'konuk', 'komşu'], 'Örneğin çok güzel kilim dokuyan kişi bir ustadır. Konuk, evimize gelen kişidir.'],
   ],
 ]

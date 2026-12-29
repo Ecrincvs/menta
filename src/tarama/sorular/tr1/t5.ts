@@ -18,6 +18,9 @@ const OYUN: Metin = { metin: { title: 'Bil Bakalım', text: 'Bu oyunda bir ebe v
 const PEDAL: Metin = { metin: { title: 'Pedal Çevir', text: 'Ela bisiklete binmeyi öğreniyor. İlk gün iki kez düştü ama vazgeçmedi. Her gün parkta çalıştı. Bir hafta sonra bisikletini tek başına sürdü. Arkadaşları onu alkışladı.' } }
 const SENLIK: Metin = { metin: { title: 'Sınıf Şenliği', text: 'Şenlikte herkes sevdiği işi yaptı. İpek şiir okudu. Baran sahneyi süsledi. Lina ile Umut şarkı söyledi. Öğretmenleri “Birlikte ne güzel oldu!” dedi.' } }
 
+const ISLIK: Metin = { metin: { title: 'İlk Islık', text: 'Tan ıslık çalmayı öğrenmek istedi. Dudaklarını büzdü ve üfledi. Hiç ses çıkmadı. Ninesi ona daha yavaş üflemesini söyledi. Tan yeniden denedi. İnce bir ses çıktı. Daldaki serçe de öttü.' } }
+const SUNA: Metin = { metin: { title: 'Suna’nın Yeteneği', text: 'Sınıfta herkes yeteneğini gösterdi. Suna, “Benim yeteneğim yok.” dedi. O sırada Poyraz ağlamaya başladı. Suna yanına gitti, komik yüzler yaptı. Poyraz kahkaha attı. Öğretmen gülümsedi: “İşte senin yeteneğin!”' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['oku', 'Metne göre Nehir ne yapmayı çok sever?', ['Dans etmeyi', 'Davul çalmayı', 'Şarkı söylemeyi'], 'İlk cümlede yazıyor: Nehir dans etmeyi çok sever. Davulu o çalmaz, sesine uyar.', DANS],
@@ -66,5 +69,29 @@ export const TESTLER: Satir[][] = [
     ['tamam', 'Kerem … çalıyor, Ada şarkı … .\nBoşluklara sırayla hangi sözcükler gelmelidir?', ['gitar – söylüyor', 'gitar – çiziyor', 'resim – söylüyor'], 'Gitar çalınır, şarkı söylenir: Kerem gitar çalıyor, Ada şarkı söylüyor.'],
     ['yazim', 'bugün ece ile resim yaptık.\nBu cümlede kaç sözcük büyük harfle başlamalıdır?', ['2', '1', '3'], 'Cümlenin ilk sözcüğü ve kişi adı büyük harfle başlar: Bugün, Ece.'],
     ['konus', 'Tuna yeni tanıştığı bir çocukla konuşacak.\nSöze nasıl başlamalıdır?', ['Merhaba, benim adım Tuna.', 'Hoşça kal, ben Tuna.', 'Sus da beni dinle.'], 'Konuşmaya selam vererek başlar, sonra kendimizi tanıtırız.'],
+  ],
+  [
+    ['oku', 'Tan ne öğrenmek istedi?', ['Islık çalmayı', 'Şarkı söylemeyi', 'Kuş beslemeyi'], 'İlk cümlede yazıyor: Tan ıslık çalmayı öğrenmek istedi.', ISLIK],
+    ['oku', 'Ninesi Tan’a ne söyledi?', ['Yavaş üflemesini', 'Hızlı üflemesini', 'Artık bırakmasını'], 'Ninesi daha yavaş üflemesini söyledi. Tan öyle yapınca ses çıktı.', ISLIK],
+    ['tahmin', 'Bir metnin yanında bu resim var.\nMetnin başlığı hangisi olabilir?', ['Rüzgârlı Bir Gün', 'Mutfakta Bir Gün', 'Denizin Dibinde'], 'Resimde uçurtma var. Uçurtma rüzgârda uçar.', { kind: 'image', img: 'kite' }],
+    ['hece', 'Hangisinin adı 2 heceli ve 5 harflidir?', [{ label: 'balon', img: 'balloon' }, { label: 'kedi', img: 'cat' }, { label: 'gözlük', img: 'glasses' }], 'Ba-lon 2 hece, 5 harftir. Kedi 4, gözlük 6 harflidir.'],
+    ['hece', '“Kelebek” sözcüğü satırın sonuna sığmadı.\nSözcüğü nasıl bölmeliyiz?', ['kele-bek', 'kel-ebek', 'keleb-ek'], 'Sözcükleri hecelerinden böleriz: ke-le-bek.'],
+    ['sira', '… hamuru yoğurdum. Sonra ona şekil verdim. En sonunda fırına koydum.\nBoşluğa hangi sözcük gelmelidir?', ['Önce', 'En sonunda', 'Yarın'], 'İlk yapılan işi “önce” sözcüğüyle anlatırız.'],
+    ['cumle', 'Hangisi tamamlanmamış bir cümledir?', ['Küçük kardeşim bugün', 'Kaya güzel dans etti', 'Ela çok güldü'], 'Kardeşimin bugün ne yaptığı söylenmemiş. Bu yüzden cümle bitmemiş.'],
+    ['tamam', 'Kitabı daha iyi görmek için gözlüğümü … .\nBoşluğa hangi sözcük gelmelidir?', ['taktım', 'yedim', 'çaldım'], 'Gözlük takılır. Gözlük yenmez, müzik aleti gibi çalınmaz.'],
+    ['yazim', 'Ata bize geldi. Birlikte oynadık. Çok eğlendik.\nBurada kaç cümle vardır?', ['3', '2', '4'], 'Her cümle büyük harfle başlar, noktayla biter. Üç nokta görüyoruz, üç cümle var.'],
+    ['konus', 'Umay sabah okula geldi. Öğretmenini gördü.\nOna ne demelidir?', ['Günaydın öğretmenim.', 'İyi geceler öğretmenim.', 'Güle güle öğretmenim.'], 'Sabah karşılaşınca “günaydın” deriz. “İyi geceler” yatarken söylenir.'],
+  ],
+  [
+    ['oku', 'Suna, Poyraz’a nasıl yardım etti?', ['Onu güldürerek', 'Ona resim çizerek', 'Ona masal okuyarak'], 'Suna komik yüzler yaptı. Poyraz da kahkaha attı.', SUNA],
+    ['oku', 'Suna başta ne düşünüyordu?', ['Yeteneği olmadığını', 'Çok yetenekli olduğunu', 'Poyraz’ın ona küstüğünü'], 'Suna, “Benim yeteneğim yok.” dedi. Öğretmeni ona yeteneğini gösterdi.', SUNA],
+    ['tahmin', 'Metinde Kerem un ile yumurtayı karıştırıyor, fırını açıyor.\nBu metnin resmi hangisi olabilir?', [{ label: 'pasta', img: 'cake' }, { label: 'gitar', img: 'guitar' }, { label: 'bisiklet', img: 'bicycle' }], 'Un ve yumurtayla pasta yapılır, fırında pişer.'],
+    ['hece', 'Hangisinin adı “kar” hecesiyle başlar?', [{ label: 'karpuz', img: 'watermelon' }, { label: 'kaplumbağa', img: 'turtle' }, { label: 'kedi', img: 'cat' }], 'Kar-puz “kar” ile, kap-lum-ba-ğa “kap” ile, ke-di “ke” ile başlar.'],
+    ['hece', 'Her sözcük, öncekinin son harfiyle başlıyor.\nkalem → masa → …\nSıradaki sözcük hangisi olabilir?', ['armut', 'sepet', 'limon'], 'Masa “a” ile bitiyor. Sıradaki sözcük “a” ile başlamalı: armut.'],
+    ['sira', 'Bu üç olay sıraya konacak.\nOrtada hangisi yer alır?', ['Oyuncular konuştu.', 'Sahnenin perdesi açıldı.', 'Oyun bitti, perde kapandı.'], 'Önce perde açılır. Sonra oyuncular konuşur. En sonunda perde kapanır.'],
+    ['cumle', 'yaptı – Mete – yüksek – bir – kule\nBu sözcüklerle hangi kurallı cümle kurulur?', ['Mete yüksek bir kule yaptı.', 'Yüksek Mete bir yaptı kule.', 'Bir kule Mete yüksek yaptı.'], 'Önce kim olduğunu, sonra ne yaptığını yazarız.'],
+    ['tamam', 'Davulun sesi çok … . Kulaklarımı kapattım.\nBoşluğa hangi sözcük gelmelidir?', ['yüksekti', 'azdı', 'uzaktı'], 'Kulaklarımızı yüksek ses gelince kapatırız.'],
+    ['yazim', 'Dün ay çok parlaktı Umut onu izledi.\nUnutulan nokta hangi sözcükten sonra konmalıdır?', ['parlaktı', 'Dün', 'Umut'], 'İlk cümle “parlaktı” sözcüğüyle bitiyor. Sonra yeni cümle başlıyor.'],
+    ['konus', 'Sınıfa yeni geldin. Kendini tanıtıyorsun.\nHangisini söylemen uygundur?', ['En çok resim yapmayı severim.', 'Masanın üstünde bir kalem var.', 'Kapıyı kim açık bıraktı?'], 'Kendimizi tanıtırken adımızı ve sevdiğimiz işleri söyleriz.'],
   ],
 ]

@@ -71,7 +71,7 @@ describe('değerlendirme', () => {
   })
   it('bir dersin testlerinde doğru şık sırası yinelenmez', () => {
     for (const y of new Set(UNITELER.map(([y]) => y))) {
-      const l = UNITELER.filter((x) => x[0] === y).flatMap(([, a]) => [0, 1, 2, 3].map((i) => yerler(Number(y.at(-1)) === 1 ? 10 : 15, Number(y.at(-1)) < 3 ? 3 : 4, testTohumu(y, a, i)).join('')))
+      const l = UNITELER.filter((x) => x[0] === y).flatMap(([, a]) => [0, 1, 2, 3, 4, 5].map((i) => yerler(Number(y.at(-1)) === 1 ? 10 : 15, Number(y.at(-1)) < 3 ? 3 : 4, testTohumu(y, a, i)).join('')))
       expect(new Set(l).size, y).toBe(l.length)
     }
   })

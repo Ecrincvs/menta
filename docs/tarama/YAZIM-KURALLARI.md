@@ -5,12 +5,12 @@ Amaç: ünite bitince çocuğun neyi bilip neyi bilmediğini ölçen, **sıfırd
 ## Dosya
 Ünite başına bir dosya: `src/tarama/sorular/<yol>/<ada>.ts`. Örnek alınacak dosya: `src/tarama/sorular/mat3/t1.ts`; türler `src/tarama/kit.ts` ve `src/games/quiz/types.ts` (`Visual`). Yalnız `import type` kullan. Dışarı `KONULAR` ve `TESTLER` verir. Başka hiçbir dosyaya dokunma.
 - `KONULAR`: ünitenin 5–8 ana konusu. `etk`: `docs/tarama/<yol>.json` içinde o ünitenin konuyu en iyi çalıştıran etkinliğinin `etk` değeri. `meb`: aynı etkinliklerin kodları; kod UYDURMA.
-- `TESTLER`: 4 test. 1. sınıfta test başına 10, öbürlerinde 15 soru. Her test bütün konuları içerir, sorular konulara dengeli dağılır.
+- `TESTLER`: 6 test. 1. sınıfta test başına 10, öbürlerinde 15 soru. Her test bütün konuları içerir, sorular konulara dengeli dağılır.
 - Satır: `[konu, soru, [DOĞRU, yanlış, yanlış(, yanlış)], çözüm, görsel ya da { metin: { title, text } }]`. Doğru şık hep İLK yazılır, ekranda yeri kendiliğinden karışır. 1–2. sınıfta 3, 3–4. sınıfta 4 şık.
 - Soruda `\n`: önceki satırlar bilgi, son satır asıl soru. `__sözcük__` altı çizili gösterir. Resimli şık: `{ label: 'elma', img: 'apple' }`.
 
 ## Düzey
-- 1. ve 2. test temel, 3. test orta, 4. test düşündüren (birkaç bilgiyi birleştiren, günlük yaşamdan). “Çok kolay” soru yazma, ama ünitenin ve sınıfın sınırını AŞMA: üst sınıf konusu yok.
+- 1. ve 2. test temel, 3. test orta, 4. test düşündüren (birkaç bilgiyi birleştiren, günlük yaşamdan), 5. test orta, 6. test düşündüren. 5. ve 6. test ilk dördünü tekrar etmez: aynı sorunun sayısı, adı ya da sırası değişmiş hâli de tekrardır. “Çok kolay” soru yazma, ama ünitenin ve sınıfın sınırını AŞMA: üst sınıf konusu yok.
 - Yalnız bu ünitede öğretilenler sorulur (`docs/tarama/<yol>.json`, `docs/meb/*.txt`, ilgili kitabın o ünitesi ve varsa `docs/meb-kitaplar/analiz/*.md`). Ünitenin bütün ana konularını tara.
 - 1. sınıf: çok kısa, basit cümle; bol resim (resimli şık, `objects`, `clock`, `pictograph` …). Türkçe 5–8. temalarda çocuk okuyabiliyor kabul edilir.
 - Türkçe: okuduğunu anlama soruları için özgün kısa metin yaz (sınırlar: 45/100/140/180 sözcük). Ses/dinleme gerektiren soru yazma; uygulama okumaz. Bir metne 2–3 soru bağlanabilir, metin her satıra yeniden (sabit değişkenle) verilir.
