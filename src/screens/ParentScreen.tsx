@@ -61,7 +61,7 @@ export function ParentScreen() {
   const kaydir = useRef<HTMLElement>(null)
   /** Ayarlar bir kez açılınca panelden çıkana dek yeniden şifre sorulmaz */
   const [acildi, setAcildi] = useState(false)
-  const [kapi, setKapi] = useState(false)
+  const [kapi, setKapi] = useState(() => { const s = useGame.getState().screen; return s.name === 'parent' && !!s.sinif })
   const ac = (s: Sekme) => { sfx('tap'); if (s === 'ayar' && !acildi) return setKapi(true); setSekme(s); kaydir.current?.scrollTo({ top: 0 }) }
   const menu: { ad: string; ikon: IkonAdi; aktif?: boolean; ac: () => void }[] = [
     { ad: 'Ana Sayfa', ikon: 'ev', aktif: sekme === 'ana' || sekme === 'etkinlik', ac: () => ac('ana') },
