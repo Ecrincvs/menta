@@ -221,4 +221,58 @@ export const TR3T3: Record<string, Gen[]> = {
       Yüzen ve batan nesneler yönergesini sırala.|Leğene su doldur > Nesneleri tek tek suya bırak > Batanları ve yüzenleri gözle > Gördüklerini defterine yaz|Önce deney hazırlanır, görülen sonuç en son yazılır.|water2`),
     ...dy('-Yönergedeki adımların yerini değiştirmek sonucu hiç etkilemez.|Adımlar sırayla uygulanmazsa istenen sonuç çıkmayabilir.'),
   ],
+  'tr3-t3-afet': [
+    ...sec(`
+      “Yer birden sallandı, lambalar sağa sola gidip geldi.” Hangi doğa olayı anlatılıyor?|Deprem|Sel;Çığ;Fırtına|Yerin sallanmasına deprem denir.
+      Günlerce yağan yağmurdan sonra dere yatağından taştı. Hangi afet oluştu?|Sel|Deprem;Çığ;Yanardağ patlaması|Taşan sular sele yol açar.
+      Karlı bir dağ yamacında yüksek sesle bağırmak neden tehlikelidir?|Çığ düşmesine yol açabilir.|Gökkuşağı çıkarabilir.;Karı hemen eritebilir.;Güneşi kapatabilir.|Ses, yamaçta duran karı harekete geçirebilir.
+      Yamaçlara ağaç dikmek en çok hangisini önlemeye yardım eder?|Heyelanı|Depremi;Fırtınayı;Yanardağı|Ağaç kökleri toprağı tutar, kaymasını zorlaştırır.
+      Hangisi orman yangınına neden olabilir?|Sönmemiş piknik ateşi|Yeni dikilen fidanlar;Yağan ilkbahar yağmuru;Yuva yapan kuşlar|Piknikten sonra ateş tamamen söndürülmelidir.
+      Deprem çantasına hangisini koymak gerekmez?|Oyun konsolu|Su;El feneri;Düdük|Çantaya acil durumda işe yarayacak eşyalar konur.
+      Fırtına çıktığında en güvenli davranış hangisidir?|Kapalı bir yere girmek|Ağacın altında beklemek;Deniz kıyısına gitmek;Reklam tabelasının dibinde durmak|Rüzgâr dalları ve tabelaları düşürebilir.
+      Orman yangını gören biri hangi numarayı arar?|112|182;100;365|Bütün acil durumlarda 112 aranır.
+      “Afet” sözcüğünün anlamı hangisidir?|Çok zarar veren doğa olayı|Çok güzel bir manzara;Ormanda yapılan gezi;Yavaş yağan yağmur|Deprem ve sel birer afettir.`),
+    ...sira('Sel suları yaklaşırken yapılacakları sırala.|Uyarıyı duy > Yüksek bir yere çık > Yetkilileri bekle|Sel sırasında yüksek yerler daha güvenlidir.'),
+    ...dy(`
+      -Deprem sırasında asansörle aşağı inmek güvenlidir.|Asansör durabilir ya da düşebilir. Sarsıntıda çök, kapan, tutun.
+      +Yanardağdan çıkan kızgın eriyik maddeye lav denir.|Lav soğuyunca taşlaşır.`),
+  ],
+  'tr3-t3-es-anlam': [
+    ...sec(`
+      “Karıncalar görevlerini paylaşır.” Bu cümlede “görev” yerine hangisi gelebilir?|vazife|yuva;yemek;yol|Görev ve vazife eş anlamlıdır.
+      Hangi ikili eş anlamlıdır?|doğa – tabiat|orman – ağaç;gündüz – gece;deniz – balık|Doğa ile tabiat aynı anlama gelir.
+      Hangi ikili eş anlamlı değildir?|ufak – iri|amaç – hedef;adet – tane;ikram – sunma|Ufak ile iri zıt anlamlıdır.
+      “Rüzgâr hızlı esti, kuşlar … yuvalarına döndü.” Boşluğa “hızlı” ile eş anlamlı sözcük gelecek. Hangisi?|çabuk|yavaş;sessiz;üzgün|Hızlı ve çabuk eş anlamlıdır.
+      “Büyüklerimize hürmet ederiz.” Bu cümlede “hürmet” ne demektir?|saygı|yardım;selam;hediye|Hürmet ve saygı eş anlamlıdır.
+      “Kunduz, komşularına yardım etti.” cümlesiyle aynı anlama gelen hangisidir?|Kunduz, komşularına destek oldu.|Kunduz, komşularına kızdı.;Kunduz, komşularını izledi.;Kunduz, komşularını uyandırdı.|Yardım ile destek eş anlamlıdır.
+      “Ormanda sevinç vardı.” Hangi sözcük “sevinç” yerine kullanılabilir?|mutluluk|korku;sessizlik;telaş|Sevinç ve mutluluk yakın anlamdadır.
+      “Zamanımız azaldı, vakit kaybetmeyelim.” Bu cümledeki eş anlamlı iki sözcük hangisidir?|zaman – vakit|vakit – kaybetmek;zaman – azalmak;azalmak – kaybetmek|Zaman ile vakit aynı anlama gelir.
+      Sözlükte “barınak” sözcüğünün karşısında hangisi yazabilir?|Sığınılacak yer, yuva|Akan su, dere;Uzun yol, cadde;Yüksek dağ, tepe|Barınak, canlıların korunduğu yerdir.`),
+    ...dy(`
+      +“Bana üç adet elma ver.” ile “Bana üç tane elma ver.” aynı anlama gelir.|Adet ve tane eş anlamlıdır.
+      -“Güçlü” ile “zayıf” eş anlamlıdır.|Güçlü ile zayıf zıt anlamlıdır.`),
+  ],
+  'tr3-t3-sozluk': [
+    ...sec(`
+      “Dişlerini fırçalarken musluğu açık bırakma, bu … olur.” Boşluğa hangisi gelir?|israf|refah;koloni;hasar|Suyu boşa akıtmak israftır.
+      “Fırtına, evlerin çatılarında büyük hasara yol açtı.” Bu cümleye göre çatılara ne oldu?|Zarar gördü.|Boyandı.;Yenilendi.;Büyüdü.|Hasar, bir olayın verdiği zarardır.
+      Hangisi tasarruf yapan birinin sözüdür?|“Çıkarken ışığı söndürdüm.”|“Muslukta su aksın, kapatmam.”;“Yarım ekmeği attım.”;“Boş odada lamba yansın.”|Tasarruf, elindekini tutumlu kullanmaktır.
+      Şiirde dizelerin oluşturduğu bölüme ne denir?|Kıta|Paragraf;Başlık;Sözlük|Kıtalar şiirin bölümleridir.
+      Güneşte kuruyan çamaşırdaki suya ne olur?|Buharlaşır.|Donar.;Taşar.;Set olur.|Su ısınır ve havaya karışır.
+      Hangi canlılar koloni hâlinde yaşar?|Karıncalar|Kirpiler;Kaplanlar;Baykuşlar|Karıncalar kalabalık bir topluluk olarak birlikte yaşar.
+      “Kunduzlar derenin önüne dallardan set yaptı.” Set ne işe yaradı?|Suyu tuttu.|Suyu ısıttı.;Suyu boyadı.;Suyu temizledi.|Set, suyu tutan duvardır.
+      Hangisi atık değildir?|Yeni alınmış defter|Boş pil;Muz kabuğu;Yırtık ambalaj|Atık, kullanılıp işe yaramaz hâle gelen maddedir.
+      “Refah içinde yaşamak” ne demektir?|Rahat ve bolluk içinde yaşamak|Uzak bir yerde yaşamak;Yalnız başına yaşamak;Ormanda yaşamak|Refah, bolluk ve rahatlıktır.`),
+    ...dy(`
+      +Ekosistem, canlıların bir arada yaşadığı ortamdır.|Bir göl ya da orman ekosisteme örnektir.
+      -“Afet” sözcüğü güzel hava anlamına gelir.|Afet, çok zarar veren doğa olayıdır.
+      -Kâğıtları geri dönüşüme vermek israftır.|Geri dönüşüm israfı önler.`),
+  ],
+  'tr3-t3-zaman': [
+    ...sec(`
+      “Yarın” sözcüğüyle başlayan cümle nasıl devam etmeli?|fidan dikeceğiz.|fidan diktik.;fidan dikmiştik.;fidan dikiyorduk.|Yarın gelecek zamanı anlatır.
+      “… göl kenarında yürüdük.” Boşluğa hangisi gelir?|Dün|Yarın;Haftaya;Birazdan|Yürüdük, geçmiş zamanı anlatır.
+      Hangi cümle şu anda olan bir olayı anlatır?|Sincap ağaca tırmanıyor.|Sincap ağaca tırmandı.;Sincap ağaca tırmanacak.;Sincap geçen gün tırmandı.|“-yor” eki olayın şimdi sürdüğünü gösterir.`),
+    ...dy('-“Geçen hafta denize gireceğiz.” cümlesi doğru kurulmuştur.|Geçen hafta geçmişi anlatır, “girdik” denmelidir.'),
+  ],
 }

@@ -289,4 +289,20 @@ export const TR3T1: Record<string, Gen[]> = {
       Karınca ile güvercin hikâyesinin devamını sırala.|Karınca dereye düştü. > Güvercin ona bir yaprak attı. > Karınca yaprağa tutundu. > Kıyıya çıkıp teşekkür etti.|Sorun çıkar, yardım gelir, hikâye mutlu biter.|ant`),
     ...dy('-Hikâyenin devamı, baştaki olaylarla ilgisiz olmalıdır.|Devam bölümü baştaki kişi ve olaylara bağlanır.'),
   ],
+  'tr3-t1-zit-anlam': [
+    ...sec(`
+      “Gece hava serindi, … ise güneş içimizi ısıttı.” Boşluğa “gece” sözcüğünün zıt anlamlısı gelecek. Hangisi?|gündüz|akşam;yıldız;rüzgâr|Gece ile gündüz zıt anlamlıdır.
+      Hangi cümlede “zor” sözcüğünün zıt anlamlısı var?|Bu bulmaca çok kolay.|Bu bulmaca çok uzun.;Bu bulmaca çok renkli.;Bu bulmaca çok eski.|Zor sözcüğünün zıt anlamlısı kolaydır.
+      Hangi ikili zıt anlamlıdır?|dost – düşman|dost – arkadaş;yürek – kalp;yuva – barınak|Öbür ikililer yakın ya da aynı anlamdadır.
+      Hangi ikili zıt anlamlı değildir?|hızlı – çabuk|ilk – son;genç – yaşlı;gülmek – ağlamak|Hızlı ile çabuk aynı anlama gelir.
+      “Bardak boştu, içindeki sütü bitirdim.” Cümlenin anlamlı olması için “boştu” yerine ne gelmeli?|doluydu|küçüktü;temizdi;yeniydi|İçinde süt varsa bardak doludur. Boş ile dolu zıt anlamlıdır.
+      “Yemeğini yeni bitirdi, artık aç değil.” Bu kişi için hangisini söyleriz?|Tok|Uykulu;Üzgün;Susuz|Aç sözcüğünün zıt anlamlısı toktur.
+      Hangi cümlede birbirine zıt iki sözcük var?|Zengin de fakir de aynı sofraya oturdu.|Güzel ve hoş bir şarkı dinledik.;Ali ve Can parkta top oynadı.;Kırmızı ve sarı çiçekler topladık.|Zengin ile fakir zıt anlamlıdır.
+      “Korkak tavşan, sonunda çok … davrandı.” Tavşan değiştiyse boşluğa hangisi gelir?|cesur|ürkek;çekingen;telaşlı|Korkak sözcüğünün zıt anlamlısı cesurdur.
+      “Kışın günler kısalır.” Yazın ne olur?|Günler uzar.|Günler soğur.;Günler kararır.;Günler azalır.|Kısalmak ile uzamak zıt anlamlıdır.`),
+    ...dy(`
+      +“Savaş” ile “barış” zıt anlamlı sözcüklerdir.|Biri kavgayı, öbürü huzuru anlatır.
+      -“İri” ile “büyük” zıt anlamlı sözcüklerdir.|İri ile büyük yakın anlamlıdır. İri sözcüğünün zıddı ufaktır.
+      -Bir sözcüğün zıt anlamlısı, onunla aynı anlama gelir.|Aynı anlama gelenler eş anlamlıdır. Zıt anlamlılar birbirinin karşıtıdır.`),
+  ],
 }

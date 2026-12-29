@@ -255,4 +255,59 @@ export const TR3T4: Record<string, Gen[]> = {
     Hatalı sözcüğü düzelten öğrenci hangisidir?|Ada: “yağmır” değil “yağmur”|Can: “kalem” değil “galem”;Ece: “defter” değil “tefter”;Efe: “masa” değil “massa”|Yalnızca Ada yanlış sözcüğü doğrusuyla değiştirmiştir.
     “Koşarak geldim ve arkadaşımı gördüm mutlu oldum” Bu yazıda hangi eksik vardır?|Sonunda nokta yok|Başında büyük harf yok;Kişi adı yok;Soru işareti yok|Biten cümlenin sonuna nokta konur.
     Yazını bitirdin. Yanlışlarını bulmak için ilk ne yaparsın?|Baştan dikkatle okurum|Defteri kapatırım;Yazıyı silerim;Yeni bir konu seçerim|Yazımızı gözden geçirince yanlışları görürüz.|eye`),
+  'tr3-t4-dilekce-uygun': [
+    ...sec(`
+      Dilekçe ne için yazılır?|Bir kuruma isteğimizi bildirmek için|Arkadaşımıza şaka yapmak için;Masal anlatmak için;Günümüzü anlatmak için|Dilekçe, kurumlara yazılan resmî bir yazıdır.
+      Sınıfına yeni bir kitaplık isteyen öğrenciler dilekçeyi kime yazar?|Okul müdürlüğüne|Kitap kahramanına;Yan sınıftaki arkadaşına;Mahalle bakkalına|İsteği yerine getirebilecek kuruma yazılır.
+      Dilekçede nasıl bir dil kullanılır?|Saygılı, kısa ve açık|Şakacı ve uzun;Kızgın ve sert;Uyaklı ve süslü|Resmî yazıda istek saygıyla ve açıkça söylenir.
+      “Bahçemize bisiklet yeri yapılmasını …” Dilekçedeki bu cümle nasıl tamamlanır?|rica ediyorum.|hemen yapın!;yoksa küserim.;canım istedi.|İstekler dilekçede kibarca söylenir.
+      Dilekçenin sonunda hangisi mutlaka bulunur?|Ad, soyad ve imza|Bir bilmece;Şiirin adı;Kitap resmi|İmzasız dilekçe geçerli sayılmaz.`),
+    ...sira('Dilekçenin bölümlerini sırala.|Kurumun adı > İstek > Saygı sözü > Ad, soyad ve imza|Önce kime yazdığımızı belirtir, sonra isteğimizi anlatırız.'),
+    ...dy(`
+      -Dilekçede arkadaşımıza yazar gibi “Selam canım!” deriz.|Dilekçe resmî bir yazıdır, saygılı hitap kullanılır.
+      +Dilekçeye yazıldığı günün tarihi yazılır.|Tarih, isteğin ne zaman yapıldığını gösterir.`),
+  ],
+  'tr3-t4-gercek-hayal': [
+    ...sec(`
+      “Halı havalandı, Keloğlan bulutların üstünden geçti.” Bu cümledeki hayal ürünü nedir?|Halının uçması|Bulutların olması;Halının serilmesi;Birinin yolculuk etmesi|Halılar gerçekte uçmaz. Bu, masallarda olur.
+      Hangi cümle gerçekte olabilecek bir olayı anlatır?|Kütüphaneci kitapları rafa dizdi.|Kitap yürüyerek rafa çıktı.;Raf, çocuğa masal anlattı.;Kalem kendi kendine güldü.|Kütüphaneciler kitapları düzenler. Öbürleri hayal ürünüdür.
+      Bir metindeki olayın hayal ürünü olduğunu nasıl anlarız?|Gerçekte olur mu, düşünürüz.|Kaç satır olduğunu sayarız.;Yazarın yaşına bakarız.;Kapağın rengine bakarız.|Gerçek yaşamda olamayan olaylar hayal ürünüdür.
+      “Karınca, ağustos böceğine nasihat etti.” Neden hayal ürünüdür?|Karıncalar konuşamadığı için|Karıncalar küçük olduğu için;Böcekler yazın yaşadığı için;Karıncalar çalıştığı için|Hayvanların konuşması masal ve fabllarda olur.
+      Hangi kitapta hayal ürünü olaylara rastlamayı beklemezsin?|Hayvanlar ansiklopedisi|Masal kitabı;Fabl kitabı;Keloğlan kitabı|Ansiklopedi gerçek bilgiler verir.
+      “Yağmur yağınca Asya şemsiyesini açtı. Şemsiye ona teşekkür etti.” Hangi bölüm gerçekte olamaz?|Şemsiyenin teşekkür etmesi|Yağmurun yağması;Asya’nın yürümesi;Şemsiyenin açılması|Eşyalar konuşamaz.`),
+    ...dy(`
+      +Bir masalda hem gerçek hem hayal ürünü olaylar bulunabilir.|Masalda çocuk ekmek yer (gerçek), sonra dev ile konuşur (hayal).
+      -Devler ve periler gerçek yaşamda karşımıza çıkar.|Dev ve periler masal kahramanıdır.
+      +Okuma saatinde sınıfça sessizce kitap okumak gerçekte olabilir.|Bu, her okulda yapılabilen bir etkinliktir.`),
+  ],
+  'tr3-t4-kitap-fayda': [
+    ...sec(`
+      “Okuduğum kitaptan üç yeni sözcük öğrendim.” Bu cümle kitabın hangi yanını anlatır?|Öğretici yanını|Pahalı yanını;Ağır yanını;Eski yanını|Yeni sözcük öğrenmek kitabın öğretici yanıdır.
+      “Kitaptaki palyaço beni kahkahalarla güldürdü.” Bu okur ne yaşamış?|Eğlenmiş|Korkmuş;Üzülmüş;Kızmış|Güldüren kitaplar bizi eğlendirir.
+      Düzenli kitap okuyan birinde hangisi beklenir?|Kendini daha iyi ifade etmesi|Boyunun hemen uzaması;Sözcükleri unutması;Daha az düşünmesi|Okudukça sözcük dağarcığımız gelişir.
+      “Kitaplar arkadaş gibidir.” Bu söz neyi anlatır?|Kitaplar bize eşlik eder.|Kitaplar okula yürür.;Kitaplar yemek yer.;Kitaplar bizimle konuşur.|Kitap yalnız kaldığımızda bize arkadaşlık eder.
+      “Kitap okurum … yeni bilgiler öğrenmek hoşuma gider.” Boşluğa hangisi gelir?|çünkü|ama;veya;fakat|Nedeni açıklarken çünkü kullanırız.
+      Hangi cümle kitap okumanın sonucudur?|Çok okuduğu için bilgisi arttı.|Yağmur yağdığı için ıslandı.;Geç yattığı için uyanamadı.;Koştuğu için terledi.|Okumak bilgimizi artırır.
+      Hangisi iyi bir okurun davranışıdır?|Kitabın sayfalarını temiz tutmak|Kitabın kenarını yırtmak;Kitabın resimlerini kesmek;Kitabı yağmurda bırakmak|Kitabı korursak başkaları da okuyabilir.`),
+    ...dy(`
+      +Bir kitap hem eğlendirebilir hem öğretebilir.|Pek çok kitapta ikisi bir aradadır.
+      -Kitaplar yalnız ders çalışırken okunur.|Kitaplar dinlenirken, yolculukta, istediğimiz her zaman okunabilir.
+      +Kitap okurken anlatılanları gözümüzde canlandırırız.|Böylece hayal gücümüz gelişir.`),
+  ],
+  'tr3-t4-sozluk': [
+    ...sec(`
+      “Gemiciler yönlerini … ile buldu.” Boşluğa hangisi gelir?|pusula|destan;cemre;derya|Pusula yön gösterir.
+      Hangisi cehaleti azaltır?|Okuyup öğrenmek|Uzun süre uyumak;Soru sormamak;Kitapları saklamak|Cehalet bilgisizliktir, okudukça azalır.
+      Dedem “Cemre düştü.” dedi. Ne anlatmak istedi?|Havalar ısınmaya başladı.|Kar fırtınası başladı.;Yapraklar sarardı.;Okullar kapandı.|Cemre, kış sonunda havanın ısınmasını anlatır.
+      Kafdağı adını en çok nerede duyarız?|Masallarda|Hava durumunda;Matematik dersinde;Alışveriş listesinde|Kafdağı masallardaki hayalî bir dağdır.
+      “Ressam, … denizin renginden aldı.” Boşluğa hangisi gelir?|ilhamını|pusulasını;dilekçesini;cemresini|İlham, içe doğan yaratıcı düşüncedir.
+      Kütüphanede kitapları düzenleyen ve okurlara yardım eden kişi kimdir?|Kütüphaneci|Yazar;Ressam;Postacı|Aradığımız kitabı kütüphaneciye sorabiliriz.
+      Tabletin “belleği doldu” uyarısı ne demektir?|Bilgi saklanan yer doldu.|Tabletin pili bitti.;Tabletin ekranı kırıldı.;Tablet suya düştü.|Bellek, cihazda bilgilerin saklandığı bölümdür.
+      “Bilgi deryası” sözü bir kütüphane için neden kullanılır?|İçinde çok fazla bilgi olduğu için|Denize yakın olduğu için;Duvarları mavi olduğu için;İçinde balık olduğu için|Derya deniz demektir, burada çokluğu anlatır.
+      Bilmediğin bir sözcükle karşılaştın. İlk ne yaparsın?|Cümleden anlamını tahmin ederim.|Kitabı kapatıp kaldırırım.;O sayfayı atlarım.;Sözcüğün üstünü çizerim.|Tahmin eder, sonra sözlükten kontrol ederiz.`),
+    ...dy(`
+      +Sözlükte “destan” sözcüğü “pusula” sözcüğünden önce gelir.|D harfi alfabede P harfinden öncedir.
+      -Destan, yemek tariflerinin yazıldığı kitaptır.|Destan, kahramanlıkları anlatan uzun halk şiiridir.
+      +Ömer Seyfettin gibi yazarlar edebiyatımızın önemli kişileridir.|Hikâyeleriyle dilimize değer katmıştır.`),
+  ],
 }

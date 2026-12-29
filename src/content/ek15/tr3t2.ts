@@ -268,4 +268,79 @@ export const TR3T2: Record<string, Gen[]> = {
       +Davetiyedeki bilgiler kısa ve açık olmalıdır.|Davetli, gerekli bilgiyi hemen görebilmelidir.
       -Davetiyeye son okuduğumuz kitabın özeti yazılır.|Davetiyede etkinliğin ne, nerede ve ne zaman olduğu yazılır.`),
   ],
+  'tr3-t2-es-anlam': [
+    ...sec(`
+      “Dedem bize eski bir öykü anlattı.” Bu cümlede “öykü” yerine hangisi yazılırsa anlam değişmez?|hikâye|şarkı;bilmece;mektup|Öykü ile hikâye eş anlamlıdır.
+      Hangi ikili eş anlamlıdır?|yürek – kalp|yürek – kan;büyük – küçük;okul – öğrenci|Yürek ve kalp aynı anlama gelir.
+      Hangi ikili eş anlamlı değildir?|zafer – yenilgi|lisan – dil;ihtiyar – yaşlı;armağan – hediye|Zafer ile yenilgi zıt anlamlıdır.
+      “Ninem çok bilge, ihtiyar bir kadındı.” Bu cümlede “yaşlı” ile eş anlamlı sözcük hangisi?|ihtiyar|bilge;kadın;çok|İhtiyar ve yaşlı aynı anlama gelir.
+      Eş anlamlı iki sözcük için hangisi doğrudur?|Yazılışları farklı, anlamları aynıdır.|Yazılışları aynı, anlamları farklıdır.;Anlamları birbirinin tersidir.;İkisi de aynı harfle başlar.|Kalp ile yürek gibi: yazılış farklı, anlam aynı.
+      “Mert yabancı bir dil öğreniyor.” Cümle hangi sözcükle aynı anlamda kalır?|lisan|kitap;oyun;ders|Dil sözcüğü burada konuşulan dili anlatır, eş anlamlısı lisandır.
+      “Atatürk’ün hatıraları” sözünde “hatıra” ne demektir?|anı|resim;söz;ödül|Hatıra ve anı eş anlamlıdır.
+      Hangi cümlede eş anlamlı iki sözcük birlikte kullanılmış?|Konuk da misafir de baş tacıdır.|İnce de kalın da işe yarar.;Annem de babam da güldü.;Kedi de köpek de uyudu.|Konuk ile misafir aynı anlama gelir.
+      Bir metinde “önemli” sözcüğünü tekrar etmek istemiyorsun. Yerine hangisini yazarsın?|mühim|kolay;uzun;yeni|Mühim, önemli sözcüğünün eş anlamlısıdır.`),
+    ...dy(`
+      +“Al bayrak” sözünde “al” yerine “kırmızı” denebilir.|Al sözcüğü burada kırmızı renk anlamındadır.
+      -“Cesur” ile “korkak” eş anlamlı sözcüklerdir.|Cesur ile korkak zıt anlamlıdır.`),
+  ],
+  'tr3-t2-kavram': [
+    ...sec(`
+      “Ayşe Nine, evindeki son ekmeği cepheye giden askerlere verdi.” Bu davranış hangi kavramı anlatır?|Fedakârlık|Merak;Şans;Acelecilik|Kendi ihtiyacından başkası için vazgeçmek fedakârlıktır.
+      Hangisi vatansever birinin davranışıdır?|Yurdunun ormanlarını korumak|Çöpünü yere bırakmak;Yalnız kendini düşünmek;Müzedeki eserlere zarar vermek|Yurdunu seven kişi onun doğasını da korur.
+      “Yöneticilerimizi seçimle biz seçeriz.” Bu cümle hangi yönetim biçimini anlatır?|Cumhuriyet|Padişahlık;Krallık;Beylik|Cumhuriyette millet kendini yönetecek kişileri seçer.
+      Yurdunu korurken yaralanan ya da savaştan sağ dönen kişiye ne denir?|Gazi|Mucit;Çırak;Yolcu|Gazilere saygı duyar, onları minnetle anarız.
+      “Halk, bir araya gelip ülkesi için aynı kararı verdi.” Bu cümle hangi kavramla ilgilidir?|Millî irade|Millî park;Millî takım;Millî giysi|Milletin ortak kararına millî irade denir.
+      Yurdunu düşmandan korurken hayatını kaybeden kişiye ne denir?|Şehit|Konuk;Başkan;Kâşif|Şehitlerimizi saygıyla anarız.
+      Hangi cümlede “cesaret” doğru kullanılmış?|Cesaretini toplayıp sahneye çıktı.|Cesaretini çantasına koydu.;Cesaretini içip doydu.;Cesaretini boyayıp astı.|Cesaret, korkmadan girişme gücüdür.
+      Hangisi millî bayramlarımızdan biridir?|Cumhuriyet Bayramı|Yılbaşı;Doğum günü;Karne günü|Cumhuriyet Bayramı’nı 29 Ekim’de kutlarız.
+      Kurtuluş Savaşı yıllarında milletimizin birlikte verdiği mücadeleye ne denir?|Millî Mücadele|Bilgi yarışması;Bayrak yarışı;Halk oyunu|Millî Mücadele, yurdumuzu kurtarmak için verildi.`),
+    ...dy(`
+      +Kahraman, zor bir anda başkaları için cesaretle davranan kişidir.|Kahramanlar yiğit ve cesurdur.
+      -Fedakâr insan, her zaman önce kendini düşünür.|Fedakâr insan başkaları için kendi isteğinden vazgeçer.
+      +Vatanseverlik, yurdunu sevmek ve ona sahip çıkmaktır.|Vatansever kişi yurdunu korur.`),
+  ],
+  'tr3-t2-kitap-turu': [
+    ...sec(`
+      Uras, uzunlukları ölçmeyi ve problem çözmeyi öğrenmek istiyor. Hangi kitabı seçmeli?|Matematik kitabı|Şiir kitabı;Masal kitabı;Yemek kitabı|Ölçme ve problem çözme matematiğin konusudur.
+      “Selçuklular bu köprüyü yüzyıllar önce yaptı.” Bu cümle hangi kitaptan olabilir?|Tarih kitabı|Matematik kitabı;Dil kitabı;Bilmece kitabı|Geçmişte olanları tarih kitapları anlatır.
+      “Mıknatısı çivilere yaklaştır ve ne olduğunu gözle.” Bu cümle hangi kitapta yer alır?|Bilim kitabı|Şiir kitabı;Tarih kitabı;Masal kitabı|Deneyler bilim kitaplarında bulunur.
+      “Bir varmış bir yokmuş” sözüyle başlayan kitap hangisidir?|Masal kitabı|Bilim kitabı;Atlas;Sözlük|Masallar bu tekerlemeyle başlar.
+      Bilmediğin bir sözcüğün anlamına hangi kitaptan bakarsın?|Sözlük|Şiir kitabı;Roman;Masal kitabı|Sözlükte sözcükler alfabetik sırayla ve anlamlarıyla yer alır.
+      Bir kitabın türünü en iyi nasıl anlarız?|Kapağına ve içindekilere bakarak|Ağırlığını tartarak;Sayfasını koklayarak;Rengini sayarak|Başlık, kapak resmi ve içindekiler bölümü ipucu verir.
+      “Kar yağar ince ince / Sevinirim görünce” dizeleri hangi kitaptan alınmıştır?|Şiir kitabı|Matematik kitabı;Sözlük;Bilim kitabı|Dizeler ve uyaklı sözler şiirde bulunur.
+      Lina, ünlü ressamların tablolarını merak ediyor. Hangi rafa bakmalı?|Sanat kitapları|Matematik kitapları;Dil kitapları;Yemek kitapları|Resim ve müzik, sanat kitaplarında anlatılır.
+      “Hello” sözcüğünün “merhaba” demek olduğunu hangi kitaptan öğreniriz?|Yabancı dil kitabı|Tarih kitabı;Şiir kitabı;Masal kitabı|Başka dilleri dil kitapları öğretir.`),
+    ...dy(`
+      +Atatürk; tarih, matematik ve şiir gibi farklı türlerde kitaplar okumuştur.|Atatürk okumayı çok sever, farklı konuları merak ederdi.
+      -Tarih kitapları gelecekte olacakları anlatır.|Tarih kitapları geçmişte yaşananları anlatır.
+      -Kütüphanede bütün kitaplar türüne bakılmadan karışık dizilir.|Kitaplar türlerine göre dizilir, böylece aradığımızı kolay buluruz.`),
+  ],
+  'tr3-t2-mektup-bolum': [
+    ...sec(`
+      Mektuba hangi bölümle başlarız?|Hitap|Sonuç;İmza;Gelişme|Önce mektubu kime yazdığımızı belirten hitabı yazarız.
+      Mektubun tarihi nereye yazılır?|Sağ üst köşeye|Sol alt köşeye;Zarfın içine;Mektubun ortasına|Tarih, kâğıdın sağ üst köşesinde yer alır.
+      Defne mektubunu bitirdi ama kimden geldiği anlaşılmıyor. Neyi unuttu?|Adını ve imzasını|Hitap sözünü;Selam sözünü;Pulun rengini|Mektubun sağ altına ad, soyad ve imza konur.
+      Giriş bölümünde ne anlatılır?|Mektubun neden yazıldığı|Mektubun kaç lira olduğu;Postacının adı;Zarfın büyüklüğü|Girişte yazma nedenimizi kısaca söyleriz.
+      “Sevgili Teyzeciğim” hitabından sonra hangi işaret konur?|Virgül (,)|Soru işareti (?);İki nokta (:);Kesme işareti (’)|Mektupta hitaptan sonra virgül konur.`),
+    ...sira(`
+      Mektubun bölümlerini sırala.|Hitap > Giriş > Gelişme > Sonuç > Ad ve imza|Seslenir, nedenini yazar, konuyu anlatır, vedalaşır ve imzalarız.
+      Bir mektubu gönderme adımlarını sırala.|Mektubu yaz > Zarfa koy > Adresi yaz > Pulu yapıştır > Postaneye ver|Adresi ve pulu olmayan mektup yerine ulaşamaz.`),
+    ...dy(`
+      -“Hoşça kal” sözü mektubun hitap bölümünde yer alır.|Vedalaşma sözleri sonuç bölümündedir.
+      +Mektubun en uzun bölümü çoğunlukla gelişmedir.|Anlatmak istediklerimizi gelişme bölümünde ayrıntılı yazarız.`),
+  ],
+  'tr3-t2-olay-sepet': [
+    ...sec(`
+      “Öğrenciler törenden bir hafta önce her gün prova yaptı.” Bu cümlede anlatılan nedir?|Tören hazırlığı|Tören sırası;Tören sonu;Tatil planı|Prova, tören gününden önce yapılan bir hazırlıktır.
+      Tören günü ne zaman alkış duyarız?|Gösteri bitince|Kostüm dikilirken;Davetiye yazılırken;Salon süslenirken|İzleyiciler gösteriyi beğenince alkışlar.
+      Okulda Cumhuriyet Bayramı yaklaşıyor. İlk olarak hangisi yapılır?|Görevler paylaşılır.|Seyirciler alkışlar.;Tören bitince eve gidilir.;Törenin fotoğrafları asılır.|Hazırlık, görevlerin paylaşılmasıyla başlar.
+      Bayram davetiyesinde hangisi yazmazsa konuklar törene geç kalabilir?|Törenin saati|Davetiyenin rengi;Şairin yaşı;Sınıfın sayısı|Davetiyede tarih, saat ve yer bulunur.
+      İstiklâl Marşı okunurken nasıl davranırız?|Ayakta, sessiz ve hazır olda dururuz.|Arkadaşımızla sohbet ederiz.;Oturup kitap okuruz.;Koşarak yer değiştiririz.|Marşımıza ve bayrağımıza saygı gösteririz.`),
+    ...sira(`
+      Bir tören gününü sırala.|Bayramlıkları giy > Okula git > Saygı duruşunda dur > Şiirini oku > Alkışlarla in|Önce hazırlanır, sonra törende görevimizi yaparız.
+      Halk oyunu ekibinin yaptıklarını sırala.|Oyunu seç > Adımları öğren > Prova yap > Törende oyna|Gösteriden önce öğrenmek ve prova yapmak gerekir.`),
+    ...dy(`
+      +Sınıfı bayraklarla süslemek törenden önce yapılır.|Süsleme bir hazırlık işidir.
+      -Şiir ezberleme işi tören bittikten sonra yapılır.|Şiiri törende okuyabilmek için önceden ezberleriz.`),
+  ],
 }

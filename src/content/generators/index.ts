@@ -21,6 +21,9 @@ import { ekSorular } from '../ek15'
 import { turSayisi } from '../ek15/tur'
 import { tekrarsiz } from '../tekrarsiz'
 import { TORBA_EK } from '../torbaEk'
+import { TORBA_EK1 } from '../torbaEk1'
+import { TORBA_EK3 } from '../torbaEk3'
+import { TORBA_EK4 } from '../torbaEk4'
 import { torbalar } from './yolKit'
 import type { Grade } from '../types'
 
@@ -161,7 +164,7 @@ for (const [k, ids] of Object.entries(MAT_OYUN)) OYUN_YEDEK[k] = ids.map((id) =>
 // turda tekrar yok (bütün sınıflar) + 2. sınıfta etkinliğe yazılmış ek sorular; kendi sorusu biten etkinliğin turu kısalır (ek15/turUzunluk.ts); yalnız karışık ada oyunu ve harf etkinliği (komşusu aynı harfi çalıştırır) komşusundan sorar
 const ada = (id: string) => id.match(/^(?:oy|my|hb|ty1|[a-z]+[2-4])-[^-]+-/)?.[0]
 const HAM = { ...GENERATORS }
-for (const [id, metin] of Object.entries(TORBA_EK)) {
+for (const [id, metin] of [...Object.entries(TORBA_EK), ...Object.entries(TORBA_EK1), ...Object.entries(TORBA_EK3), ...Object.entries(TORBA_EK4)]) {
   const t = HAM[id] && torbalar.get(HAM[id])
   if (!t) throw new Error(`torbaEk: ${id} torbalı bir etkinlik değil`)
   t.ekle(metin.split('\n').map((s) => s.trim()).filter(Boolean))

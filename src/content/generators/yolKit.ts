@@ -4,7 +4,7 @@
  */
 import { pick, shuffle, type Rng } from '../../learning/rng'
 import { match, memory, order, sort, type Gen } from './helpers'
-import { cikanlar, kacOge, kucuk, tur } from '../tekrarsiz'
+import { tazeler, cikanlar, kacOge, kucuk, tur } from '../tekrarsiz'
 import type { ChoiceQ, Option, PopQ, Question, SortQ, Visual } from '../../games/quiz/types'
 import type { Level } from '../../learning/mastery'
 
@@ -80,9 +80,12 @@ const oncelik = <T,>(rng: Rng, l: T[], cikan: Set<string>, ad: (x: T) => string)
 export const srt = (prompt: string, explain: string, bins: SortQ['bins'], ilk: SortQ['items'], count = 6): Gen => {
   const items = [...ilk]
   return torbali((rng, _g, l, h) => {
-  const istenen = l === 1 ? Math.min(count, 4) : l === 3 ? count + 1 : count
+  // kutuda çok kart: 6 / 8 / 9 (uzun cümlelerde 5 / 6 / 7, ekrana sığsın)
+  const uzun = items.reduce((a, i) => a + i.label.length, 0) / items.length > 20
+  const istenen = Math.max(count, uzun ? 4 + l : [6, 8, 9][l - 1])
   const cikan = cikanlar(h)
-  const kalan = items.filter((i) => !cikan.has(kucuk(i.label)))
+  const bosta = items.filter((i) => !cikan.has(kucuk(i.label)))
+  const kalan = bins.flatMap((b) => tazeler(bosta.filter((i) => i.bin === b.id), (i) => [i.label], Math.ceil(istenen / bins.length) + 1))
   const her = bins.every((b) => kalan.some((i) => i.bin === b.id))
   const n = her ? kacOge(kalan.length, istenen, Math.max(3, bins.length), h, prompt) : 0
   if (n || !kalan.length) return sort(rng, { prompt, explain, bins, items: n ? kalan : items, count: n || istenen })
@@ -93,7 +96,7 @@ export const srt = (prompt: string, explain: string, bins: SortQ['bins'], ilk: S
     const [ref, yeni] = x.split('|')
     const bin = items.find((i) => `@${i.label}` === ref.trim())?.bin
     if (!bin || !yeni) throw new Error(`torba eki: “${ref}” ${prompt} torbasında yok`)
-    items.push(...yeni.split(';').map((label) => ({ label: label.trim(), bin })))
+    items.push(...yeni.split(';').map((s) => { const [label, img] = s.split('~').map((y) => y.trim()); return { label, bin, ...(img ? { img } : {}) } }))
   }) })
 }
 
@@ -115,11 +118,11 @@ function tekCift(rng: Rng, prompt: string, explain: string, pairs: P[], kalan: P
   const im = ters ? ib : ia
   return { type: 'choice', prompt: `${prompt.replace(/[.!]$/, '')}. “${ters ? b : a}” hangisiyle eşleşir?`, spoken: `${ters ? b : a}. Bunun eşi hangisi?`, explain: `${a} → ${b}. ${explain}`, visual: im ? img(im) : undefined, options: karisik, answer: karisik.indexOf(dogru), layout: karisik.every((o) => o.img || (o.label?.length ?? 0) <= 14) ? 'tiles' : 'wide', oge: [a, b] }
 }
-const ciftEkle = (pairs: P[]) => (s: string[]) => s.forEach((x) => { const [a, b] = x.split('|').map((y) => y.trim()); if (!a || !b) throw new Error(`torba eki eksik: ${x}`); pairs.push([a, b]) })
+const ciftEkle = (pairs: P[]) => (s: string[]) => s.forEach((x) => { const [[a, ia], [b, ib] = []] = x.split('|').map((y) => y.split('~').map((z) => z.trim())); if (!a || !b) throw new Error(`torba eki eksik: ${x}`); pairs.push([a, b, ia, ib]) })
 export const mt = (prompt: string, explain: string, ilk: P[], n = 4): Gen => {
   const pairs = [...ilk]
   return torbali((rng, _g, l, h) => {
-  const kalan = kalanCift(pairs, h)
+  const kalan = tazeler(kalanCift(pairs, h), (p) => [p[0], p[1]], n + 1)
   const say = kacOge(pickPairs(rng, kalan, 99).length, l === 1 ? Math.min(n, 3) : n, 3, h, prompt)
   if (!say && kalan.length) return tekCift(rng, prompt, explain, pairs, kalan, h, l)
   const ps = pickPairs(rng, say ? kalan : pairs, say || (l === 1 ? Math.min(n, 3) : n))
@@ -141,7 +144,7 @@ export const mem = (prompt: string, explain: string, ilk: P[], n = 4): Gen => {
   const pairs = [...ilk]
   return torbali((rng, _g, l, h) => {
   const istenen = l === 1 ? 3 : l === 3 ? n + 1 : n
-  const kalan = kalanCift(pairs, h)
+  const kalan = tazeler(kalanCift(pairs, h), (p) => [p[0], p[1]], (n + 1) * (tur.kalan + 1))
   const bos = pickPairs(rng, kalan, 99).length
   // hafıza oyununda her soru bir oyundur: kart sayısı kalan turlara bölünür, en az 3 çift
   const say = bos >= 3 ? Math.max(3, Math.min(istenen, Math.floor(bos / (tur.kalan + 1)))) : 0
@@ -159,7 +162,7 @@ export const pop = (prompt: string, explain: string, dogrular: string[], yanlisl
   const bos = hits.filter((x) => !cikan.has(kucuk(x))).length
   const need = l === 1 ? 3 : 4
   const say = bos >= 3 ? Math.max(3, Math.min(need + 1, Math.floor(bos / (tur.kalan + 1)))) : need + 1
-  const d = oncelik(rng, hits, cikan, (x) => x).slice(0, say)
+  const d = oncelik(rng, tazeler(hits, (x) => [x], say * (tur.kalan + 1)), cikan, (x) => x).slice(0, say)
   const w = oncelik(rng, wrongs, cikan, (x) => x).slice(0, l === 1 ? 3 : 4)
   const items = shuffle(rng, [...d, ...w])
   const q: PopQ = { type: 'pop', prompt, explain, target: d[0], items, need: Math.min(need, d.length), hits: d }
