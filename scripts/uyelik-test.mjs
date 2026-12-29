@@ -38,6 +38,7 @@ async function sunucu(yol, istek) {
     return [200, id ? await olarak(kim, 'select veri,guncel from public.kardesler where id=$1', [id]) : await olarak(kim, `select id, veri->>'nickname' ad, veri->'grade' sinif, veri->'avatar' avatar from public.kardesler order by tarih`, [])]
   }
   if (yol.pathname.endsWith('/ilerleme')) {
+    const satir = yol.searchParams.get('user_id')?.slice(3); if (satir && satir !== kim) return [200, []] // gerçek sunucu gibi: başka hesabın satırı görünmez
     if (istek.method() === 'GET') { if (yol.searchParams.get('select').startsWith('ad:')) return [200, await olarak(kim, `select veri->>'nickname' ad, veri->'grade' sinif, veri->'avatar' avatar from public.ilerleme`, [])]; const r = await olarak(kim, 'select veri,guncel from public.ilerleme', []); return [200, r] }
     if (istek.method() === 'POST') { const v = Array.isArray(g) ? g[0] : g; await olarak(kim, 'insert into public.ilerleme values($1,$2,$3) on conflict (user_id) do update set veri=excluded.veri, guncel=excluded.guncel', [v.user_id, v.veri, v.guncel]); return [201, null] }
     const eski = yol.searchParams.get('guncel')?.slice(3); return [200, await olarak(kim, 'update public.ilerleme set veri=$1, guncel=$2 where user_id=auth.uid() and guncel=$3 returning user_id', [g.veri, g.guncel, eski])]
@@ -46,8 +47,8 @@ async function sunucu(yol, istek) {
 }
 const b = await chromium.launch({ executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--mute-audio'] })
 const sorun = []
-const cihaz = async (ad, w = 1440, h = 860) => {
-  const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage()
+const cihaz = async (ad, w = 1440, h = 860, ayni = null) => {
+  const p = await (ayni ?? (await b.newContext({ viewport: { width: w, height: h } }))).newPage()
   p.on('pageerror', (e) => sorun.push(`${ad}: ${e.message}`)); p.setDefaultTimeout(9000)
   await p.route(/supabase\.co\//, async (r) => {
     const i = r.request(), ust = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }
@@ -56,7 +57,8 @@ const cihaz = async (ad, w = 1440, h = 860) => {
     if (c[0] === 404) sorun.push(c[1].message)
     await r.fulfill({ status: c[0], headers: { ...ust, 'content-type': 'application/json' }, body: c[1] === null && c[0] !== 200 ? '' : JSON.stringify(c[1]) })
   })
-  await p.goto(process.env.URL ?? 'http://localhost:5173'); await p.getByRole('button', { name: 'Giriş Yap' }).first().waitFor({ timeout: 30000 })
+  await p.goto(process.env.URL ?? 'http://localhost:5173'); if (ayni) return p
+  await p.getByRole('button', { name: 'Giriş Yap' }).first().waitFor({ timeout: 30000 })
   if (await p.evaluate(() => localStorage.getItem('mk-yerel-mod') === '1')) throw new Error('yerel mod açık')
   return p
 }
@@ -113,6 +115,12 @@ await adim('velinin süre sınırı çocuğun cihazına ulaşır, ilerleme kaybo
   await bas(v, 'Ayarlar'); await v.getByRole('radio', { name: '30 dk' }).first().click(); await goster(v, 'veli-ayar'); await bulutta("veri#>>'{limits,dailyMin}'='30'")
   await c.evaluate(() => window.dispatchEvent(new Event('focus'))); await c.waitForFunction(() => window.__mkStore.getState().limits.dailyMin === 30); esit(await st(c, () => window.__mkStore.getState().stars), 42)
 })
+await adim('aynı tarayıcının iki sekmesinde iki hesap: çocuk sekmesinde gerçek neden söylenir, kayıtlar karışmaz', async () => {
+  await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); const p2 = await cihaz('ikinci sekme', 390, 844, c.context()); await p2.waitForFunction(() => window.__mkStore?.getState().oturum); await p2.waitForTimeout(800); await cik(p2); await giris(p2, 'ogretmen@ornek.com'); await p2.waitForFunction(() => window.__mkStore.getState().oturum && window.__mkStore.getState().rol === 'ogretmen'); await p2.waitForTimeout(1200)
+  await bas(c, 'Sınıfa katıl'); await yaz(c, 'Sınıf kodu', sinifKodu); await bas(c, /^Katıl$/); await c.waitForTimeout(2500); await goster(c, 'iki-sekme'); const y = await c.getByRole('dialog').innerText(); if (!/başka bir sekme/i.test(y)) throw new Error(y.replace(/\n/g, ' | '))
+  esit((await db.query("select veri->>'nickname' n from public.ilerleme where user_id=$1", [(await kisi('email', 'ogretmen@ornek.com')).id])).rows[0]?.n, 'Zeynep')
+  await p2.close(); await c.reload(); await c.waitForFunction(() => window.__mkStore?.getState().oturum); await cik(c); await giris(c, 'aile@ornek.com'); await ekran(c, 'kim'); await bas(c, 'Çocuk: Ada'); await ekran(c, 'panel'); esit(await st(c, () => window.__mkStore.getState().stars), 42)
+})
 await adim('öğrenci sınıfa kendi ana sayfasından, şifresiz katılır; ebeveyn panelinde sınıf bölümü yok', async () => {
   await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await bas(c, 'Sınıfa katıl'); await yaz(c, 'Sınıf kodu', 'ZZZZZZ'); await bas(c, /^Katıl$/); await c.getByText('Bu sınıf kodu bulunamadı').waitFor(); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, /^Katıl$/); await c.getByText('2. sınıf · Ödevlerin kendiliğinden gelir').waitFor(); await goster(c, 'ogrenci-sinif')
   await c.getByRole('dialog').getByRole('button', { name: 'Kapat' }).click(); await c.getByRole('button', { name: 'Sınıfım: 2-A' }).waitFor(); await goster(c, 'ogrenci-ana')
@@ -152,6 +160,7 @@ await adim('kardeş eklenir, “Kim giriyor?”da seçilir, ilerlemeler karışm
   await c.context().close()
 })
 await adim('öğretmen öğrencinin durumunu görür', async () => {
+  await st(o, () => window.__mkStore.setState({ ogrenciListesi: ['Eski'] })); await o.waitForTimeout(300); esit(await o.getByText('Sınıf kodu olmayan öğrenciler').count(), 0); await st(o, () => window.__mkStore.setState({ ogrenciListesi: [] }))
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByRole('tab', { name: 'Öğrenciler' }).click(); await o.getByText('42 yıldız').first().waitFor(); await goster(o, 'ogretmen')
 })
 const cek = (p) => p.evaluate(() => window.dispatchEvent(new Event('focus')))
