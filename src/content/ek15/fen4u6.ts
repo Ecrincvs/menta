@@ -64,7 +64,7 @@ export const FEN4U6: Record<string, Gen[]> = {
     +Aynı kâğıt birden çok kez geri dönüştürülebilir.|Kâğıt her seferinde yeniden hamur yapılıp kullanılabilir.`)],
 
   'fen4-u6-cevre-adimlari': [...sira(`
-    Cam şişenin geri dönüşümünü sırala.|Şişe cam atık kutusuna atılır > Tesiste temizlenip kırılır > Fırında eritilir > Yeni şişe biçimi verilir|Cam, eritilerek defalarca yeniden kullanılabilir.|bottle
+    Cam şişenin geri dönüşümünü sırala.|Şişe cam atık kutusuna atılır > Tesiste temizlenip kırılır > Fırında eritilir > Yeni şişe biçimi verilir|Cam, eritilerek defalarca yeniden kullanılabilir.|glassbottle
     Bir pet şişenin yeni eşyaya dönüşmesini sırala.|Pet şişeler toplanır > Yıkanıp küçük parçalara ayrılır > Parçalar eritilir > Yeni plastik eşya yapılır|Plastik atık böylece yeni bir ürüne dönüşür.|recycle
     Teneke kutuların geri dönüşümünü sırala.|Kutular toplanıp tesise gider > Mıknatısla ayrılır > Fırında eritilir > Yeni metal eşya yapılır|Demir içeren tenekeler mıknatısla kolayca ayrılır.|can
     Kızartmadan kalan yağın doğru yolculuğunu sırala.|Yağın soğuması beklenir > Kapaklı kaba doldurulur > Toplama noktasına götürülür > Tesiste biyodizele dönüşür|Atık yağ lavaboya dökülmez, yakıta dönüştürülebilir.|cook
@@ -104,7 +104,7 @@ export const FEN4U6: Record<string, Gen[]> = {
     Telefon dolduktan sonra şarj aletini prizde bırakmak neye yol açar?|Az da olsa elektrik harcanır|Telefon daha hızlı çalışır;Evdeki su azalır;Priz kendini kapatır|Fişte kalan aletler boş yere elektrik çeker.|plug
     “Tek başıma hiçbir şeyi değiştiremem.” diyen birine ne söylenir?|“Küçük adımlar birleşince büyür.”|“Evet, hiç uğraşma.”;“Çevre yalnızca büyüklerin işidir.”;“Başkaları kirletiyorsa sen de kirlet.”|Herkes küçük bir şey yaparsa sonuç büyük olur.|friends
     Su ısıtan aletin ayarını gereğinden çok yükseltmek neye yol açar?|Boşa enerji harcanmasına|Suyun hiç bitmemesine;Faturanın sıfıra inmesine;Muslukların tamir olmasına|Suyu gerektiğinden fazla ısıtmak enerji israfıdır.|thermometer
-    Doğaya atılan bu atıklardan hangisi en uzun süre yok olmadan kalır?|Cam şişe|Elma kabuğu;Kuru yaprak;Kâğıt peçete|Cam doğada binlerce yıl bozulmadan kalabilir.|bottle
+    Doğaya atılan bu atıklardan hangisi en uzun süre yok olmadan kalır?|Cam şişe|Elma kabuğu;Kuru yaprak;Kâğıt peçete|Cam doğada binlerce yıl bozulmadan kalabilir.|glassbottle
     Doğa yürüyüşünde çok güzel bir çiçek gördün. Çevreye zarar vermeyen davranış hangisidir?|Fotoğrafını çekmek|Kökünden sökmek;Yapraklarını koparmak;Üstüne basıp geçmek|Çiçekler böceklerin besini ve doğanın parçasıdır.|flower
     Kâğıt ağaçtan yapılır, ağaçlar havayı temizler. Bu iki bilgiden hangi sonuç çıkar?|Kâğıdı özenli kullanmak havayı da korur|Kâğıt havayı ağaçlardan iyi temizler;Ağaçlar kâğıttan yapılır;Havanın kâğıtla ilgisi yoktur|Daha az kâğıt harcarsak daha çok ağaç yerinde kalır.|evergreen`), ...sira(`
     Buzdolaplarını enerji sınıfına göre az harcayandan çok harcayana sırala.|A sınıfı > B sınıfı > D sınıfı > E sınıfı|Harf A’dan uzaklaştıkça harcanan elektrik artar.|chart`), ...dy(`
