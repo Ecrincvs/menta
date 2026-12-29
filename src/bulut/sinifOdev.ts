@@ -16,6 +16,10 @@ export async function sinifOdevVer(sinif: string, o: Odev, hedef: string[] | nul
   return r
 }
 export const sinifOdevListesi = (sinif: string) => oku<SinifOdevi[]>('sinif_odev_listesi', { p_sinif: sinif })
+/** ödevin içeriği görselleriyle; liste görselsiz gelir */
+export const sinifOdevIcerik = (id: string) => oku<Pick<Odev, 'sorular'> | null>('sinif_odev_icerik', { p_odev: id })
+/** açık uçlu soruların kontrolü; false: öğrenci bu arada yeniden yolladı */
+export const odevKontrol = (odev: string, ogrenci: string, durum: string, cozum: string) => oku<boolean>('odev_kontrol', { p_odev: odev, p_ogrenci: ogrenci, p_durum: durum, p_cozum: cozum })
 export const sinifOdevSil = (id: string) => oku<null>('sinif_odev_sil', { p_odev: id })
 
 /* ---------------------------------------------------------------- öğrenci */
@@ -57,6 +61,16 @@ export async function odevleriCek(): Promise<void> {
     for (const s of r.veri) {
       const o = useGame.getState().odevler.find((x) => x.id === s.id), sonuc = useGame.getState().odevSonuc[s.id]
       if (o && sonuc && (!s.cozum || bekleyen.includes(s.id))) await oku('odev_teslim', { p_odev: o.id, p_cevaplar: sonuc.cevaplar, p_dogru: sonuc.dogru, p_puanlanan: sonuc.puanlanan, p_durum: soruDurum(o, sonuc.cevaplar) }).then((x) => x.ok && x.veri && beklet(o.id, false))
+    }
+    // öğretmenin kontrolü: açık uçluların doğru/yanlışı çocuğun sonucuna işlenir
+    if (r.veri.some((x) => x.cozum)) {
+      const k = await oku<{ odev: string; durum: string; dogru: number; puanlanan: number }[]>('odev_sonuclarim')
+      if (!k.ok || !uygun() || useGame.getState().nickname !== once) return
+      const kalanlar = bekleyenler()
+      for (const x of k.veri) {
+        const s = useGame.getState().odevSonuc[x.odev]
+        if (s && !kalanlar.includes(x.odev) && x.durum.length === s.cevaplar.length && s.durum !== x.durum) useGame.getState().odevSonucYaz(x.odev, { ...s, durum: x.durum, dogru: x.dogru, puanlanan: x.puanlanan })
+      }
     }
   } finally {
     suruyor = false

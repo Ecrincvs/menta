@@ -44,7 +44,7 @@ export function useDialog(kapat?: () => void) {
   return ref
 }
 
-export function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+export function Modal({ children, onClose, label, genis }: { /** uzun içerik için geniş pencere */ genis?: boolean; children: React.ReactNode; onClose: () => void; label: string }) {
   const ref = useDialog(onClose)
   return (
     <motion.div
@@ -65,7 +65,7 @@ export function Modal({ children, onClose, label }: { children: React.ReactNode;
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.8, y: 20 }}
         transition={{ type: 'spring', stiffness: 320, damping: 22 }}
-        className="relative max-h-[90dvh] w-[min(460px,100%)] overflow-y-auto rounded-[28px] border-2 border-[#dccff5] bg-[#fdf7f0] p-[clamp(14px,3.6vw,24px)] text-[#1b2559] shadow-[0_18px_44px_rgba(70,50,140,0.28)]"
+        className={`relative max-h-[90dvh] ${genis ? 'w-[min(760px,100%)]' : 'w-[min(460px,100%)]'} overflow-y-auto rounded-[28px] border-2 border-[#dccff5] bg-[#fdf7f0] p-[clamp(14px,3.6vw,24px)] text-[#1b2559] shadow-[0_18px_44px_rgba(70,50,140,0.28)]`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

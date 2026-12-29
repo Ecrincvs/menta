@@ -7,7 +7,6 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from '../characters/Avatar'
 import { bulutVar } from '../bulut/ayar'
 import { Modal } from '../components/SettingsDialog'
-import { SinifKarti } from '../components/UyelikKartlari'
 import { ParentGate } from '../components/VeliKapisi'
 import { BackButton } from '../components/ui/Controls'
 import { Obj } from '../components/ui/Obj'
@@ -60,12 +59,11 @@ function zamanYaz(tarih: string) {
 export function ParentScreen() {
   const go = useGame((s) => s.go)
   const misafir = useGame((s) => s.misafir)
-  const cocuk = useGame((s) => s.cocuk)
   const [sekme, setSekme] = useState<Sekme>('ana')
   const kaydir = useRef<HTMLElement>(null)
   /** Ayarlar bir kez açılınca panelden çıkana dek yeniden şifre sorulmaz */
   const [acildi, setAcildi] = useState(false)
-  const [kapi, setKapi] = useState(() => { const s = useGame.getState().screen; return s.name === 'parent' && !!s.sinif })
+  const [kapi, setKapi] = useState(false)
   const ac = (s: Sekme) => { sfx('tap'); if (s === 'ayar' && !acildi) return setKapi(true); setSekme(s); kaydir.current?.scrollTo({ top: 0 }) }
   const menu: { ad: string; ikon: IkonAdi; aktif?: boolean; ac: () => void }[] = [
     { ad: 'Ana Sayfa', ikon: 'ev', aktif: sekme === 'ana' || sekme === 'etkinlik', ac: () => ac('ana') },
@@ -108,7 +106,7 @@ export function ParentScreen() {
               {sekme === 'hedef' && <Hedefler />}
               {sekme === 'etkinlik' && <Etkinlikler />}
               {sekme === 'ayar' && <ScreenTimeSection />}
-              {sekme === 'ayar' && <>{!misafir && bulutVar && <><Cocuklarim Kart={Kart} /><HaftalikOzet Kart={Kart} /></>}{!misafir && !cocuk && bulutVar && <Kart baslik="Sınıfım" ikon="kitap"><SinifKarti /></Kart>}<Sifirla /></>}
+              {sekme === 'ayar' && <>{!misafir && bulutVar && <><Cocuklarim Kart={Kart} /><HaftalikOzet Kart={Kart} /></>}<Sifirla /></>}
         </div>
       </main>
 

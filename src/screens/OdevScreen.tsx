@@ -7,8 +7,9 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useGame } from '../state/store'
 import { BackButton } from '../components/ui/Controls'
-import { cevapEsit, puanla, soruDurum, yanlislar } from '../odev/odev'
+import { puanla, soruDurum, yanlislar } from '../odev/odev'
 import { ogretmeneGonder } from '../odev/raporGonder'
+import { SonucSayilari, SoruDokumu } from '../components/OdevIcerik'
 import { sfx } from '../audio/sfx'
 import { teslimEt } from '../bulut/sinifOdev'
 
@@ -41,7 +42,6 @@ export function OdevScreen({ id }: { id: string }) {
   }
   const ortak = o.sinif?.ortak
   const sonuc = bitti ? (odevSonuc[id] ?? puanla(o, cevaplar)) : null
-  const gosterilen = sonuc ? sonuc.cevaplar : cevaplar
   const sira = yan ?? o.sorular.map((_, i) => i)
   const qi = sira[no] ?? 0
   const s = o.sorular[qi]
@@ -88,11 +88,8 @@ export function OdevScreen({ id }: { id: string }) {
   }
   // sonuç düz yazı olarak değil, öğretmenin paneline işlenen bağlantı olarak gönderilir
   const paylas = async () => setNot(await ogretmeneGonder())
-  const dogruMu = (i: number): boolean | null => {
-    const q = o.sorular[i], v = gosterilen[i]
-    if (q.secenekler) return q.dogru === undefined ? null : v === q.dogru
-    return q.cevap ? typeof v === 'string' && cevapEsit(v, q.cevap) : null
-  }
+  /** öğretmen açık uçluları kontrol ettiyse onun işaretleri geçerlidir */
+  const durum = sonuc ? (sonuc.durum?.length === o.sorular.length ? sonuc.durum : soruDurum(o, sonuc.cevaplar)) : ''
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden bg-[linear-gradient(180deg,#e4dcfa_0%,#d8e5fb_100%)]" style={{ color: INK }}>
@@ -148,13 +145,8 @@ export function OdevScreen({ id }: { id: string }) {
             <div className="flex flex-col gap-3">
               <div className="rounded-[26px] bg-white p-[clamp(16px,2.6vw,26px)] text-center shadow-[0_12px_28px_rgba(70,50,140,0.14)]">
                 <p className="mk-display text-[clamp(22px,3vw,30px)]">Ödevi tamamladın!</p>
-                {sonuc.puanlanan > 0 ? (
-                  <p className="mk-display mt-1 text-[clamp(34px,6vw,52px)] leading-none" style={{ color: MOR }}>
-                    {sonuc.dogru} <span className="text-[0.5em] opacity-60">/ {sonuc.puanlanan} doğru</span>
-                  </p>
-                ) : (
-                  <p className="mt-1 text-[15px] font-bold" style={{ color: SOFT }}>Cevapların kaydedildi; öğretmenin okuyacak.</p>
-                )}
+                <div className="mt-3"><SonucSayilari durum={durum} /></div>
+                {durum.includes('-') && <p className="mt-2 text-[15px] font-semibold" style={{ color: SOFT }}>Açık uçlu cevaplarına öğretmenin bakacak, sonucu burada göreceksin.</p>}
                 <div className="mt-3 flex flex-wrap justify-center gap-2">
                   {!o.sinif && <button onClick={() => void paylas()} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: MOR }}>Öğretmenime gönder</button>}
                   {yanlisListe.length > 0 && <button onClick={yanlisCoz} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white" style={{ background: '#ff8a1f' }}>Yanlışlarımı tekrar çöz ({yanlisListe.length})</button>}
@@ -168,25 +160,8 @@ export function OdevScreen({ id }: { id: string }) {
                 {yanNot && <p className="mt-2 rounded-[14px] bg-[#e3f5d6] px-3 py-2 text-[14.5px] font-extrabold text-[#1f7a35]" role="status">{yanNot}</p>}
                 {not && <p className="mt-2 text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}
               </div>
-              <ol className="flex flex-col gap-2">
-                {o.sorular.map((q, i) => {
-                  const d = dogruMu(i)
-                  const v = gosterilen[i]
-                  return (
-                    <li key={i} className="rounded-[18px] bg-white p-3 shadow-[0_6px_14px_rgba(70,50,140,0.08)]">
-                      <div className="flex items-start gap-2">
-                        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[14px] font-black text-white" style={{ background: d === null ? '#8f84b8' : d ? '#22a845' : '#e0524c' }}>{d === null ? i + 1 : d ? '✓' : '✗'}</span>
-                        <p className="min-w-0 flex-1 text-[15px] font-bold leading-snug">{q.soru}</p>
-                      </div>
-                      {q.gorsel && <img src={q.gorsel} alt="" className="ml-9 mt-1.5 max-h-[140px] max-w-[calc(100%-36px)] rounded-[10px] border border-[#e0d7f7]" />}
-                      <p className="mt-1.5 pl-9 text-[14px] font-semibold" style={{ color: SOFT }}>
-                        Cevabın: <b style={{ color: INK }}>{typeof v === 'number' ? (q.secenekler?.[v] ?? '-') : v || '-'}</b>
-                        {d === false && <> · Doğrusu: <b className="text-[#1f7a35]">{q.secenekler ? q.secenekler[q.dogru!] : q.cevap}</b></>}
-                      </p>
-                    </li>
-                  )
-                })}
-              </ol>
+              <h2 className="mk-display px-1 pt-1 text-[clamp(18px,2.2vw,22px)]">{o.sinif ? 'Yolladığın ödev' : 'Ödevin ve cevapların'}</h2>
+              <SoruDokumu sorular={o.sorular.map((q, i) => ({ no: (ortak?.sorularim[i] ?? i) + 1, soru: q, cevap: sonuc.cevaplar[i] ?? null, durum: durum[i] }))} />
             </div>
           )
         )}

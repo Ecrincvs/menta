@@ -6,10 +6,14 @@
  * "Nasıl kullanılır?" yazısı yalnızca üstüne dokununca açılır. Sunucu yok: her şey bu cihazda; PDF hiçbir yere gönderilmez.
  */
 import { AnimatePresence, motion } from 'framer-motion'
-import { useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGame } from '../state/store'
 import { gecTeslim, kalanGun, odevCoz, odevKodla, sonYazi, type Odev, type OdevSoru } from '../odev/odev'
-import { sinifOdevVer } from '../bulut/sinifOdev'
+import { odevleriCek, sinifOdevVer } from '../bulut/sinifOdev'
+import { katildigimSiniflar } from '../bulut/uyelik'
+import { Modal } from '../components/SettingsDialog'
+import { SinifKarti } from '../components/UyelikKartlari'
 import { hedefHatasi, OdevHedefi, type Hedef } from './OdevHedefi'
 import { sfx } from '../audio/sfx'
 import { bulutVar } from '../bulut/ayar'
@@ -90,6 +94,16 @@ function OgrenciKutusu() {
   const raporGonder = async () => setNot(await ogretmeneGonder())
   const [not, setNot] = useState('')
   const dosya = useRef<HTMLInputElement>(null)
+  /** hesaplı öğrenci sınıfa buradan katılır; ödev sınıftan kendiliğinden gelir (dosya düğmeleri yalnız hesapsız kullanımda) */
+  const hesapli = bulutVar && !misafir
+  const [sinifAc, setSinifAc] = useState(false)
+  const [siniflar, setSiniflar] = useState<string[]>([])
+  useEffect(() => {
+    if (!hesapli || cocuk) return
+    let durdu = false
+    void katildigimSiniflar().then((r) => { if (!durdu && r.ok) setSiniflar(r.veri.map((x) => x.ad)) })
+    return () => { durdu = true }
+  }, [hesapli, cocuk])
   const benim = odevler // bu cihaza gelen bütün ödevler (bağlantı ya da dosyayla eklenenler)
   const ac = async (f: File | undefined) => {
     if (!f) return
@@ -108,8 +122,7 @@ function OgrenciKutusu() {
             <p className="max-w-[230px] text-[clamp(15px,1.150vw,17px)] font-medium leading-snug text-[#4d4a86]">
               <span className="mb-0.5 block font-display text-[1.180em] font-semibold" style={{ color: INK }}>Henüz ödevin yok.</span>
               Öğretmenin ödev gönderince burada görünür.
-              {bulutVar && !misafir && !cocuk && <button onClick={() => { sfx('tap'); go({ name: 'parent', sinif: true }) }} className="mt-1.5 block min-h-[44px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[15px] font-bold" style={{ color: MOR }}>Sınıf kodum var</button>}
-            </p>
+                          </p>
           </div>
         ) : (
           <ul className="flex max-h-[260px] flex-col gap-2 overflow-y-auto pr-0.5">
@@ -124,6 +137,7 @@ function OgrenciKutusu() {
                       <span className="block text-[12.5px] font-bold" style={{ color: SOFT }}>
                         {o.sinif ? `${o.sinif.ad}${o.sinif.ortak ? ' · Ortak çalışma' : ''}` : o.ogretmen || 'Öğretmen'} · {o.sorular.length} soru · {tarihYaz(o.tarih)}
                       </span>
+                      {s && <span className="block text-[14px] font-bold">{s.puanlanan > 0 && <><span className="text-[#1f7a35]">{s.dogru} doğru</span> · <span className="text-[#b8302c]">{s.puanlanan - s.dogru} yanlış</span> · </>}<span className="underline" style={{ color: MOR }}>Cevaplarını gör</span></span>}
                       {o.son && (s ? gecTeslim(o.son, s.tarih) && <span className="block text-[12.5px] font-extrabold text-[#b85f0c]">Geç teslim edildi</span> : <span className="block text-[12.5px] font-extrabold" style={{ color: (kalanGun(o.son) ?? 9) <= 1 ? '#b8302c' : '#5b3fd6' }}>⏰ {sonYazi(o.son)}</span>)}
                     </span>
                     <span className="mk-display shrink-0 rounded-full px-3 py-1.5 text-[13.5px] text-white" style={{ background: s ? '#22a845' : MOR }}>{s ? (s.puanlanan ? `${s.dogru}/${s.puanlanan}` : 'Bitti') : 'Başla'}</span>
@@ -133,13 +147,19 @@ function OgrenciKutusu() {
             })}
           </ul>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-1.5">
+        {hesapli && !cocuk && (
+          <button onClick={() => { sfx('tap'); setSinifAc(true) }} className={`mt-auto flex min-h-[50px] items-center justify-center gap-2 rounded-[18px] px-4 text-[16px] font-bold transition active:scale-[0.98] ${siniflar.length ? 'bg-[#ece6fb]' : 'text-white'}`} style={siniflar.length ? undefined : { background: MOR }}>
+            {siniflar.length ? `Sınıfım: ${siniflar.join(', ')}` : 'Sınıfa katıl'}
+          </button>
+        )}
+        {createPortal(<AnimatePresence>{sinifAc && <Modal onClose={() => setSinifAc(false)} label="Sınıfım"><SinifKarti degisti={(l) => { setSiniflar(l); void odevleriCek() }} kapat={() => setSinifAc(false)} /></Modal>}</AnimatePresence>, document.body)}
+        {!hesapli && <div className="mt-auto flex flex-wrap items-center gap-1.5">
           <button onClick={() => dosya.current?.click()} className={ikili}><svg viewBox="0 0 24 24" className="w-[19px] shrink-0" aria-hidden><path d="M2 6.500A2.500 2.500 0 0 1 4.500 4h4l2.500 2.500h8.500A2.500 2.500 0 0 1 22 9v.500H7.500a2.500 2.500 0 0 0-2.400 1.800L2 19zM7.600 11.500H23l-2.700 7.200a2 2 0 0 1-1.900 1.300H4.200z" fill="#3a1fa8" /></svg>Ödev dosyası aç</button>
           <button onClick={() => void raporGonder()} className={ikili}><svg viewBox="0 0 24 24" className="w-[18px] shrink-0" aria-hidden><path d="M22.500 2 1.500 10.500l6 2.600L18 6 9.700 14.200V21l3.600-4.500 5 2.300z" fill="#3a1fa8" /></svg>Öğretmenime gönder</button>
           <input ref={dosya} type="file" accept=".mentaodev,.json,application/json" className="hidden" onChange={(e) => { void ac(e.target.files?.[0]); e.target.value = '' }} />
           {not && <span className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</span>}
-        </div>
-        <Nasil maddeler={NASIL_OGRENCI} />
+        </div>}
+        {!hesapli && <Nasil maddeler={NASIL_OGRENCI} />}{hesapli && <div className="h-2" />}
       </div>
     </Kutu>
   )
@@ -170,12 +190,14 @@ function OgretmenKutusu() {
       setNot('Bağlantı kopyalanamadı; ödev dosyasını indirip gönder.')
     }
   }
+  // hesaplı öğretmen ödevi yalnız Sınıflarım'dan verir; burada varsa eskiden dosyayla hazırladıkları durur
+  if (bulutVar && !benim.length) return null
   return (
-    <Kutu baslik="Ödevlendirme">
+    <Kutu baslik={bulutVar ? 'Dosyayla gönderdiğin ödevler' : 'Ödevlendirme'}>
       <div className="flex flex-1 flex-col gap-2.5">
-        <button onClick={() => { sfx('tap'); setYeni(true) }} className="mk-display min-h-[48px] rounded-full px-5 text-[17px] text-white shadow-[0_8px_18px_rgba(91,63,214,0.32)] active:scale-[0.98]" style={{ background: MOR }}>
+        {!bulutVar && <button onClick={() => { sfx('tap'); setYeni(true) }} className="mk-display min-h-[48px] rounded-full px-5 text-[17px] text-white shadow-[0_8px_18px_rgba(91,63,214,0.32)] active:scale-[0.98]" style={{ background: MOR }}>
           + Yeni ödev hazırla
-        </button>
+        </button>}
         {benim.length === 0 ? (
           <p className="rounded-[16px] bg-[#f8f5fe] px-3 py-3 text-center text-[14px] font-bold" style={{ color: SOFT }}>
             Henüz ödev hazırlamadın. Sorularının PDF’ini yükleyerek başla.
@@ -199,7 +221,7 @@ function OgretmenKutusu() {
           </ul>
         )}
         {not && <p className="text-[13px] font-bold" style={{ color: SOFT }} role="status">{not}</p>}
-        <div className="mt-auto"><Nasil maddeler={NASIL_OGRETMEN} /></div>
+        {!bulutVar && <div className="mt-auto"><Nasil maddeler={NASIL_OGRETMEN} /></div>}
       </div>
       <AnimatePresence>{duzenlenen && <OdevHazirla key={duzenlenen.id} eski={duzenlenen} kapat={() => setDuzenlenen(null)} bitti={(o, s) => { setDuzenlenen(null); setNot(s ? `“${o.baslik}” ${s} sınıfına yüklendi. Sonuçları Sınıflarım bölümünde görürsün.` : `“${o.baslik}” güncellendi. Öğrencilere yeni dosyayı ya da bağlantıyı gönder.`) }} />}</AnimatePresence>
       <AnimatePresence>{yeni && <OdevHazirla kapat={() => setYeni(false)} bitti={(o, s) => { setYeni(false); setNot(s ? `“${o.baslik}” ${s} sınıfına yüklendi. Sonuçları Sınıflarım bölümünde görürsün.` : `“${o.baslik}” kaydedildi. Dosyasını ya da bağlantısını öğrencilerine gönder.`) }} />}</AnimatePresence>
@@ -264,6 +286,10 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
   }
   const girdi = 'rounded-[12px] border-2 border-[#e0d7f7] bg-white px-3 outline-none focus:border-[#7b5fe0]'
   const kucukDugme = 'min-h-[38px] rounded-full border-2 border-[#b9a8ee] bg-white px-3 text-[13px] font-extrabold disabled:opacity-40'
+  /** yeni soru, bir öncekiyle aynı türde gelir */
+  const soruEkle = () => { sfx('tap'); setSorular((l) => [...l, l.length && !l[l.length - 1].secenekler ? { soru: '' } : { soru: '', secenekler: ['', '', ''] }]) }
+  /** son gün ve not istenirse açılır */
+  const [ekAcik, setEkAcik] = useState(!!(eski?.son || eski?.not))
   const degis = (i: number, yama: Partial<OdevSoru>) => setSorular((l) => l.map((s, k) => (k === i ? { ...s, ...yama } : s)))
   const eksik = sorular.filter((s) => s.secenekler && s.dogru === undefined).length
   const kaydet = async () => {
@@ -291,6 +317,7 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
       sfx('correct')
       return bitti(o, hedef.ad)
     }
+    if (sinif) return setHata('Sınıf bilgisi yüklenemedi. İnternetini kontrol edip pencereyi yeniden aç.')
     odevEkle(o)
     sfx('correct')
     bitti(o)
@@ -300,7 +327,7 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
     <motion.div className="fixed inset-0 z-50 grid place-items-center bg-[#1b2559]/45 p-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div role="dialog" aria-modal="true" aria-label={eski ? 'Ödevi düzenle' : 'Yeni ödev hazırla'} initial={{ y: 20, scale: 0.97 }} animate={{ y: 0, scale: 1 }} className="flex max-h-[92dvh] w-[min(720px,100%)] flex-col rounded-[28px] bg-white shadow-[0_24px_60px_rgba(40,25,110,0.35)]" style={{ color: INK }}>
         <header className="flex items-center gap-3 border-b-2 border-[#eee8fb] px-[clamp(14px,2.4vw,24px)] py-3">
-          <h2 className="mk-display flex-1 text-[clamp(20px,2.4vw,26px)]">{eski ? 'Ödevi düzenle' : 'Yeni ödev hazırla'}</h2>
+          <h2 className="mk-display flex-1 text-[clamp(20px,2.4vw,26px)]">{eski ? 'Ödevi düzenle' : hedef && sinif ? `${hedef.ad} sınıfına ödev ver` : 'Yeni ödev hazırla'}</h2>
           <button onClick={kapat} aria-label="Kapat" className="grid h-10 w-10 place-items-center rounded-full bg-[#f1edfb] text-[20px] font-bold">×</button>
         </header>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-[clamp(14px,2.4vw,24px)] py-4">
@@ -309,22 +336,71 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
             <input value={baslik} onChange={(e) => setBaslik(e.target.value.slice(0, 80))} placeholder="Örn. Kesirler tekrar" className="min-h-[46px] rounded-[14px] border-2 border-[#d8cff3] px-3 text-[16px] font-semibold outline-none focus:border-[#7b5fe0]" />
           </label>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="odev-son" className="text-[14px] font-extrabold">Son teslim günü <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></label>
-            <div className="flex flex-wrap items-center gap-2">
-              <input id="odev-son" type="date" value={son} onChange={(e) => setSon(e.target.value)} className="min-h-[46px] rounded-[14px] border-2 border-[#d8cff3] px-3 text-[16px] font-semibold outline-none focus:border-[#7b5fe0]" />
-              {son ? <button type="button" onClick={() => setSon('')} className={kucukDugme}>Tarihi kaldır</button> : <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Boş bırakırsan ödev süresiz olur.</span>}
-            </div>
+          <div className="flex flex-col gap-2">
+            <span className="text-[15px] font-bold">2. Sorular{sorular.length ? ` (${sorular.length})` : ''}</span>
+            <input ref={dosya} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { void yukle(e.target.files?.[0]); e.target.value = '' }} />
+            {!sorular.length && (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <button onClick={() => dosya.current?.click()} disabled={durum === 'okuyor'} className="flex min-h-[84px] flex-col items-start justify-center rounded-[18px] bg-[#f1edfb] px-5 text-left transition active:scale-[0.98] disabled:opacity-60"><span className="mk-display text-[18px]" style={{ color: MOR }}>{durum === 'okuyor' ? 'PDF okunuyor…' : 'PDF yükle'}</span><span className="text-[14px] font-medium" style={{ color: SOFT }}>Sorular kâğıttan ayrılır</span></button>
+                <button onClick={soruEkle} aria-label="Soru yaz" className="flex min-h-[84px] flex-col items-start justify-center rounded-[18px] bg-[#f1edfb] px-5 text-left transition active:scale-[0.98]"><span className="mk-display text-[18px]" style={{ color: MOR }}>Kendin yaz</span><span className="text-[14px] font-medium" style={{ color: SOFT }}>Soruyu ve cevabını sen yazarsın</span></button>
+              </div>
+            )}
+            {eksik > 0 && <span className="text-[14.5px] font-semibold text-[#b8302c]">{eksik} soruda doğru şık işaretlenmedi.</span>}
+            <input ref={resim} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void resimSec(e.target.files?.[0]); e.target.value = '' }} />
+            <ol className="flex flex-col gap-2">
+              {sorular.map((s, i) => (
+                <li key={i} className="rounded-[18px] border-2 border-[#e6defb] bg-[#faf8fe] p-3">
+                  <div className="flex items-start gap-2">
+                    <span className="mk-display mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ece6fb] text-[14px]">{i + 1}</span>
+                    <textarea value={s.soru} onChange={(e) => degis(i, { soru: e.target.value.slice(0, 600) })} rows={Math.min(5, Math.max(2, Math.ceil(s.soru.length / 60)))} aria-label={`${i + 1}. sorunun metni`} placeholder="Soru metni (görselli soruda kısa bir ad yeter)" className={girdi + ' min-w-0 flex-1 resize-y py-2 text-[15px] font-bold leading-snug'} />
+                    <button onClick={() => setSorular((l) => l.filter((_, k) => k !== i))} aria-label={`${i + 1}. soruyu sil`} className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[16px] font-bold text-[#b8302c] shadow">×</button>
+                  </div>
+                  {s.gorsel && <img src={s.gorsel} alt={`${i + 1}. sorunun görseli`} className="ml-9 mt-2 max-h-[220px] max-w-full rounded-[12px] border-2 border-[#e0d7f7] bg-white" />}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <div role="radiogroup" aria-label={`${i + 1}. sorunun türü`} className="flex w-max rounded-full bg-[#ece6fb] p-1">
+                    {([['Şıklı', true], ['Yazmalı', false]] as const).map(([y, sikli]) => { const v = !!s.secenekler === sikli; return <button key={y} role="radio" aria-checked={v} onClick={() => { if (!v) degis(i, sikli ? { secenekler: ['', '', ''], dogru: undefined, cevap: undefined } : { secenekler: undefined, dogru: undefined, cevap: s.dogru !== undefined ? s.secenekler![s.dogru] : undefined }) }} className={`min-h-[38px] rounded-full px-4 text-[14px] font-bold ${v ? 'bg-white shadow-sm' : ''}`}>{y}</button> })}
+                  </div>
+                  <button onClick={() => { resimHedef.current = i; resim.current?.click() }} className="min-h-[44px] text-[14.5px] font-semibold underline" style={{ color: MOR }}>{s.gorsel ? 'Görseli değiştir' : 'Görsel ekle'}</button>
+                  {s.gorsel && <button onClick={() => degis(i, { gorsel: undefined })} className="min-h-[44px] text-[14.5px] font-semibold text-[#b8302c] underline">Görseli kaldır</button>}
+                  </div>
+                  {s.secenekler ? (
+                    <div className="mt-2 flex flex-col gap-1.5" role="radiogroup" aria-label={`${i + 1}. sorunun şıkları`}>
+                      {s.secenekler.map((sec, k) => (
+                        <div key={k} className={`flex items-center gap-1.5 rounded-[12px] border-2 p-1 ${s.dogru === k ? 'border-[#22a845] bg-[#e3f5d6]' : 'border-[#e0d7f7] bg-white'}`}>
+                          <button role="radio" aria-checked={s.dogru === k} aria-label={`${'ABCDE'[k]} şıkkını doğru cevap yap`} onClick={() => degis(i, { dogru: k })} className="mk-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-[14px]" style={{ background: s.dogru === k ? '#22a845' : '#ece6fb', color: s.dogru === k ? '#fff' : INK }}>
+                            {s.dogru === k ? '✓' : 'ABCDE'[k]}
+                          </button>
+                          <input value={sec} onChange={(e) => degis(i, { secenekler: s.secenekler!.map((x, z) => (z === k ? e.target.value.slice(0, 200) : x)) })} aria-label={`${'ABCDE'[k]} şıkkı`} placeholder={`${'ABCDE'[k]} şıkkı`} className="min-h-[38px] min-w-0 flex-1 bg-transparent px-1 text-[14px] font-semibold outline-none" />
+                          <button onClick={() => degis(i, { secenekler: s.secenekler!.filter((_, z) => z !== k), dogru: s.dogru === undefined || s.dogru === k ? undefined : s.dogru > k ? s.dogru - 1 : s.dogru })} aria-label={`${'ABCDE'[k]} şıkkını sil`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[15px] font-bold text-[#b8302c]">×</button>
+                        </div>
+                      ))}
+                      <div className="flex flex-wrap items-center gap-2">
+                        {s.secenekler.length < 5 && <button onClick={() => degis(i, { secenekler: [...s.secenekler!, ''] })} className={kucukDugme}>+ Şık ekle</button>}
+                        {s.dogru === undefined && <span className="text-[12.5px] font-bold text-[#b8302c]">Doğru şıkkın harfine dokun (işaretlemezsen puanlanmaz).</span>}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-2 flex flex-col gap-1.5">
+                      <label className="flex flex-col gap-1">
+                        <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Doğru cevap (boş bırakırsan sen kontrol edersin)</span>
+                        <input value={s.cevap ?? ''} onChange={(e) => degis(i, { cevap: e.target.value.slice(0, 200) || undefined })} className={girdi + ' min-h-[40px] text-[14px] font-semibold'} />
+                      </label>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {sorular.length > 0 && <div className="flex flex-wrap items-center gap-2">
+              <button onClick={soruEkle} disabled={sorular.length >= 60} className="min-h-[46px] rounded-[16px] bg-[#f1edfb] px-5 text-[15.5px] font-bold disabled:opacity-40" style={{ color: MOR }}>+ Soru ekle</button>
+              {sayfalar.length > 0 && <button onClick={() => setElle(true)} className="min-h-[46px] px-3 text-[15px] font-semibold underline">Sayfadan elle kes</button>}
+              <button onClick={() => dosya.current?.click()} disabled={durum === 'okuyor'} className="min-h-[46px] px-3 text-[15px] font-semibold underline" style={{ color: SOFT }}>{durum === 'okuyor' ? 'PDF okunuyor…' : 'PDF yükle'}</button>
+            </div>}
+            {!sorular.length && sayfalar.length > 0 && <button onClick={() => setElle(true)} className="min-h-[46px] w-max px-1 text-[15px] font-semibold underline">Sayfadan elle kes</button>}
           </div>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-extrabold">Öğrenciye not <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></span>
-            <textarea value={ogrNot} onChange={(e) => setOgrNot(e.target.value.slice(0, 200))} rows={2} placeholder="Örn. Önce kitabın 42. sayfasını oku, sonra çöz." className="rounded-[14px] border-2 border-[#d8cff3] px-3 py-2 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
-          </label>
-
-          <OdevHedefi ilk={sinif ?? (eski ? 'yok' : undefined)} hedef={hedef} degis={setHedef} />
+          <OdevHedefi sabit={!!sinif} ilk={sinif ?? (eski ? 'yok' : undefined)} hedef={hedef} degis={setHedef} />
           {!hedef && <div className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-extrabold">2. Öğrenciler {secili.length ? `(${secili.length} seçili)` : '(seçmezsen herkese)'}</span>
+            <span className="text-[14px] font-extrabold">3. Öğrenciler {secili.length ? `(${secili.length} seçili)` : '(seçmezsen herkese)'}</span>
             {gruplar.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Grupla seç">
                 <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Grupla seç:</span>
@@ -355,79 +431,25 @@ export function OdevHazirla({ kapat, bitti, eski, sinif }: { /** açılışta se
             </div>
           </div>}
 
+          {ekAcik ? <>
           <div className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-extrabold">3. Soruların PDF’i <span className="font-semibold opacity-70">(istersen PDF’siz, soruları elle de yazabilirsin)</span></span>
+            <label htmlFor="odev-son" className="text-[14px] font-extrabold">Son teslim günü <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></label>
             <div className="flex flex-wrap items-center gap-2">
-              <button onClick={() => dosya.current?.click()} disabled={durum === 'okuyor'} className="mk-display min-h-[46px] rounded-full border-[2.5px] border-dashed px-5 text-[16px] disabled:opacity-60" style={{ borderColor: MOR, color: MOR }}>
-                {durum === 'okuyor' ? 'PDF okunuyor…' : sorular.length ? 'Başka PDF yükle' : 'PDF yükle'}
-              </button>
-              <input ref={dosya} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => { void yukle(e.target.files?.[0]); e.target.value = '' }} />
-              {sayfalar.length > 0 && <button onClick={() => setElle(true)} className={kucukDugme}>Sayfadan elle kes</button>}
-              <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>{hedef ? 'PDF bu cihazda okunur; sınıfına yalnızca aşağıdaki sorular gider.' : 'Dosya yalnızca bu cihazda okunur; hiçbir yere gönderilmez.'}</span>
-            </div>
-                      </div>
-
-          <div className="flex flex-col gap-2">
-            <span className="text-[14px] font-extrabold">
-              4. Sorular ({sorular.length}){eksik ? ` · ${eksik} soruda doğru şık işaretlenmedi` : ''}
-              <span className="font-semibold opacity-70"> — metne dokunup düzeltebilirsin</span>
-            </span>
-            <input ref={resim} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void resimSec(e.target.files?.[0]); e.target.value = '' }} />
-            <ol className="flex flex-col gap-2">
-              {sorular.map((s, i) => (
-                <li key={i} className="rounded-[18px] border-2 border-[#e6defb] bg-[#faf8fe] p-3">
-                  <div className="flex items-start gap-2">
-                    <span className="mk-display mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#ece6fb] text-[14px]">{i + 1}</span>
-                    <textarea value={s.soru} onChange={(e) => degis(i, { soru: e.target.value.slice(0, 600) })} rows={Math.min(5, Math.max(2, Math.ceil(s.soru.length / 60)))} aria-label={`${i + 1}. sorunun metni`} placeholder="Soru metni (görselli soruda kısa bir ad yeter)" className={girdi + ' min-w-0 flex-1 resize-y py-2 text-[15px] font-bold leading-snug'} />
-                    <button onClick={() => setSorular((l) => l.filter((_, k) => k !== i))} aria-label={`${i + 1}. soruyu sil`} className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[16px] font-bold text-[#b8302c] shadow">×</button>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-end gap-2 pl-9">
-                    {s.gorsel && <img src={s.gorsel} alt={`${i + 1}. sorunun görseli`} className="max-h-[220px] max-w-full rounded-[12px] border-2 border-[#e0d7f7] bg-white" />}
-                    <span className="flex flex-wrap gap-1.5">
-                      <button onClick={() => { resimHedef.current = i; resim.current?.click() }} className={kucukDugme}>{s.gorsel ? 'Görseli değiştir' : '+ Görsel ekle'}</button>
-                      {s.gorsel && <button onClick={() => degis(i, { gorsel: undefined })} className={kucukDugme + ' border-[#f1b7b4] text-[#b8302c]'}>Görseli kaldır</button>}
-                    </span>
-                  </div>
-                  {s.secenekler ? (
-                    <div className="mt-2 flex flex-col gap-1.5" role="radiogroup" aria-label={`${i + 1}. sorunun şıkları`}>
-                      {s.secenekler.map((sec, k) => (
-                        <div key={k} className={`flex items-center gap-1.5 rounded-[12px] border-2 p-1 ${s.dogru === k ? 'border-[#22a845] bg-[#e3f5d6]' : 'border-[#e0d7f7] bg-white'}`}>
-                          <button role="radio" aria-checked={s.dogru === k} aria-label={`${'ABCDE'[k]} şıkkını doğru cevap yap`} onClick={() => degis(i, { dogru: k })} className="mk-display grid h-9 w-9 shrink-0 place-items-center rounded-full text-[14px]" style={{ background: s.dogru === k ? '#22a845' : '#ece6fb', color: s.dogru === k ? '#fff' : INK }}>
-                            {s.dogru === k ? '✓' : 'ABCDE'[k]}
-                          </button>
-                          <input value={sec} onChange={(e) => degis(i, { secenekler: s.secenekler!.map((x, z) => (z === k ? e.target.value.slice(0, 200) : x)) })} aria-label={`${'ABCDE'[k]} şıkkı`} placeholder={`${'ABCDE'[k]} şıkkı`} className="min-h-[38px] min-w-0 flex-1 bg-transparent px-1 text-[14px] font-semibold outline-none" />
-                          <button onClick={() => degis(i, { secenekler: s.secenekler!.filter((_, z) => z !== k), dogru: s.dogru === undefined || s.dogru === k ? undefined : s.dogru > k ? s.dogru - 1 : s.dogru })} aria-label={`${'ABCDE'[k]} şıkkını sil`} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[15px] font-bold text-[#b8302c]">×</button>
-                        </div>
-                      ))}
-                      <div className="flex flex-wrap items-center gap-2">
-                        {s.secenekler.length < 5 && <button onClick={() => degis(i, { secenekler: [...s.secenekler!, ''] })} className={kucukDugme}>+ Şık ekle</button>}
-                        <button onClick={() => degis(i, { secenekler: undefined, dogru: undefined, cevap: s.dogru !== undefined ? s.secenekler![s.dogru] : undefined })} className={kucukDugme}>Yazmalı soruya çevir</button>
-                        {s.dogru === undefined && <span className="text-[12.5px] font-bold text-[#b8302c]">Doğru şıkkın harfine dokun (işaretlemezsen puanlanmaz).</span>}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      <label className="flex flex-col gap-1">
-                        <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Beklenen cevap (boş bırakırsan açık uçlu olur; öğrenci yazar, puanlanmaz)</span>
-                        <input value={s.cevap ?? ''} onChange={(e) => degis(i, { cevap: e.target.value.slice(0, 200) || undefined })} className={girdi + ' min-h-[40px] text-[14px] font-semibold'} />
-                      </label>
-                      <div><button onClick={() => degis(i, { secenekler: ['', '', ''], dogru: undefined, cevap: undefined })} className={kucukDugme}>Şıklı soruya çevir</button></div>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
-            <div className="flex flex-wrap gap-2">
-              <button onClick={() => setSorular((l) => [...l, { soru: '', secenekler: ['', '', ''] }])} disabled={sorular.length >= 60} className={kucukDugme}>+ Şıklı soru ekle</button>
-              <button onClick={() => setSorular((l) => [...l, { soru: '' }])} disabled={sorular.length >= 60} className={kucukDugme}>+ Yazmalı soru ekle</button>
+              <input id="odev-son" type="date" value={son} onChange={(e) => setSon(e.target.value)} className="min-h-[46px] rounded-[14px] border-2 border-[#d8cff3] px-3 text-[16px] font-semibold outline-none focus:border-[#7b5fe0]" />
+              {son ? <button type="button" onClick={() => setSon('')} className={kucukDugme}>Tarihi kaldır</button> : <span className="text-[12.5px] font-bold" style={{ color: SOFT }}>Boş bırakırsan ödev süresiz olur.</span>}
             </div>
           </div>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[14px] font-extrabold">Öğrenciye not <span className="font-bold" style={{ color: SOFT }}>(istersen)</span></span>
+            <textarea value={ogrNot} onChange={(e) => setOgrNot(e.target.value.slice(0, 200))} rows={2} placeholder="Örn. Önce kitabın 42. sayfasını oku, sonra çöz." className="rounded-[14px] border-2 border-[#d8cff3] px-3 py-2 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
+          </label>
+          </> : <button type="button" onClick={() => { sfx('tap'); setEkAcik(true) }} className="min-h-[44px] w-max text-[15px] font-semibold underline" style={{ color: MOR }}>+ Son gün ya da not ekle</button>}
         </div>
         {/* uyarı düğmenin üstünde: uzun ödevde yukarıda kalıp gözden kaçmasın */}
         {hata && <p className="mx-[clamp(14px,2.4vw,24px)] mb-2 rounded-[14px] bg-[#fdeceb] px-3 py-2 text-[14.5px] font-bold text-[#b8302c]" role="alert">{hata}</p>}
         <footer className="flex items-center justify-end gap-2 border-t-2 border-[#eee8fb] px-[clamp(14px,2.4vw,24px)] py-3">
-          <button onClick={kapat} className={dugme}>Vazgeç</button>
-          <button onClick={() => void kaydet()} disabled={yukleniyor || !sorular.some((q) => q.soru.trim())} className="mk-display min-h-[46px] rounded-full px-6 text-[17px] text-white disabled:opacity-40" style={{ background: '#22a845' }}>
+          <button onClick={() => void kaydet()} disabled={yukleniyor || !sorular.some((q) => q.soru.trim())} className="mk-display min-h-[52px] w-full rounded-[18px] px-6 text-[18px] text-white transition active:scale-[0.98] disabled:opacity-40" style={{ background: '#1f8f3a' }}>
             {yukleniyor ? 'Yükleniyor…' : hedef ? 'Sınıfa ver' : eski ? 'Değişiklikleri kaydet' : 'Ödevi kaydet'}
           </button>
         </footer>

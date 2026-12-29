@@ -1,4 +1,4 @@
-/** Aile hesabındaki sınıf bağı (Ebeveyn Paneli → Ayarlar). Sunucu: src/bulut/uyelik.ts */
+/** Öğrencinin sınıf bağı (ana sayfa → Ödevlerim). Sunucu: src/bulut/uyelik.ts */
 import { useEffect, useState } from 'react'
 import { bagKodu, katildigimSiniflar, sinifaKatil, siniftanAyril } from '../bulut/uyelik'
 import { sfx } from '../audio/sfx'
@@ -34,19 +34,30 @@ export function KodSatiri({ ad, boy, dugme, gonder }: { ad: string; boy: number;
   )
 }
 
-export function SinifKarti() {
-  const [liste, setListe] = useState<{ id: string; ad: string; seviye: number }[]>([])
+/** ÖĞRENCİ → Ödevlerim → Sınıfa katıl: kod yazılır; katıldığı sınıf görünür, ayrılmak iki dokunuştur */
+export function SinifKarti({ degisti, kapat }: { degisti: (adlar: string[]) => void; kapat: () => void }) {
+  const [liste, setListe] = useState<{ id: string; ad: string; seviye: number }[] | null>(null)
   const [hata, setHata] = useState('')
-  const al = async () => { const r = await katildigimSiniflar(); if (r.ok) setListe(r.veri); else setHata(r.hata) }
+  const [emin, setEmin] = useState<string | null>(null)
+  const al = async (yeni = false) => { const r = await katildigimSiniflar(); if (!r.ok) return setHata(r.hata); setListe(r.veri); if (yeni) degisti(r.veri.map((x) => x.ad)) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => void al(), [])
+  const ayril = async (id: string) => { const r = await siniftanAyril(id); setEmin(null); if (r.ok) void al(true); else setHata(r.hata) }
   return (
-    <>
-      <p className="mb-3 font-semibold" style={SOFT}>Öğretmenin verdiği sınıf kodunu yazınca öğretmen; takma adı, yıldızları ve etkinlik özetini görür.</p>
-      {liste.map((s) => (
-        <p key={s.id} className="mb-2 flex items-center gap-3 rounded-[14px] bg-[#f6eefe] py-1.5 pl-4 pr-1.5 font-bold"><span className="min-w-0 flex-1 truncate">{s.ad} · {s.seviye}. sınıf</span><button onClick={async () => { sfx('tap'); const r = await siniftanAyril(s.id); if (r.ok) void al(); else setHata(r.hata) }} className={ACIK}>Ayrıl</button></p>
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3"><h2 className="mk-display flex-1 text-[24px]">{liste?.length ? 'Sınıfım' : 'Sınıfa katıl'}</h2><button onClick={kapat} aria-label="Kapat" className="grid h-11 w-11 place-items-center rounded-full bg-[#ece6fb] text-[20px] font-bold">×</button></div>
+      {liste?.map((s) => (
+        <div key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] bg-[#e9f7df] py-2 pl-4 pr-2">
+          <span className="min-w-[120px] flex-1 leading-tight"><b className="block text-[18px]">{s.ad}</b><span className="text-[14.5px] font-medium" style={SOFT}>{s.seviye}. sınıf · Ödevlerin kendiliğinden gelir</span></span>
+          {emin === s.id
+            ? <span className="flex gap-2"><button onClick={() => void ayril(s.id)} className={`${ACIK} text-[#b3261e]`}>Evet, ayrıl</button><button onClick={() => setEmin(null)} className={ACIK}>Vazgeç</button></span>
+            : <button onClick={() => { sfx('tap'); setEmin(s.id) }} aria-label={`${s.ad} sınıfından ayrıl`} className="min-h-[44px] px-3 text-[14.5px] font-semibold underline" style={SOFT}>Ayrıl</button>}
+        </div>
       ))}
-      <KodSatiri ad="Sınıf kodu" boy={6} dugme="Katıl" gonder={async (k) => { const r = await sinifaKatil(k); if (!r.ok) return r.hata; await al(); return null }} />
-      {hata && <p role="status" className="mt-2 font-bold text-[#b3261e]">{hata}</p>}
-    </>
+      <p className="text-[16px] font-medium leading-snug">{liste?.length ? 'Başka bir sınıfın kodu varsa yaz.' : 'Öğretmeninin verdiği 6 haneli kodu yaz.'}</p>
+      <KodSatiri ad="Sınıf kodu" boy={6} dugme="Katıl" gonder={async (k) => { const r = await sinifaKatil(k); if (!r.ok) return r.hata; await al(true); return null }} />
+      <p className="text-[14px] font-medium leading-snug" style={SOFT}>Öğretmenin takma adını, yıldızlarını ve etkinlik sonuçlarını görür.</p>
+      {hata && <p role="status" className="font-bold text-[#b3261e]">{hata}</p>}
+    </div>
   )
 }

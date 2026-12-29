@@ -20,7 +20,7 @@ const kisi = async (al, deger) => (await db.query(`select * from auth.users wher
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url')
 const kullanici = (u) => ({ id: u.id, aud: 'authenticated', role: 'authenticated', email: u.email, email_confirmed_at: u.onayli ? '2026-01-01T00:00:00Z' : null, user_metadata: u.meta, app_metadata: {}, identities: [{ id: u.id }], created_at: '2026-01-01T00:00:00Z' })
 const oturum = (u) => { const son = Math.floor(Date.now() / 1000) + 36000; return { access_token: `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: u.id, exp: son, role: 'authenticated' })}.x`, refresh_token: 'r', token_type: 'bearer', expires_in: 36000, expires_at: son, user: kullanici(u) } }
-const TABLO = ['siniflarim', 'katildigim_siniflar', 'sinif_odev_listesi', 'sinif_odevlerim']
+const TABLO = ['siniflarim', 'katildigim_siniflar', 'sinif_odev_listesi', 'sinif_odevlerim', 'odev_sonuclarim']
 async function sunucu(yol, istek) {
   const g = istek.postData() ? JSON.parse(istek.postData()) : {}
   let kim = null; try { kim = JSON.parse(Buffer.from(istek.headers().authorization.split('.')[1], 'base64url')).sub } catch { /* anon */ }
@@ -86,7 +86,7 @@ await adim('öğretmen üye olur, panelinde sınıf açar ve kodu görür; dört
   await uyeOl(o, 'Öğretmen', async () => { await yaz(o, 'Görünecek ad', 'Zeynep') }, 'ogretmen@ornek.com')
   await o.waitForFunction(() => window.__mkStore.getState().oturum); await o.waitForTimeout(900); await goster(o, 'ogretmen-ilk'); console.log('  öğretmenin ilk ekranı:', await st(o, () => window.__mkStore.getState().screen.name))
   if (await st(o, () => window.__mkStore.getState().screen.name === 'grade')) await bas(o, /^2\. Sınıf/)
-  await yaz(o, 'Yeni sınıfın adı', '2-A'); await o.getByRole('radio', { name: '2. sınıf', checked: true }).waitFor(); await goster(o, 'sinif-ac'); await bas(o, 'Sınıfı aç ve kodu al')
+  await yaz(o, 'Yeni sınıfın adı', '2-A'); await o.getByRole('radio', { name: '2. sınıf', checked: true }).waitFor(); await goster(o, 'sinif-ac'); await bas(o, 'Sınıfı aç')
   sinifKodu = (await o.getByRole('button', { name: /Sınıf kodunu kopyala/ }).textContent()).replace('Sınıf kodu', '').trim(); await goster(o, 'sinif-kod'); if (!/^\w{6}$/.test(sinifKodu)) throw new Error(sinifKodu)
   esit(await st(o, () => window.__mkStore.getState().rol), 'ogretmen')
   // sınıfı açan hesap kendi koduyla katılamaz: “yanlış kod” değil, gerçek nedeni söylenir
@@ -113,8 +113,10 @@ await adim('velinin süre sınırı çocuğun cihazına ulaşır, ilerleme kaybo
   await bas(v, 'Ayarlar'); await v.getByRole('radio', { name: '30 dk' }).first().click(); await goster(v, 'veli-ayar'); await bulutta("veri#>>'{limits,dailyMin}'='30'")
   await c.evaluate(() => window.dispatchEvent(new Event('focus'))); await c.waitForFunction(() => window.__mkStore.getState().limits.dailyMin === 30); esit(await st(c, () => window.__mkStore.getState().stars), 42)
 })
-await adim('sınıf koduyla katılma Ebeveyn Paneli → Ayarlar’dadır', async () => {
-  await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await bas(c, 'Sınıf kodum var'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, 'Katıl'); await c.getByText('2-A · 2. sınıf').waitFor(); await goster(c, 'aile-ayar')
+await adim('öğrenci sınıfa kendi ana sayfasından, şifresiz katılır; ebeveyn panelinde sınıf bölümü yok', async () => {
+  await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await bas(c, 'Sınıfa katıl'); await yaz(c, 'Sınıf kodu', 'ZZZZZZ'); await bas(c, /^Katıl$/); await c.getByText('Bu sınıf kodu bulunamadı').waitFor(); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, /^Katıl$/); await c.getByText('2. sınıf · Ödevlerin kendiliğinden gelir').waitFor(); await goster(c, 'ogrenci-sinif')
+  await c.getByRole('dialog').getByRole('button', { name: 'Kapat' }).click(); await c.getByRole('button', { name: 'Sınıfım: 2-A' }).waitFor(); await goster(c, 'ogrenci-ana')
+  await st(c, () => window.__mkStore.getState().go({ name: 'parent' })); await bas(c, 'Ayarlar'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await c.getByText('Şifre').first().waitFor({ timeout: 2000 }).catch(() => {}); esit(await c.getByLabel('Sınıf kodu').count(), 0); await goster(c, 'aile-ayar')
 })
 await adim('Veli kartı da aynı aile hesabını açar; aynı e-postayla ikinci üyelik ve alınmış takma ad kabul edilmez', async () => {
   await cik(v); await bas(v, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(v, 'Veli: Üye Ol'); await aile(v, 'ADA', 1)(); await yaz(v, 'E-posta adresi', 'aile2@ornek.com'); await bas(v, 'Kod Gönder'); await v.getByText('Bu takma ad alınmış.').waitFor(); await goster(v, 'ad-alinmis'); esit(!!(await kisi('email', 'aile2@ornek.com')), false)
@@ -150,13 +152,15 @@ await adim('kardeş eklenir, “Kim giriyor?”da seçilir, ilerlemeler karışm
   await c.context().close()
 })
 await adim('öğretmen öğrencinin durumunu görür', async () => {
-  await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByRole('tab', { name: 'Katılım' }).click(); await o.getByText('42 yıldız').first().waitFor(); await goster(o, 'ogretmen')
+  await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByRole('tab', { name: 'Öğrenciler' }).click(); await o.getByText('42 yıldız').first().waitFor(); await goster(o, 'ogretmen')
 })
 const cek = (p) => p.evaluate(() => window.dispatchEvent(new Event('focus')))
 const odevHazirla = async (ad, kime, sorular) => {
-  await bas(o, '2-A sınıfına ödev ver'); const d = o.getByRole('dialog', { name: 'Yeni ödev hazırla' }); await d.getByRole('radio', { name: /^2-A/, checked: true }).waitFor()
+  await bas(o, '2-A sınıfına ödev ver'); const d = o.getByRole('dialog', { name: 'Yeni ödev hazırla' }); await d.getByRole('heading', { name: '2-A sınıfına ödev ver' }).waitFor(); esit(await o.getByText('+ Yeni ödev hazırla').count(), 0)
   await d.getByLabel('1. Ödevin adı').fill(ad); await kime(d)
-  for (const [i, [soru, cevap]] of sorular.entries()) { await d.getByRole('button', { name: '+ Yazmalı soru ekle' }).click(); await d.getByLabel(`${i + 1}. sorunun metni`).fill(soru); await d.getByLabel(/Beklenen cevap/).nth(i).fill(cevap) }
+  if (ad === 'Toplama') { await goster(o, 'odev-bos'); await o.setViewportSize({ width: 390, height: 844 }); await goster(o, 'odev-bos-telefon'); await o.setViewportSize({ width: 1440, height: 860 }) }
+  for (const [i, [soru, cevap]] of sorular.entries()) { await d.getByRole('button', { name: i ? '+ Soru ekle' : 'Soru yaz' }).click(); if (!i) await d.getByRole('radio', { name: 'Yazmalı' }).click(); await d.getByLabel(`${i + 1}. sorunun metni`).fill(soru); await d.getByLabel(/^Doğru cevap/).nth(i).fill(cevap) }
+  if (ad === 'Toplama') { const [f] = await Promise.all([o.waitForEvent('filechooser'), d.getByRole('button', { name: 'Görsel ekle' }).first().click()]); await f.setFiles('public/paylas/mentaders.jpg'); await d.getByAltText('1. sorunun görseli').waitFor() }
   await goster(o, `odev-hazirla-${ad.slice(0, 5)}`); await d.getByRole('button', { name: 'Sınıfa ver' }).click()
 }
 const coz = async (p, ad, cevaplar) => {
@@ -177,14 +181,17 @@ await adim('hesabı olan aile Sınıf Üyeliği’nden kodla girer; yanlış kod
 })
 await adim('öğretmen sınıfa ödev yükler: herkese kendiliğinden düşer, sonuç ve cevaplar öğretmende görünür', async () => {
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByText('3 öğrenci').waitFor()
-  await o.getByRole('tab', { name: /^Ödevler/ }).click(); await odevHazirla('Toplama', async () => {}, [['2 + 2 kaç eder?', '4'], ['5 + 1 kaç eder?', '6']]); await o.getByText('“Toplama” 2-A sınıfına yüklendi.').waitFor()
-  await coz(c, 'Toplama', ['4', '7']); await goster(c, 'odev-bitti'); await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-  await bas(o, 'Toplama: 1 / 3 öğrenci yaptı'); await o.getByText('1/2 doğru').waitFor(); esit(await o.getByText('Yapmadı', { exact: true }).count(), 2); await bas(o, 'Ada: cevapları gör'); await o.getByText('2. Yanlış:').waitFor(); await goster(o, 'sinif-odev')
+  await o.getByRole('tab', { name: /^Ödevler/ }).click(); await odevHazirla('Toplama', async () => {}, [['2 + 2 kaç eder?', '4'], ['5 + 1 kaç eder?', '6'], ['Neden?', '']]); await o.getByText('“Toplama” 2-A sınıfına yüklendi.').waitFor()
+  await coz(c, 'Toplama', ['4', '7', 'çünkü']); await c.getByText('Öğretmenin bakacak', { exact: true }).waitFor(); await goster(c, 'odev-bitti'); await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+  await bas(o, 'Toplama: 1 / 3 öğrenci yaptı'); await o.getByText('1/2 doğru').waitFor(); esit(await o.getByText('Yapmadı', { exact: true }).count(), 2); await goster(o, 'sinif-odev')
+  await bas(o, 'Ada: ödevini gör'); const ic = o.getByRole('dialog', { name: 'Ada: Toplama' }); await ic.getByText('5 + 1 kaç eder?').waitFor(); await ic.getByText('Ada yazdı: 7').waitFor(); await ic.getByText('Doğru cevap: 6').waitFor(); await ic.getByAltText('1. sorunun görseli').waitFor(); await ic.getByRole('radio', { name: '3. soru: Doğru' }).click(); await o.getByText('2/3 doğru').waitFor({ state: 'attached' }); await goster(o, 'icerik-ogretmen'); await o.setViewportSize({ width: 390, height: 844 }); await goster(o, 'icerik-telefon'); await o.setViewportSize({ width: 1440, height: 860 }); await ic.getByRole('button', { name: 'Kapat' }).click(); await ic.waitFor({ state: 'detached' })
+  await bas(o, 'Ödevin içeriği: Toplama'); await o.getByRole('dialog', { name: 'Toplama' }).getByText('Doğru cevap: 4').waitFor(); await o.getByRole('dialog', { name: 'Toplama' }).getByRole('button', { name: 'Kapat' }).click()
+  await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await cek(c); await c.waitForFunction(() => Object.values(window.__mkStore.getState().odevSonuc).some((x) => x.durum === '101')); await c.getByText('Cevaplarını gör').first().waitFor(); await goster(c, 'odev-biten-liste'); await c.getByRole('button', { name: /Toplama/ }).first().click(); await c.getByText('Senin cevabın: 7').waitFor(); await c.getByText('Doğru cevap: 6').waitFor(); await goster(c, 'icerik-ogrenci')
 })
 await adim('ortak çalışma: sorular paylaşılır, herkes kendi bölümünü yapar, öğretmen gruba göre görür', async () => {
   await odevHazirla('Ortak proje', async (d) => {
     await d.getByRole('radio', { name: 'Ortak çalışma' }).click(); await d.getByRole('button', { name: '3 kişilik' }).click(); await d.getByText('1. grup').waitFor()
-    await d.getByRole('button', { name: '+ Yazmalı soru ekle' }).click(); await d.getByLabel('1. sorunun metni').fill('x'); await d.getByRole('button', { name: 'Sınıfa ver' }).click(); await d.getByText('soru sayısından fazla').waitFor(); await d.getByLabel('1. soruyu sil').click()
+    await d.getByRole('button', { name: 'Soru yaz' }).click(); await d.getByLabel('1. sorunun metni').fill('x'); await d.getByRole('button', { name: 'Sınıfa ver' }).click(); await d.getByText('soru sayısından fazla').waitFor(); await d.getByLabel('1. soruyu sil').click()
   }, [['bir', '1'], ['iki', '2'], ['üç', '3'], ['dört', '4'], ['beş', '5'], ['altı', '6']])
   await o.getByText('“Ortak proje” 2-A sınıfına yüklendi.').waitFor(); await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await cek(c); await c.getByRole('button', { name: /Ortak proje/ }).first().click(); await c.getByText('Senin bölümün').waitFor(); await goster(c, 'ortak-odev')
   const benim = await st(c, () => window.__mkStore.getState().odevler.find((x) => x.baslik === 'Ortak proje').sinif.ortak.sorularim); esit([benim.length, benim[1] - benim[0]], [2, 3])
@@ -196,7 +203,7 @@ await adim('ortak çalışma: sorular paylaşılır, herkes kendi bölümünü y
   await st(k2, () => window.__mkStore.getState().go({ name: 'panel' })); await cek(k2); await k2.getByRole('button', { name: /Ortak proje/ }).first().waitFor(); await k2.waitForFunction(() => window.__mkStore.getState().odevler.find((x) => x.baslik === 'Ortak proje').sinif.ortak.uyeler.some((u) => u.ad === 'Ada' && u.bitti))
 })
 await adim('katılım sekmesi ve ödev silme: silinen ödev öğrenciden de kalkar', async () => {
-  await o.getByRole('tab', { name: 'Katılım' }).click(); await o.getByText('Ödev: 2/2 yaptı').waitFor(); await goster(o, 'katilim'); await o.setViewportSize({ width: 390, height: 844 }); await goster(o, 'katilim-telefon'); await o.getByRole('tab', { name: /^Ödevler/ }).click(); await bas(o, /^Ortak proje:/); await goster(o, 'ortak-telefon')
+  await o.getByRole('tab', { name: 'Öğrenciler' }).click(); await o.getByText('2/2', { exact: true }).waitFor(); await goster(o, 'katilim'); await o.setViewportSize({ width: 390, height: 844 }); await goster(o, 'katilim-telefon'); await o.getByRole('tab', { name: /^Ödevler/ }).click(); await bas(o, /^Ortak proje:/); await goster(o, 'ortak-telefon')
   const t = await st(o, () => document.documentElement.scrollWidth - innerWidth); if (t > 1) throw new Error(`telefonda ${t}px taşıyor`); await o.setViewportSize({ width: 1440, height: 860 })
   await bas(o, 'Ortak proje ödevini sil'); await bas(o, 'Evet, sil'); await o.getByRole('button', { name: /^Ortak proje:/ }).waitFor({ state: 'detached' }); await cek(k2); await k2.waitForFunction(() => !window.__mkStore.getState().odevler.some((x) => x.baslik === 'Ortak proje'))
 })
