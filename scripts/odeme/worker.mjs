@@ -39,6 +39,7 @@ export default {
       supabaseUrl: env.SUPABASE_URL,
       supabaseAnon: env.SUPABASE_ANON_KEY,
       tamErisim: epostaListesi(env.ODEME_TAM_ERISIM),
+      deneme: epostaListesi(env.ODEME_DENEME),
       depo: supabaseDeposu(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
       cokKopya: true,
     })

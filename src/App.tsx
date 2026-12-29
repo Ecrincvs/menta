@@ -36,7 +36,7 @@ import { setLearnedIdx } from './content/letters'
 // ikincil ekranlar ayrı parçalarda: ilk açılışta indirilmez, ekran ilk açıldığında yüklenir
 const OdevScreen = lazy(() => import('./screens/OdevScreen').then((m) => ({ default: m.OdevScreen })))
 // ödeme yayına alınana kadar uyarının kodu yayın paketine girmez (docs/ODEME.md)
-const PaketUyarisi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./components/PaketUyarisi').then((m) => ({ default: m.PaketUyarisi }))) : null
+const PaketUyarisi = ODEME_ACIK ? lazy(() => import('./components/PaketUyarisi').then((m) => ({ default: m.PaketUyarisi }))) : null
 const DeneyScreen = lazy(() => import('./lab/DeneyScreen').then((m) => ({ default: m.DeneyScreen })))
 const SoruKutusuScreen = lazy(() => import('./kutu/SoruKutusuScreen').then((m) => ({ default: m.SoruKutusuScreen })))
 const TaramaScreen = lazy(() => import('./tarama/TaramaScreen').then((m) => ({ default: m.TaramaScreen })))
@@ -130,7 +130,7 @@ export default function App() {
         // birkaç çocuğun kullandığı hesapta uygulama açılınca kimin oynayacağı sorulur
         void cocuklariGetir().then((l) => {
           const s3 = useGame.getState()
-          if (l && l.length > 1 && s3.screen.name === 'panel' && !s3.history.length) useGame.setState({ screen: { name: 'kim' }, history: [] })
+          if (l && l.length > 1 && s3.screen.name === 'panel' && s3.screen.sekme !== 'abonelik' /* ödemeden dönen veli sonucu görsün */ && !s3.history.length) useGame.setState({ screen: { name: 'kim' }, history: [] })
         })
       }
       hazir = true

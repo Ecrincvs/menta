@@ -36,7 +36,7 @@ import { SoruKutusuKarti } from '../kutu/SoruKutusuKarti'
 import { SesDugmesi } from '../lab/SesDugmesi'
 
 // DEV koşulu: sayfanın kodu (fiyatlar) yayın paketine hiç girmez. Yayına alırken bu koşul kaldırılır (docs/ODEME.md)
-const AbonelikSekmesi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
+const AbonelikSekmesi = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
 export type PanelSekme = 'ana' | 'dersler' | 'plan' | 'gorevler' | 'oyunlar' | 'kitaplar' | 'magazam' | 'abonelik' | 'lab' | 'testler'
 

@@ -36,6 +36,10 @@ Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yayın sun
 - Tam erişim: `.env.local` → `ODEME_TAM_ERISIM=eposta1,eposta2` (yayında Cloudflare değişkeni). Bu hesaplarda hiçbir kilit yoktur. E-posta koda yazılmaz.
 - Kilit uygulamanın içindedir (içerik zaten cihazda durur); paketi her zaman sunucu söyler.
 
+## Canlıda deneme (2026-12-29)
+Aboneliği yalnız `https://mentaders.com/?odeme-deneme=1` bağlantısını açan tarayıcı görür (`?odeme-deneme=0` kapatır); başka kimse paket ya da kilit görmez. Sunucu yalnız Cloudflare'deki `ODEME_DENEME` listesindeki e-postaya satar (`src/odeme/ayar.ts`, `billing-cekirdek.mjs`). Gizlilik testi, derlenmiş sürümde: `node scripts/odeme-gizli-test.mjs`.
+AICirkit panelindeki Stripe bağlantısını proje sahibinin ekip arkadaşı kurdu: panel ayarları ve anahtarlar sorulmadan değiştirilmez.
+
 ## Yayına almadan önce
 - [x] Uygulamada henüz olmayan özellikler (Menta AI soru hakları, kişisel çalışma programı) paket sayfasından çıkarıldı (2026-12-24); yapılınca geri eklenir
 - [x] **Haftalık çalışma planı** yapıldı (2026-12-24): menü → Çalışma Planım, Plus ve Pro; ücretsiz pakette konu durumu açık, plan ve eksikler kilitli
@@ -50,7 +54,7 @@ Ekran testi (sunucu taklit edilir): `node scripts/abonelik-test.mjs`. Yayın sun
 - [x] Worker girişi `scripts/odeme/worker.mjs` billing sürümüne geçirildi, Cloudflare motorunda denendi (2026-12-28)
 - [ ] `scripts/odeme/wrangler.ornek.jsonc` Cloudflare'deki proje adıyla köke `wrangler.jsonc` olarak konur; gizli değerler Cloudflare Secret olarak girilir
 - [ ] Billing panelinde canlı uygulama, fiyatlar (onaydan sonra; MENTA_PLUS_AYLIK vergisi “dahil” yapılır), yönlendirme ve dönüş adresleri (yayın sunucusu yalnız canlı, yerel sunucu yalnız test anahtarı kabul eder)
-- [ ] `src/odeme/ayar.ts` açılır, `import.meta.env.DEV && ODEME_ACIK` geçen yerlerde (`App`, `main`, `PanelScreen`, `AvatarScreen`, `GirisScreen`) `DEV` koşulu kaldırılır, gerçek kartla küçük bir ödeme ve iade denenir
+- [ ] Canlıda deneme: gerçek kartla küçük bir ödeme, iptal ve iade denenir (aşağıda); sonra `ODEME_HERKESE = true` yapılır, `ODEME_DENEME` silinir
 
 ## Veli ve paket
 Veli ile çocuk aynı hesabı kullanır: velinin aldığı paket çocukta da açılır. Satın alma ve “Aboneliği yönet” veli şifresi ister, sayfa herkese açıktır.

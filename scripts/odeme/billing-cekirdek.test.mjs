@@ -57,6 +57,11 @@ describe('satın alma', () => {
     expect((await iste('/baslat', { paket: 'plus_aylik' }, 'kotu')).status).toBe(401)
     expect((await iste('/baslat', { paket: 'bedava' })).status).toBe(400)
   })
+  it('canlı denemede yalnız listedeki e-posta satın alır', async () => {
+    ortam.deneme = ['baska@ornek.com']
+    const y = await satinAl(); expect([y.status, (await y.json()).hata]).toEqual([403, 'satis_kapali']); expect(musteri).toBe(null); expect(odemeler.size).toBe(0)
+    ortam.deneme = ['veli@ornek.com']; expect((await satinAl()).status).toBe(200)
+  })
   it('satış sözleşmesi onaylanmadan ya da eski metinle ödeme açılmaz; onay kaydedilir', async () => {
     for (const onay of [null, '1 Ocak 2020']) expect((await iste('/baslat', { paket: 'plus_aylik', fatura, onay })).status).toBe(400)
     expect(onaylar).toEqual([])

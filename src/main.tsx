@@ -31,7 +31,7 @@ yuklemeHatasiniDinle()
 
 // tanıtım sayfasındaki deneme penceresi (yalnız sayfanın içindeyken): gerçek oyun ve deney, üye olmadan
 const ne = window.parent !== window ? new URLSearchParams(location.search).get('dene') : null
-const Satis = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./components/SatisBelgeleri').then((m) => ({ default: m.SatisSayfasi }))) : null
+const Satis = ODEME_ACIK ? lazy(() => import('./components/SatisBelgeleri').then((m) => ({ default: m.SatisSayfasi }))) : null
 // haftalık özet e-postasındaki “Artık istemiyorum” bağlantısı
 const iptal = new URLSearchParams(location.search).get('ozet-iptal')
 const OzetIptal = lazy(() => import('./screens/VeliAyarlari').then((m) => ({ default: m.OzetIptal })))

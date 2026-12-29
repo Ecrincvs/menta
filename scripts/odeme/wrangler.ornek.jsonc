@@ -14,5 +14,6 @@
     "run_worker_first": ["/api/odeme/*"]
   }
   // Secret olarak (panelden) girilecekler: BILLING_API_URL, BILLING_APP_ID, BILLING_CLIENT_ID, BILLING_SECRET_KEY,
-  // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ODEME_TAM_ERISIM (isteğe bağlı)
+  // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ODEME_TAM_ERISIM (isteğe bağlı),
+  // ODEME_DENEME (deneme sürerken satın alabilen e-postalar, virgülle; herkese açılırken silinir)
 }

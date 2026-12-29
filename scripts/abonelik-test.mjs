@@ -35,7 +35,8 @@ const gez = async ([w, h]) => {
     if (t.length) sorun.push(`${w} ${ad}: sığmıyor ${t}`)
   }
   const ac = () => p.evaluate(async () => {
-    const h = await import('/src/bulut/hesap.ts'); const i = await h.bulutIstemci(); i.auth.getSession = async () => ({ data: { session: { access_token: 'x' } } })
+    const yol = (await (await fetch('/src/odeme/odeme.ts')).text()).match(/"(\/src\/bulut\/hesap\.ts[^"]*)"/)[1] // geliştirme sunucusu düzenlenen dosyaya ?t= ekler: uygulamanın kullandığı kopya
+    const h = await import(yol); const i = await h.bulutIstemci(); i.auth.getSession = async () => ({ data: { session: { access_token: 'x' } } })
     const s = window.__mkStore; s.setState({ grade: 2, nickname: 'Ada', oturum: true, misafir: false, rol: 'ogrenci', settings: { ...s.getState().settings, voice: false, sfx: false } })
   })
   const veli = async () => { // testte hesap yok: yazılı çarpma sorusu çıkar

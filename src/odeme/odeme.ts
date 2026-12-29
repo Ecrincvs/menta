@@ -16,6 +16,7 @@ const YAZI: Record<string, string> = {
   fatura_gecersiz: 'Bilgilerde eksik ya da hatalı bir yer var. Kontrol edip yeniden dene.',
   kart_yok: 'Kart, ilk ödemeden sonra değiştirilebilir.',
   iptal_edilemedi: 'Abonelik şu an değiştirilemiyor. Biraz sonra yeniden dene.',
+  satis_kapali: 'Abonelik satışı henüz başlamadı.',
   fiyat_yok: 'Ödeme sistemi henüz kurulmadı.',
   onay_gerekli: 'Satış sözleşmesi yenilendi. Sayfayı yenileyip yeniden dene.',
   tekrar_dene: 'Az önce başka bir ödeme sayfası açıldı. Biraz bekleyip yeniden dene.',

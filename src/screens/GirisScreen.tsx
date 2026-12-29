@@ -549,7 +549,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl, hesabimVar 
   )
 }
 
-const Paketler = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
+const Paketler = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
 export function GirisScreen() {
   const ekran = useGame((s) => s.screen)

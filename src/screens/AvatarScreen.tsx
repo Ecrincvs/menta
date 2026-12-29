@@ -20,7 +20,7 @@ import { adDegistir } from '../bulut/takmaAd'
 import { AdOnerileri } from '../components/AdSecimi'
 
 // DEV koşulu: abonelik sayfasının kodu (fiyatlar) yayın paketine girmez (docs/ODEME.md)
-const AbonelikSekmesi = import.meta.env.DEV && ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
+const AbonelikSekmesi = ODEME_ACIK ? lazy(() => import('./AbonelikSekmesi').then((m) => ({ default: m.AbonelikSekmesi }))) : null
 
 type Bolum = 'resim' | 'hesap' | 'ilerleme' | 'abonelik'
 

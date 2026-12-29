@@ -9,7 +9,8 @@
  *    değiştirmediği için aynı ödeme iki kez işlenmez.
  *  - Velinin fatura bilgisi yalnızca billing'e gider: kaydedilmez, günlüğe yazılmaz.
  *
- * ortam: { billing (AicirkitBilling), uygulama, supabaseUrl, supabaseAnon, depo, tamErisim?, fetch?, cokKopya? }
+ * ortam: { billing (AicirkitBilling), uygulama, supabaseUrl, supabaseAnon, depo, tamErisim?, deneme?, fetch?, cokKopya? }
+ * deneme: canlıda deneme sürerken satın alabilen e-postalar; liste boşsa herkes satın alır
  * cokKopya: yayında (Cloudflare) sunucunun birçok kopyası çalışır; istekler bellekte sıraya konmaz, depo.denemeDegistir korur
  */
 import { BillingError, ConflictError, NotFoundError, ValidationError } from '@aicirkit/billing-sdk'
@@ -117,6 +118,7 @@ async function musteriBul(ortam, u, fatura) {
 async function baslat(ortam, u, govde) {
   const paket = paketBul(govde?.paket)
   if (!paket) throw new Hata(400, 'paket_yok')
+  if (ortam.deneme?.length && !ortam.deneme.includes((u.email ?? '').toLowerCase())) throw new Hata(403, 'satis_kapali')
   // veli, bugünkü satış sözleşmesini onaylamış olmalı
   if (govde.onay !== SATIS_TARIHI) throw new Hata(400, 'onay_gerekli')
   const musteri = await musteriBul(ortam, u, govde.fatura)
