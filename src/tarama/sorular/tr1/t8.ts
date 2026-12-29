@@ -17,6 +17,9 @@ const KITAPLIK: Metin = { metin: { title: 'Sınıf Kitaplığı', text: 'Sınıf
 const NOBET: Metin = { metin: { title: 'Açık Pencere', text: 'Deniz bugün sınıf nöbetçisiydi. Teneffüste pencereyi açtı, tahtayı sildi. Sonra pencereyi açık unuttu. Yağmur başladı. Yağmur içeri girdi, masalar ıslandı. Deniz üzüldü. Hemen kuru bir bez aldı.' } }
 const KAYA: Metin = { metin: { title: 'Nuran Teyze’nin Kuşu', text: 'Nuran Teyze yolculuğa çıktı. Kuşunu komşusu Kaya’ya bıraktı. Kaya her gün kuşa yem ve su verdi. Arkadaşları onu oyuna çağırdı. Kaya, “Önce kuşa bakmalıyım.” dedi. Nuran Teyze dönünce çok sevindi.' } }
 
+const TEKIR: Metin = { metin: { title: 'Kapıdaki Kâse', text: 'Sokak kedisi Tekir susamıştı. Kapıdaki kâse boştu. Levent kâseye hemen su koydu. Sonra kapıya bir liste astı: “Pazartesi Levent, salı Nisa, çarşamba Ali.” Artık Tekir’in kâsesi hiç boş kalmıyor.' } }
+const ELDIVEN: Metin = { metin: { title: 'Tek Eldiven', text: 'Buse okul bahçesinde tek bir eldiven buldu. İçinde “Asaf” yazıyordu. Hava çok soğuktu. Buse eldiveni nöbetçi öğretmene verdi. Öğretmen Asaf’ı çağırdı. Asaf eldivenini giydi ve Buse’ye sarıldı.' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['anlama', 'Barış hangi hayvana yem verdi?', [{ label: 'Balık', img: 'fish' }, { label: 'Kedi', img: 'cat' }, { label: 'Kuş', img: 'bird' }], 'Metinde Barış’ın balığına yem verdiği yazıyor.', SABAH],
@@ -65,5 +68,29 @@ export const TESTLER: Satir[][] = [
     ['oneri', 'Onur çöpünü yere attı.\nHangi söz hem nazik hem doğrudur?', ['Çöpü kutuya atalım mı?', 'Çöpü dolabın altına itelim mi?', 'Çöpünü hemen topla, tembel!'], 'Çöpü saklamak doğru değildir. “Tembel” demek de Onur’u kırar. Çöpü kutuya atmayı nazikçe öneririz.'],
     ['ozel', 'Yarın Murat ile Bahçeyi sulayacağız.\nHangi sözcük yanlışlıkla büyük harfle yazılmıştır?', ['Bahçeyi', 'Murat', 'Yarın'], '“Yarın” cümlenin başındadır, Murat kişi adıdır. “Bahçeyi” ise küçük harfle başlar.'],
     ['cumle', 'Suyu boşa akıtmam çünkü su çok … .\nBoşluğa hangisi gelmelidir?', ['değerlidir', 'renklidir', 'gereksizdir'], 'Bütün canlıların suya ihtiyacı vardır. Değerli olan şeyi boşa harcamayız.'],
+  ],
+  [
+    ['anlama', 'Salı günü Tekir’e kim su verecek?', ['Nisa', 'Levent', 'Ali'], 'Listede salı gününün yanında Nisa’nın adı yazıyor.', TEKIR],
+    ['anlama', 'Levent listeyi neden astı?', ['Görevi paylaşmak için', 'Tekir’i saklamak için', 'Kâseyi satmak için'], 'Listede her gün için bir çocuk var. Böylece kâse hiç boş kalmıyor.', TEKIR],
+    ['sorum', 'Defterinin eski sayfalarını atacaksın.\nHangi kutuya atmalısın?', ['Kâğıt kutusuna', 'Cam kutusuna', 'Pil kutusuna'], 'Atıkları türüne göre ayırırız. Defter sayfası kâğıttır.'],
+    ['haklar', 'Okulda öğle yemeği veriliyor. Bütün çocuklar doyuyor.\nÇocuklar hangi hakkını kullanıyor?', ['Beslenme hakkı', 'Oyun hakkı', 'Eğitim hakkı'], 'Yeterli ve sağlıklı yemek yemek her çocuğun beslenme hakkıdır.'],
+    ['haklar', 'Can tekerlekli sandalye kullanıyor. Sınıf bir oyun seçecek.\nHangi oyunu seçmek doğrudur?', ['Can’ın da oynayabildiği oyunu', 'Can’ın yalnız izlediği oyunu', 'Can’ın hiç sevmediği oyunu'], 'Oyun oynamak her çocuğun hakkıdır. Herkesin katıldığı oyunu seçeriz.'],
+    ['oneri', 'Arkadaşın sorusunu yapamadı, üzüldü.\nOna ne dersin?', ['İstersen birlikte bakalım.', 'Bunu herkes yapar ki!', 'Üzülürsen üzül.'], 'Üzgün arkadaşımıza kırmadan yardım öneririz.'],
+    ['mi', 'Kardeşin uyudu … ?\nBoşluğa hangisi gelmelidir?', ['mu', 'mü', 'mı'], '“Uyudu” sözcüğünün son sesli harfi u’dur. Bu yüzden “mu” yazarız.'],
+    ['ozel', 'Kapıdaki listede şu adlar var: Can, ela, Efe\nHangi ad yanlış yazılmıştır?', ['ela', 'Can', 'Efe'], 'Kişi adları büyük harfle başlar. Doğrusu Ela’dır.'],
+    ['nokta', 'Geldin mi? Ne güzel! Haydi otur.\nBurada hangi işaret yoktur?', ['virgül', 'nokta', 'ünlem'], 'Soru işareti, ünlem ve nokta var. Virgül hiç kullanılmamış.'],
+    ['cumle', 'Eda her gün işini yapar. Eda … gibi çalışkandır.\nBoşluğa hangisi uygundur?', [{ label: 'arı', img: 'bee' }, { label: 'taş', img: 'stone' }, { label: 'bulut', img: 'cloud' }], 'Arı bütün gün çiçek çiçek gezer, bal yapar. Çalışkan kişiler arıya benzetilir.'],
+  ],
+  [
+    ['anlama', 'Eldivenin sahibi nasıl bulundu?', ['İçinde adı yazdığı için', 'Rengi kırmızı olduğu için', 'Asaf ağladığı için'], 'Eldivenin içinde “Asaf” yazıyordu. Öğretmen de Asaf’ı çağırdı.', ELDIVEN],
+    ['anlama', 'Asaf, Buse’ye neden sarılmış olabilir?', ['Teşekkür etmek için', 'Özür dilemek için', 'Eldiven istemek için'], 'Buse eldiveni bulup öğretmene verdi. Asaf buna sevindi.', ELDIVEN],
+    ['sorum', 'Tabloda Ece’nin planı var. Arkadaşı saat 4’te onu oyuna çağırdı.\nPlanına uyan Ece ne der?', ['Saat 5’te gelirim.', 'Hemen geliyorum.', 'Bugün hiç gelemem.'], 'Ece saat 4’te ödev yapacak. Oyun saati 5’te başlıyor.', { kind: 'tablo', satirlar: [['Saat', 'Ne yapacak?'], ['4', 'Ödev'], ['5', 'Oyun'], ['6', 'Sofra kurma']] }],
+    ['sorum', 'Arkadaşından kalem aldın. Kalemin ucu kırıldı.\nNe yapman doğru olur?', ['Ucunu açıp geri vermek', 'Kalemi çantada saklamak', 'Kırığı ona söylememek'], 'Ödünç aldığımız eşyayı iyi durumda geri vermek bizim sorumluluğumuzdur.'],
+    ['haklar', 'Tablodaki örneklerden biri yanlış yere yazılmış.\nHangi hakkın örneği yanlıştır?', ['Oyun', 'Sağlık', 'Eğitim'], 'İlaç içmek oyun değildir, sağlıkla ilgilidir. Oyun hakkına top oynamak örnek olur.', { kind: 'tablo', satirlar: [['Hak', 'Örnek'], ['Sağlık', 'Aşı olmak'], ['Oyun', 'İlaç içmek'], ['Eğitim', 'Okula gitmek']] }],
+    ['oneri', 'Kütüphanede arkadaşın yüksek sesle konuşuyor.\nOna nazikçe ne dersin?', ['Biraz sessiz konuşalım mı?', 'Sus artık, yeter!', 'Haydi, ikimiz de bağıralım!'], 'Kütüphanede herkes okur, sessiz olmak gerekir. Bunu kırmadan söyleriz.'],
+    ['mi', 'Hangi soruda “mı, mi, mu, mü” yanlış seçilmiştir?', ['Çöpü attın mi?', 'Ödevi yaptın mı?', 'Sütü döktün mü?'], '“Attın” sözcüğünün son sesli harfi ı’dır. Doğrusu “attın mı” olur.'],
+    ['ozel', 'Lale adlı kız bahçeye çiçek dikti. Çiçeğin adı da lale.\nHangi cümle doğru yazılmıştır?', ['Bugün Lale, lale dikti.', 'Bugün lale, Lale dikti.', 'Bugün lale, lale dikti.'], 'Kızın adı özel addır, büyük harfle başlar. Çiçek olan lale küçük yazılır.'],
+    ['nokta', 'Saat sekiz oldu ( ) Çantan hazır mı ( ) Eyvah, geç kaldık ( )\nAyraçlara sırayla hangileri gelir?', ['.  ?  !', '?  .  !', '.  !  ?'], 'İlk cümle bilgi verir, ikincisi soru sorar. “Eyvah” telaş bildirir, ünlem alır.'],
+    ['cumle', 'Hava çok soğuktu. Bu yüzden …\nCümle nasıl tamamlanmalıdır?', ['montumu giydim.', 'denizde yüzdüm.', 'dondurma yedim.'], 'Soğuk havada üşümemek için kalın giyiniriz.'],
   ],
 ]

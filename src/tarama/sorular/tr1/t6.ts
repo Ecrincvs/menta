@@ -17,6 +17,9 @@ const KARINCA: Metin = { metin: { title: 'Küçük Yolcu', text: 'Eylül yerde b
 const BUZ: Metin = { metin: { title: 'İki Bardak Buz', text: 'Kerem ile Nisa iki bardağa buz koydu. Bir bardağı güneşe, öbürünü gölgeye bıraktılar. Güneşteki buz daha çabuk eridi. Nisa “Güneş onu ısıttı!” dedi.' } }
 const TOP: Metin = { metin: { title: 'Kayıp Top', text: 'Bade topunu bulamadı. Yerde çamurlu pati izleri vardı. Bade izleri takip etti. İzler kulübede bitti. Köpeği Pamuk içeride uyuyordu. Top da yanındaydı.' } }
 
+const GOLGE: Metin = { metin: { title: 'Gölge Avı', text: 'Mert sabah bahçeye çıktı. Gölgesi upuzundu. Öğlen yine baktı. Gölgesi kısacık olmuştu. Akşama doğru gölge yeniden uzadı. Mert gölgeyi her seferinde iple ölçtü ve defterine yazdı.' } }
+const MAGARA: Metin = { metin: { title: 'Mağaradaki Ses', text: 'İdil ile amcası bir mağaraya girdi. İdil, “Merhaba!” diye seslendi. Mağaradan da “Merhaba!” sesi geldi. İdil çok şaşırdı. Amcası güldü: “O senin sesin. Kayalara çarpıp geri geldi.”' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['oku', 'Arda yuvayı nerede gördü?', ['Ağacın dalında', 'Evin çatısında', 'Çalının içinde'], 'Arda dürbünle ağaca baktı ve dalda bir yuva gördü.', DURBUN],
@@ -65,5 +68,29 @@ export const TESTLER: Satir[][] = [
     ['bilmece', 'Evim sırtımda, bacağım yok. Yağmur yağınca gezerim.\nBen kimim?', [{ label: 'salyangoz', img: 'snail' }, { label: 'kaplumbağa', img: 'turtle' }, { label: 'solucan', img: 'worm' }], 'Kaplumbağanın dört bacağı vardır. Solucanın evi yoktur. İki ipucuna da salyangoz uyar.'],
     ['cumle', 'Hangi cümlede sözcüklerin sırası karışmıştır?', ['Buldu harita kâşif bir.', 'Mağara çok karanlıktı.', 'Ekip ormanda yürüdü.'], 'Doğrusu şöyledir: Kâşif bir harita buldu.'],
     ['soz', 'Sınıfınıza bir bilim insanı geldi.\nOna soru sormak için hangisini söylersin?', ['Size bir soru sorabilir miyim?', 'Çabuk benim soruma cevap ver!', 'Sen bunu hiç bilemezsin ki!'], 'Büyüklerle “siz” diyerek ve izin isteyerek konuşuruz.'],
+  ],
+  [
+    ['oku', 'Mert’in gölgesi ne zaman kısaydı?', ['Öğlen', 'Sabah', 'Akşama doğru'], 'Metinde yazıyor: Öğlen gölgesi kısacık olmuştu.', GOLGE],
+    ['oku', 'Mert gölgeyi neyle ölçtü?', ['İple', 'Cetvelle', 'Adımlarıyla'], 'Son cümlede Mert’in gölgeyi iple ölçtüğü yazıyor.', GOLGE],
+    ['oku', 'Bir metnin yanında bu resim var.\nMetin neyi anlatıyor olabilir?', ['Yanardağları', 'Balıkları', 'Çiçekleri'], 'Resimde ateş çıkaran bir dağ var. Buna yanardağ denir.', { kind: 'image', img: 'volcano' }],
+    ['ozellik', 'Hangisi tekerleksizdir?', [{ label: 'gemi', img: 'ship' }, { label: 'araba', img: 'car' }, { label: 'bisiklet', img: 'bicycle' }], 'Araba ve bisiklet tekerlekle gider. Gemi ise suda yüzer.'],
+    ['bosluk', 'Hangi cümlede bir sözcük yanlışlıkla bölünmüştür?', ['Ha rita çantada kaldı.', 'Fener çadırda yandı.', 'Dürbün masada duruyor.'], '“Harita” tek sözcüktür. Bir sözcüğün içinde boşluk bırakmayız.'],
+    ['isaret', 'Bak! Bir kelebek geldi. Kanatları ne güzel!\nBurada kaç ünlem işareti vardır?', ['2', '1', '3'], '“Bak” ve “ne güzel” sözlerinden sonra ünlem var. Ortadaki cümle noktayla bitiyor.'],
+    ['harf', '▲ = a, ● = r, ■ = ı\nŞifre: ▲ ● ■\nHangi sözcük yazılmıştır?', ['arı', 'ayı', 'sarı'], 'Şekillerin yerine harfleri yazalım: a, r, ı. Sözcük arı olur.'],
+    ['bilmece', 'Kuyruğum var, hayvan değilim. İpimi tutarsan rüzgârda süzülürüm.\nBen neyim?', [{ label: 'uçurtma', img: 'kite' }, { label: 'kuş', img: 'bird' }, { label: 'uçak', img: 'airplane' }], 'Kuş bir hayvandır. Uçağın ipi yoktur. İpi ve kuyruğu olan uçurtmadır.'],
+    ['cumle', 'Hangi cümlenin anlamı tuhaftır?', ['Taş kanadını çırptı.', 'Kâşif mağaraya girdi.', 'Roket hızla yükseldi.'], 'Taşın kanadı olmaz. Kanadını kuşlar çırpar.'],
+    ['soz', 'Yürürken arkadaşının kulesini yanlışlıkla devirdin.\nOna ne dersin?', ['Özür dilerim, birlikte yapalım.', 'Zaten güzel bir kule değildi.', 'Sen de kuleyi buraya yapmasaydın.'], 'Yanlışlıkla da olsa özür dileriz. Zararı gidermek için yardım ederiz.'],
+  ],
+  [
+    ['oku', 'İdil’in mağarada duyduğu ikinci ses kimindi?', ['Kendisinin', 'Amcasının', 'Başka bir çocuğun'], 'Amcası, “O senin sesin.” dedi. Ses kayalara çarpıp geri gelmişti.', MAGARA],
+    ['oku', 'İdil neden şaşırdı?', ['Sesin nereden geldiğini bilmediği için', 'Amcası mağarada kaybolduğu için', 'Mağara çok karanlık olduğu için'], 'İdil kendi sesinin geri geldiğini bilmiyordu. Bunu amcası açıkladı.', MAGARA],
+    ['oku', 'Bu metne başka hangi başlık uygundur?', ['Geri Gelen Ses', 'Kaybolan Fener', 'Ormandaki Ev'], 'Metin, İdil’in sesinin geri gelmesini anlatıyor.', MAGARA],
+    ['ozellik', 'Kâşif, çantasına hafif ve katlanan bir şey koyacak.\nHangisini seçmelidir?', [{ label: 'harita', img: 'map' }, { label: 'taş', img: 'stone' }, { label: 'kum saati', img: 'hourglass' }], 'Kâğıt harita hafiftir ve katlanır. Taş ağırdır, kum saati ise katlanmaz.'],
+    ['bosluk', '“Fe neriyak tık.”\nBu cümlede boşluklar yanlış yerde. Doğrusu hangisidir?', ['Feneri yaktık.', 'Fener iyaktık.', 'Fene riyaktık.'], 'Cümlede iki sözcük var: Feneri, yaktık.'],
+    ['isaret', 'Roket uçtu.\nBu cümle nasıl yazılırsa soru olur?', ['Roket ne zaman uçtu?', 'Roket bugün uçtu.', 'Yaşasın, roket uçtu!'], '“Ne zaman” soru sorar. Soru cümlesinin sonuna soru işareti koyarız.'],
+    ['harf', 'Bu aletin adı pusuladır.\nEksik harfler sırayla hangileridir?', ['u ve u', 'o ve u', 'u ve ü'], 'Harfleri sırayla söyleyelim: p, u, s, u, l, a.', { kind: 'word', img: 'compass', word: 'pusula', hide: [1, 3] }],
+    ['bilmece', 'Kanadım var ama çırpmam. Karnımda yolcu taşırım.\nBen neyim?', [{ label: 'uçak', img: 'airplane' }, { label: 'kuş', img: 'bird' }, { label: 'otobüs', img: 'bus' }], 'Kuş kanadını çırpar. Otobüsün kanadı yoktur. İki ipucuna da uçak uyar.'],
+    ['cumle', '… eski bir harita buldu.\nCümlenin başına hangisi gelmelidir?', ['Kaptan', 'Denize', 'Sandıkta mı'], 'Haritayı kimin bulduğunu söylemeliyiz: Kaptan eski bir harita buldu.'],
+    ['soz', 'Arkadaşın konuşurken hapşırman geldi.\nNe yaparsın?', ['Ağzımı kapatır, özür dilerim.', 'Arkadaşıma doğru hapşırırım.', 'Arkadaşımı susturup giderim.'], 'Hapşırırken ağzımızı kapatırız. Söz kesildiği için özür dileriz.'],
   ],
 ]

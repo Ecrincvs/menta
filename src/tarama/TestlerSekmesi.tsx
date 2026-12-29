@@ -28,6 +28,7 @@ const YESIL: Renk = { cubuk: ['#86cc3a', '#5aa51f'], dolu: ['#5aa62c', '#3d8419'
 const MOR: Renk = { cubuk: ['#a56cf8', '#7a3ce6'], dolu: ['#8450ea', '#6430cf'], yazi: '#2c1266', vurgu: '#6a2bd0', zemin: ['#f6efff', '#efe6ff'], dugme: '#dfd0f8', dalga: '#e0d0ff', cerceve: '#d6c3f6', golge: '120,80,210' }
 const PEMBE: Renk = { cubuk: ['#ff8fa3', '#e0405f'], dolu: ['#e8506a', '#c62d4c'], yazi: '#5e1022', vurgu: '#b52745', zemin: ['#fff0f2', '#ffe6ea'], dugme: '#fbced6', dalga: '#ffd2da', cerceve: '#f6bfc9', golge: '210,80,110' }
 const KART_RENK = [TURUNCU, MAVI, YESIL, MOR]
+const TEST_RENK = [...KART_RENK, PEMBE, MAVI]
 const DERS_RENK: Record<SubjectId, Renk> = { turkce: TURUNCU, matematik: MAVI, hayat: YESIL, fen: MOR, tarih: PEMBE }
 const SIMGE = '/assets/art/testler'
 const Simge = ({ ad, className = '' }: { ad: string; className?: string }) => <img src={`${SIMGE}/${ad}.webp`} alt="" draggable={false} className={`object-contain ${className}`} />
@@ -222,7 +223,7 @@ const PencereBasligi = ({ ust, ad, resim, kapat }: { ust: string; ad: string; re
   </div>
 )
 
-/** ünitenin 4 testi */
+/** ünitenin testleri */
 function TestSec({ birim, kapat }: { birim: Birim; kapat: () => void }) {
   const { yol, ada } = birim
   const taramalar = useGame((s) => s.taramalar), yarim = useGame((s) => s.taramaYarim), rol = useGame((s) => s.rol)
@@ -232,7 +233,7 @@ function TestSec({ birim, kapat }: { birim: Birim; kapat: () => void }) {
       <PencereBasligi ust={birimAdi(birim)} ad={ada.title} resim={<Simge ad={yol.ders} className="h-[46px] shrink-0" />} kapat={kapat} />
       <ul className="mt-3 flex flex-col gap-2.5">
         {Array.from({ length: TEST_SAYISI }, (_, i) => {
-          const no = i + 1, id = testKimligi(yol.id, ada.id, no), k = taramalar[id], kilit = taramaKilitli(no, erisim, rol), r = KART_RENK[i]
+          const no = i + 1, id = testKimligi(yol.id, ada.id, no), k = taramalar[id], kilit = taramaKilitli(no, erisim, rol), r = TEST_RENK[i % TEST_RENK.length]
           const alt = yarim[id] ? 'Yarım kaldı' : k ? `${k.enIyi}/${n} doğru` : testDuzeyi(no)
           return (
             <li key={no}>

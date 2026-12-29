@@ -15,6 +15,8 @@ export const KONULAR: Record<string, TaramaKonusu> = {
 const SANDAL: Metin = { metin: { title: 'Sandal', text: 'Eda ile dedesi sandalda. Sandal kırmızı. Eda suda altı ördek saydı. Dedesi Eda’ya sarı elma uzattı.' } }
 const KAR: Metin = { metin: { title: 'Suna', text: 'Suna uyandı. Yollar karla doluydu. Suna mor atkısını taktı. Sonra Ozan ile karda oynadı.' } }
 
+const KULE: Metin = { metin: { title: 'Kule', text: 'Naz kumdan yüksek kule kurdu. Deniz kuleyi yıktı. Naz üzülmedi. Denizden uzakta yeni kule kurdu. O kule yıkılmadı.' } }
+
 export const TESTLER: Satir[][] = [
   [
     ['ses', 'Resme bak. Adı hangi sesle başlar?', ['ö', 'o', 'ü'], 'Resimde ördek var. Ördek derken ilk “ö” sesini söyleriz.', { kind: 'image', img: 'duck' }],
@@ -63,5 +65,29 @@ export const TESTLER: Satir[][] = [
     ['cumle', '“Suda yüzer. Kanatlıdır.”\nHangisi anlatılıyor?', [{ label: 'Ördek', img: 'duck' }, { label: 'Yunus', img: 'dolphin' }, { label: 'Arı', img: 'bee' }], 'Ördek hem yüzer hem kanatlıdır. Yunusun kanadı yoktur, arı yüzmez.'],
     ['cumle', 'Suna en önce ne yaptı?', ['uyandı', 'atkı taktı', 'karda oynadı'], 'Önce uyandı, sonra atkısını taktı, en son karda oynadı.', KAR],
     ['cumle', 'Yollar neyle doluydu?', ['karla', 'suyla', 'kumla'], 'Metinde “Yollar karla doluydu.” yazıyor. Suna da karda oynadı.', KAR],
+  ],
+  [
+    ['ses', 'Resmin adında hangi ses iki kez vardır?', ['ü', 'z', 'm'], 'Resimde üzüm var. Üzüm derken “ü” sesini hem başta hem ortada duyarız.', { kind: 'image', img: 'grapes' }],
+    ['ses', 'Hangisinin adında “d” sesi vardır?', [{ label: 'Radyo', img: 'radio' }, { label: 'Robot', img: 'robot' }, { label: 'Traktör', img: 'tractor' }], 'Radyo derken ortada “d” sesini duyarız. Robot ve traktör adlarında “t” vardır.'],
+    ['yer', 'Hangisinin adında “z” sesi ortadadır?', [{ label: 'Üzüm', img: 'grapes' }, { label: 'Zebra', img: 'zebra' }, { label: 'Yıldız', img: 'star' }], 'Üzüm derken “z” ortadadır. Zebra “z” ile başlar, yıldız “z” ile biter.'],
+    ['harf', 'Hangi sözcükte hem “ü” hem “z” vardır?', ['düz', 'dün', 'saz'], '“düz” sözcüğünde “ü” ile “z” yan yanadır. “dün” sözcüğünde “z”, “saz” sözcüğünde “ü” yoktur.'],
+    ['hece', 'Resmin adının son hecesi hangisidir?', ['dek', 'tek', 'dik'], 'Resimde ördek var. Hecelerine ayıralım: ör - dek.', { kind: 'image', img: 'duck' }],
+    ['birles', 'Heceleri birleştir. Hangi sözcük olur?', ['sandalye', 'sandal', 'salata'], 'Heceleri sırayla okuruz: san - dal - ye. “ye” olmasa “sandal” olurdu.', { kind: 'sequence', items: ['san', 'dal', 'ye'] }],
+    ['eksik', 'Eksik harf hangisidir?', ['Y', 'Z', 'D'], 'Resimde maymun var: may - mun. İlk hece “y” ile biter.', { kind: 'word', img: 'monkey', word: 'maymun', hide: [2] }],
+    ['sozcuk', 'Resmin adı hangisidir?', ['yunus', 'yumak', 'yanak'], 'Resimde yunus var. Hecelerini okuyalım: yu - nus.', { kind: 'image', img: 'dolphin' }],
+    ['cumle', '“Selim dün deniz kenarında yürüdü.”\nSelim nerede yürüdü?', ['deniz kenarında', 'orman yolunda', 'okul yolunda'], 'Cümlede “deniz kenarında” yazıyor. Bu söz yeri bildirir.'],
+    ['cumle', '“Suna yoruldu, erkenden …”\nBoş yere hangisi gelir?', ['uyudu', 'yazdı', 'sordu'], 'Yorulan kişi dinlenmek ister. Suna erkenden uyumuş.'],
+  ],
+  [
+    ['ses', 'Hangisinin adı “s” sesiyle başlamaz?', [{ label: 'Zürafa', img: 'giraffe' }, { label: 'Sincap', img: 'squirrel' }, { label: 'Salyangoz', img: 'snail' }], 'Zürafa “z” sesiyle başlar. Sincap ve salyangoz “s” ile başlar.'],
+    ['yer', 'Üçünün de adı hangi sesle biter?', ['s', 'z', 'y'], 'Otobüs, makas, yunus. Üçü de “s” sesiyle biter.', { kind: 'images', imgs: ['bus', 'scissors', 'dolphin'] }],
+    ['harf', 'Hangisi aynı harfin büyüğü ve küçüğü değildir?', ['O ö', 'Ü ü', 'D d'], 'Büyük “O” noktasızdır, küçüğü “o” olur. “ö” harfinin büyüğü “Ö” harfidir.'],
+    ['hece', '“yıldız” sözcüğünün ikinci hecesi hangisidir?', ['dız', 'yıl', 'zıl'], '“yıldız” sözcüğünü ayıralım: yıl - dız. İkinci hece “dız” olur.'],
+    ['hece', 'Resmin adı kaç hecelidir?', ['3', '2', '4'], 'Resimde domates var: do - ma - tes. Üç hecesi vardır.', { kind: 'image', img: 'tomato' }],
+    ['birles', 'İki sözcüğe de aynı hece gelir. Hangisidir?', ['man', 'sız', 'dun'], '“man” gelince “orman” ve “duman” sözcükleri olur.', { kind: 'sequence', items: ['or?', 'du?'] }],
+    ['eksik', 'Eksik harfler sırayla hangisidir?', ['Y, Z', 'Z, Y', 'Y, S'], 'Resimde yıldız var. Yıldız “y” ile başlar, “z” ile biter.', { kind: 'word', img: 'star', word: 'yıldız', hide: [0, 5] }],
+    ['sozcuk', '“Uzundur. Sarıdır. Maymun onu soyar.”\nHangisi anlatılıyor?', [{ label: 'Muz', img: 'banana' }, { label: 'Limon', img: 'lemon' }, { label: 'Üzüm', img: 'grapes' }], 'Uzun, sarı ve soyularak yenen meyve muzdur. Limon da sarıdır ama uzun değildir.'],
+    ['cumle', 'Naz’ın ilk kulesini ne yıktı?', ['deniz', 'ördek', 'kedi'], 'Metinde “Deniz kuleyi yıktı.” yazıyor.', KULE],
+    ['cumle', 'Yeni kule neden yıkılmadı?', ['Denizden uzaktaydı.', 'Kumdan kurulmadı.', 'Naz onu yıktı.'], 'Naz yeni kuleyi denizden uzakta kurdu. Su oraya ulaşamadı.', KULE],
   ],
 ]

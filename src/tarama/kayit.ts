@@ -5,7 +5,7 @@
 import { testTohumu, testYap, type Satir, type TaramaKonusu, type UniteTestleri } from './kit'
 
 const DOSYALAR = import.meta.glob<{ KONULAR: Record<string, TaramaKonusu>; TESTLER: Satir[][] }>('./sorular/*/*.ts')
-export const TEST_SAYISI = 4
+export const TEST_SAYISI = 6
 /** [yol, ada] */
 export const UNITELER = Object.keys(DOSYALAR).map((d) => d.match(/sorular\/(.+)\/(.+)\.ts$/)!.slice(1) as [string, string])
 
@@ -20,4 +20,4 @@ export async function uniteYukle(yol: string, ada: string): Promise<UniteTestler
   bellek.set(ad, u)
   return u
 }
-export const testDuzeyi = (no: number) => (no <= 2 ? 'Temel' : no === 3 ? 'Orta' : 'Düşündüren')
+export const testDuzeyi = (no: number) => (no <= 2 ? 'Temel' : no === 3 || no === 5 ? 'Orta' : 'Düşündüren')

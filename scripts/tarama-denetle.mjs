@@ -2,6 +2,7 @@
  * Konu tarama testi denetleyicisi (hafif; tarayıcı ve vitest gerekmez).
  *   node scripts/tarama-denetle.mjs <yol> <ada>                      kuralları ve kitaplarla ortak söz dizisini denetler
  *   node scripts/tarama-denetle.mjs <yol> <ada> kagit <dosya>        cevapsız kâğıt yazar (kör çözüm için)
+ *     (sona 5 yazılırsa yalnız 5. ve sonraki testler: … kagit <dosya> 5, … karsilastir <dosya> 5)
  *   node scripts/tarama-denetle.mjs <yol> <ada> karsilastir <dosya>  "1.1 A" satırlarını anahtarla karşılaştırır
  *   node scripts/tarama-denetle.mjs hepsi                            yazılmış bütün üniteleri denetler
  * Kurallar: docs/tarama/YAZIM-KURALLARI.md
@@ -9,7 +10,7 @@
 import fs from 'node:fs'
 import { testTohumu, testYap } from '../src/tarama/kit.ts'
 const kok = new URL('..', import.meta.url), oku = (p) => fs.readFileSync(new URL(p, kok), 'utf8')
-const [yolA, adaA, is, dosya] = process.argv.slice(2)
+const [yolA, adaA, is, dosya, bas = 1] = process.argv.slice(2)
 const SORU = { 1: 10, 2: 15, 3: 15, 4: 15 }, SIK = { 1: 3, 2: 3, 3: 4, 4: 4 }
 const SORU_UZ = { 1: 130, 2: 230, 3: 330, 4: 420 }, SIK_UZ = { 1: 40, 2: 70, 3: 95, 4: 110 }, METIN_SOZ = { 1: 45, 2: 100, 3: 140, 4: 180 }
 const GORSEL = {
@@ -38,7 +39,7 @@ async function denetle(yol, ada) {
     if (!etk.has(x.etk)) h(k, `etk "${x.etk}" bu ünitede yok`)
     for (const m of x.meb) if (m !== 'TODO-dogrula' && !kod.has(m) && !program.includes(`${m}.`)) h(k, `kod "${m}" programda yok`)
   }
-  if (TESTLER.length !== 4) h('TESTLER', `4 test olmalı (${TESTLER.length})`)
+  if (TESTLER.length !== 6) h('TESTLER', `6 test olmalı (${TESTLER.length})`)
   const metinler = [], kalip = new Map(), gorulen = new Set()
   let uzun = 0, olculen = 0
   const gor = (yer, v) => {
@@ -86,8 +87,29 @@ async function denetle(yol, ada) {
     })
   })
   if (olculen > 10 && uzun / olculen > 0.35) h('şıklar', `doğru şık ${olculen} sorunun ${uzun} tanesinde belirgin en uzun: uzunluktan belli oluyor, dengele`)
-  for (const [k, l] of kalip) if (l.length > (birim.harfler ? 14 : 6)) h('çeşitlilik', `aynı soru kökü ${l.length} kez: “${k.slice(0, 60)}” (${l.join(', ')})`)
+  for (const [k, l] of kalip) if (l.length > (birim.harfler ? 21 : 9)) h('çeşitlilik', `aynı soru kökü ${l.length} kez: “${k.slice(0, 60)}” (${l.join(', ')})`)
   return { H, metinler: metinler.map(([y, x]) => [`${yol} ${ada} ${y}`, x]), TESTLER }
+}
+/** 5. ve 6. testin soruları aynı yolun öteki sorularına çok benzememeli (sözcükleri ya da yalnız sayıları değişmiş soru da tekrardır) */
+async function tekrarlar(yol, ada) {
+  const soz = (x) => x.toLocaleLowerCase('tr').replace(/’\p{L}+/gu, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean), L = []
+  for (const f of fs.readdirSync(new URL(`src/tarama/sorular/${yol}`, kok))) {
+    const a = f.replace('.ts', ''), { TESTLER } = await import(new URL(`src/tarama/sorular/${yol}/${f}`, kok))
+    TESTLER.forEach((t, i) => t.forEach(([, soru, sik, , ek], j) => {
+      const ad = sik.map((x) => (typeof x === 'string' ? x : x.label ?? '')), m = ek && 'metin' in ek ? ek.metin : null, g = ek && !m ? JSON.stringify(ek) : ''
+      L.push({ yer: `${a} ${i + 1}.${j + 1}`, yeni: a === ada && i > 3, m: m?.title ?? '', t: m?.text ?? '', soru, d: ad[0].toLocaleLowerCase('tr'), g, S: new Set([...soz(soru), ...soz(g)]), K: new Set([...soz(soru), ...ad.flatMap(soz), ...soz(g)]), kalip: soz(`${soru} ${g}`).filter((w) => !/^\d+$/.test(w)).join(' ') })
+    }))
+  }
+  const oran = (a, b) => { let n = 0; for (const x of a) if (b.has(x)) n++; return n / (a.size + b.size - n || 1) }, H = []
+  L.forEach((a, i) => { if (a.yeni) L.forEach((b, j) => {
+    if (b.yeni && j <= i) return
+    if (a.m && a.m === b.m && a.t !== b.t) H.push(`${yol} ${a.yer}: metin başlığı ${b.yer} ile aynı`)
+    if (a.t && a.t === b.t && !b.yeni) H.push(`${yol} ${a.yer}: ${b.yer} metni yeniden kullanılmış, yeni metin yaz`)
+    if (a.m !== b.m) return
+    const s = oran(a.S, b.S)
+    if ((a.soru === b.soru && a.d === b.d && a.g === b.g) || oran(a.K, b.K) >= 0.72 || (a.d === b.d && s >= 0.6 && a.S.size > 4) || (a.kalip === b.kalip && a.S.size > 9)) H.push(`${yol} ${a.yer}: ${b.yer} ile çok benzer: “${b.soru.replace(/\n/g, ' / ').slice(0, 90)}”`)
+  }) })
+  return H
 }
 /** MEB kitaplarıyla ortak, art arda 6 sözcük */
 function kitapla(metinler) {
@@ -99,17 +121,17 @@ function kitapla(metinler) {
 if (is === 'kagit' || is === 'karsilastir') {
   const { TESTLER } = await denetle(yolA, adaA), T = TESTLER.map((t, i) => testYap(t, testTohumu(yolA, adaA, i)))
   if (is === 'kagit') {
-    fs.writeFileSync(dosya, T.map((t, i) => t.map(({ q }, j) => `#${i + 1}.${j + 1}\n${q.passage ? `[METİN: ${q.passage.title}] ${q.passage.text}\n` : ''}${q.prompt}${q.visual ? `\n[görsel: ${JSON.stringify(q.visual)}]` : ''}\n${q.options.map((x, n) => `${'ABCD'[n]}) ${x.label}${x.img ? ` [resim: ${x.img}]` : ''}${x.visual ? ` [görsel: ${JSON.stringify(x.visual)}]` : ''}`).join('   ')}\n`).join('\n')).join('\n'))
-    console.log(`yazıldı: ${T.flat().length} soru`)
+    fs.writeFileSync(dosya, T.map((t, i) => i < bas - 1 ? '' : t.map(({ q }, j) => `#${i + 1}.${j + 1}\n${q.passage ? `[METİN: ${q.passage.title}] ${q.passage.text}\n` : ''}${q.prompt}${q.visual ? `\n[görsel: ${JSON.stringify(q.visual)}]` : ''}\n${q.options.map((x, n) => `${'ABCD'[n]}) ${x.label}${x.img ? ` [resim: ${x.img}]` : ''}${x.visual ? ` [görsel: ${JSON.stringify(x.visual)}]` : ''}`).join('   ')}\n`).join('\n')).join('\n'))
+    console.log(`yazıldı: ${T.slice(bas - 1).flat().length} soru`)
   } else {
     const c = new Map([...fs.readFileSync(dosya, 'utf8').matchAll(/(\d+\.\d+)\s+([A-D?])/g)].map((m) => [m[1], m[2]]))
-    const f = T.flatMap((t, i) => t.flatMap(({ q }, j) => { const y = `${i + 1}.${j + 1}`, d = 'ABCD'[q.answer]; return c.get(y) === d ? [] : [`${y}: anahtar ${d}) ${q.options[q.answer].label} · çözen ${c.get(y) ?? 'yok'}`] }))
-    console.log(f.length ? f.join('\n') : `✓ kör çözüm ${T.flat().length}/${T.flat().length} uyuştu`)
+    const f = T.flatMap((t, i) => i < bas - 1 ? [] : t.flatMap(({ q }, j) => { const y = `${i + 1}.${j + 1}`, d = 'ABCD'[q.answer]; return c.get(y) === d ? [] : [`${y}: anahtar ${d}) ${q.options[q.answer].label} · çözen ${c.get(y) ?? 'yok'}`] }))
+    console.log(f.length ? f.join('\n') : `✓ kör çözüm ${T.flat().length}/${T.flat().length} uyuştu`.replaceAll(`${T.flat().length}`, `${T.slice(bas - 1).flat().length}`))
   }
   process.exit(0)
 }
 const liste = yolA === 'hepsi' ? fs.readdirSync(new URL('src/tarama/sorular', kok)).flatMap((y) => fs.readdirSync(new URL(`src/tarama/sorular/${y}`, kok)).map((f) => [y, f.replace('.ts', '')])) : [[yolA, adaA]]
 const H = [], M = []
-for (const [y, a] of liste) { const r = await denetle(y, a).catch((e) => ({ H: [`${y} ${a}: ${e.message}`], metinler: [] })); H.push(...r.H); M.push(...r.metinler) }
+for (const [y, a] of liste) { const r = await denetle(y, a).catch((e) => ({ H: [`${y} ${a}: ${e.message}`], metinler: [] })); H.push(...r.H); M.push(...r.metinler); if (yolA !== 'hepsi') H.push(...await tekrarlar(y, a)) }
 H.push(...kitapla(M))
 console.log(H.length ? H.join('\n') : `✓ ${liste.length} ünite sorunsuz`); process.exit(H.length ? 1 : 0)
