@@ -17,8 +17,7 @@ const MOR = '#5b3fd6'
 const SOFT = '#5b6486'
 const acik = 'min-h-[44px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[14.5px] font-extrabold transition active:scale-95 disabled:opacity-40'
 
-/** sayac: sınıflardaki öğrenci sayısı ve yıldızları (panelin üst sayaçları için) */
-export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: number; odev: number }) => void }) {
+export function Siniflarim() {
   const [liste, setListe] = useState<Sinif[] | null>(null)
   const [not, setNot] = useState('')
   const [ad, setAd] = useState('')
@@ -42,14 +41,11 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
     if (r.ok) {
       setListe(r.veri)
       // iki sınıfta birden olan öğrenci bir kez sayılır
-      const tek = [...new Map(r.veri.flatMap((s) => s.ogrenciler).map((o) => [o.id, o])).values()]
-      const say = (odev: number) => sayac({ ogrenci: tek.length, yildiz: tek.reduce((a, o) => a + (o.veri.stars ?? 0), 0), odev })
       const l = await Promise.all(r.veri.map(async (s) => [s.id, await sinifOdevListesi(s.id)] as const))
       const yeni = Object.fromEntries(l.flatMap(([id, x]) => (x.ok ? [[id, x.veri]] : [])))
       const hatali = l.find(([, x]) => !x.ok)?.[1]
       if (hatali && !hatali.ok) setNot(hatali.hata)
       setOdevler((e) => ({ ...e, ...yeni }))
-      say(Object.values(yeni).reduce((a, x) => a + x.length, 0))
     }
     else { setListe((l) => l ?? []); setNot(r.hata) }
   }

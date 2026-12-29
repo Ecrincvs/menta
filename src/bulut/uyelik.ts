@@ -8,8 +8,15 @@ import { bulutVar } from './ayar'
 import type { Rol } from './rolKilidi'
 
 /* hesap.ts bu dosyayı kullanır; döngü olmasın diye istemci gerektiğinde alınır */
+const BASKA_HESAP = 'baska-hesap'
 async function rpc<T>(ad: string, par?: Record<string, unknown>): Promise<T> {
   const b = await (await import('./hesap')).bulutIstemci()
+  // tarayıcıda tek oturum vardır: başka sekmede başka hesaba girildiyse bu sekmenin işi o hesapla yapılmasın
+  const { hesap, oturum } = useGame.getState()
+  if (oturum && hesap) {
+    const { data: o } = await b.auth.getSession()
+    if (o.session && o.session.user.id !== hesap) throw new Error(BASKA_HESAP)
+  }
   const { data, error } = await b.rpc(ad, par)
   if (error) throw error
   return data as T
@@ -29,6 +36,7 @@ const YOK = 'Bu işlem için hesap sunucusu gerekiyor.'
 const hataMetni = (e: unknown) => {
   const m = String((e as { message?: string })?.message ?? e)
   console.warn('[uyelik]', m)
+  if (m === BASKA_HESAP) return 'Başka bir sekmede başka bir hesaba girildi. Aynı tarayıcıda iki hesap birlikte açık kalmaz. Bu hesabı gizli pencerede ya da başka bir cihazda aç.'
   return /fetch|network|load failed/i.test(m) ? 'İnternete bağlanılamadı. Bağlantını kontrol et.' : /could not find|schema cache|does not exist/i.test(m) ? 'Bu bölüm sunucuda henüz açılmadı.' : 'İşlem yapılamadı. Biraz sonra yeniden dene.'
 }
 export type Yanit<T = object> = ({ ok: true } & T) | { ok: false; hata: string }

@@ -55,7 +55,7 @@ export function SinifKarti({ degisti, kapat }: { degisti: (adlar: string[]) => v
         </div>
       ))}
       <p className="text-[16px] font-medium leading-snug">{liste?.length ? 'Başka bir sınıfın kodu varsa yaz.' : 'Öğretmeninin verdiği 6 haneli kodu yaz.'}</p>
-      <KodSatiri ad="Sınıf kodu" boy={6} dugme="Katıl" gonder={async (k) => { const r = await sinifaKatil(k); if (!r.ok) return r.hata; await al(true); return null }} />
+      <KodSatiri ad="Sınıf kodu" boy={6} dugme="Katıl" gonder={async (k) => { const r = await sinifaKatil(k); setHata(''); if (!r.ok) return r.hata; await al(true); return null }} />
       <p className="text-[14px] font-medium leading-snug" style={SOFT}>Öğretmenin takma adını, yıldızlarını ve etkinlik sonuçlarını görür.</p>
       {hata && <p role="status" className="font-bold text-[#b3261e]">{hata}</p>}
     </div>

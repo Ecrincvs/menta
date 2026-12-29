@@ -7,13 +7,22 @@ import { useGame } from './store'
 
 const ANAHTAR = 'minik-kasifler-v1'
 const tur = (v: unknown) => (Array.isArray(v) ? 'dizi' : v === null ? 'bos' : typeof v)
-export const kayitli = (): Record<string, unknown> => {
+const cihazdaki = (): Record<string, unknown> => {
   try {
     const j = JSON.parse(localStorage.getItem(ANAHTAR) ?? '') as { state?: Record<string, unknown> }
     return j.state && typeof j.state === 'object' ? j.state : {}
   } catch {
     return {}
   }
+}
+/**
+ * Bu sekmedeki hesabın kaydı. Cihazdaki kayıt bütün sekmelerde ortaktır: başka sekmede başka hesaba (ya da kardeşe) geçildiyse
+ * oradaki kayıt onundur ve bu hesaba yazılmamalıdır; o zaman bu sekmenin kendi bilgisi kullanılır.
+ */
+export const kayitli = (): Record<string, unknown> => {
+  const d = cihazdaki(), s = useGame.getState()
+  if (s.misafir || !s.hesap || (d.hesap === s.hesap && (d.cocuk ?? null) === s.cocuk)) return d
+  return JSON.parse(JSON.stringify(useGame.persist.getOptions().partialize?.(s) ?? {})) as Record<string, unknown>
 }
 
 /** dışarıdan gelen kayıttan yalnızca tanınan ve türü uyan alanları alır */
