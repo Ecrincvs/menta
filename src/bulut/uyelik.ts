@@ -15,7 +15,7 @@ async function rpc<T>(ad: string, par?: Record<string, unknown>): Promise<T> {
   return data as T
 }
 const NEDEN: Record<string, string> = {
-  kod: 'Bu kod yanlış ya da süresi dolmuş. Kodu kontrol edip yeniden yaz.',
+  kod: 'Bu sınıf kodu bulunamadı. Öğretmenin verdiği kodu kontrol edip yeniden yaz.',
   cok: 'Çok fazla deneme yapıldı. 15 dakika sonra yeniden dene.',
   dolu: 'Sınıra ulaşıldı; yeni kayıt eklenemiyor.',
   sinif: 'Bu sınıf bulunamadı.',
@@ -65,7 +65,13 @@ export const katildigimSiniflar = () => oku<{ id: string; ad: string; seviye: Gr
 export const siniftanAyril = (id: string) => oku<null>('siniftan_ayril', { p_sinif: id })
 /** sınıfa katılır; öğrencinin sınıfı henüz seçilmediyse sınıfın seviyesi yazılır */
 export async function sinifaKatil(kod: string) {
-  const r = await dene<{ id: string; ad: string; seviye: Grade }>('sinifa_katil', { p_kod: bagKodu(kod, 6) })
+  const k = bagKodu(kod, 6)
+  const r = await dene<{ id: string; ad: string; seviye: Grade }>('sinifa_katil', { p_kod: k })
+  if (!r.ok && r.hata === NEDEN.kod) {
+    // sunucu, sınıfı açan hesabın kendi sınıfına katılmasını da “yanlış kod” sayar
+    const benim = await siniflarim()
+    if (benim.ok && benim.veri.some((s) => s.kod === k)) return { ok: false as const, hata: 'Bu sınıfı bu hesapla sen açtın. Öğrenci olarak katılmak için başka bir e-postayla aile hesabı aç.' }
+  }
   if (r.ok && useGame.getState().grade === null) useGame.getState().setGrade(r.seviye)
   return r
 }

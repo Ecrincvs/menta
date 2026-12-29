@@ -12,6 +12,7 @@ import { gecTeslim, kalanGun, odevCoz, odevKodla, sonYazi, type Odev, type OdevS
 import { sinifOdevVer } from '../bulut/sinifOdev'
 import { hedefHatasi, OdevHedefi, type Hedef } from './OdevHedefi'
 import { sfx } from '../audio/sfx'
+import { bulutVar } from '../bulut/ayar'
 import { ogretmeneGonder } from '../odev/raporGonder'
 
 const INK = '#1b2559'
@@ -85,7 +86,7 @@ export function OdevPaneli() {
 
 /* ================================================================ ÖĞRENCİ */
 function OgrenciKutusu() {
-  const { odevler, odevSonuc, odevEkle, go } = useGame()
+  const { odevler, odevSonuc, odevEkle, go, misafir, cocuk } = useGame()
   const raporGonder = async () => setNot(await ogretmeneGonder())
   const [not, setNot] = useState('')
   const dosya = useRef<HTMLInputElement>(null)
@@ -107,6 +108,7 @@ function OgrenciKutusu() {
             <p className="max-w-[230px] text-[clamp(15px,1.150vw,17px)] font-medium leading-snug text-[#4d4a86]">
               <span className="mb-0.5 block font-display text-[1.180em] font-semibold" style={{ color: INK }}>Henüz ödevin yok.</span>
               Öğretmenin ödev gönderince burada görünür.
+              {bulutVar && !misafir && !cocuk && <button onClick={() => { sfx('tap'); go({ name: 'parent', sinif: true }) }} className="mt-1.5 block min-h-[44px] rounded-full border-2 border-[#b9a8ee] bg-white px-4 text-[15px] font-bold" style={{ color: MOR }}>Sınıf kodum var</button>}
             </p>
           </div>
         ) : (

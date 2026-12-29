@@ -14,6 +14,7 @@ import { odevDokumu, sonucTablosu } from '../odev/tablo'
 import { OdevPaneli } from './OdevPaneli'
 import { Siniflarim } from './Siniflarim'
 import { sfx } from '../audio/sfx'
+import { bulutVar } from '../bulut/ayar'
 
 const INK = '#1b2559'
 const SOFT = '#5b6486'
@@ -51,8 +52,10 @@ const Ozet = ({ ikon, deger, ad }: { ikon: string; deger: string | number; ad: s
 const dugme = 'min-h-[40px] rounded-full border-2 border-[#b9a8ee] bg-white px-3.5 text-[13.5px] font-extrabold transition active:scale-95 disabled:opacity-40'
 
 export function OgretmenAna() {
-  const { ogrenciListesi, raporlar, odevler, nickname } = useGame()
+  const { ogrenciListesi, raporlar, odevler, nickname, gruplar } = useGame()
   const [sinif, setSinif] = useState({ ogrenci: 0, yildiz: 0, odev: 0 })
+  /** elle tutulan eski liste, yalnız kullanan öğretmende görünür: “Yeni grup” kutusu sınıf açma sanılıyordu */
+  const eskiListe = !bulutVar || ogrenciListesi.length > 0 || gruplar.length > 0
   const gelen = ogrenciListesi.filter((a) => raporlar[anahtar(a)]).length
   return (
     <>
@@ -64,7 +67,7 @@ export function OgretmenAna() {
       </div>
       <div className="grid flex-1 items-start gap-[clamp(12px,1.6vw,20px)] pc:grid-cols-[1.25fr_1fr]">
         <Siniflarim sayac={setSinif} />
-        <Ogrencilerim />
+        {eskiListe && <Ogrencilerim />}
         <OdevPaneli />
         <OdevDokumu />
       </div>
@@ -126,7 +129,7 @@ function Ogrencilerim() {
   const sirali = ogrenciListesi.filter((a) => !grupUye || grupUye.includes(a)).sort((a, b) => (raporlar[anahtar(b)]?.tarih ?? '').localeCompare(raporlar[anahtar(a)]?.tarih ?? '') || a.localeCompare(b, 'tr'))
 
   return (
-    <Kutu baslik="Öğrencilerim" ikon="friends" sag={<span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold">{ogrenciListesi.length}</span>}>
+    <Kutu baslik="Sınıf kodu olmayan öğrenciler" ikon="friends" sag={<span className="rounded-full bg-[#ece6fb] px-3 py-1 text-[13px] font-extrabold">{ogrenciListesi.length}</span>}>
       <div className="flex flex-col gap-2.5">
         <form onSubmit={(e) => { e.preventDefault(); ekle() }} className="flex gap-2">
           <input value={yeni} onChange={(e) => setYeni(e.target.value)} placeholder="Öğrenci ekle: takma adını yaz" aria-label="Öğrenci adı" className="min-h-[46px] min-w-0 flex-1 rounded-full border-2 border-[#d8cff3] px-4 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />

@@ -86,9 +86,11 @@ await adim('öğretmen üye olur, panelinde sınıf açar ve kodu görür; dört
   await uyeOl(o, 'Öğretmen', async () => { await yaz(o, 'Görünecek ad', 'Zeynep') }, 'ogretmen@ornek.com')
   await o.waitForFunction(() => window.__mkStore.getState().oturum); await o.waitForTimeout(900); await goster(o, 'ogretmen-ilk'); console.log('  öğretmenin ilk ekranı:', await st(o, () => window.__mkStore.getState().screen.name))
   if (await st(o, () => window.__mkStore.getState().screen.name === 'grade')) await bas(o, /^2\. Sınıf/)
-  await yaz(o, 'Yeni sınıfın adı', '2-A'); await o.getByRole('radiogroup', { name: 'Kaçıncı sınıf?' }).getByRole('radio', { name: '2. sınıf' }).click(); await bas(o, 'Sınıf aç')
-  sinifKodu = (await o.getByRole('button', { name: /Sınıf kodunu kopyala/ }).textContent()).trim(); if (!/^\w{6}$/.test(sinifKodu)) throw new Error(sinifKodu)
+  await yaz(o, 'Yeni sınıfın adı', '2-A'); await o.getByRole('radio', { name: '2. sınıf', checked: true }).waitFor(); await goster(o, 'sinif-ac'); await bas(o, 'Sınıfı aç ve kodu al')
+  sinifKodu = (await o.getByRole('button', { name: /Sınıf kodunu kopyala/ }).textContent()).replace('Sınıf kodu', '').trim(); await goster(o, 'sinif-kod'); if (!/^\w{6}$/.test(sinifKodu)) throw new Error(sinifKodu)
   esit(await st(o, () => window.__mkStore.getState().rol), 'ogretmen')
+  // sınıfı açan hesap kendi koduyla katılamaz: “yanlış kod” değil, gerçek nedeni söylenir
+  const kendi = await o.evaluate(async (k) => (await import('/src/bulut/uyelik.ts')).sinifaKatil(k), sinifKodu); if (!/sen açtın/.test(kendi.hata)) throw new Error(kendi.hata)
 })
 await adim('aile üyeliği (Öğrenci kartı): eksik bilgi kabul edilmez, tek e-posta, “Kim giriyor?” açılır', async () => {
   await bas(c, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(c, 'Öğrenci: Üye Ol'); await yaz(c, 'E-posta adresi', 'aile@ornek.com'); await c.getByLabel(ONAY).waitFor(); esit(await c.getByLabel(ONAY).isChecked(), false); await bas(c, 'Kod Gönder'); await c.getByText('Çocuğun takma adını yazın.').waitFor()
@@ -112,7 +114,7 @@ await adim('velinin süre sınırı çocuğun cihazına ulaşır, ilerleme kaybo
   await c.evaluate(() => window.dispatchEvent(new Event('focus'))); await c.waitForFunction(() => window.__mkStore.getState().limits.dailyMin === 30); esit(await st(c, () => window.__mkStore.getState().stars), 42)
 })
 await adim('sınıf koduyla katılma Ebeveyn Paneli → Ayarlar’dadır', async () => {
-  await st(c, () => window.__mkStore.getState().go({ name: 'parent' })); await bas(c, 'Ayarlar'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, 'Katıl'); await c.getByText('2-A · 2. sınıf').waitFor(); await goster(c, 'aile-ayar')
+  await st(c, () => window.__mkStore.getState().go({ name: 'panel' })); await bas(c, 'Sınıf kodum var'); await yaz(c, 'Hesap şifresi', SIFRE); await bas(c, 'Devam'); await yaz(c, 'Sınıf kodu', sinifKodu.toLowerCase()); await bas(c, 'Katıl'); await c.getByText('2-A · 2. sınıf').waitFor(); await goster(c, 'aile-ayar')
 })
 await adim('Veli kartı da aynı aile hesabını açar; aynı e-postayla ikinci üyelik ve alınmış takma ad kabul edilmez', async () => {
   await cik(v); await bas(v, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(v, 'Veli: Üye Ol'); await aile(v, 'ADA', 1)(); await yaz(v, 'E-posta adresi', 'aile2@ornek.com'); await bas(v, 'Kod Gönder'); await v.getByText('Bu takma ad alınmış.').waitFor(); await goster(v, 'ad-alinmis'); esit(!!(await kisi('email', 'aile2@ornek.com')), false)
@@ -171,7 +173,7 @@ await adim('Sınıf Üyeliği kartı: kodla yeni aile hesabı açılır ve sın�
 })
 await adim('hesabı olan aile Sınıf Üyeliği’nden kodla girer; yanlış kodda hesap yine açılır', async () => {
   const e = await cihaz('hesaplı'); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', 'ZZZZZZ'); await goster(e, 'sinif-giris'); await giris(e, 'aile2@ornek.com'); await e.getByText('sınıfa katılamadın').waitFor()
-  await cik(e); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Hesabım var, katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await giris(e, 'aile2@ornek.com'); await e.getByText('“2-A” sınıfına katıldın.').waitFor(); await e.close()
+  await cik(e); await bas(e, /^(Ücretsiz Başla|(Hemen )?Üye Ol)$/); await bas(e, 'Sınıf Üyeliği: Üye Ol'); await bas(e, 'Hesabınla katıl'); await yaz(e, 'Sınıf kodu', sinifKodu); await giris(e, 'aile2@ornek.com'); await e.getByText('“2-A” sınıfına katıldın.').waitFor(); await e.close()
 })
 await adim('öğretmen sınıfa ödev yükler: herkese kendiliğinden düşer, sonuç ve cevaplar öğretmende görünür', async () => {
   await o.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await o.getByText('3 öğrenci').waitFor()

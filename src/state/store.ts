@@ -46,7 +46,7 @@ export type Screen =
   | { name: 'subject'; subject: SubjectId; serbest?: boolean }
   | { name: 'game'; gameId: string }
   | { name: 'avatar' }
-  | { name: 'parent' }
+  | { name: 'parent'; /** sınıf koduyla katılma: şifreden sonra Ayarlar açılır */ sinif?: true }
   /** aile hesabıyla girişten sonra: çocuk mu, veli mi? */
   | { name: 'kim'; bilgi?: string }
   | { name: 'okuma-yazma' }

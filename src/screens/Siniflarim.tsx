@@ -22,6 +22,8 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
   const [not, setNot] = useState('')
   const [ad, setAd] = useState('')
   const [seviye, setSeviye] = useState(0)
+  /** adı “2-A” gibi rakamla başlıyorsa düzey kendiliğinden seçilir */
+  const duzey = seviye || Number(/^\s*([1-4])(?!\d)/.exec(ad)?.[1] ?? 0)
   const [mesgul, setMesgul] = useState(false)
   /** onay bekleyen silme: sınıf ya da sınıf:öğrenci */
   const [emin, setEmin] = useState<string | null>(null)
@@ -55,9 +57,11 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
   }, [])
   if (!bulutVar) return null
   const ac = async () => {
-    if (!ad.trim() || !seviye) return setNot('Sınıfın adını yaz ve kaçıncı sınıf olduğunu seç.')
+    if (mesgul) return
+    if (!ad.trim()) return setNot('Önce sınıfın adını yaz (örnek: 2-A).')
+    if (!duzey) return setNot('Kaçıncı sınıf olduğunu seç: 1, 2, 3 ya da 4.')
     setMesgul(true)
-    const r = await sinifAc(ad, seviye)
+    const r = await sinifAc(ad, duzey)
     setMesgul(false)
     if (!r.ok) return setNot(r.hata)
     sfx('correct'); setNot(`“${ad.trim()}” açıldı. Kodu öğrencilerine ver: ${r.kod}`); setAd(''); setSeviye(0)
@@ -75,8 +79,8 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
         {liste?.map((s) => (
           <section key={s.id} aria-label={s.ad} className="rounded-[20px] border-2 border-[#e4daf8] bg-[#fbf9ff] p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="min-w-0 flex-1 truncate text-[17px] font-extrabold">{s.ad} <span className="text-[14px] font-bold" style={{ color: SOFT }}>{s.seviye}. sınıf · {s.ogrenciler.length} öğrenci</span></h3>
-              <button onClick={() => { sfx('tap'); void kopyala(s.kod) }} aria-label={`Sınıf kodunu kopyala: ${s.kod}`} className="mk-display min-h-[44px] rounded-full bg-[#ece6fb] px-4 text-[18px] tracking-[0.1em]">{s.kod}</button>
+              <h3 className="min-w-[170px] flex-1 break-words text-[17px] font-extrabold">{s.ad} <span className="text-[14px] font-bold" style={{ color: SOFT }}>{s.seviye}. sınıf · {s.ogrenciler.length} öğrenci</span></h3>
+              <button onClick={() => { sfx('tap'); void kopyala(s.kod) }} aria-label={`Sınıf kodunu kopyala: ${s.kod}`} className="mk-display min-h-[44px] flex items-center gap-2 rounded-full bg-[#ece6fb] px-4 text-[18px] tracking-[0.1em]"><span className="font-sans text-[13.5px] font-bold tracking-normal">Sınıf kodu</span>{s.kod}</button>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <div role="tablist" aria-label={`${s.ad} bölümleri`} className="flex rounded-full bg-[#ece6fb] p-1">
@@ -84,8 +88,8 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
               </div>
               <button onClick={() => { sfx('tap'); setHazirla(s.id) }} aria-label={`${s.ad} sınıfına ödev ver`} className="mk-display ml-auto min-h-[44px] rounded-full px-5 text-[16px] text-white transition active:scale-95" style={{ background: MOR }}>+ Ödev ver</button>
             </div>
+            {s.ogrenciler.length === 0 && <p className="mt-2 rounded-[14px] bg-[#fff4e2] px-3 py-2.5 text-[15px] font-semibold leading-snug">Henüz katılan yok. {s.kod} kodunu öğrencilerine ver. Öğrenci “Üye Ol → Sınıf Üyeliği”ne girip bu kodu yazar; hesabı varsa “Hesabım var, katıl”a dokunur.</p>}
             {(bolum[s.id] ?? 'odev') === 'odev' ? <div className="mt-2">{odevler[s.id] ? <SinifOdevleri odevler={odevler[s.id]} adlar={new Map(s.ogrenciler.map((o) => [o.id, o.veri.nickname || 'Öğrenci']))} yenile={() => void al()} /> : <p className="py-2 text-[15px] font-semibold" style={{ color: SOFT }}>Ödevler yükleniyor…</p>}</div> : (<>
-            {s.ogrenciler.length === 0 && <p className="py-2 text-[15px] font-semibold" style={{ color: SOFT }}>Henüz katılan yok. {s.kod} kodunu öğrencilerine ver.</p>}
             <ul className="mt-2 flex flex-col divide-y-2 divide-[#efe8fb]">
               {s.ogrenciler.map((o) => {
                 const r = ilerlemeOzeti({ ...useGame.getInitialState(), ...o.veri })
@@ -102,12 +106,16 @@ export function Siniflarim({ sayac }: { sayac: (s: { ogrenci: number; yildiz: nu
             {emin === s.id ? <p className="mt-1 flex flex-wrap items-center gap-2 text-[14.5px] font-bold">Sınıf silinsin mi? Öğrencilerin hesapları silinmez. <button onClick={() => void sil(sinifSil(s.id))} className={`${acik} text-[#b3261e]`}>Evet, sil</button><button onClick={() => setEmin(null)} className={acik}>Vazgeç</button></p> : <button onClick={() => setEmin(s.id)} className="min-h-[44px] text-[14px] font-bold underline" style={{ color: SOFT }}>Sınıfı sil</button>}
           </section>
         ))}
-        <form onSubmit={(e) => { e.preventDefault(); void ac() }} className="flex flex-wrap items-center gap-2">
-          <input value={ad} onChange={(e) => setAd(e.target.value.slice(0, 24))} placeholder="Yeni sınıf (ör. 2-A)" aria-label="Yeni sınıfın adı" className="min-h-[46px] min-w-[150px] flex-1 rounded-full border-2 border-[#d8cff3] px-4 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
-          <div role="radiogroup" aria-label="Kaçıncı sınıf?" className="flex gap-1.5">
-            {[1, 2, 3, 4].map((n) => <button key={n} type="button" role="radio" aria-checked={seviye === n} aria-label={`${n}. sınıf`} onClick={() => { sfx('tap'); setSeviye(n) }} className="h-[46px] w-[46px] rounded-full border-2 text-[16px] font-extrabold" style={seviye === n ? { background: MOR, borderColor: MOR, color: '#fff' } : { borderColor: '#b9a8ee', background: '#fff' }}>{n}</button>)}
+        <form onSubmit={(e) => { e.preventDefault(); void ac() }} aria-label="Yeni sınıf aç" className="flex flex-col gap-2 rounded-[20px] border-2 border-dashed border-[#cbbcf0] p-3">
+          <h3 className="text-[17px] font-extrabold">{liste?.length ? 'Başka bir sınıf aç' : 'Sınıfını aç'}</h3>
+          <label className="flex flex-col gap-1 text-[14.5px] font-bold">1. Sınıfın adı
+            <input value={ad} onChange={(e) => { setAd(e.target.value.slice(0, 24)); setNot('') }} placeholder="Örnek: 2-A" aria-label="Yeni sınıfın adı" className="min-h-[46px] w-full rounded-full border-2 border-[#d8cff3] px-4 text-[15px] font-semibold outline-none focus:border-[#7b5fe0]" />
+          </label>
+          <span className="text-[14.5px] font-bold">2. Kaçıncı sınıf?</span>
+          <div role="radiogroup" aria-label="Kaçıncı sınıf?" className="grid grid-cols-4 gap-1.5">
+            {[1, 2, 3, 4].map((n) => <button key={n} type="button" role="radio" aria-checked={duzey === n} onClick={() => { sfx('tap'); setSeviye(n); setNot('') }} className="min-h-[46px] whitespace-nowrap rounded-full border-2 text-[15px] font-extrabold" style={duzey === n ? { background: MOR, borderColor: MOR, color: '#fff' } : { borderColor: '#b9a8ee', background: '#fff' }}>{n}. sınıf</button>)}
           </div>
-          <button type="submit" disabled={mesgul} className="mk-display min-h-[46px] rounded-full px-5 text-[16px] text-white disabled:opacity-40" style={{ background: MOR }}>Sınıf aç</button>
+          <button type="submit" disabled={mesgul} className="mk-display min-h-[48px] rounded-full px-5 text-[17px] text-white disabled:opacity-40" style={{ background: MOR }}>{mesgul ? 'Açılıyor…' : 'Sınıfı aç ve kodu al'}</button>
         </form>
         <p role="status" className="text-[14.5px] font-bold empty:hidden">{not}</p>
       </div>

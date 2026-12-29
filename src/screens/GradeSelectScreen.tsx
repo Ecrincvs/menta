@@ -18,7 +18,8 @@ const SOFT = '#3f416e'
 const MOR = '#6a4fd8'
 
 export function GradeSelectScreen() {
-  const { grade: current, setGrade, go, history, nickname } = useGame()
+  const { grade: current, setGrade, go, history, nickname, rol } = useGame()
+  const ogretmen = rol === 'ogretmen'
   const sonra = useGame((s) => (s.screen.name === 'grade' ? s.screen.sonra : undefined))
   const ders = useGame((s) => (s.screen.name === 'grade' ? s.screen.ders : undefined))
   const [picked, setPicked] = useState<Grade | null>(null)
@@ -49,9 +50,9 @@ export function GradeSelectScreen() {
           <p className="text-[clamp(14px,1.5vw,18px)] font-semibold" style={{ color: MOR }}>
             Hoş geldin{nickname ? `, ${nickname}` : ''}!
           </p>
-          <h1 className="mk-display text-[clamp(30px,4.6vw,54px)] leading-[1.08]">Kaçıncı sınıftasın?</h1>
+          <h1 className="mk-display text-[clamp(30px,4.6vw,54px)] leading-[1.08]">{ogretmen ? 'Kaçıncı sınıfı okutuyorsun?' : 'Kaçıncı sınıftasın?'}</h1>
           <p className="mx-auto mt-1 max-w-[520px] text-[clamp(14px,1.5vw,18px)] font-medium leading-snug" style={{ color: SOFT }}>
-            Derslerin ve etkinliklerin sınıfına göre hazırlanır. İstediğin zaman değiştirebilirsin.
+            {ogretmen ? 'Dersler ve testler bu sınıfa göre açılır. Öğrencilerin için sınıfı sonraki sayfada açacaksın.' : 'Derslerin ve etkinliklerin sınıfına göre hazırlanır. İstediğin zaman değiştirebilirsin.'}
           </p>
         </div>
 

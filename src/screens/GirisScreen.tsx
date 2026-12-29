@@ -113,7 +113,7 @@ const BEKLEME_SN = 61
 
 /* ---------------------------------------------------------------- giriş kartı (iki yerleşimde de aynı) */
 /** tur verilirse üyelik formu, yoksa giriş paneli; dar: dik ekrandaki kısa ve geniş hâli */
-function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ yenile?: boolean }) {
+function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl, hesabimVar }: { /** Sınıf Üyeliği formundan: hesabı olan aile girişe geçer */ hesabimVar?: () => void; /** giriş penceresinden üyelik sayfasına */ uyeOl?: () => void; /** girişten sonra sınıf koduyla katılınır */ sinifla?: boolean; olcek?: number; dar?: boolean; tur?: Tur; /** girişten sonra abonelik sayfası açılır */ yenile?: boolean }) {
   const setNickname = useGame((s) => s.setNickname)
   const sekme = tur ? 'yeni' : 'giris'
   const [gizlilik, setGizlilik] = useState(false)
@@ -175,7 +175,7 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
     if (kodlu && useGame.getState().rol === 'ogretmen') {
       // sınıfa öğrenci hesabı katılır: öğretmen sessizce panele düşmesin
       void cikisYap()
-      return setAdim('form', 'Bu bir öğretmen hesabı. Sınıfa katılmak için çocuğun aile hesabıyla giriş yapın.')
+      return setAdim('form', 'Bu bir öğretmen hesabı. Sınıfa katılmak için çocuğun aile hesabıyla giriş yapın; yoksa başka bir e-postayla üye olun.')
     }
     if (yeniAd) setNickname(yeniAd)
     if (tur) ekiUygula(ekRef.current) // üyelik formunda seçilen sınıf
@@ -467,11 +467,12 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
 
   return (
     <section className={`flex w-full flex-col ${tur ? 'bg-white/80' : 'bg-white/90 shadow-[0_20px_50px_rgba(80,60,150,0.16)]'}`} style={{ borderRadius: tur ? 0 : f(32), padding: dar ? `${f(14)}px ${f(20)}px ${f(9)}px` : `${f(22)}px ${f(26)}px ${f(16)}px`, color: INK }} aria-label={tur ? 'Üyelik formu' : 'Giriş yap'}>
-      {!tur && <h2 className="mk-display leading-tight" style={{ fontSize: f(24), marginBottom: f(dar ? 9 : 13) }}>{sifreYenile ? 'Yeni şifreni belirle' : 'Üye Girişi'}</h2>}
+      {!tur && <h2 className="mk-display leading-tight" style={{ fontSize: f(24), marginBottom: f(dar ? 9 : 13) }}>{sifreYenile ? 'Yeni şifreni belirle' : kodlu ? 'Sınıfa Katıl' : 'Üye Girişi'}</h2>}
       <form onSubmit={(e) => { e.preventDefault(); void gir() }} className="flex flex-col" style={{ gap: f(dar ? 9 : 12) }}>
+        {hesabimVar && <p className="font-medium" style={{ fontSize: f(14.5), color: SOFT }}>MentaDers hesabın var mı? <button type="button" onClick={() => { sfx('tap'); hesabimVar() }} className="min-h-[44px] px-1 font-bold underline" style={{ color: MOR }}>Hesabınla katıl</button></p>}
         {kodlu && !sifreYenile && (
           <Girdi ikon={D.kitap} olcek={olcek}>
-            <input value={sinifKodu} onChange={(e) => setSinifKodu(bagKodu(e.target.value, 6))} placeholder="Sınıf kodu (6 haneli)" aria-label="Sınıf kodu" autoComplete="off" autoCapitalize="characters" spellCheck={false} className={giris} />
+            <input value={sinifKodu} onChange={(e) => setSinifKodu(bagKodu(e.target.value, 6))} placeholder="Öğretmenin verdiği sınıf kodu" aria-label="Sınıf kodu" autoComplete="off" autoCapitalize="characters" spellCheck={false} className={giris} />
           </Girdi>
         )}
         {tur && (
@@ -518,8 +519,8 @@ function Kart({ olcek = 1, dar = false, tur, yenile, sinifla, uyeOl }: { /** gir
             Şifremi unuttum?
           </button>
         </div>}
-        {anaDugme(sifreYenile ? 'Şifreyi Kaydet' : !tur ? 'Giriş Yap  →' : bulutVar ? 'Kod Gönder' : 'Üye Ol')}
-        {!tur && !sifreYenile && (
+        {anaDugme(sifreYenile ? 'Şifreyi Kaydet' : !tur ? (kodlu ? 'Giriş Yap ve Katıl' : 'Giriş Yap  →') : bulutVar ? 'Kod Gönder' : 'Üye Ol')}
+        {!tur && !sifreYenile && !kodlu && (
           <>
             {!dar && <p aria-hidden className="flex items-center font-semibold" style={{ fontSize: f(13), gap: f(12), color: SOFT }}><span className="h-px flex-1 bg-[color:var(--g-ddd4f3,#ddd4f3)]" />veya<span className="h-px flex-1 bg-[color:var(--g-ddd4f3,#ddd4f3)]" /></p>}
             {misafir}
@@ -578,6 +579,7 @@ export function GirisScreen() {
   }
   const uyeOl = (abone = false) => { say('uyelik-ac'); setAcik(false); setYenile(abone); setTur(null); setUyelik(true) }
   const giriseDon = (y = false, not = '') => { vazgec(); setUyelik(false); setTur(null); setAcik(true); setYenile(y); setSinifla(false); setBilgi(not) }
+  const sinifGiris = () => { giriseDon(false, 'Sınıf kodunu ve aile hesabının bilgilerini yaz. Öğretmen hesabıyla katılınmaz.'); setSinifla(true) }
   const kapat = () => { sfx('tap'); vazgec(); setAcik(false); setYenile(false); setSinifla(false); setBilgi('') }
   const git = (hedef: MenuHedef) => {
     if (hedef === 'ana') { vazgec(); setUyelik(false); setTur(null); setYenile(false); return }
@@ -587,7 +589,7 @@ export function GirisScreen() {
   }
   if (uyelik)
     return (
-      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={() => { giriseDon(false, 'Hesabınla giriş yap, sınıf kodunu da yaz.'); setSinifla(true) }} yenile={() => giriseDon(true, 'Üyeliğini yenilemek için hesabınla giriş yap.')} form={tur && <Kart key={tur} tur={tur} yenile={yenile} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
+      <UyelikSayfasi tur={tur} sec={(t) => { vazgec(); setTur(t) }} sinifGiris={sinifGiris} yenile={() => giriseDon(true, 'Üyeliğini yenilemek için hesabınla giriş yap.')} form={tur && <Kart key={tur} tur={tur} hesabimVar={tur === 'sinif' ? sinifGiris : undefined} yenile={yenile} olcek={w >= 860 ? 1.1 : 1} />} menu={w >= 1180 ? 'tam' : w >= 900 ? 'yazi' : null} git={git} giris={() => giriseDon(yenile)} bilgi={ekran.name === 'giris' && ekran.yeni ? ekran.bilgi : undefined} />
     )
   return (
     <>
