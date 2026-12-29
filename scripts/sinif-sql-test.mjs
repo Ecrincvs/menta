@@ -84,7 +84,7 @@ await db.exec(`create schema net; create schema cron; create schema vault; creat
   create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds int) returns bigint language sql as $$ insert into net.giden(body, headers) values (body, headers) returning id $$;
   create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ select 1::bigint $$; create table vault.decrypted_secrets(name text, decrypted_secret text);
   alter table auth.users add column if not exists email text; alter table auth.users add column if not exists email_confirmed_at timestamptz; update auth.users set email = ad || '@ornek.com', email_confirmed_at = now();`)
-const ozetSql = fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\n/g, ''); await db.exec(ozetSql); await db.exec(ozetSql)
+const ozetSql = fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\r?\n/g, ''); await db.exec(ozetSql); await db.exec(ozetSql)
 const hafta = (await db.query(`select (date_trunc('week', ((now() at time zone 'Europe/Istanbul')::date - 6)::timestamp)::date)::text h`)).rows[0].h
 const oz = (x) => ({ haftaOzet: { [hafta]: { gun: 3, dk: 42, etkinlik: 9, iyi: ['Toplama'], zor: ['Saat okuma'], ...x } } }), gonder = async () => (await db.query('select public.ozet_gonder() n')).rows[0].n
 await db.query('update public.ilerleme set veri = $2 where user_id = $1', [K.ada, { nickname: '<b>Ada', ...oz({}) }]); await db.query('update public.ilerleme set veri = $2 where user_id = $1', [K.can, { nickname: 'Can', ...oz({}) }])

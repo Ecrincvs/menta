@@ -14,7 +14,7 @@ await db.exec(`create role anon; create role authenticated; create schema auth; 
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true),'')::uuid $$; grant usage on schema auth, public to anon, authenticated; alter default privileges in schema public grant all on tables to authenticated;`)
 for (const f of ['kurulum.sql', 'uyelik.sql']) await db.exec(fs.readFileSync(`docs/bulut/${f}`, 'utf8'))
 await db.exec(`create schema cron; create schema net; create schema vault; create function cron.schedule(a text, b text, c text) returns bigint language sql as $$ select 1::bigint $$;`)
-await db.exec(fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\n/g, ''))
+await db.exec(fs.readFileSync('docs/bulut/haftalik-ozet.sql', 'utf8').replace(/create extension.*\r?\n/g, ''))
 const olarak = (kim, sql, par) => db.transaction(async (t) => { await t.query(`select set_config('request.uid',$1,true)`, [kim ?? '']); await t.exec(`set local role ${kim ? 'authenticated' : 'anon'}`); return (await t.query(sql, par)).rows })
 const kisi = async (al, deger) => (await db.query(`select * from auth.users where ${al}=$1`, [deger])).rows[0]
 const b64 = (x) => Buffer.from(JSON.stringify(x)).toString('base64url')
