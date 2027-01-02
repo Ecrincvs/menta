@@ -15,9 +15,11 @@ export const fiyatKodu = (paket) => `MENTA_${paket.toUpperCase()}`
  * yerelde yanlışlıkla gerçek para çekilmesin, yayında deneme kartıyla paket açılmasın.
  */
 export function billingIstemcisi(ortam, ek = {}, canli = false) {
-  const { BILLING_API_URL: baseUrl, BILLING_CLIENT_ID: clientId, BILLING_SECRET_KEY: clientSecret } = ortam
+  const [baseUrl, clientId, clientSecret] = [ortam.BILLING_API_URL, ortam.BILLING_CLIENT_ID, ortam.BILLING_SECRET_KEY].map((x) => x?.trim())
   if (!baseUrl || !clientId || !clientSecret) throw new Error('BILLING_API_URL, BILLING_CLIENT_ID ve BILLING_SECRET_KEY gerekli (.env.local)')
-  if (canli && (!clientId.startsWith('cli_live_') || clientSecret.startsWith('sk_test_'))) throw new Error('Yayında yalnızca billing CANLI anahtarı kullanılır')
+  // ortamı istemci kimliği belirler (billing'de değişmez); gizli anahtarın ön eki SDK belgesinde tanımlı değildir, ona bakılmaz
+  if (canli && !clientId.startsWith('cli_live_')) throw new Error(`BILLING_CLIENT_ID cli_live_ ile başlamıyor (${clientId.startsWith('cli_test_') ? 'test kimliği' : 'başka bir değer'} girilmiş)`)
+  if (canli && clientSecret.startsWith('cli_')) throw new Error('BILLING_SECRET_KEY yerine istemci kimliği girilmiş')
   if (!canli && (!clientId.startsWith('cli_test_') || !clientSecret.startsWith('sk_test_'))) throw new Error('Yerelde yalnızca billing TEST anahtarı kullanılır')
   return new AicirkitBilling({ baseUrl, clientId, clientSecret, ...ek })
 }

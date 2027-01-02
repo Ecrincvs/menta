@@ -15,6 +15,8 @@ const GEREKLI = ['BILLING_API_URL', 'BILLING_APP_ID', 'BILLING_CLIENT_ID', 'BILL
 export default {
   async fetch(istek, env) {
     if (!new URL(istek.url).pathname.startsWith(`${YOL}/`)) return env.ASSETS.fetch(istek)
+    // panelden yapıştırılan değerin başında/sonunda boşluk kalabilir
+    env = { ...env, ...Object.fromEntries(GEREKLI.map((a) => [a, env[a]?.trim()])) }
     const eksik = GEREKLI.filter((a) => !env[a])
     if (eksik.length) {
       console.error('[odeme] eksik ayar:', eksik.join(', '))
