@@ -11,7 +11,9 @@
     "not_found_handling": "single-page-application",
     // yalnız ödeme istekleri sunucu koduna gider, site doğrudan verilir
     "run_worker_first": ["/api/odeme/*"]
-  }
+  },
+  // yalnız sunucunun kendi hata satırları tutulur; isteklerin ayrıntısı (IP gibi) kaydedilmez
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
   // Secret olarak panelden girilenler (docs/ODEME.md): BILLING_API_URL, BILLING_APP_ID, BILLING_CLIENT_ID, BILLING_SECRET_KEY,
   // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, ODEME_DENEME (denemede satın alabilen e-postalar),
   // ODEME_TAM_ERISIM (isteğe bağlı), ODEME_HERKESE (= 1: satış herkese açık)

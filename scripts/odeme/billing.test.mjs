@@ -17,6 +17,15 @@ describe('billing', () => {
     expect(() => billingIstemcisi({ ...ortam, BILLING_CLIENT_ID: 'cli_live_x' })).toThrow()
     expect(() => billingIstemcisi({ ...ortam, BILLING_SECRET_KEY: '' })).toThrow()
   })
+  it('yayında yalnız canlı istemci kimliği; boşluk temizlenir, hata anahtarı yazmaz', () => {
+    const canli = (ek) => () => billingIstemcisi({ ...ortam, BILLING_CLIENT_ID: 'cli_live_x', BILLING_SECRET_KEY: 'gizli', ...ek }, {}, true)
+    expect(canli({})).not.toThrow()
+    expect(canli({ BILLING_CLIENT_ID: ' cli_live_x\n' })).not.toThrow()
+    expect(canli({ BILLING_SECRET_KEY: 'sk_test_x' })).not.toThrow()
+    expect(canli({ BILLING_CLIENT_ID: 'cli_test_x' })).toThrow('test kimliği')
+    expect(canli({ BILLING_CLIENT_ID: 'cokgizli', BILLING_SECRET_KEY: 'cli_live_x' })).toThrow(/^(?!.*cokgizli).*başka bir değer/)
+    expect(canli({ BILLING_SECRET_KEY: 'cli_live_x' })).toThrow('BILLING_SECRET_KEY')
+  })
 })
 
 it('satış herkese açılmadan önce satıcı bilgisi doldurulmuş olmalı (ön bilgilendirmede zorunlu)', async () => {
